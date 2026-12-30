@@ -20,7 +20,7 @@ The one who takes care of all this is called the **NVIC**, the *nested vectored 
 
 ## Two bells at once
 
-Now it gets interesting. You're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the part that confuses everybody: the **smaller** number is the more important one. Zero is the boss.
+Now it gets interesting. You're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the part that confuses everybody: the **smaller** number is the more important one. Zero is the boss. (Only a reset and the two worst accidents stand above it, and you can't change that.)
 
 And there are two kinds of priority:
 
@@ -37,7 +37,7 @@ Try it. Can you get EXTI1 to interrupt EXTI0? And can you make it wait?
 Who gets to work, and who has to wait. The red lines are the moments when the bells ring.
 :::
 
-Did you try changing only the sub-priority while EXTI0 is working? Nothing happens. It's polite, it waits.
+Now give both the same preemption again, and change only the sub-priority. As long as EXTI0 is working, nothing helps, and EXTI1 waits politely. It only matters when they ring at the same moment.
 
 ## Sharing out four bits
 
@@ -65,12 +65,14 @@ It's always the same three steps, whichever bell you want to hear:
 2. Tell the NVIC that you want to hear it, and how important it is.
 3. Write the function that opens the door.
 
+(Today we'll ring by hand, so we can skip the first one.)
+
 For step 2 there's a form to fill in, just like the one for the pins:
 
 ```{.c include="../../examples/17-interrupts/main.c" snippet="init"}
 ```
 
-The first line says which bell. All the names are in `stm32f10x.h`, look for `IRQn`. (IRQ is short for *interrupt request*, and that's really just a bell.) Then come the two priorities, then `ENABLE`, and off it goes.
+`NVIC_IRQChannel` says which bell. All the names are in `stm32f10x.h`, look for `IRQn`. (IRQ is short for *interrupt request*, and that's really just a bell.) Then come the two priorities, then `ENABLE`, and off it goes. (With `DISABLE` you'd stop listening.)
 
 Step 3 is a function without anything going in or coming out:
 
@@ -85,12 +87,12 @@ So who tells the chip about our function? We do, in `startup.c`. Our table has 1
 
 Copy your project from @sec-systick and call it `interrupts`. Then open its `startup.c`. The plan is this: every bell gets a function with a fixed name. If you write that function, yours is used. If you don't, the bell leads to our old `Default_Handler`, the one that simply stops.
 
-C can do that with a trick that you've already seen in ST's file, in @sec-library-project. There it was called `WEAK`: "if anybody else has a function with this name, take theirs". In our language it looks like this:
+C has a trick for that, and it takes two words. `weak` is the polite one: "if anybody else has a function with this name, take theirs". And `alias` says what happens until then: this name is just another name for `Default_Handler`.
 
 ```{.c include="../../examples/17-interrupts/startup.c" snippet="weak"}
 ```
 
-It's an ugly line, but you only need it once. From here on it's just typing. One line for each name, and then the table, with all the names in the right order:
+It's an ugly thing, but you only need it once. From here on it's just typing. One line for each name, and then the table, with all the names in the right order:
 
 ```c
 HANDLER(EXTI0_IRQHandler);
@@ -126,7 +128,7 @@ And now we'd like to hear something! Usually the bell is rung by a part of the c
 
 Look at the loop. It waits for a second, and then it says "ring". It doesn't know anything about an LED. And still, when you run `make flash-usb`, DS1 changes once per second, because each time the chip drops everything, runs to `EXTI0_IRQHandler`, and comes back.
 
-That's the whole secret. From now on, only the one who rings will change.
+That's the whole secret. Whoever rings the bell, it always works like this.
 
 ::: {.mascot .broccoli}
 DS1 doesn't move at all? Then your program is probably stuck in `Default_Handler`: the bell rang, and nobody opened. Check the name of your handler, letter by letter.
@@ -166,8 +168,8 @@ Look very closely at the name. It says EXTI**O**, with the letter O, and not EXT
 ## Your turn
 
 1. Open `stm32f10x.h` and find the list with `EXTI0_IRQn`. Then find the same bell in your `startup.c`. Do the numbers match?
-2. Ring twice in the loop, two times `NVIC_SetPendingIRQ` directly after each other. What do you expect DS1 to do? Try it. (We were wrong the first time! Think of a bell that's already ringing, and somebody presses the button again.)
-3. Have a look into `misc.c`. It's short, and you'll find the two functions we used today.
+2. Ring twice in the loop, two times `NVIC_SetPendingIRQ` directly after each other. What do you expect DS1 to do? Try it. (We were wrong the first time! Think of a bell that has rung, and nobody has opened the door yet. Does it help to press it again?)
+3. Have a look into `misc.c`. It's short, and you'll find `NVIC_PriorityGroupConfig` and `NVIC_Init` in there.
 
 ## What we changed from the original {.unnumbered}
 

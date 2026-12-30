@@ -20,8 +20,8 @@ Every point in the original, and where it went.
 | 176 | NVIC means Nested Vectored Interrupt Controller. It is a peripheral of the Cortex-M3 core and controls the chip's interrupt functions | kept | What happens when it rings? |
 | 176 | ARM gave the NVIC a great many features; chip makers may not need them all, so they trim it. The STM32F103's interrupt count is the result of ST's trimming | kept | What happens when it rings?, with the numbers for our chip |
 | 176 | The Cortex-M3 core supports 256 interrupts: 16 core interrupts and 240 external ones. STM32 uses only part of this | kept | What happens when it rings?, with the numbers for our chip |
-| 176 | STM32F10x has 84 interrupt channels: 16 core interrupts and 68 maskable ones | kept | What happens when it rings?, with the numbers for our chip |
-| 176 | STM32F103 has only 60 maskable interrupts; the 68 are found only in the STM32F107 series | kept | What happens when it rings?, with the numbers for our chip |
+| 176 | STM32F10x has 84 interrupt channels: 16 core interrupts and 68 maskable ones | dropped | We only give the numbers for our own chip |
+| 176 | STM32F103 has only 60 maskable interrupts; the 68 are found only in the STM32F107 series | kept | What happens when it rings?, the 60 of our chip |
 | 176 | Apart from a few exceptions whose priority is fixed, all exception priorities are programmable | kept | What happens when it rings? and Two bells at once |
 | 176 | The interrupt channels are permanently assigned to peripherals, in priority order | kept | What happens when it rings? and Two bells at once |
 | 176 | The reference manual's vector table shows which peripheral gets which channel; only part is shown here | kept | What happens when it rings?, link to the manual |
