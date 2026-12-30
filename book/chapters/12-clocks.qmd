@@ -46,15 +46,11 @@ Did you see what the timers on the slow road do? They still get 72 MHz. That's n
 
 A few parts of the chip have special wishes. You don't have to remember any of this now. Just remember that the list is here:
 
-| Who | What it gets |
-|---|---|
-| SysTick, the processor's own little timer | HCLK, or an eighth of it |
-| The ADC, for measuring voltages | The clock of APB2, divided by 2, 4, 6, or 8. It can't go faster than 14 MHz |
-| The parts for SD cards and for extra memory | HCLK, just like the processor |
-| USB | Exactly 48 MHz, and only from the PLL. So the PLL has to run at 48 or at 72 |
-| The calendar (RTC) | LSE, LSI, or the fast crystal divided by 128 |
-| The independent watchdog, one of the two | Always LSI, so it keeps going even when everything else fails |
-| Pin PA8 | If you like, the chip sends one of its clocks out here, for another chip or for your curiosity. This is called MCO |
+::: {#fig-clock-guests}
+{{< include ../diagrams/_clock-guests.qmd >}}
+
+The ones with special wishes. Pick one to hear what it wants.
+:::
 
 (HCLK is the name of the beat on the AHB road. In the same way, the one on APB1 is called PCLK1, and the one on APB2 is PCLK2. You'll see these names in the library.)
 
@@ -119,15 +115,11 @@ Why would you ever want to be slower? Mostly to save power. A slower heart eats 
 
 ## What's in the clock drawer?
 
-There are more than thirty functions in `stm32f10x_rcc.c`. It looks like a lot, but nearly all of them are one of five kinds:
+There are more than thirty functions in `stm32f10x_rcc.c`, and the first time you scroll through them, it's a bit much. But look at the names for a while, and you'll notice that nearly all of them belong to one of five families.
 
-| Kind | Looks like | What it does |
-|---|---|---|
-| Switches for the parts | `RCC_APB2PeriphClockCmd` | Gives a part of the chip its clock, or takes it away |
-| Switches for the clocks | `RCC_HSICmd`, `RCC_LSICmd`, `RCC_PLLCmd`, `RCC_RTCCLKCmd` | Turns a clock itself on or off, with `ENABLE` or `DISABLE` |
-| Choices | `RCC_SYSCLKConfig`, `RCC_PCLK1Config`, `RCC_PLLConfig` | Which clock to take, and what to multiply or divide it by |
-| Questions | `RCC_GetSYSCLKSource`, `RCC_GetFlagStatus` | Which clock are we on? Is it ready yet? |
-| Fresh starts | `RCC_APB1PeriphResetCmd`, `RCC_APB2PeriphResetCmd` | Puts one part of the chip back to how it was after a reset |
+Some switch the clock of one part on or off, like `RCC_APB2PeriphClockCmd`. Some do the same to a clock itself, like `RCC_HSICmd`, `RCC_LSICmd`, `RCC_PLLCmd`, or `RCC_RTCCLKCmd`. They all want to hear `ENABLE` or `DISABLE` from you.
+
+The ones that end in `Config` are the choices: which clock to take, and what to multiply or divide it by. The ones with `Get` in the middle are questions, like "which clock are we on?" or "is it ready yet?". And then there are `RCC_APB1PeriphResetCmd` and `RCC_APB2PeriphResetCmd`. They give one part of the chip a fresh start, as if you'd pressed reset for that part only.
 
 ## Before you go on, take a guess
 

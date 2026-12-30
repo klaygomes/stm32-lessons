@@ -1,6 +1,142 @@
-# SysTick, for when we need to wait properly {#sec-systick}
+---
+description: "Half a second should be half a second, no matter how fast the chip is running."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 14 of the original guide (PDF pages 154 to 160).
+# SysTick, or how to wait properly {#sec-systick}
+
+`delay(3000000)`. How long is that? Honestly, nobody knows until they try. We've been telling the chip to count sheep, and hoping that it takes about as long as we'd like. Then we changed the clock in @sec-clocks, and suddenly the same sheep took twice as long.
+
+That's fine for a blinking light. But many parts you'll connect one day are picky. They say "hold this pin low for 480 microseconds", and they mean it. So it's time to get a real timer. The good news: there's already one in the chip, and it's the simplest timer you'll ever meet.
+
+## A kitchen timer in the processor
+
+It's called *SysTick*, the system tick. You know those kitchen timers that you turn to five minutes, and then they tick backwards until they ring? That's all it does. You give it a number, and it counts down, one step with every beat of the clock. When it gets to zero, it raises a little flag, jumps back to your number, and starts over.
+
+SysTick isn't something ST has built. It belongs to the processor, so ARM made it, and you'll find the same one in nearly every Cortex-M chip in the world. It was meant for operating systems, which need a steady tick to share out the time between several programs. We don't have an operating system, so we can keep it all to ourselves.
+
+And because we know exactly how fast the clock beats, we know exactly how long it takes. At 72 MHz, there are 72 beats in one microsecond:
+
+::: {#fig-countdown}
+{{< include ../diagrams/_countdown.qmd >}}
+
+Move the last slider to let the time pass. The line shows the number SysTick is at.
 :::
+
+Did you see that LOAD is always one less than the number of beats? That's because the start needs a beat, too. The first one only puts 143 into the counter, and then it takes 143 more to get down to 0. If you forget the minus one, nothing breaks. You're only one beat late, every time.
+
+## Four registers, and you can ignore one
+
+You'd expect a long list of settings now. There isn't one:
+
+| Register | What it's for |
+|---|---|
+| LOAD | The number it starts from |
+| VAL | The number it's at right now. Write anything into it, and it goes to zero, and the flag as well |
+| CTRL | The switches, and the flag |
+| CALIB | A setting from the factory. We won't need it |
+
+There's one thing to know about LOAD: it only has room for 24 bits. The biggest number is 16,777,215, and at 72 MHz, that's used up after about 0.23 seconds. For longer waits, we'll just start it several times.
+
+And CTRL? It has room for 32 switches, and uses four. Bit 0, `ENABLE`, is on and off. Bit 1, `TICKINT`, could call one of your functions each time the timer gets to zero, and we leave that off. Bit 2, `CLKSOURCE`, picks the beat: with a 1 it counts every beat of HCLK, and with a 0 only every eighth. And bit 16, `COUNTFLAG`, is the flag. It goes up when the time is over, and it comes down again as soon as you've looked at it.
+
+If you look into other people's code, you'll often see the slower clock with `CLKSOURCE` at 0. Then you can wait eight times longer in one go. But 36 divided by 8 is 4.5, and you can't count half a beat. So we take the fast one. It works at every speed.
+
+## Two functions for every project
+
+Copy your project from @sec-bit-band and call it `systick`. You'll want to wait in nearly every project from now on, so just like the LEDs, this gets two files of its own. The menu, `delay.h`, is short:
+
+```{.c include="../../examples/14-systick/delay.h"}
+```
+
+In `delay.c`, after `#include "delay.h"`, comes the one that does the work:
+
+```{.c include="../../examples/14-systick/delay.c" snippet="us"}
+```
+
+The long names at the end come from ARM's file. `SysTick_CTRL_ENABLE_Msk` is simply a number with a single 1 in it, at the place of the `ENABLE` bit. (*Msk* is short for *mask*.)
+
+Read it slowly, it's just the kitchen timer again. We turn it to the right number, clear what's left from the last time, and switch it on, with every beat counting. Then we stand next to it and stare at the flag. When it goes up, we switch the timer off.
+
+The nice part is `SystemCoreClock / 1000000`. You've met that variable in @sec-clocks: it holds the speed of the chip, and `run_from_crystal` keeps it up to date. So if you change the clock that way one day, all your waits stay right. No more counting sheep!
+
+And for the longer waits:
+
+```{.c include="../../examples/14-systick/delay.c" snippet="ms"}
+```
+
+A thousand microseconds are a millisecond, and we do that as often as you like. So `delay_ms` can wait for a second, or for an hour. `delay_us` on its own can't. Its limit is those 24 bits, about 233,000 microseconds.
+
+## Try it out
+
+Add the new file to the first line of the list in your `Makefile`:
+
+```{.makefile include="../../examples/14-systick/Makefile" start-line=5 end-line=5}
+```
+
+In `main.c`, throw out the old `delay` function (it has earned its rest), and ask for `delay.h` next to `led.h`. `LED_Init()` stays where it is. Below it, the old loop goes, and the two LEDs take turns:
+
+```{.c include="../../examples/14-systick/main.c" snippet="loop" dedent=4}
+```
+
+`make flash-usb`, and the light jumps from DS0 to DS1 and back, exactly once per second.
+
+Exactly? We didn't want to just say that, so we measured it, with a counter inside the processor:
+
+| We asked for | We got |
+|---|---|
+| `delay_us(1)` | 1.75 microseconds |
+| `delay_us(10)` | 10.8 microseconds |
+| `delay_us(1000)` | 1000.8 microseconds |
+| `delay_ms(500)` | 500.45 milliseconds |
+
+It's always a little bit late, because calling the function and setting everything up takes time as well, a bit less than a microsecond. For half a second, that's nothing. But for a single microsecond, it's nearly double! So for very short waits, don't trust it too much.
+
+::: {.mascot .romanesco}
+While the chip is waiting like this, it does nothing else. It stands in front of the oven and stares. For our lights that's perfectly fine, just keep it in mind when your programs get bigger.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You slow the chip down to 36 MHz with `run_from_crystal`. How long does `delay_ms(500)` take now?
+
+Still half a second. `run_from_crystal` tells `SystemCoreClock` about the new speed, and `delay_us` counts to 36 instead of 72 for each microsecond.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why does `delay_us` start with that check for zero?
+
+Because of the minus one. Zero beats minus one would be -1, and in a number without a sign, that turns into a huge one. You'd ask for no wait at all, and get the longest one there is.
+:::
+
+## Can you spot the bug?
+
+Somebody wants DS0 to stay on for one second. It goes off much too early, after about 0.07 seconds. Why?
+
+```c
+LED0 = 0;
+delay_us(1000000);
+LED0 = 1;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+A million microseconds need 72 million beats, and that doesn't fit into 24 bits. LOAD just drops everything on top that it has no room for, and what's left is a small number that means nothing. Nobody warns you. `delay_ms(1000)` does it right.
+:::
+
+## Your turn
+
+1. Play with the numbers in the loop. How short does the wait have to be before both LEDs seem to be on all the time?
+2. Let DS0 blink like a heart: two short flashes, then a longer break.
+3. Send an SOS with DS0: three short, three long, three short. (A long one is three times as long as a short one.)
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 14 of the original guide (PDF pages 154 to 160), with a few differences:
+
+- It counts every eighth beat. We count every one, so it also works at speeds like 36 MHz, which don't divide nicely by 8.
+- You have to tell its functions the speed of the chip. Ours look it up.
+- Its `delay_ms` can't wait longer than 1.86 seconds. Ours can.
+- It counts one beat too many. We took one off.
+- We measured the waits on the board.

@@ -131,6 +131,26 @@ The owner of this course found these in finished chapters. The facts were right,
 
 After writing a chapter, read only its paragraphs, from top to bottom, and ask of each one: does somebody say this to somebody? Is there a reason to care, a reaction, a small picture, or a question? Three plain statements in a row are the warning sign. Tables, steps, and lists of facts may stay dry.
 
+## Say what we could not test
+
+Every program is tried on the Z500 before its chapter goes online. Some chapters need a part that isn't on the board (a screen, a card, a sensor, a second board). Then:
+
+- Test everything that works without the part, and compare the rest with the datasheet.
+- Say so in the chapter, right where the reader runs the program:
+
+```markdown
+::: {.callout-note}
+## We couldn't try all of this
+We don't have the screen here, so this program builds, but nobody has seen it run yet. If you try it, tell us how it went.
+:::
+```
+
+- Never write "we measured" or "we tried" about such a part.
+
+## Keep the pace
+
+The approved chapters are the measure. Their sentences have 11 to 13 words on average, and a third to half of them talk to the reader. They have at most two tables. When a third one appears, turn it into a conversation or into something to click.
+
 ## Check before publishing
 
 - Read it aloud. If you wouldn't say it to a friend, rewrite it.

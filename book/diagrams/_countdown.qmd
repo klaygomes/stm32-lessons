@@ -1,0 +1,15 @@
+```{=html}
+<count-down class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>How long do we wait?</span><select data-choice="us"><option value="1">1 microsecond</option><option value="2" selected>2 microseconds</option><option value="5">5 microseconds</option></select></label>
+    <label><span>Speed of the chip</span><select data-choice="mhz"><option value="72" selected>72 MHz</option><option value="36">36 MHz</option><option value="8">8 MHz</option></select></label>
+    <label><span>Beats that went by <output data-beats></output></span><input type="range" data-choice="beats" min="0" value="0"></label>
+  </form>
+  <svg viewBox="0 0 600 230" role="img" aria-label="The counter falls from its starting number to zero, and jumps back up">
+    <path class="axis" d="M60 20V190H590" /><text x="52" y="32" text-anchor="end" data-top></text><text x="52" y="194" text-anchor="end">0</text>
+    <path class="fall" data-fall /><path class="mark" data-line /><circle r="9" data-dot />
+    <text x="315" y="218" text-anchor="middle" data-done></text>
+  </svg>
+  <dl class="line-states"><div><dt>LOAD</dt><dd data-load></dd></div><div><dt>VAL</dt><dd data-val></dd></div><div><dt>The flag in CTRL</dt><dd data-flag></dd></div></dl>
+</count-down>
+```
