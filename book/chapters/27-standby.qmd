@@ -63,7 +63,7 @@ Before we close our eyes, we cross out the old wake-up note. If it were still th
 
 When the chip wakes up, it has forgotten everything. It starts at `Reset_Handler`, as always, and `main` begins from the top. So how can your program know that it was asleep, and not just switched on?
 
-PWR belongs to the small corner where the light stays on. It keeps two notes for us. `PWR_FLAG_SB` says "you were in standby", and `PWR_FLAG_WU` says "it was the pin that woke you":
+PWR belongs to the small corner where the light stays on. It keeps two notes for us. `PWR_FLAG_SB` says "you were in standby", and `PWR_FLAG_WU` says "it was the pin that woke you". This function goes into `standby.c`, too:
 
 ```{.c include="../../examples/27-standby/standby.c" snippet="what"}
 ```
@@ -79,7 +79,7 @@ Put `standby.c` and `$(DRIVER)/src/stm32f10x_pwr.c` on the list in your `Makefil
 
 For five seconds it's awake, blinks, and counts down. Then it goes to sleep. There's no endless loop this time, because the program really ends. It's the first one of ours that ever does!
 
-And that empty `while` before the end? It waits for `TC`, the flag that says that the last bit has left the wire. If we fell asleep any earlier, the end of our "Good night" would get stuck in the chip. (In the original guide, that's just what happens. In its picture of the serial window, the last line has lost its end.)
+And that empty `while` before the end? That's `TC` from @sec-usart, and here we really need it. If we fell asleep any earlier, the end of our "Good night" would get stuck in the chip. (In the original guide, that's just what happens. In its picture of the serial window, the last line has lost its end.)
 
 `make flash-usb`, and open the serial window:
 
@@ -130,7 +130,7 @@ The independent watchdog never sleeps. If you've started it, it goes on getting 
 ::: {.callout-tip collapse="true" icon="false"}
 ## You hold KEY_UP down while the board is falling asleep. Does it wake up again right away?
 
-Think of what the pin is listening for: a step from low to *high*. If it's high already, there's no step. So you'd expect it to sleep on, until you let go and press again. But the manual warns that switching on the listening pin while it's high counts as a step, too. So yes, it may wake up at once. Better let go in time.
+It should sleep on. The pin is listening for a step from low to *high*, and if it's high already, there's no step. You have to let go and press again. (The manual warns that switching on the listening pin while it's high counts as a step, too. But we cross out that note right afterwards. Now you know why those two lines are in this order!)
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -153,7 +153,7 @@ Standby_Enter();
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-They start the watchdog right before going to bed. But the dog doesn't sleep! After about a millisecond it's hungry, nobody feeds it, and it bites. That's a reset, and everything starts from the beginning.
+They start the watchdog right before going to bed. But the dog doesn't sleep! In less than half a second it's hungry, nobody feeds it, and it bites. That's a reset, and everything starts from the beginning.
 :::
 
 ## Your turn

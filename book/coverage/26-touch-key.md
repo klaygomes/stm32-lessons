@@ -51,21 +51,21 @@ Every point in the original, and where it went.
 | 293 | Code listing: average the middle 6 into touch_default_val, print it, return 1 if it exceeds Touch_ARR_MAX_VAL/2 | kept | What does "nobody there" look like?, with a plain average |
 | 294 | Explanation: Touch_ARR_MAX_VAL is a macro in touch_key.c equal to 0xFFFF; the prescaler comes in as a parameter and fixes the counting clock | kept | What does "nobody there" look like?, with a plain average |
 | 294 | 10 readings, sorted, middle 6 averaged to reduce error, saved in the u16 global touch_default_val as the reference | kept | What does "nobody there" look like?, with a plain average |
-| 294 | Code listing Touch_Key_Scan (294 to 295): mode 0 no repeat (release before next press), mode 1 repeat; returns 1 pressed, 0 not | kept | Is that a finger? |
+| 294 | Code listing Touch_Key_Scan (294 to 295): mode 0 no repeat (release before next press), mode 1 repeat; returns 1 pressed, 0 not | kept | Is that a finger?, only one report for each touch; there is no repeat mode |
 | 294 | Code listing: TOUCH_GATE_VAL = 100, the threshold above the default value | kept | Is that a finger? |
 | 294 | Code listing: static keyen; 3 samples (6 in mode 1); rval = Touch_Get_MaxVal(sample) (function not listed in the chapter); valid if above default + 100 and below 10 x default | kept | Is that a finger? |
 | 295 | Code listing: report only when keyen is 0, then keyen=3, count down on each call ("valid again after at least 3 more"); a printf of the value is commented out | kept | Is that a finger? |
 | 295 | Explanation: mode 1 allows continuous touch, mode 0 single touch; return value 0 or 1; a static variable controls detection | kept | Is that a finger? |
-| 295 | Three readings are taken (non-repeat mode) and the largest compared with default + gate | kept | Is that a finger? |
+| 295 | Three readings are taken (non-repeat mode) and the largest compared with default + gate | dropped | One reading was enough on our board |
 | 295 | The gate value can be chosen from experiments; here 100 | kept | Is that a finger?, with measured numbers |
 | 295 | Some other conditions improve the key; readers are left to work them out from the code | dropped | Nothing left to work out |
 | 295 | Code listing main (295 to 296): SysTick, priority group 2, LED, USART 115200, Touch_Key_Init(6) "count frequency 12 MHz" | kept | Try it out |
 | 296 | Code listing main loop: if Touch_Key_Scan(0)==1 toggle LED2; toggle LED1 every 20 passes; delay 10 ms | kept | Try it out |
 | 296 | Explanation: prescaler 6, counter at 12 MHz, 12 counts per us | kept | What does "nobody there" look like?, at 72 MHz |
 | 296 | The loop keeps scanning; a touch toggles DS1; DS0 blinks at 200 ms intervals | kept | Try it out |
-| 297 | Result: DS0 blinks; each touch toggles DS1 and prints the captured value | kept | Try it out |
+| 297 | Result: DS0 blinks; each touch toggles DS1 and prints the captured value | kept | Try it out, with a friendly message instead of the number |
 | 297 | To see it, open the serial terminal tool shipped with the board files | moved | 21: Your board says hello |
 | 297 | Precondition: USB cable to the USB-to-serial port and the P4 jumper fitted | moved | 21: Your board says hello |
 | 297 | Figure: board layout with the J8 jumper position (P_T to ADC) boxed and arrowed | kept | One cap to move |
 | 297 | Figure: serial screenshot: touch_default_val=542, then touched values 965, 1312, 1285, 1398, 1412, 1415, 975 | kept | Is that a finger?, our own numbers |
-| 297 | Homework: control the buzzer with the touch key, adjusting loudness and pitch (hint: PWM on the buzzer pin, adjust duty cycle and so on by touch) | kept | Your turn, only on and off |
+| 297 | Homework: control the buzzer with the touch key, adjusting loudness and pitch (hint: PWM on the buzzer pin, adjust duty cycle and so on by touch) | kept | Your turn, only on and off, without loudness and pitch |

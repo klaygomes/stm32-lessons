@@ -6,7 +6,7 @@ description: "A button without any moving parts. In fact, it's a button without 
 
 Look at the bottom right corner of your board, next to the yellow buttons. There's a small blue square with four Chinese characters on it, 触摸按键. That simply means *touch key*. Press it. Nothing moves, nothing clicks. It's just a piece of flat copper under a layer of paint.
 
-And still, it's a button. You have dozens of these at home, on your stove, on your washing machine, and the whole front of your phone is one. They never wear out, because there's nothing in them that could break. But how can a piece of metal know that you're there?
+And still, it's a button. You have dozens of these at home, on your stove, on your washing machine, and the whole front of your phone is one. They never wear out, because there's nothing in them that could break. But how can a piece of metal know that you're there? The answer has to do with the stopwatch from @sec-input-capture.
 
 ## You are a bucket
 
@@ -26,7 +26,7 @@ Between the pad and 3.3 V, there's a resistor on your board, R25, with one milli
 
 ## One cap to move
 
-First, the pad has to get to the chip. It isn't connected by default. Next to the small blue knob, there's a row of five yellow pins called **J8**, and you need a jumper cap there.
+First, the pad has to get to the chip. It isn't connected by default. Next to the small blue knob, there's a row of five yellow pins called **J8**, and that's where we need a jumper cap. There's one on it already, but it sits at the wrong end, between `ADC` and `RAD`.
 
 ::: {#fig-touch-parts}
 :::: {.board-photo show="16 33"}
@@ -103,7 +103,7 @@ Where does that quarter come from? We tried it. This is what our pad said:
 | A quick tap | about 2400 |
 | A finger resting on it | about 3550, up to 4900 |
 
-A tap is less than a resting finger, because the finger doesn't lie as flat. At first we asked for half as much again, and that wasn't enough: it missed 4 of our 20 touches. With a quarter, it got all 20.
+A tap is less than a resting finger, because the finger doesn't lie as flat. We recorded 20 touches of a real finger, and let the program count them. At first we asked for half as much again, and it missed 4 of them. With a quarter, it got all 20.
 
 And when you hold your finger just *above* the pad? Nothing. We tried that too, and you really have to touch it.
 
@@ -125,7 +125,7 @@ Hey, that tickles!
 DS1 changes each time. Try it with a gloved hand, with a pencil, with a spoon. What does your board believe is a finger?
 
 ::: {.mascot .broccoli}
-It says "Untouched: 65535 ticks"? Then the pin never went high, and the pad isn't connected. Check the cap on J8. And if it seems to feel a touch all the time, you had your finger on the pad when it started. Press the reset button, with the other hand.
+It says "Untouched: 65535 ticks"? Then the pin never went high, and the pad isn't connected. Check the cap on J8. And if it hardly ever feels you, you probably had your finger on the pad when it started. Take it off, and press the reset button.
 :::
 
 ## Before you go on, take a guess
@@ -137,9 +137,9 @@ No. The bucket would be full a thousand times faster, in about 20 *billionths* o
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Why does a plastic pencil do nothing, but a spoon in your hand works?
+## A plastic pencil and a metal spoon in your hand: which one should the pad feel?
 
-Plastic doesn't conduct, so the bucket stays small. Through the spoon, the pad still feels all of you.
+The spoon. Metal conducts, so through the spoon, the pad still feels you. Plastic doesn't, so the bucket stays small. (Lay the spoon flat on the pad. If only its tip touches, that may be too little.)
 :::
 
 ## Can you spot the bug?
@@ -163,8 +163,8 @@ They let go first, and get the stopwatch ready afterwards. And `IPU` makes it wo
 ## Your turn
 
 1. Print the ticks while you touch. Press harder, then softer. Can you turn your finger into a volume knob?
-2. Let the buzzer beep as long as you touch the pad.
-3. Build a lie detector for plants. Connect a wire from the `P_T` pin to the leaf of a plant, and touch the leaf. (Really! Plants are salty water, too. We haven't tried this one, so tell us how it went.)
+2. Let the buzzer beep as long as you touch the pad. (Friendly tip: `Touch_Scan` only tells you about new touches. For this one, compare `Touch_Measure` yourself.)
+3. Build a lie detector for plants. Connect a wire from the free `ADC` pin on J8 (the one below the cap, it leads to the same place) to the leaf of a plant, and touch the leaf. (Really! Plants are salty water, too. We haven't tried this one, so tell us how it went.)
 
 When you're done, put the cap on J8 back where it was, between `ADC` and `RAD`.
 

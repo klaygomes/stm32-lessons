@@ -32,9 +32,9 @@ Every point in the original, and where it went.
 | 300 | In standby all clocks are off and the 1.8 V domain supply is fully off | kept | Light sleep, deep sleep, and nearly dead |
 | 300 | After waking from standby there is no record of the earlier run: the chip can only reset, check the BOOT conditions again and run the program from the start | kept | Light sleep, deep sleep, and nearly dead |
 | 300 | How to enter standby: simply follow the steps in the figure | kept | The way into bed |
-| 300 | Figure, standby table, Entry: execute WFI or WFE with SLEEPDEEP set in the Cortex-M3 System Control register, PDDS set in PWR_CR, and the WUF bit in PWR_CSR cleared | kept | Light sleep, deep sleep, and nearly dead and The way into bed |
+| 300 | Figure, standby table, Entry: execute WFI or WFE with SLEEPDEEP set in the Cortex-M3 System Control register, PDDS set in PWR_CR, and the WUF bit in PWR_CSR cleared | kept | The way into bed, as one library function |
 | 300 | Figure, standby table, Exit: WKUP pin rising edge, RTC alarm rising edge, external reset on NRST, IWDG reset | kept | Light sleep, deep sleep, and nearly dead and The way into bed |
-| 300 | Figure, standby table, Wake-up delay: the regulator start-up during the reset phase | kept | Light sleep, deep sleep, and nearly dead and The way into bed |
+| 300 | Figure, standby table, Wake-up delay: the regulator start-up during the reset phase | dropped | The delay is far too short to notice |
 | 300 | The chip leaves standby on: external reset (NRST), IWDG reset, rising edge on WKUP, rising edge of an RTC alarm | kept | Light sleep, deep sleep, and nearly dead, picture |
 | 300 | This chapter leaves standby by a rising edge on WKUP (PA0); the reset pin NRST also works | kept | Light sleep, deep sleep, and nearly dead, picture |
 | 300 | After waking, all registers are reset except the power control/status register (PWR_CSR); the program restarts as after a reset (boot pins sampled, reset vector fetched) | kept | Good morning, who was that? |
