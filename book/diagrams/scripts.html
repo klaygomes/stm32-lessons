@@ -1242,4 +1242,39 @@
   }
   customElements.define('timer-lab', TimerLab);
 })();
+(() => {
+  const BIT_WIDTH = 50;
+  const FIRST_BIT = 47;
+  const HIGH = 40;
+  const LOW = 120;
+
+  class LetterLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const letter = this.querySelector('[data-choice=letter]').value || 'A';
+      const code = letter.charCodeAt(0) & 0xff;
+      const baud = Number(this.querySelector('[data-choice=baud]').value);
+      const bits = Array.from({ length: 8 }, (_, i) => (code >> i) & 1);
+      const wire = [0, ...bits, 1];
+      const level = (bit) => (bit ? HIGH : LOW);
+      const steps = wire.map((bit, i) => `V${level(bit)}H${FIRST_BIT + (i + 1) * BIT_WIDTH}`);
+      this.querySelector('[data-wave]').setAttribute('d', `M0 ${HIGH}H${FIRST_BIT}${steps.join('')}H598`);
+      this.querySelector('[data-columns]').innerHTML = wire
+        .map((bit, i) => {
+          const left = FIRST_BIT + i * BIT_WIDTH;
+          const kind = i === 0 || i === 9 ? 'frame' : 'data';
+          return `<rect class="${kind}" x="${left + 1}" y="20" width="${BIT_WIDTH - 2}" height="136" rx="4" /><text x="${left + BIT_WIDTH / 2}" y="149" text-anchor="middle">${bit}</text>`;
+        })
+        .join('');
+      const micros = (count) => `${Number(((count * 1e6) / baud).toPrecision(3))} microseconds`;
+      const quoted = letter === "'" || letter === '\\' ? `\\${letter}` : letter;
+      const show = { send: `send_char('${quoted}');`, binary: code.toString(2).padStart(8, '0'), bit: micros(1), whole: micros(10) };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-${name}]`).textContent = text;
+    }
+  }
+  customElements.define('letter-lab', LetterLab);
+})();
 </script>

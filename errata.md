@@ -102,3 +102,10 @@
 | 206 | The main program lets DS1 blink | DS0 | Pages 196 and 210 |
 | 207 | The heading says TIM3 | The code is for TIM4 | Same page |
 | 209-210 | A reload value of 1000 gives 1000 ticks, so 500 ms | 1001 ticks, 500.5 ms. The formula needs `per + 1` | RM0008 section 15.3.2 |
+| 229 | Pins 2, 3, and 5 are TXD, RXD, and SGND | On a nine-pin connector, pin 2 is RXD and pin 3 is TXD | The table on the same page |
+| 230 | 15200 is a common baud rate | 115200 | Page 235 |
+| 234 | RXNEIE is in `USART_CR2` | In `USART_CR1` | RM0008 section 27.6.4 |
+| 236, 243 | The comment for PA10 says "analog input" | It is a floating input, as in the code | `GPIO_Mode_IN_FLOATING` on the same line |
+| 241 | The USB port is connected through P5 | P4 | Schematic on page 240 |
+| 245 | The interrupt function sends each letter back | It only collects them; `main` sends them back | Listings on pages 244 and 246 |
+| 247 | To use the second port, change USART1 to USART2 | The clock (APB1), the pins (PA2, PA3), and the interrupt have to change too | Pages 233 and 235 |

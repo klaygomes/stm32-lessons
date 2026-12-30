@@ -1,0 +1,14 @@
+```{=html}
+<letter-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Send this letter</span><input type="text" data-choice="letter" value="A" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label><span>Baud rate</span><select data-choice="baud"><option>9600</option><option selected>115200</option></select></label>
+  </form>
+  <svg viewBox="0 0 600 185" role="img" aria-label="The level of the wire while one letter travels: a start bit, eight bits with the smallest first, and a stop bit">
+    <g data-columns></g><path data-wave />
+    <text x="22" y="180" text-anchor="middle">quiet</text><text x="72" y="180" text-anchor="middle">start</text><text x="297" y="180" text-anchor="middle">the letter, smallest bit first</text><text x="522" y="180" text-anchor="middle">stop</text>
+  </svg>
+  <div class="code"><figure><figcaption>In the program</figcaption><pre tabindex="0"><code><span class="line active" data-send></span></code></pre></figure></div>
+  <dl class="line-states"><div><dt>In binary</dt><dd data-binary></dd></div><div><dt>One bit takes</dt><dd data-bit></dd></div><div><dt>The whole letter</dt><dd data-whole></dd></div></dl>
+</letter-lab>
+```

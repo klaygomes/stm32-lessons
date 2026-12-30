@@ -567,3 +567,35 @@ TIM5:
   kind: chip
   tip: "A general-purpose timer with four channels, just like TIM3."
   manual: "15.1"
+USART1:
+  kind: chip
+  tip: "The first serial port. On the Z500 it's connected to your computer, through the P4 jumpers and the USB cable."
+  manual: "27.1"
+USART3:
+  kind: chip
+  tip: "One of the chip's serial ports. It lives on APB1."
+UART4:
+  kind: chip
+  tip: "One of the two simpler serial ports. It lives on APB1."
+UART5:
+  kind: chip
+  tip: "One of the two simpler serial ports. It lives on APB1."
+USART:
+  kind: chip
+  tip: "The part of the chip that sends and receives bits, one after another, over a serial wire."
+  manual: "27.1"
+UART:
+  kind: chip
+  tip: "A USART without the S: it can't use a wire for the clock. We never need that anyway."
+RXNE:
+  kind: chip
+  tip: "Receive register not empty: a letter has arrived and is waiting for you."
+TXE:
+  kind: chip
+  tip: "Transmit register empty: there's room for the next letter."
+TC:
+  kind: chip
+  tip: "Transmission complete: even the last bit has left the wire."
+RS232:
+  kind: board
+  tip: "The two old connectors with nine pins. They're serial ports with much higher voltages."

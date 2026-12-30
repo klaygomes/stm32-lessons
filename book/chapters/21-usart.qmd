@@ -1,6 +1,210 @@
-# Talking to your computer over USART {#sec-usart}
+---
+description: "You type, your board answers. It only takes two wires and a bit of trust."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 21 of the original guide (PDF pages 224 to 247).
+# The serial port: your board learns to talk {#sec-usart}
+
+Up to now, your board had a rather small vocabulary. A light, another light, and a beep. If something went wrong, you had to guess from the blinking. Wouldn't it be so much nicer if it could just *tell* you?
+
+It can, and the wire is already there. The same cable that brings your programs to the chip can carry words, in both directions. At the end of this chapter, you'll type something on your computer, press Enter, and your board will answer.
+
+## One wire, bit after bit
+
+How do you send the letter A through a wire? You can't push it through. But the chip knows letters only as numbers anyway, and an A is 65, or `01000001` in binary. And eight ones and zeros, that's something a wire can do.
+
+You could take eight wires and send all the bits at once. That's called *parallel*, and it's fast. But eight wires are expensive, they get in the way, and over a longer distance the bits don't arrive at quite the same time. So mostly you take a single one and send the bits one after another. That's *serial*, and that's where the serial port got its name.
+
+Pick a letter, and see what the wire does:
+
+::: {#fig-letter-lab}
+{{< include ../diagrams/_letter-lab.qmd >}}
+
+One letter on its way. High is a 1, and low is a 0.
 :::
+
+When nobody has anything to say, the wire is high. Then it goes low for one bit. That's the *start bit*, and it means "attention, here comes something". Then come the eight bits of the letter, the smallest one first, so you have to read it from right to left. And at the end the wire goes high again for one bit, the *stop bit*, so there's always a little pause for breath. That makes ten bits for one letter.
+
+## Do we speak at the same speed?
+
+Now think about the other side. It only sees a wire going up and down. How does it know where one bit ends and the next one begins? There's no clock wire that tells it.
+
+Both sides simply have to agree on the speed beforehand. It's called the *baud rate*, and it says how many bits go through the wire per second. You'll meet 9600 a lot, and 115,200. We take the second one, that's about 11,000 letters per second. The start bit wakes the listener up, and from then on it looks at its own watch.
+
+If one side thinks it's 9600 and the other one 115,200, you get complete nonsense, like `�x�⸮`. Remember that picture! Nine times out of ten, that's what it means.
+
+(Strictly speaking, *baud* counts how often the signal can change, and *bits per second* counts the bits. There are clever systems that send two bits with each change, and there the two aren't the same. On our wire they are, so everybody mixes them up.)
+
+There are a few more things you can agree on. You can add an extra bit to catch mistakes, the *parity bit*, or use two stop bits instead of one. Hardly anybody does. The usual recipe is eight bits, *no* parity, one stop bit, and you'll see it written as **8N1**.
+
+## Two wires, crossed over
+
+For talking in both directions, you need two wires, one for each. (That's *full duplex*, like on the phone, where both can talk at once. With a walkie-talkie it's one after the other, and that's *half duplex*.) Each side has a pin for sending, **TX**, and one for receiving, **RX**. And now the thing that everybody gets wrong at least once: they have to be crossed. My mouth has to go to your ear. So TX goes to RX, and RX goes to TX. And both sides need the same ground.
+
+On your board, all of that is done for you. The chip sends from PA9 and listens on PA10. The two jumpers called P4 connect them to the CH340, and that one passes everything on through your USB cable. Leave the caps where they are, and one cable is all you need.
+
+::: {.mascot .cauliflower}
+You'll also find two big old connectors with nine pins on your board. That's **RS232**, the way it was done in the last century. The idea is the same, but it uses much higher voltages, and upside down: a 1 is somewhere between -3 and -15 volts. That's why there's another small chip next to it that translates. Never connect a plug like that straight to a pin of the STM32!
+:::
+
+## Five serial ports to choose from
+
+The part of the chip that does all this is called **USART**. The long name is *universal synchronous asynchronous receiver transmitter*, and you may forget it right away. (*Asynchronous* is what we've just seen, everybody with their own watch. *Synchronous* would be with an extra wire for the clock. The simpler ones can't do that, so there the S is missing, and they're called UART.)
+
+Ours has five: USART1 to USART3, and UART4 and UART5. USART1 is the one that's connected to your cable. It also lives on the fast road, APB2, and the other four are on APB1. They can do [a lot more than we need]{manual="27.2"}. We only want to send and receive.
+
+## Setting it up
+
+Copy your project from @sec-interrupts and call it `serial`. The new files are `usart.h` and `usart.c`. We'll fill the header at the end, when we know what's on the menu. In `usart.c`, start with `#include "usart.h"` and an empty function:
+
+```c
+void USART1_Init(uint32_t baud_rate)
+{
+
+}
+```
+
+**First, the clocks and the two pins.** PA9 is an output, but it isn't our program that moves it, it's the USART. So it needs one of those *alternate function* modes, `AF_PP`. PA10 just listens:
+
+```{.c include="../../examples/21-usart/usart.c" snippet="pins" dedent=4}
+```
+
+**Then the form.** Can you find the 8N1 in there?
+
+```{.c include="../../examples/21-usart/usart.c" snippet="form" dedent=4}
+```
+
+The library takes the baud rate, works out how to divide the 72 MHz for it, and writes the result into a register for us. For 115,200 that's exactly 625, without anything left over. *Flow control* would be two more wires to say "stop, I can't keep up", and we don't need those.
+
+**And the bell.** We want to hear it every time a letter arrives. The name for that is `RXNE`, *receive register not empty*. (There's something in the letterbox!) Then we switch the whole thing on:
+
+```{.c include="../../examples/21-usart/usart.c" snippet="bell" dedent=4}
+```
+
+## Sending
+
+To send a letter, you put it into the letterbox, and the USART takes care of all the ups and downs. But it needs some time for that, about 87 microseconds. If you come with the next letter too early, you push the old one out. So we wait until the box is empty, and that flag is called `TXE`, *transmit register empty*:
+
+```{.c include="../../examples/21-usart/usart.c" snippet="send"}
+```
+
+The second function does it for a whole text, letter by letter. In C, there's always a zero at the end of a text, and that's where it stops.
+
+(If you'd like to know when the last bit has really left the wire, there's another flag, `TC`, *transmission complete*. You need it if you want to switch something off right after sending.)
+
+## Listening
+
+Receiving is harder, because you never know when somebody will say something. That's a job for an interrupt. The handler collects the letters, one after another, and when you press Enter, it raises a flag and says: here's a whole line.
+
+```{.c include="../../examples/21-usart/usart.c" snippet="receive"}
+```
+
+Let's go through it. First it takes the letter out of the box. Taking it out also crosses out the note, so we don't need an extra line for that this time.
+
+If the main program hasn't dealt with the last line yet, we let the new letter go. That's a bit rude, but it's better than writing over a line that somebody is just reading.
+
+Then it looks at the letter. Is it the Enter key? Some computers send `\r` for that, some send `\n`, and some send both, so we accept them all. (The check for `length > 0` makes sure that the second one doesn't count as an empty line.) We put the zero at the end and raise the flag. If it's any other letter, it goes to the end of the line.
+
+And there's one more check that's easy to forget: `length < LINE_SIZE - 1`. When the line is full, we stop writing. Without it, a very long line would run over the end of our array and into whatever comes next. That's the kind of bug that keeps people awake at night.
+
+Now we know what's on the menu, so here's `usart.h`:
+
+```{.c include="../../examples/21-usart/usart.h"}
+```
+
+`extern` means "this one lives somewhere else, but you may use it".
+
+## Your board says hello
+
+Put `usart.c` on the list in your `Makefile`, and ST's drawer `$(DRIVER)/src/stm32f10x_usart.c` as well, in a line of its own. Then throw out everything in `main.c`, ask for `delay.h`, `led.h`, and `usart.h`, and write this:
+
+```{.c include="../../examples/21-usart/main.c" snippet="main"}
+```
+
+The loop looks at the flag a hundred times per second. If there's a line, it sends it back, with "You said" in front. And DS0 blinks, so we can see that it's alive.
+
+Type `make flash-usb`. And now you need a program that can talk to a serial port. Your port is the same one that you use for flashing:
+
+::: {.panel-tabset}
+## Mac
+```bash
+screen /dev/cu.usbserial-120 115200
+```
+Take the name of your own port. To leave, press Ctrl and A together, then K, then Y.
+
+## Linux
+```bash
+sudo apt install screen
+screen /dev/ttyUSB0 115200
+```
+To leave, press Ctrl and A together, then K, then Y.
+
+## Windows
+```powershell
+scoop bucket add extras
+scoop install putty
+putty -serial COM3 -sercfg 115200,8,n,1,N
+```
+Take the number of your own port. To leave, close the window.
+:::
+
+And there it is! (Opening the window gives your board a little reset, through the same wires that `make flash-usb` uses. If you see nothing, or only half of it, press the reset button.)
+
+```text
+Hello! Type something and press Enter.
+You said: cauliflower
+```
+
+You won't see your own letters while you type, because nobody shows them to you. Just press Enter, and the answer comes. We sent it 60 lines, one right after the other, and it got every single letter right.
+
+::: {.mascot .broccoli}
+Only nonsense? Check the baud rate, on both sides. Nothing at all? Then maybe another program is still holding on to the port, only one can have it at a time. That also goes for `make flash-usb`: close `screen` before you use it, or it will complain that the port is busy.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## How long does it take to send "cauliflower" at 9600 baud?
+
+About 11.5 milliseconds. It has 11 letters with 10 bits each, that's 110 bits, and 9600 of them go through in a second. At 115,200 it takes less than one.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why do we send `\r\n` at the end, and not just `\n`?
+
+Think of an old typewriter. `\r` moves the carriage back to the left, and `\n` turns the paper up by one line. A simple program like `screen` still takes that literally. With only `\n`, your text would walk down the window like a staircase. Try it!
+:::
+
+## Can you spot the bug?
+
+Everything builds, and the first letter arrives. But then the board is frozen: DS0 stands still, and nothing helps but the reset button. This is the handler. What's missing?
+
+```c
+void USART1_IRQHandler(void)
+{
+    if (USART_GetITStatus(USART1, USART_IT_RXNE) != RESET) {
+        LED1 = !LED1;
+    }
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+It hears the bell, but it never empties the letterbox. The USART rings as long as there's something in it. So as soon as the handler is done, it's called again, and again, and `main` never gets another turn. `USART_ReceiveData` has to be in there, even if you don't care about the letter.
+:::
+
+## Your turn
+
+1. Teach your board a command. When you type `on`, DS1 goes on, and when you type `off`, it goes off. (Friendly tip: compare the letters one by one. `line[1]` is already enough to tell the two apart.)
+2. Let the board show you each letter as you type it. Where does that belong?
+3. Make a small secret: the board answers with every letter moved by one, so A becomes B. Can you read it?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 21 of the original guide (PDF pages 224 to 247), with a few differences:
+
+- It explains the old RS232 connectors in detail, pin by pin. We only say what they are, and use the USB cable.
+- It waits for the two letters `\r` and `\n`, in this order. If your program only sends one of them, the board never answers. Ours takes either.
+- It starts over when a line gets too long, and we keep the beginning.
+- It uses a Windows program to talk to the board. We added ways for Mac and Linux.
+- Its homework is about the second serial port on the old connector. For that you'd need another cable, so we left it out.

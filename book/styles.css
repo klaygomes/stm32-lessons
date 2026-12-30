@@ -446,3 +446,8 @@ timer-lab svg { max-width: 38rem; margin: 1rem auto 0; }
 timer-lab .axis { fill: none; stroke: var(--lab-line); stroke-width: 2; }
 timer-lab .count { fill: none; stroke: var(--purple-900); stroke-width: 3; }
 timer-lab circle { fill: var(--lab-compare); }
+letter-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+letter-lab path { fill: none; stroke: var(--purple-900); stroke-width: 4; }
+letter-lab rect.frame { fill: #f1eef4; }
+letter-lab rect.data { fill: #fdf3bf; }
+.lab input[type='text'] { min-height: 2.5rem; padding: 0.3rem 0.6rem; border: 1px solid var(--lab-line); border-radius: 0.5rem; background: var(--page); color: var(--ink); font: inherit; }
