@@ -986,3 +986,18 @@ PF6:
 PF7:
   kind: chip
   tip: "Pin 7 of port F. On the Z500, it's the music chip's door for orders."
+PCM:
+  kind: idea
+  tip: "Pulse code modulation: a long name for writing down a sound as plain numbers, one after the other."
+ADPCM:
+  kind: idea
+  tip: "Saves only how much each number has changed. That makes the file four times smaller."
+IMA:
+  kind: idea
+  tip: "A group of companies that agreed on this way to make sound files smaller."
+AGC:
+  kind: idea
+  tip: "Automatic gain control: whispers get louder, and shouts get softer, all by themselves."
+CTRL_SYNC:
+  kind: idea
+  tip: "FatFs asks: is everything really on the disk now?"

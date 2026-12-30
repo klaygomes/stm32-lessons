@@ -91,8 +91,7 @@ int Sound_is_hungry(void)
 
 static void wait_until_ready(void)
 {
-    for (int ms = 0; ms < 100 && !HUNGRY; ms++) {
-        delay_ms(1);
+    for (int tries = 0; tries < 1000000 && !HUNGRY; tries++) {
     }
 }
 

@@ -1,0 +1,14 @@
+```{=html}
+<answering-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>The card is busy for <output data-shown="nap"></output></span><input type="range" data-choice="nap" min="0" max="1500" step="20" value="300"></label>
+    <fieldset><legend>Who catches the sound?</legend><label><input type="radio" name="who" value="main" checked> <code>main</code></label><label><input type="radio" name="who" value="timer"> the interrupt</label></fieldset>
+  </form>
+  <svg viewBox="0 0 640 230" role="img" aria-label="How much sound is waiting while the card is busy">
+    <rect class="nap" data-nap y="34" height="146" /><g data-silences></g>
+    <path class="food" data-food /><path class="level" data-level /><path class="limit" d="M60 180H620" /><path class="full" data-full />
+    <text x="60" y="20" data-full-text></text><text x="60" y="210">0</text><text x="620" y="210" text-anchor="end">2 seconds</text>
+  </svg>
+  <dl class="line-states"><div><dt>There's room for</dt><dd data-shown="room"></dd></div><div><dt>Lost</dt><dd data-shown="lost"></dd></div><div><dt>Your recording</dt><dd data-shown="text"></dd></div></dl>
+</answering-lab>
+```

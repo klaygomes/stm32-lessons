@@ -1,6 +1,304 @@
+---
+description: "Push a button, say something, push it again, and there's a real sound file that you can send to your grandma. But first, we have to learn how to listen without missing a word."
+---
+
 # And now, let's record some {#sec-recorder}
 
+Our music chip can play. But did you notice the small, round thing right above it? That's a microphone! The same chip can listen, too.
+
+So today, we build a voice recorder. Press a button, and it writes down everything that it hears. Press another one, and it plays it back to you. The file that comes out of it is a perfectly normal WAV. You can put the card into your computer, double-click it, and there you are, sounding strange, like everybody does on a recording.
+
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 52 of the original guide (PDF pages 785 to 799).
+## Our microphone only heard a quiet night
+We tried all of this on the board, with the flash chip instead of a card. The seconds were right, the pause worked, all the buttons did their job, and the music chip played our files back. But it was the middle of the night, and we had no headphones. So all we know is that the microphone hears *something*, and that it gets bigger when we ask for more. Say hello to yours for us!
 :::
+
+## Numbers, 8000 times per second
+
+What does it mean to record a sound? In @sec-music, we drew one ourselves. We told the chip where the loudspeaker should be, thousands of times per second.
+
+Recording is the same thing backwards. The air pushes against the microphone, and the chip measures how far, with an ADC like ours. It does that 8000 times in every second, and each time, we get a number with 16 bits. We write them all down, one after the other. That's it! It's called **PCM**, and there's nothing clever about it.
+
+Is 8000 enough? For a voice, yes. The telephone did it with 8000 for decades. For music, it sounds a bit like an old radio, so a CD takes 44,100.
+
+## A label for the box
+
+If we saved only the numbers, nobody would know what to do with them. So we stick a label on the front, and you've seen it before: 44 bytes that say what's inside.
+
+::: {#fig-wav-lab}
+{{< include ../diagrams/_wav-lab.qmd >}}
+
+Click on the bytes to see what they mean. When you've made your first recording, open it here!
+:::
+
+Did you try the length "just started"? That's our little problem. The label comes first, and it has to say how long the recording is. But when we start, we have no idea! So we write a 0, and when we're done, we go back to the front of the file and write the label once more.
+
+Copy your project from @sec-music and call it `recorder`. You don't need `tune.c` and `tune.h` anymore. Then make `wav.h`:
+
+```{.c include="../../examples/52-recorder/wav.h"}
+```
+
+And `wav.c`, with `stdint.h` and `wav.h`. This time, we use a `struct`, so you can read what's in it:
+
+```{.c include="../../examples/52-recorder/wav.c" snippet="header"}
+```
+
+```{.c include="../../examples/52-recorder/wav.c" snippet="write"}
+```
+
+`f_lseek(file, 0)` goes back to the front. So the same function works for both times.
+
+## "Listen!"
+
+Now we teach `sound.c` to listen. There are a few more registers for that. One of them, we've already used. But while it's recording, it gets a completely different meaning:
+
+```{.c include="../../examples/52-recorder/sound.c" snippet="listen-names"}
+```
+
+`HOW_MANY` says how many numbers are waiting for us, and with `HEARD`, we fetch the next one. (It's register 9, that's the one that told us "it's an MP3" before.)
+
+```{.c include="../../examples/52-recorder/sound.c" snippet="listen"}
+```
+
+`RATE` is just how many numbers we want per second. `MONO_PCM` means one microphone, and plain numbers. Then we switch on `RECORD`, and restart the chip, because it only looks at these registers when it wakes up.
+
+And the **gain**? A microphone is a shy thing, its voltages are tiny. With 1024, the chip takes them as they are, and with 2048, it doubles them. A 0 is special. Then the chip decides for itself: it turns up when you whisper, and down when you shout. That's called AGC, *automatic gain control*.
+
+## A chip with a small mistake
+
+And what's `repair`? Well, the engineers made a mistake. When you ask the VS1053 to record, it listens, but it never gives you any numbers. We tried it, and we got exactly nothing!
+
+But the chip has a bit of memory for small programs. So they wrote 30 numbers that you have to put there, and then it works. They're printed in [its datasheet](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf), on page 54. Put this above `Sound_Listen`:
+
+```{.c include="../../examples/52-recorder/sound.c" snippet="repair"}
+```
+
+Can you read that? Me neither. It's a program for the processor inside the music chip. Just make sure that you don't mix up any of the numbers.
+
+This happens more often than you'd think, by the way. A finished chip can't be changed, so if there's a mistake in it, the maker tells you how to get around it. ST has such a list for our chip as well. It's called an *errata sheet*.
+
+## Fetching the numbers
+
+```{.c include="../../examples/52-recorder/sound.c" snippet="heard"}
+```
+
+We always take 256 of them at once, and that's 512 bytes. Remember that a WAV file wants the lower byte first, so we turn them around.
+
+The chip can keep up to 1024 numbers for us. What if there are more than 768? Then we're much too late, and it's about to throw them away. If we read at the same moment, we'd get a wild mix of old and new. So we wait until it has started again from zero.
+
+In `sound.h`, add the new functions, and how much we get at a time:
+
+```c
+#define SOUND_HEARD 512
+
+void Sound_Listen(int samples_per_second);
+void Sound_SetGain(int times);
+int Sound_Heard(uint8_t *bytes);
+```
+
+## Seven seconds, and only two arrived
+
+So we thought it would be easy. Ask for 256 numbers, write them into the file, ask for the next ones. We recorded for seven seconds, and then we looked at the file. It was two seconds long!
+
+Where were the other five? The chip's room for 1024 numbers sounds like a lot, but it's full after 128 milliseconds. And whenever we wrote something, the flash chip was busy with erasing. A card does that, too. Most of the time it's fast, and then suddenly it says "one moment, please" and tidies up. Nobody listens during that time, and so the words are gone.
+
+You know this from a telephone call, when you're looking for a pen. "Wait, wait, what was the number again?" The solution is an answering machine! Somebody has to *catch* the sound, all the time, no matter what the rest of the program is doing.
+
+And we've got just the right thing for that: a timer, and its interrupt.
+
+::: {#fig-answering-lab}
+{{< include ../diagrams/_answering-lab.qmd >}}
+
+The gray part is when the card is busy. How long can `main` look the other way? And how long can it with the interrupt?
+:::
+
+The interrupt never waits for the card. It only puts the sound into a waiting room, and `main` fetches it whenever it has time.
+
+From @sec-timers, bring `timer.c` and `timer.h`. Take the old `TIM4_IRQHandler` out of `timer.c`, because we write a new one. Then make `listener.h`:
+
+```{.c include="../../examples/52-recorder/listener.h"}
+```
+
+And `listener.c`, with `listener.h`, `sound.h`, and `timer.h`:
+
+```{.c include="../../examples/52-recorder/listener.c" snippet="room"}
+```
+
+There are 32 seats, and each has room for 512 bytes. `came` counts how many have come in, and `left` how many have gone. With `%`, we go around in a circle: after seat 31, it's seat 0 again. And when all the seats are taken, nobody else gets in.
+
+On the other side, `main` asks for the next one:
+
+```{.c include="../../examples/52-recorder/listener.c" snippet="next"}
+```
+
+Do you see why we don't free the seat right away? `main` is still reading from it! Only when it comes back for the next one, we know that it's done with the last.
+
+And at last, start, stop, and the gain:
+
+```{.c include="../../examples/52-recorder/listener.c" snippet="start"}
+```
+
+The timer rings every 10 milliseconds. When we change the gain, we stop it for a moment. Otherwise it could ring while we're in the middle of a sentence to the music chip, and then two people would talk at the same time.
+
+## Don't disturb the card
+
+There's one more place where the interrupt could do harm. When we send a sector to the card, it wants the bytes in one go. So in `card.c`, we close the door for a moment, like we did in @sec-ds18b20. In `Card_Write`, put `__disable_irq();` in front of the first `while`, and `__enable_irq();` after the second one:
+
+```{.c include="../../examples/52-recorder/card.c" snippet="write"}
+```
+
+Do you see that the door is open again when we ask "how are you"? That's the part that can take long, and there, we want to be disturbed.
+
+`Card_Read` gets the same. There, close the door at the very top, because the card may answer quickly. And open it before *each* `return`.
+
+## A nicer way to treat the flash chip
+
+If you record on the flash chip, there's something else to do. In @sec-file-system, we were lazy. FatFs gave us 512 bytes, and we erased and wrote a whole sheet with 4096. For one sheet, we did that eight times!
+
+It's much better to keep the sheet on our desk until it's full, and only then put it back:
+
+```{.c include="../../examples/52-recorder/disk.c" snippet="flash"}
+```
+
+`NO_SHEET` is `0xFFFFFFFF`. Move this part above `disk_read`, and call `put_sheet_back()` there before `Storage_Read`. And in `disk_ioctl`, do it at `CTRL_SYNC`. That's what FatFs asks for when a file is closed: "Is everything really on the disk now?" We always said yes. Now it matters!
+
+```c
+case CTRL_SYNC:
+    if (drive == FLASH) {
+        put_sheet_back();
+    }
+    return RES_OK;
+```
+
+After that, we recorded for seven seconds again. And we got seven!
+
+## The recorder
+
+`main.c` needs `stdio.h`, `stdlib.h`, `fatfs/ff.h`, `delay.h`, `key.h`, `led.h`, `listener.h`, `sound.h`, `usart.h`, and `wav.h`. This is what we have to remember:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="names"}
+```
+
+When you press the button, we look for a name that's still free: `REC00001.wav`, `REC00002.wav`, and so on. So you'll never record over an old one.
+
+```{.c include="../../examples/52-recorder/main.c" snippet="start"}
+```
+
+`f_stat` asks whether a file is there. And the first label says "0 bytes", as we planned.
+
+Every time somebody comes out of the waiting room, we write them into the file. Once per second, we print how loud it was:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="save"}
+```
+
+When you're done, there may still be a few people in the waiting room. We let them finish, and only then we write the real label. And don't forget `f_close`! Before that, nothing is safe.
+
+```{.c include="../../examples/52-recorder/main.c" snippet="stop"}
+```
+
+Playing is almost the same as in the last chapter. But the chip can't do both at once, so it has to stop listening first:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="listen"}
+```
+
+```{.c include="../../examples/52-recorder/main.c" snippet="play"}
+```
+
+The gain goes from 0 to 15:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="gain"}
+```
+
+And now, all together:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="main"}
+```
+
+Did you see that we *always* call `Listener_Next`, even if we're not recording? Then we just throw it away. That way, the waiting room is empty when you press the button, and you don't get old sounds at the beginning.
+
+In the `Makefile`, take out `tune.c`. Add `wav.c`, `listener.c`, `timer.c`, and `stm32f10x_tim.c`. Then `make flash-usb`.
+
+KEY0 starts, and when you press it again, it's a pause. KEY2 stops and saves. Press KEY2 once more to hear it. With KEY_UP and KEY1, you change the gain. DS0 is on while it's recording, and DS1 during a pause.
+
+```text
+Ready
+Recording flash:/recorder/REC00004.wav
+1 s, loudest 254
+2 s, loudest 344
+3 s, loudest 706
+4 s, loudest 899
+5 s, loudest 1058
+6 s, loudest 1284
+7 s, loudest 3046
+Saved flash:/recorder/REC00004.wav, 7 seconds
+Playing flash:/recorder/REC00004.wav
+Ready
+```
+
+Say something, and watch how the numbers jump! The most that fits is 32,767. If you get there, it's too loud, and it'll sound scratchy. Then take a smaller gain.
+
+::: {.mascot .romanesco}
+While it's listening, you hear yourself in the headphones. That's practical, but keep them away from the microphone. If it hears its own voice, it gets louder and louder, until it whistles.
+:::
+
+::: {.mascot .broccoli}
+Is every number very small, no matter how loud you talk? Go through the 30 numbers in `repair` again. And check the MODE: if you also switch on bit 14, the chip doesn't listen to the microphone. It listens to the lower yellow socket.
+:::
+
+::: {.mascot .cauliflower}
+The chip can also write a smaller kind of WAV, called IMA ADPCM. It doesn't save the number itself, only how much it has changed, and it needs just 4 bits for that. So the file is only a quarter as big. You need a longer label for it, and the bytes come in a different order. The datasheet explains it from page 56.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## How long can you record on a card with 32 GB?
+
+One second has 16,000 bytes. So that's two million seconds, or 23 days without a break! But a WAV file can't be larger than 4 GB, because there are only 32 bits for its size. That would be after three days.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You pull out the plug while it's recording. What's in the file?
+
+Probably nothing that you can use. The label still says "0 bytes", and FatFs hasn't written down how long the file is. That's why real recorders call `f_sync` every few seconds. It saves everything, but the file stays open.
+:::
+
+## Can you spot the bug?
+
+Someone wants to see each time when something has been caught. After that, the program stops completely, sometimes after a second, and sometimes after a minute. Why?
+
+```c
+void TIM4_IRQHandler(void)
+{
+    TIM_ClearITPendingBit(TIM4, TIM_IT_Update);
+    LED1 = 0;
+    delay_ms(1);
+    LED1 = 1;
+    ...
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+It's not only that an interrupt shouldn't wait. There's just one SysTick, and `KEY_Scan` in `main` is using it for its own `delay_ms`. The interrupt comes in the middle, sets the alarm clock for itself, and switches it off when it's done. Then `main` goes on waiting for an alarm that never rings.
+
+That's also why `wait_until_ready` in `sound.c` only counts, and doesn't use a delay.
+:::
+
+## Your turn
+
+1. Record with 16,000 numbers per second. What do you have to change? And how long does the waiting room last then?
+2. Make it start by itself when it gets loud. Now you know what your cat does all day.
+3. Play the recording backwards! (You have to turn around the numbers, and not the bytes.)
+4. Call `f_sync` every five seconds. Then pull the plug in the middle of a recording. Is it there?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 52 of the original guide (PDF pages 785 to 799), with a few differences:
+
+- It reads the chip and writes to the card in the same loop. We catch the sound with a timer, so a slow card can't make holes in it.
+- It sets the bit for the line input. We use the microphone.
+- It plays the last recording with the touch key. We use KEY2.
+- It also explains the "fact" part of a WAV file, which is only for squeezed ones.
+- It shows everything on the screen. We use the serial window.

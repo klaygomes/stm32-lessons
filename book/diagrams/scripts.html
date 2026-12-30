@@ -2783,4 +2783,169 @@
   }
   customElements.define('hunger-lab', HungerLab);
 })();
+
+(() => {
+  const HEADER = 44;
+  const RATES = [8000, 16000, 22050, 44100];
+  const number = (value) => value.toLocaleString('en-US');
+  const fields = [
+    { at: 0, size: 4, name: 'riff', say: (v, text) => `The letters "${text}". That's how the file introduces itself.` },
+    { at: 4, size: 4, name: 'rest', say: (v) => (v ? `${number(v)} more bytes are coming after this number.` : "0. We don't know yet how long it's going to be!") },
+    { at: 8, size: 4, name: 'wave', say: (v, text) => `The letters "${text}". So it's sound, and not something else.` },
+    { at: 12, size: 4, name: 'format', say: (v, text) => `The letters "${text}". Here begins the part that says how to read the numbers.` },
+    { at: 16, size: 4, name: 'format_size', say: (v) => `This part has ${v} more bytes.` },
+    { at: 20, size: 2, name: 'kind', say: (v) => (v === 1 ? '1 means plain numbers. Nothing is squeezed.' : `${v} means that the numbers are squeezed or special.`) },
+    { at: 22, size: 2, name: 'channels', say: (v) => (v === 1 ? 'One ear.' : `${v} ears: left and right take turns.`) },
+    { at: 24, size: 4, name: 'samples_per_second', say: (v) => `${number(v)} numbers in every second, for each ear.` },
+    { at: 28, size: 4, name: 'bytes_per_second', say: (v) => `${number(v)} bytes in every second.` },
+    { at: 32, size: 2, name: 'bytes_per_sample', say: (v) => `${v} bytes for one moment, all ears together.` },
+    { at: 34, size: 2, name: 'bits_per_sample', say: (v) => `${v} bits for each number.` },
+    { at: 36, size: 4, name: 'data', say: (v, text) => (text === 'data' ? 'The letters "data". From here on, it\'s only sound.' : `The letters "${text}". This file has something extra before the sound.`) },
+    { at: 40, size: 4, name: 'data_size', say: (v) => (v ? `${number(v)} bytes of sound.` : "0. We come back and fill it in at the end.") },
+  ];
+
+  function build(rate, ears, seconds) {
+    const bytes = new Uint8Array(HEADER);
+    const view = new DataView(bytes.buffer);
+    const letters = (at, text) => [...text].forEach((letter, i) => (bytes[at + i] = letter.charCodeAt(0)));
+    const size = rate * ears * 2 * seconds;
+    letters(0, 'RIFF');
+    letters(8, 'WAVE');
+    letters(12, 'fmt ');
+    letters(36, 'data');
+    view.setUint32(4, seconds ? size + HEADER - 8 : 0, true);
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, ears, true);
+    view.setUint32(24, rate, true);
+    view.setUint32(28, rate * ears * 2, true);
+    view.setUint16(32, ears * 2, true);
+    view.setUint16(34, 16, true);
+    view.setUint32(40, size, true);
+    return { bytes, total: size + HEADER };
+  }
+
+  class WavLab extends HTMLElement {
+    connectedCallback() {
+      this.chosen = 7;
+      this.addEventListener('input', (event) => {
+        if (event.target.dataset.choice === 'file') return;
+        this.file = null;
+        this.querySelector('[data-choice=file]').value = '';
+        this.draw();
+      });
+      this.querySelector('[data-choice=file]').addEventListener('change', (event) => this.open(event.target.files[0]));
+      const row = this.querySelector('[data-bytes]');
+      row.innerHTML = fields.map((field, i) => `<button type="button" data-field="${i}" aria-label="${field.name}">${'<span></span>'.repeat(field.size)}</button>`).join('');
+      row.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-field]');
+        if (!button) return;
+        this.chosen = Number(button.dataset.field);
+        this.draw();
+      });
+      this.draw();
+    }
+    async open(file) {
+      if (!file) return;
+      const bytes = new Uint8Array(await file.slice(0, HEADER).arrayBuffer());
+      const starts = String.fromCharCode(...bytes.slice(0, 4));
+      this.file = { bytes, total: file.size, isWav: bytes.length === HEADER && starts === 'RIFF' };
+      this.draw();
+    }
+    draw() {
+      const choice = (name) => Number(this.querySelector(`[data-choice=${name}]`).value);
+      const rate = RATES[choice('rate')];
+      const seconds = choice('length');
+      const made = build(rate, Number(this.querySelector('[name=ears]:checked').value), seconds);
+      const isBroken = this.file && !this.file.isWav;
+      const { bytes, total } = this.file && !isBroken ? this.file : made;
+      const view = new DataView(bytes.buffer);
+
+      const buttons = this.querySelectorAll('[data-field]');
+      fields.forEach(({ at, size }, i) => {
+        buttons[i].setAttribute('aria-pressed', i === this.chosen);
+        buttons[i].querySelectorAll('span').forEach((cell, j) => (cell.textContent = bytes[at + j].toString(16).toUpperCase().padStart(2, '0')));
+      });
+
+      const field = fields[this.chosen];
+      const value = field.size === 2 ? view.getUint16(field.at, true) : view.getUint32(field.at, true);
+      const text = String.fromCharCode(...bytes.slice(field.at, field.at + field.size)).replace(/[^ -~]/g, '?').replace(/[<>&]/g, '?');
+      const show = {
+        rate: number(rate),
+        length: seconds ? `${seconds} s` : 'just started',
+        name: field.name,
+        meaning: field.say(value, text),
+        size: isBroken ? "That's not a WAV file." : `${number(total)} bytes`,
+      };
+      for (const [name, words] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = words;
+    }
+  }
+  customElements.define('wav-lab', WavLab);
+})();
+
+(() => {
+  const CHIP_MS = 128;
+  const ROOM_MS = 1024;
+  const SHOWN_MS = 2000;
+  const NAP_STARTS = 300;
+  const EMPTYING = 4;
+  const LEFT = 60;
+  const WIDTH = 560;
+  const TOP = 40;
+  const BOTTOM = 180;
+  const STEP = 5;
+  const words = 'Hello grandma, this is my little recorder, and it can hear every word!';
+
+  function wait(room, nap) {
+    const levels = [];
+    let level = 0;
+    for (let now = 0; now < SHOWN_MS; now += STEP) {
+      const isBusy = now >= NAP_STARTS && now < NAP_STARTS + nap;
+      const wanted = level + STEP - (isBusy ? 0 : EMPTYING * STEP);
+      level = Math.min(room, Math.max(0, wanted));
+      levels.push({ level, isLost: wanted > room });
+    }
+    return levels;
+  }
+
+  class AnsweringLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const nap = Number(this.querySelector('[data-choice=nap]').value);
+      const isMain = this.querySelector('[name=who]:checked').value === 'main';
+      const room = isMain ? CHIP_MS : CHIP_MS + ROOM_MS;
+      const most = CHIP_MS + ROOM_MS;
+      const steps = wait(room, nap);
+      const x = (ms) => LEFT + (ms / SHOWN_MS) * WIDTH;
+      const y = (level) => BOTTOM - (level / most) * (BOTTOM - TOP);
+      const line = steps.map(({ level }, i) => `${x(i * STEP).toFixed(1)} ${y(level).toFixed(1)}`).join('L');
+      const set = (name, attribute, value) => this.querySelector(`[data-${name}]`).setAttribute(attribute, value);
+      set('level', 'd', `M${line}`);
+      set('food', 'd', `M${LEFT} ${BOTTOM}L${line}L${LEFT + WIDTH} ${BOTTOM}Z`);
+      set('full', 'd', `M${LEFT} ${y(room)}H${LEFT + WIDTH}`);
+      set('full-text', 'y', y(room) - 10);
+      set('nap', 'x', x(NAP_STARTS));
+      set('nap', 'width', x(nap) - x(0));
+      this.querySelector('[data-full-text]').textContent = 'full';
+
+      const first = steps.findIndex(({ isLost }) => isLost);
+      const lost = steps.filter(({ isLost }) => isLost).length * STEP;
+      this.querySelector('[data-silences]').innerHTML = lost ? `<rect x="${x(first * STEP)}" y="34" width="${(lost / SHOWN_MS) * WIDTH}" height="146" />` : '';
+
+      const from = Math.round((first * STEP * words.length) / SHOWN_MS);
+      const until = Math.round(((first * STEP + lost) * words.length) / SHOWN_MS);
+      const show = {
+        nap: `${nap} ms`,
+        room: `${room} ms`,
+        lost: lost ? `${lost} ms` : 'nothing',
+        text: lost ? `${words.slice(0, from)} ... ${words.slice(until)}` : words,
+      };
+      for (const [name, value] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = value;
+    }
+  }
+  customElements.define('answering-lab', AnsweringLab);
+})();
 </script>
