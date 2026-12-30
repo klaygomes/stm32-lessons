@@ -521,7 +521,7 @@ porter-lab .box { fill: #ffffff; stroke: #b9aec4; stroke-width: 2; }
 porter-lab .box.next { fill: var(--yellow); }
 porter-lab .letter { font-weight: 600; font-size: 22px; }
 porter-lab [data-port] { fill: var(--accent); }
-porter-lab .on-port { fill: #ffffff; }
+.lab svg text.on-port { fill: #ffffff; }
 porter-lab .way { fill: none; stroke: #b9aec4; stroke-width: 4; }
 porter-lab .hand { fill: none; stroke: var(--lab-compare); stroke-width: 4; }
 calendar-lab .calendar-steps { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
@@ -643,4 +643,5 @@ launch-lab rect { fill: #ffffff; stroke: #cfc5da; stroke-width: 2; }
 launch-lab .plain rect { fill: #f1eef4; stroke: none; }
 launch-lab .full rect { fill: var(--lilac); stroke: var(--accent); }
 launch-lab .running rect { fill: var(--accent); }
-launch-lab .running text { fill: #ffffff; }
+.lab svg .running text { fill: #ffffff; }
+launch-lab button { align-self: center; }

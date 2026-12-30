@@ -4,12 +4,12 @@
     <fieldset><legend>Send</legend><button type="button" data-do="send-flash">flash.bin</button><button type="button" data-do="send-ram">ram.bin</button></fieldset>
     <fieldset><legend>Press</legend><button type="button" data-do="up">KEY_UP</button><button type="button" data-do="key1">KEY1</button><button type="button" data-do="key0">KEY0</button><button type="button" data-do="reset">reset</button></fieldset>
   </form>
-  <svg viewBox="0 0 640 330" role="img" aria-label="Which program is where in the flash and in the RAM, and which one is running">
+  <svg viewBox="-50 0 760 330" role="img" aria-label="Which program is where in the flash and in the RAM, and which one is running">
     <text x="170" y="22" text-anchor="middle">flash</text><text x="470" y="22" text-anchor="middle">RAM</text>
-    <g data-block="loader"><rect x="90" y="36" width="160" height="62" /><text x="170" y="64" text-anchor="middle">the loader</text><text x="170" y="84" text-anchor="middle" data-table></text></g>
-    <g data-block="flash"><rect x="90" y="106" width="160" height="200" /><text x="170" y="196" text-anchor="middle" data-name></text><text x="170" y="218" text-anchor="middle" data-table></text></g>
+    <g data-place="loader"><rect x="90" y="36" width="160" height="62" /><text x="170" y="64" text-anchor="middle">the loader</text><text x="170" y="84" text-anchor="middle" data-table></text></g>
+    <g data-place="flash"><rect x="90" y="106" width="160" height="200" /><text x="170" y="196" text-anchor="middle" data-name></text><text x="170" y="218" text-anchor="middle" data-table></text></g>
     <g class="plain"><rect x="390" y="36" width="160" height="40" /><text x="470" y="61" text-anchor="middle">the loader's 4 KB</text></g>
-    <g data-block="ram"><rect x="390" y="84" width="160" height="150" /><text x="470" y="154" text-anchor="middle" data-name></text><text x="470" y="176" text-anchor="middle" data-table></text></g>
+    <g data-place="ram"><rect x="390" y="84" width="160" height="150" /><text x="470" y="154" text-anchor="middle" data-name></text><text x="470" y="176" text-anchor="middle" data-table></text></g>
     <g class="plain"><rect x="390" y="242" width="160" height="64" /><text x="470" y="279" text-anchor="middle">12 KB for ram.bin</text></g>
     <text x="82" y="50" text-anchor="end">0x08000000</text><text x="82" y="120" text-anchor="end">0x08010000</text><text x="558" y="50">0x20000000</text><text x="558" y="98">0x20001000</text><text x="558" y="256">0x2000D000</text>
   </svg>

@@ -44,7 +44,29 @@ function measure() {
       return texts.length > 0 && texts.every((text) => !text.textContent.trim());
     })
     .map((lab) => lab.tagName.toLowerCase());
-  return { edges, styles, unstyled, empty, width: innerWidth };
+  const light = (color) => {
+    const [red, green, blue] = color.match(/[\d.]+/g).map((part) => {
+      const share = Number(part) / 255;
+      return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const isBehind = (shape, text) => {
+    const [outer, inner, style] = [shape.getBoundingClientRect(), text.getBoundingClientRect(), getComputedStyle(shape)];
+    const [x, y] = [inner.x + inner.width / 2, inner.y + inner.height / 2];
+    return Boolean(shape.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING)
+      && outer.x <= x && outer.right >= x && outer.y <= y && outer.bottom >= y
+      && /^rgb\(/.test(style.fill) && Number(style.opacity) * Number(style.fillOpacity) > 0.6;
+  };
+  const faint = [...main.querySelectorAll('.lab svg text')]
+    .filter((text) => text.textContent.trim() && text.getClientRects().length)
+    .filter((text) => {
+      const shape = [...text.closest('svg').querySelectorAll('rect, circle')].filter((one) => isBehind(one, text)).at(-1);
+      const levels = [light(getComputedStyle(text).fill), shape ? light(getComputedStyle(shape).fill) : 1];
+      return (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05) < 3;
+    })
+    .map((text) => `${text.closest('.lab').tagName.toLowerCase()} "${text.textContent.trim()}"`);
+  return { edges, styles, unstyled, empty, faint, width: innerWidth };
 }
 
 async function connect(port) {
@@ -103,8 +125,9 @@ try {
     await send('Page.navigate', { url: pathToFileURL(join(SITE, page)).href }, sessionId);
     await loaded;
     const { result } = await send('Runtime.evaluate', { expression: `document.fonts.ready.then(() => (${measure})())`, awaitPromise: true, returnByValue: true }, sessionId);
-    const { edges, styles, unstyled, empty, width } = result.value;
+    const { edges, styles, unstyled, empty, faint, width } = result.value;
     if (empty.length) problems.push(`${where}: this diagram shows nothing: ${empty.join(', ')}`);
+    if (faint.length) problems.push(`${where}: this text is hard to read: ${faint.join(", ")}`);
     if (unstyled.length) problems.push(`${where}: drawn in plain black, so a style is missing: ${[...new Set(unstyled)].join(', ')}`);
     if (width > SCREENS[screen]) problems.push(`${where}: wider than the screen, ${width} instead of ${SCREENS[screen]} px`);
     for (const [side, groups] of Object.entries(edges)) {

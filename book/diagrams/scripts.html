@@ -3066,8 +3066,8 @@
     }
     draw() {
       const inside = { loader: 'loader', flash: this.home, ram: this.mail };
-      for (const block of this.querySelectorAll('[data-block]')) {
-        const place = block.dataset.block;
+      for (const block of this.querySelectorAll('[data-place]')) {
+        const place = block.dataset.place;
         const program = inside[place];
         block.classList.toggle('full', Boolean(program));
         block.classList.toggle('running', this.running === place);
