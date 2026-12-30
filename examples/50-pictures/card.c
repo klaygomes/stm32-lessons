@@ -25,7 +25,8 @@
 
 #define ALL_FLAGS       0x00C007FF
 #define ERRORS          (SDIO_FLAG_DTIMEOUT | SDIO_FLAG_DCRCFAIL | SDIO_FLAG_RXOVERR | SDIO_FLAG_TXUNDERR | SDIO_FLAG_STBITERR)
-#define READY           (1 << 8)
+#define STATE           0x1F00
+#define READY           0x0900
 #define PATIENCE        0xFFFFFF
 
 static card_kind kind;
@@ -230,7 +231,7 @@ int Card_Write(uint32_t sector, const void *data)
         if (!say(HOW_ARE_YOU, my_number, SDIO_Response_Short)) {
             return 0;
         }
-    } while (!(SDIO_GetResponse(SDIO_RESP1) & READY));
+    } while ((SDIO_GetResponse(SDIO_RESP1) & STATE) != READY);
     return 1;
 }
 // end snippet write

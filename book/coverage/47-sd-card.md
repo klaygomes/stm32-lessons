@@ -48,8 +48,8 @@ Every point in the original, and where it went.
 | 681 | AHB interface: data path, register decoder and interrupt and DMA logic; interrupt raised by any selected flag, chosen in the mask register | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 681 | Pointer to the reference manual for detail; SDIO is complex, but with the library you only configure it | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 681 | Library: three structs (SDIO_Init, command, data) in stm32f10x_sdio.c and .h, which must be added to the project | kept | Is anybody in the slot? |
-| 681-682 | Code: SDIO_InitTypeDef: clock edge, bypass, power save, bus width, hardware flow control, divider | kept | Ask a question |
-| 682 | SDIO_Init members: NEGEDGE, BYPASS (normally off), PWRSAV, WIDBUS (4-bit for SD transfers), HWFC_EN against underrun and overrun, CLKDIV | kept | Ask a question |
+| 681-682 | Code: SDIO_InitTypeDef: clock edge, bypass, power save, bus width, hardware flow control, divider | dropped | The library fills in the settings that we do not name |
+| 682 | SDIO_Init members: NEGEDGE, BYPASS (normally off), PWRSAV, WIDBUS (4-bit for SD transfers), HWFC_EN against underrun and overrun, CLKDIV | dropped | The library fills in the settings that we do not name |
 | 682 | Formula: CK = SDIOCLK / (CLKDIV + 2) | kept | Ask a question |
 | 682-683 | Code: SDIO_CmdInitTypeDef: argument, index, response, wait, CPSM | kept | Ask a question |
 | 683 | Command struct members: ARG, CMDINDEX, short or long response (RESP1 to RESP4, short uses RESP1), no wait or wait for interrupt or end of transfer, CPSMEN | kept | Ask a question |
@@ -91,7 +91,7 @@ Every point in the original, and where it went.
 | 694-695 | Code: SD_ReadBlock DMA branch: configure DMA, enable SDIO interrupts and DMA requests, wait for completion or timeout | dropped | We read without the DMA, and point to 33 |
 | 695 | Explanation: CMD16, data length as a power of two, CMD17, then read the FIFO by polling or DMA | kept | Read and write |
 | 695 | Note: addr is long long to support cards over 4 GB | kept | Can you spot the bug?, sectors instead of bytes |
-| 695 | Warning: in polling mode no interrupt may break the FIFO access, hence INTX_DISABLE and INTX_ENABLE | kept | Read and write, the waiting room gives us time |
+| 695 | Warning: in polling mode no interrupt may break the FIFO access, hence INTX_DISABLE and INTX_ENABLE | dropped | Our waiting room is big enough for short interrupts |
 | 695-696 | Code: SD_ReadDisk: sector to byte address; unaligned buffers go sector by sector through SDIO_DATA_BUFFER; else single or multiple block read | kept | Read and write, one sector at a time |
 | 696 | Code: SD_WriteDisk: the same for writing | kept | Read and write, one sector at a time |
 | 696-697 | These two are the low-level functions for FATFS next chapter; they rest on the block read and write functions (write code not shown) | kept | Read and write, one sector at a time |

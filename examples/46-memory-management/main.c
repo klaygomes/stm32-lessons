@@ -11,7 +11,7 @@
 #define KITCHEN_BLOCKS  64
 #define PANTRY_BLOCKS   64
 
-static uint8_t kitchen_memory[KITCHEN_BLOCKS * 256];
+static uint8_t kitchen_memory[KITCHEN_BLOCKS * 256] __attribute__((aligned(4)));
 static uint16_t kitchen_list[KITCHEN_BLOCKS];
 static IN_EXTRA_MEMORY uint8_t pantry_memory[PANTRY_BLOCKS * 16384];
 static uint16_t pantry_list[PANTRY_BLOCKS];
@@ -70,6 +70,7 @@ int main(void)
             current = current == &kitchen ? &pantry : &kitchen;
         }
         if (key != NO_KEY) {
+            LED0 = !LED0;
             show("kitchen", &kitchen);
             show("pantry", &pantry);
         }

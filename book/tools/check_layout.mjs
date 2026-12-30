@@ -38,7 +38,13 @@ function measure() {
   const unstyled = [...main.querySelectorAll('.lab svg :is(path, rect, circle, text)')]
     .filter((shape) => shape.getClientRects().length && getComputedStyle(shape).fill === 'rgb(0, 0, 0)')
     .map((shape) => `${shape.closest('.lab').tagName.toLowerCase()} ${shape.tagName}`);
-  return { edges, styles, unstyled, width: innerWidth };
+  const empty = [...main.querySelectorAll('.lab')]
+    .filter((lab) => {
+      const texts = [...lab.querySelectorAll('[data-shown]')];
+      return texts.length > 0 && texts.every((text) => !text.textContent.trim());
+    })
+    .map((lab) => lab.tagName.toLowerCase());
+  return { edges, styles, unstyled, empty, width: innerWidth };
 }
 
 async function connect(port) {
@@ -97,7 +103,8 @@ try {
     await send('Page.navigate', { url: pathToFileURL(join(SITE, page)).href }, sessionId);
     await loaded;
     const { result } = await send('Runtime.evaluate', { expression: `document.fonts.ready.then(() => (${measure})())`, awaitPromise: true, returnByValue: true }, sessionId);
-    const { edges, styles, unstyled, width } = result.value;
+    const { edges, styles, unstyled, empty, width } = result.value;
+    if (empty.length) problems.push(`${where}: this diagram shows nothing: ${empty.join(', ')}`);
     if (unstyled.length) problems.push(`${where}: drawn in plain black, so a style is missing: ${[...new Set(unstyled)].join(', ')}`);
     if (width > SCREENS[screen]) problems.push(`${where}: wider than the screen, ${width} instead of ${SCREENS[screen]} px`);
     for (const [side, groups] of Object.entries(edges)) {

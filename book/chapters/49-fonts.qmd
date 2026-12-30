@@ -155,7 +155,7 @@ You have to look where a letter begins. As long as the byte at the cut starts wi
 
 1. The chip also has a smaller font, with 12 x 12 dots and 24 bytes for each character. Can you print that one?
 2. If you have a screen: write "Hello" in ten languages.
-3. Draw your own *ã* with the tool in @sec-lcd, and teach our program to use it when the font doesn't know a letter.
+3. Draw your own *ã* on squared paper, 16 by 16, turn it into 32 bytes, and teach our program to use it when the font doesn't know a letter.
 
 ## What we changed from the original {.unnumbered}
 

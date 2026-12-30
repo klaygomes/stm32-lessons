@@ -72,6 +72,8 @@ We've got two kinds of memory, so we open two of them. The one inside is small a
 
 Both of them use the same functions. You only say which one you mean.
 
+(`aligned(4)` makes sure that the first room starts at an address that can be divided by 4. Numbers with 32 bits like that.)
+
 To see what's happening, we print the list of each one, with a `#` for every room that's taken:
 
 ```{.c include="../../examples/46-memory-management/main.c" snippet="show"}

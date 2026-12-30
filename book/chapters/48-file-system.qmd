@@ -58,6 +58,8 @@ Now go to [the home of FatFs](https://elm-chan.org/fsw/ff/), and download it. At
 
 The first one lets us prepare a new disk, and the second one gives us something like `printf` for files. `LFN` stands for *long file names*. Then we say that there are two disks, and give them names that a human can remember. The last two mean that we don't have a clock, so every file will be from 2026.
 
+(Cards with 64 GB and more usually come with a newer system called exFAT. For those, you'd also set `FF_FS_EXFAT` to 1. We haven't tried that.)
+
 ## Five answers
 
 Our side of the border is in `disk.c`. It asks for `string.h`, `fatfs/ff.h`, `fatfs/diskio.h`, `card.h`, and `storage.h`. The first disk is the card, and the second one is the flash chip:
@@ -65,7 +67,7 @@ Our side of the border is in `disk.c`. It asks for `string.h`, `fatfs/ff.h`, `fa
 ```{.c include="../../examples/48-file-system/disk.c" snippet="names"}
 ```
 
-We only give the first 12 megabytes of the flash chip to FatFs. Behind that, there's the stuff from the factory.
+We only give the first 12 megabytes of the flash chip to FatFs. Behind that, there are the letters from the factory. And do you remember the small, empty disk at the beginning that we found? That's the one we're going to use now.
 
 *Get ready*, and *how are you*:
 
@@ -82,7 +84,7 @@ Writing on the card is just as easy. But the flash chip is a problem! FatFs writ
 ```{.c include="../../examples/48-file-system/disk.c" snippet="flash"}
 ```
 
-(If nothing has changed at all, we don't touch it. That saves a lot of paper.)
+(If nothing has changed at all, we don't touch it. That saves a lot of paper. This chip wears out, so don't let a program write to it all the time. For that, take a card.)
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="write"}
 ```
@@ -198,5 +200,5 @@ This chapter follows chapter 48 of the original guide (PDF pages 701 to 729), wi
 
 - It uses version R0.12. We've taken the current one, R0.16.
 - It adds Chinese file names, and many helpers for whole folders. We write and read one file, and copy it.
-- It shows how much room there is on the card. We write something.
+- It shows how much room is left on the card. We'd rather put a file there.
 - When a card can't be read, it tries again forever. We tell you about it.

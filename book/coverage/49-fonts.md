@@ -25,9 +25,9 @@ Every point in the original, and where it went.
 | 736 | ugbkaddr and ugbksize give the table's place and size | kept | A dictionary in the middle |
 | 736 | Copy cc936.c to Fatfs/fatfs_app as mycc936.c and replace the function there, leaving FatFs untouched; figure | dropped | We use the fonts that are already on the board |
 | 736 | Font tool: a Windows bitmap font generator V3.8, many encodings, sizes and scan orders; figure | kept | How do they get in there?, without the Windows programs |
-| 737 | Settings for 16x16: code page 936 GBK, 16 by 16, size 12, vertical scan mode 2 (MSB first); figure | kept | How do they get in there?, without the Windows programs |
-| 737 | Point size = dot size x 6/8, so 16 dots is size 12 | kept | How do they get in there?, without the Windows programs |
-| 737 | Rename the .DZK output to .FON by hand: GBK16.FON | kept | How do they get in there?, without the Windows programs |
+| 737 | Settings for 16x16: code page 936 GBK, 16 by 16, size 12, vertical scan mode 2 (MSB first); figure | dropped | We use the fonts that are already on the board |
+| 737 | Point size = dot size x 6/8, so 16 dots is size 12 | dropped | We use the fonts that are already on the board |
+| 737 | Rename the .DZK output to .FON by hand: GBK16.FON | dropped | We use the fonts that are already on the board |
 | 738 | Also make GBK12, GBK24 and GBK32: four fonts, ready made on the disc under FONT; see the tool's manual for more | kept | How do they get in there?, without the Windows programs |
 | 738 | Hardware used: DS0, KEY_UP, serial port 1, TFTLCD, SD card, EN25Q128; role of each | kept | Paint with blocks |
 | 738 | Program outline: display functions, update function, main | kept | The order of the sections |
@@ -46,7 +46,7 @@ Every point in the original, and where it went.
 | 746 | Code: update_font: erase the font area sector by sector, skipping blank sectors, with progress | kept | How do they get in there?, in words |
 | 746-747 | Code: update_font: write the five files, then set fontok = 0x55 and save the info struct; return codes | kept | How do they get in there?, in words |
 | 747 | The source drive is a parameter ("0:" SD, "1:" flash, others) | kept | How do they get in there?, in words |
-| 747 | Code: GBK_PATH: /FONT/UNIGBK.BIN, GBK12, GBK16, GBK24, GBK32 .FON; the SD card must use these paths | kept | How do they get in there?, in words |
+| 747 | Code: GBK_PATH: /FONT/UNIGBK.BIN, GBK12, GBK16, GBK24, GBK32 .FON; the SD card must use these paths | dropped | We use the fonts that are already on the board |
 | 747-748 | Code: main setup: init, titles, wait for the SD card (blinking DS1), FATFS_Init, mount both drives | dropped | We use the fonts that are already on the board |
 | 748-749 | Code: main: while font_init fails, update from "0:", stop on failure, report success | dropped | We use the fonts that are already on the board |
 | 749 | Code: main: show four lines with the flash font; KEY_UP jumps back to the update; toggle DS0 every 10 x 10 ms | kept | Paint with blocks |

@@ -2514,7 +2514,8 @@
         this.owner[piece] = name;
         last = piece;
       }
-      const isSplit = free.some((piece, i) => i > 0 && piece !== free[i - 1] + 1);
+      let isSplit = false;
+      for (let piece = this.start[name]; this.next[piece] !== END; piece = this.next[piece]) isSplit ||= this.next[piece] !== piece + 1;
       this.draw(isSplit ? `${name} is in several places now. The numbers hold it together.` : `${name} got ${size === 1 ? `piece ${free[0]}` : `the pieces ${free.join(', ')}`}.`);
     }
     remove(name) {

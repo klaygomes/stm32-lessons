@@ -48,7 +48,8 @@ Below that, a few more things that we'll need: which flags mean trouble, how lon
 ```c
 #define ALL_FLAGS       0x00C007FF
 #define ERRORS          (SDIO_FLAG_DTIMEOUT | SDIO_FLAG_DCRCFAIL | SDIO_FLAG_RXOVERR | SDIO_FLAG_TXUNDERR | SDIO_FLAG_STBITERR)
-#define READY           (1 << 8)
+#define STATE           0x1F00
+#define READY           0x0900
 #define PATIENCE        0xFFFFFF
 
 static card_kind kind;
@@ -61,7 +62,7 @@ The six pins get handed over to the SDIO, in a function called `pins_init`. Ther
 ```{.c include="../../examples/47-sd-card/card.c" snippet="pins" dedent=4}
 ```
 
-The beat can be slow or fast. Every card starts slowly, with 400,000 beats per second at most. We divide our 72 MHz by the number plus 2, so 178 is just right:
+The beat can be slow or fast. Every card starts slowly, with 400,000 beats per second at most. Later, it can take up to 25 million. We divide our 72 MHz by the number plus 2, so 178 is just right:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="speed"}
 ```
@@ -110,7 +111,7 @@ The bytes arrive in a waiting room, a *FIFO* with 32 places for four bytes each.
 ```{.c include="../../examples/47-sd-card/card.c" snippet="read"}
 ```
 
-As quickly as we can? How quick is that? We measured our loop, and it needs 118 beats of our processor for four bytes. The card could send them in 24! Then the waiting room would overflow, and that's exactly what the flag `RXOVERR` is for. So we've chosen `FAST` in a way that the card leaves us 160 beats. That's still almost 2 MB per second. (If you want more, you need the DMA from @sec-dma.)
+As quickly as we can? How quick is that? We measured our loop, and it needs 118 beats of our processor for four bytes. The card could send them in 24! Then the waiting room would overflow, and that's exactly what the flag `RXOVERR` is for. So we've chosen `FAST` in a way that the card leaves us 160 beats. That's still almost 2 MB per second, and there's some air for an interrupt in between. (If you want more, you need the DMA from @sec-dma.)
 
 Writing is the same thing the other way round. But at the end, we ask "how are you?", again and again, until the card says that it's ready. It's still busy with putting our data away, and that can take a while:
 
@@ -172,7 +173,7 @@ say(READ_SECTOR, 1 * 512, SDIO_Response_Short);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-It counts in bytes. That's right for small cards. But a big one thinks "sector number 512, coming right up!", and gives you something from a quarter of a megabyte further back.
+It counts in bytes. That's right for small cards. But a big one thinks "sector number 512, coming right up!", and gives you something from a quarter of a megabyte further on.
 
 And why did they change it? With 32 bits, you can count up to 4 GB if you count in bytes. If you count in sectors, you get up to 2 *terabytes*.
 :::
@@ -190,4 +191,4 @@ This chapter follows chapter 47 of the original guide (PDF pages 671 to 700), wi
 - It explains the inside of the SDIO for ten pages. We tell what you need for a conversation.
 - Its driver is much longer. It also knows some even older kinds of cards, the DMA, and several sectors at once.
 - It shows the size of the card on the screen. We also read a sector.
-- It uses a pin for "is there a card?" that isn't connected on this board. We simply ask.
+- It prepares a pin, PD7, that has nothing to do with the card on this board, and never looks at it. We simply ask the card.
