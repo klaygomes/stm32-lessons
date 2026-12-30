@@ -22,7 +22,7 @@ Every point in the original, and where it went.
 | 216 | Turn on the TIM3, GPIOB, and AFIO clocks | kept | Writing the program |
 | 216 | Remap table for TIM3 channel 2 | kept | Figure fig-remap |
 | 217 | PB5 as alternate function push-pull | kept | Writing the program |
-| 216-219 | ST library functions and structures for PWM | pending | The library version of the program is not written yet |
+| 216-219 | ST library functions and structures for PWM | kept | The same with the library |
 | 218 | Output polarity | kept | Writing the program |
 | 218 | Start the timer | kept | start_pwm code |
 | 218 | Change CCR2 to change the brightness | kept | Writing the program |

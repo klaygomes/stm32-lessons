@@ -25,11 +25,11 @@ Every point in the original, and where it went.
 | 197 | With the timer prescaler and the RCC clock prescalers, pulse lengths and waveform periods can be set from a few microseconds to a few milliseconds | kept | Three numbers and a bell, diagram |
 | 197 | Every general-purpose timer is completely independent; they share no resources | kept | Meet the family, by using one timer without the others |
 | 197 | Feature (1): 16-bit auto-reload counter (TIMx_CNT) counting up, down, or up and down | kept | Three numbers and a bell |
-| 197 | Feature (2): 16-bit programmable prescaler (TIMx_PSC), changeable while running, dividing the counter clock by any value from 1 to 65535 (as printed) | kept | Three numbers and a bell |
+| 197 | Feature (2): 16-bit programmable prescaler (TIMx_PSC), changeable while running, dividing the counter clock by any value from 1 to 65535 (as printed) | kept | Three numbers and a bell, without changing it while it runs |
 | 197 | Feature (3): 4 independent channels (TIMx_CH1 to CH4), usable as A input capture, B output compare | kept | Meet the family; PWM belongs to 20 |
 | 198 | Feature (3) continued: C PWM generation (edge or center aligned), D one-pulse mode output | kept | Meet the family; PWM belongs to 20 |
 | 198 | Feature (4): an external signal (TIMx_ETR) can control the timer, and timers can be linked in a synchronisation circuit (one timer controls another) | kept | Meet the family, in one sentence |
-| 198 | Feature (5): interrupt or DMA request on: A update (counter overflow or underflow, counter initialisation by software or internal/external trigger) | kept | Three numbers and a bell and The recipe |
+| 198 | Feature (5): interrupt or DMA request on: A update (counter overflow or underflow, counter initialisation by software or internal/external trigger) | kept | Three numbers and a bell; DMA belongs to 33 |
 | 198 | Feature (5): B trigger event (counter start, stop, initialisation, or counting by internal/external trigger), C input capture, D output compare | dropped | A detail inside the timer that our programs do not touch |
 | 198 | Feature (6): supports incremental (quadrature) encoders and Hall sensor circuits for positioning | kept | Meet the family, in one sentence |
 | 198 | Feature (7): trigger input used as external clock or for cycle-by-cycle current management | kept | Meet the family, in one sentence |
@@ -45,17 +45,17 @@ Every point in the original, and where it went.
 | 199 | Figure (legend): a shadowed register box means the preload register is copied to the active register after an update (U) event, depending on a control bit; one arrow means event; the other means interrupt and DMA output | kept | Meet the family, sleepy cauliflower, with a link to the drawing |
 | 199 | The diagram is split into 5 sub-blocks, each introduced briefly in turn | kept | Meet the family, sleepy cauliflower, with a link to the drawing |
 | 199 | (1) Clock source: 4 choices: internal clock CK_INT; external clock mode 1 (input pin TIx, x = 1 to 4); external clock mode 2 (external trigger input ETR); internal trigger inputs ITRx (x = 0 to 3) | kept | Meet the family, in one sentence |
-| 199 | The choice is made with bits in TIMx_SMCR; see the register section of the reference manual | kept | Meet the family, in one sentence |
+| 199 | The choice is made with bits in TIMx_SMCR; see the register section of the reference manual | dropped | A detail inside the timer that our programs do not touch |
 | 199 | CK_INT comes from APB1, multiplied: unless the APB1 prescaler is 1 (it usually is not), the TIMx clock is twice APB1; if APB1 is not divided, the TIMx clock equals APB1 | kept | Three numbers and a bell |
-| 199 | Note: the advanced timers are clocked from APB2, not APB1, which can be seen in stm32f10x_rcc.h | moved | 12: Follow the beat |
-| 199 | Figure: stm32f10x_rcc.h lines 497 to 515, RCC_APB2Periph_ defines, with TIM1, SPI1 and TIM8 (lines 507 to 509) boxed in red | moved | 12: Follow the beat |
+| 199 | Note: the advanced timers are clocked from APB2, not APB1, which can be seen in stm32f10x_rcc.h | dropped | We only use timers on APB1 here; the reader can look the road up as in 12 |
+| 199 | Figure: stm32f10x_rcc.h lines 497 to 515, RCC_APB2Periph_ defines, with TIM1, SPI1 and TIM8 (lines 507 to 509) boxed in red | dropped | Same as the row above |
 | 200 | Usually CK_INT is used, and with the APB1 prescaler not 1 the timer clock is twice APB1: the general-purpose timer runs at 72 MHz | kept | Three numbers and a bell |
 | 200 | (2) Controller: trigger controller, slave mode controller and encoder interface | dropped | A detail inside the timer that our programs do not touch |
 | 200 | The trigger controller sends trigger signals to on-chip peripherals, for example clocking other timers or triggering DAC/ADC conversions | dropped | A detail inside the timer that our programs do not touch |
 | 200 | The slave mode controller can reset, start, count up or down, and count; the encoder interface is made for encoder counting | dropped | A detail inside the timer that our programs do not touch |
 | 200 | (3) Time base unit: three registers: counter TIMx_CNT, prescaler TIMx_PSC, auto-reload TIMx_ARR | kept | Three numbers and a bell |
 | 200 | Advanced timers also have a repetition counter register TIMx_RCR; general-purpose and basic timers do not | kept | The recipe, the form |
-| 200 | The three registers are 16 bits wide; the advanced timer's RCR is 8 bits | kept | Three numbers and a bell |
+| 200 | The three registers are 16 bits wide; the advanced timer's RCR is 8 bits | kept | Three numbers and a bell, the 16 bits; the repetition counter is left out |
 | 200 | The prescaler divides the counter clock by 1 to 65536 | kept | Three numbers and a bell |
 | 200 | Because the slave mode control register is buffered (as printed), the prescaler can be changed on the fly; the new ratio applies at the next update event | dropped | A detail inside the timer that our programs do not touch |
 | 200 | TIMx_CNT counting modes: up, down, and up/down (center aligned) | kept | Three numbers and a bell, diagram |

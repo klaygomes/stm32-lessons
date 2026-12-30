@@ -1209,7 +1209,7 @@
   };
 
   function inWords(microseconds) {
-    const [value, unit] = microseconds >= 1e6 ? [microseconds / 1e6, 'seconds'] : microseconds >= 1000 ? [microseconds / 1000, 'ms'] : [microseconds, 'microseconds'];
+    const [value, unit] = microseconds >= 1e6 ? [microseconds / 1e6, microseconds === 1e6 ? 'second' : 'seconds'] : microseconds >= 1000 ? [microseconds / 1000, 'ms'] : [microseconds, 'microseconds'];
     return `${Number(value.toPrecision(4))} ${unit}`;
   }
 

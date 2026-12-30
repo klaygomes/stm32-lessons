@@ -18,7 +18,7 @@ It's well worth learning, because PWM turns up everywhere: dimming lights, contr
 
 ## Let the timer do the flicking
 
-Of course, we don't want our program to spend its whole life flicking a pin. Luckily, the timers can do it for us. On this chip, every timer except TIM6 and TIM7 can produce PWM, and a general-purpose timer like TIM3 can drive four outputs at once. (The advanced ones, TIM1 and TIM8, manage up to seven.)
+Of course, we don't want our program to spend its whole life flicking a pin. Luckily, the timers can do it for us. Every timer that has channels can do it, so that's all of them except TIM6 and TIM7. TIM3 can drive four outputs at once, and the advanced ones manage up to seven.
 
 The counting part you already know. What's new is the compare register, `CCR2`. The timer keeps checking its counter against that number: below it, the LED is on; from there up, it's off. So if we want a brighter LED, we just use a bigger number. In short, `ARR` decides how long each cycle is, and `CCR2` decides how much of it the LED spends on. Counting up and then jumping back to 0, like we do here, is called *edge-aligned* mode, in case you meet the name somewhere.
 
@@ -52,16 +52,26 @@ Partial remap is the one we want, since it brings channel 2 out on PB5.
 
 ## Writing the program
 
-Actually, most of this is the timer setup you've already done. We only need to add the remap, choose a PWM mode, and then keep changing `CCR2`. Let's take it one piece at a time.
+This time we go back to the bare registers. It's a bit more work, but you'll see every single switch that makes the LED breathe. (The library gets its turn at the end.)
 
-First, the numbers. One tick is a microsecond, so 500 ticks give us a 500 microsecond cycle, and that's our 2000 times per second.
+Make a copy of `first-led` from @sec-first-led and call it `breathe`. We need a few more addresses than last time, so replace everything in `registers.h` with this:
+
+```{.c include="../../examples/20-pwm-registers/registers.h"}
+```
+
+Then empty `main.c`, and start it with these lines:
+
+```{.c include="../../examples/20-pwm-registers/main.c" snippet="top"}
+```
+
+Actually, most of what comes now is the timer setup you've already done, only without the form. We only need to add the remap, choose a PWM mode, and then keep changing `CCR2`. Let's take it one piece at a time.
+
+First, the numbers. There's no `SystemInit` in this project, so the chip runs at its lazy 8 MHz, and so does TIM3. Divide that by 8, and one tick is a microsecond, so 500 ticks give us a 500 microsecond cycle, and that's our 2000 times per second.
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="settings"}
 ```
 
 Next, the clocks. You may remember `AFIO` from @sec-external-interrupts, where it connected pins to interrupts. It also looks after remapping, so we need it again here. Forget this one and the remap simply won't happen.
-
-See the dotted yellow lines in the code below? Point at one, or tap it, and we'll take that line apart bit by bit.
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="clocks_on"}
 ```
@@ -84,7 +94,11 @@ You might be wondering about the bits marked "buffer" and "between cycles". They
 If that part doesn't quite click yet, leave it for now. Everything else still makes sense without it.
 :::
 
-At this point the PWM is already running, but the brightness never changes. To make it breathe, we need to keep moving `CCR2` up and down:
+At this point the PWM is already running, but the brightness never changes. To make it breathe, we need to keep moving `CCR2` up and down, with a tiny wait after each step. SysTick isn't in this project, but our old counting loop is good enough for that:
+
+```{.c include="../../examples/20-pwm-registers/main.c" snippet="delay"}
+```
+
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="set_brightness"}
 ```
@@ -119,6 +133,23 @@ Give it a second, and DS0 should start breathing, about three seconds per breath
 ::: {.mascot .broccoli}
 Still dark, or just stuck on? Go back to the part where we connected the timer to the LED, and check the remap and the pin setup first.
 :::
+
+## The same with the library
+
+Now that you've seen every switch, here's the shortcut. In a copy of your project from @sec-timers, almost everything looks familiar: the clocks, the form for the pin (with `GPIO_Mode_AF_PP`, because the timer drives it), and the form for the timer. There's one line for the remap:
+
+```c
+GPIO_PinRemapConfig(GPIO_PartialRemap_TIM3, ENABLE);
+```
+
+And there's one new form, for the channel:
+
+```{.c include="../../examples/20-pwm-library/pwm.c" snippet="channel" dedent=4}
+```
+
+Can you find all the pieces again? `TIM_OCMode_PWM1` is our PWM mode 1, `TIM_OCPolarity_Low` says that active means low, and `TIM_Pulse` is where `CCR2` starts. (`TIM_OCStructInit` fills in all the lines that we don't care about, so there's no garbage in them.) The two lines with `Preload` are the buffers.
+
+In the loop, `TIM_SetCompare2` sets the brightness, and `delay_ms` does the waiting. This chip runs at 72 MHz, so you divide by 72 to get the same microsecond ticks. The [whole program](https://github.com/klaygomes/stm32-lessons/tree/main/examples/20-pwm-library) is with our examples. We ran both of them on the board, and you can't tell them apart.
 
 One more thing before we move on. If you ever do this with TIM1 or TIM8, the advanced timers, they need one extra bit called `MOE` before any PWM comes out. It's easy to miss, and you can lose an afternoon to it. Apart from that, once you can do PWM on one timer channel, you can do it on all of them. When you're curious about the rest, ST's reference manual (RM0008) has every detail: [this chapter]{manual="15.1"} covers the general-purpose timers, and [these tables]{manual="9.3.7"} list every remap.
 
@@ -156,7 +187,7 @@ Start by changing `STEP_DELAY` until the breathing feels right to you. Everyone 
 
 1. Make one breath last six seconds.
 2. Let the LED rest at full brightness for a second before it fades again.
-3. Use channel 3 of TIM4 to control how loud the buzzer is. (Friendly tip: the buzzer is on PB8, and most of your code can stay the same. Once it works, try a few different frequencies too.)
+3. Use channel 3 of TIM4 to control how loud the buzzer is. (Friendly tip: the buzzer is on PB8, which belongs to CRH, and it's on when the pin is *high*. You'll need a few new addresses, or you take the library version. Once it works, try a few different frequencies too.)
 
 ## What we changed from the original {.unnumbered}
 
@@ -166,5 +197,5 @@ This chapter follows chapter 20 of the original guide (PDF pages 211 to 223), wi
 - It warns that too *high* a frequency makes the LED flicker. It's the other way round: flicker comes from a frequency that's too low.
 - It loads 500 into the timer, which really gives 501 ticks. We use 499 to get exactly 500. It also says the brightness number can't go above 499, but it can: anything above `ARR` simply keeps the LED on all the time, and that's how we reach 100%.
 - It fades evenly up to 60%, with six seconds per breath. Ours follows a curve up to 100% and takes three.
-- It uses ST's library at 72 MHz, while we write to the registers at 8 MHz.
+- It uses ST's library. We write to the registers first, and use the library at the end.
 - It also covers center-aligned PWM. We don't need that here, so we left it out.

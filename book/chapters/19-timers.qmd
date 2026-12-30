@@ -22,7 +22,7 @@ They come in three sizes:
 
 What are those channels for? A timer can watch a pin and write down exactly *when* something happened. That's called *input capture*, and it's how you'd measure how long a button was pressed. Or it can work the other way round and change a pin at exactly the right moment, and that's *output compare*. A timer can even follow the turns of a knob, get its beat from a pin instead of the clock, or start another timer. We'll leave all of that alone today and only count. That's the part they all have in common, and everything else builds on it.
 
-So if you understand one of them, you know most of the others. We'll take TIM4. It's right in the middle, and it has nothing to do at the moment.
+Every one of them works on its own, and none of them gets in the way of another. So if you understand one, you know most of the others. We'll take TIM4. It's right in the middle, and it has nothing to do at the moment.
 
 ::: {.mascot .cauliflower}
 If you open ST's manual, you'll find [a big drawing of a general-purpose timer]{manual="15.2"} one page further on, full of boxes and arrows. Don't let it scare you. We need three of those boxes today.
@@ -78,7 +78,7 @@ void TIM4_Init(uint32_t divide_by, uint32_t ticks)
 ```{.c include="../../examples/19-timers/timer.c" snippet="form" dedent=4}
 ```
 
-The last two lines aren't for us. `TIM_ClockDivision` is about cleaning up signals that come in through a pin, and only the advanced timers have a `TIM_RepetitionCounter`. But a form with empty lines is a bad idea, because then there's just some garbage from the stack in it.
+`TIM_CounterMode` says which way to count (there's a `TIM_CounterMode_Down`, too). The next two aren't really for us. `TIM_ClockDivision` is about cleaning up signals that come in through a pin, and only the advanced timers have a `TIM_RepetitionCounter`. But a form with empty lines is a bad idea, because then there's just some garbage from the stack in it.
 
 **Three, the bell.** The timer may ring when it starts over, and the NVIC should listen. The first line crosses out an old note, because filling in the form makes the timer ring once, all by itself, before we're ready:
 
@@ -95,7 +95,7 @@ The last two lines aren't for us. `TIM_ClockDivision` is about cleaning up signa
 ```{.c include="../../examples/19-timers/timer.c" snippet="handler"}
 ```
 
-Why does it ask first who's there? Because a timer has only one bell for many things. It can also ring when one of its channels has something to say. With just one of them switched on it's not really necessary, but it's a good habit.
+Why does it ask first who's there? Because a timer has only one bell for many things. It can also ring when one of its channels has something to say. We've only given it one reason to ring, so we don't really need to ask, but it's a good habit.
 
 ## Two lights, two speeds
 
@@ -104,7 +104,7 @@ Two files go on the list in your `Makefile`, `timer.c` in the first line, and ST
 ```{.makefile include="../../examples/19-timers/Makefile" start-line=10 end-line=10}
 ```
 
-And `main.c`, with `delay.h`, `led.h`, and `timer.h` on top:
+Then throw out everything in `main.c`, ask for `delay.h`, `led.h`, and `timer.h`, and write this:
 
 ```{.c include="../../examples/19-timers/main.c" snippet="main"}
 ```
@@ -114,7 +114,7 @@ Look at that. The loop takes care of DS0, and it knows nothing about DS1. `make 
 We measured it on our board. DS0 changes every 200.1 milliseconds, because `delay_ms` is always a tiny bit late. And DS1? Every 500.0. The timer doesn't care what your program is doing. It just counts.
 
 ::: {.mascot .broccoli}
-DS1 doesn't blink? Check the clock first, and that it says `APB1` twice in that line. Then check the name of the handler. And if DS1 changes just once, or DS0 stands still, look for the line that crosses out the note.
+DS1 doesn't blink? Check the clock first, and that it says `APB1` twice in that line. Then check the name of the handler. And if DS0 stands still and DS1 only glows a little, your handler isn't crossing out the note.
 :::
 
 ## Before you go on, take a guess

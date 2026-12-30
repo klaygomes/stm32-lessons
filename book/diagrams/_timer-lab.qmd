@@ -10,7 +10,7 @@
     <path class="count" data-count /><g data-rings></g>
     <text x="335" y="200" text-anchor="middle" data-each></text>
   </svg>
-  <div class="code"><figure><figcaption>In the program</figcaption><pre tabindex="0"><code><span class="line active" data-call></span></code></pre></figure></div>
+  <div class="code"><figure><figcaption>In our program (which always counts up)</figcaption><pre tabindex="0"><code><span class="line active" data-call></span></code></pre></figure></div>
   <dl class="line-states"><div><dt>PSC</dt><dd data-psc></dd></div><div><dt>ARR</dt><dd data-arr></dd></div><div><dt>It rings every</dt><dd data-time></dd></div></dl>
 </timer-lab>
 ```

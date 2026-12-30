@@ -1,6 +1,8 @@
+// start snippet top
 #include "registers.h"
 
 #define LED0_PIN 5
+// end snippet top
 
 // start snippet settings
 #define TIMER_PRESCALER  8   /* 8 MHz / 8 = 1 tick per microsecond */
@@ -9,11 +11,13 @@
 #define STEP_DELAY       6750 /* about 6 ms: one breath takes about 3 seconds */
 // end snippet settings
 
+// start snippet delay
 static void delay(volatile unsigned int count)
 {
     while (count--) {
     }
 }
+// end snippet delay
 
 // start snippet clocks_on
 static void clocks_on(void)
