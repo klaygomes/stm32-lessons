@@ -36,7 +36,7 @@ Every point in the original, and where it went.
 | 187 | Only 16 lines serve IO pins but the STM32F103 has far more than 16 pins. Since each port has 16 pins, each port's pins 0 to 15 map to lines EXTI0 to EXTI15 | kept | From the pin to the bell |
 | 187 | GPIOx.0 to GPIOx.15 (x = A to G) map to EXTI0 to EXTI15, so each line has up to 7 pins, for example PA0, PB0, PC0, PD0, PE0, PF0, PG0 | kept | From the pin to the bell |
 | 187 | A line can connect to only one pin at a time. The EXTIx[3:0] bits in AFIO external interrupt configuration register 1 choose the port | kept | From the pin to the bell |
-| 187 | The mapping functions are in stm32f10x_gpio.c and .h, so that file must be in the project (the library template already has it) | kept | From the pin to the bell |
+| 187 | The mapping functions are in stm32f10x_gpio.c and .h, so that file must be in the project (the library template already has it) | dropped | That file is on the list of every project already |
 | 188 | Figure: GPIO to EXTI mapping. Three multiplexers: PA0 to PG0 into EXTI0 (EXTI0[3:0] in AFIO_EXTICR1), PA1 to PG1 into EXTI1 (AFIO_EXTICR1), dots, PA15 to PG15 into EXTI15 (EXTI15[3:0] in AFIO_EXTICR4) | kept | From the pin to the bell, in words |
 | 188 | Section 18.2: how to configure external interrupts with library functions. EXTI functions are in stm32f10x_exti.c and .h | kept | And main does nothing, the Makefile |
 | 188 | Step 1: enable the IO port clocks and set the pins as inputs. The chapter uses the board's 4 buttons; same setup as in the button chapter | kept | Let's connect the wires |
@@ -84,13 +84,13 @@ Every point in the original, and where it went.
 | 193 | PA0 is on line EXTI0, so the handler is EXTI0_IRQHandler | kept | Four short visits to the door |
 | 193 | Inside the handler we check the flag to make sure the interrupt really happened | kept | Up or down?, who rang on a shared bell |
 | 193 | Code listing: EXTI_GetITStatus(EXTI_Line0) | kept | Up or down?, who rang on a shared bell |
-| 194 | The parameter is the line to check, EXTI_Line0 to EXTI_Line20 | kept | Up or down?, who rang on a shared bell |
-| 194 | Returns SET if the line has an interrupt, otherwise RESET; SET can be written 1 and RESET 0 | kept | Up or down?, who rang on a shared bell |
+| 194 | The parameter is the line to check, EXTI_Line0 to EXTI_Line20 | dropped | The reader picks from the names in the header |
+| 194 | Returns SET if the line has an interrupt, otherwise RESET; SET can be written 1 and RESET 0 | dropped | The example in the text says how to ask |
 | 194 | Clear the interrupt flag before leaving the service function | kept | Four short visits to the door |
 | 194 | Code listing: EXTI_ClearITPendingBit(EXTI_Line0) | kept | Four short visits to the door |
 | 194 | The library also has EXTI_GetFlagStatus and EXTI_ClearFlag, similar to the two above. Difference: GetITStatus first checks that the interrupt is enabled, GetFlagStatus reads the flag directly | dropped | The second pair of functions is hardly ever needed |
 | 194 | The handler calls delay_ms for software debouncing; if there is no bounce the line can be commented out | kept | Can you spot the bug?, corrected |
-| 194 | If KEY_UP really is pressed, light the LED | kept | Four short visits to the door |
+| 194 | If KEY_UP really is pressed, light the LED | dropped | See What we changed |
 | 194 | Section 18.4.3: main function | kept | And main does nothing |
 | 194 | Code listing, main: includes; u8 i=0; SysTick_Init(72), priority group 2, LED_Init, KEY_Init, BEEP_Init, My_EXTI_Init, start of while(1) | kept | And main does nothing |
 | 195 | Code listing continued: i++, every 20th count toggle LED1, delay_ms(10) | kept | And main does nothing |

@@ -27,12 +27,12 @@ Which one do we need? Think back to how the buttons are connected. KEY_UP brings
 ::: {#fig-bell-wire}
 {{< include ../diagrams/_bell-wire.qmd >}}
 
-Pick a button and an edge, and see when it rings.
+Pick a button and an edge, and see when it rings. Don't mind the code yet, we'll write it in a moment.
 :::
 
 Take KEY_UP and choose *down*. It still works, but now it rings when you let go. Sometimes that's just what you want!
 
-Did you try the last two pins in the list? There's something odd about their names. Wires 0 to 4 have a bell each. But wires 5 to 9 share a single one, `EXTI9_5`, and 10 to 15 share `EXTI15_10`. So if two buttons end up on the same bell, your handler has to ask first who it was. That's what `EXTI_GetITStatus(EXTI_Line7)` is for. (In other people's code you'll see it in every handler, even where there's only one wire. It doesn't hurt.)
+Did you try the last two pins in the list? Look at the names of their handlers. Wires 0 to 4 have a bell each. But wires 5 to 9 share a single one, `EXTI9_5`, and 10 to 15 share `EXTI15_10`. So if two buttons end up on the same bell, your handler has to ask first who it was. That's what `EXTI_GetITStatus(EXTI_Line7)` is for. (In other people's code you'll see it in every handler, even where there's only one wire. It doesn't hurt.)
 
 ## Let's connect the wires
 
@@ -92,7 +92,7 @@ Put the new files on the list in your `Makefile`. There are three more of our ow
 ```{.makefile include="../../examples/18-external-interrupts/Makefile" start-line=5 end-line=10}
 ```
 
-And here's `main.c`, below its `#include` lines (`beep.h`, `delay.h`, `exti.h`, `key.h`, and `led.h`):
+Now `main.c`. Throw out everything that's in there from last time, because its handler lives in `exti.c` now. Ask for `beep.h`, `delay.h`, `exti.h`, `key.h`, and `led.h`, and then it's just this:
 
 ```{.c include="../../examples/18-external-interrupts/main.c" snippet="main"}
 ```
@@ -102,21 +102,21 @@ That loop has no idea that there are any buttons in this world. It lets DS0 blin
 `make flash-usb`, and try it: KEY_UP switches DS1 on, KEY1 switches it off, KEY2 starts the buzzer, and KEY0 stops it.
 
 ::: {.mascot .broccoli}
-Nothing happens when you press? Check the clock of AFIO first. Then look at the number: does the wire fit the pin, and does the handler fit the wire? And if DS0 has stopped as well, one of your handlers never comes back, or it forgot to cross out the note.
+Only KEY_UP works? Then the clock of AFIO is missing. Without it, all the wires stay on port A, and that happens to be right for KEY_UP. If just one button is silent, look at the numbers: does the wire fit the pin, and does the handler fit the wire? And if DS0 has stopped as well, one of your handlers never comes back, or it forgot to cross out the note.
 :::
 
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Could you connect one more button to PB4, and listen to it at the same time as KEY0?
+## Could you connect one more button to PC4, and listen to it at the same time as KEY0?
 
-Not with EXTI. KEY0 is on PE4, and both of them would need wire 4. Take PB5, or PB6, or any pin with a number that's still free. (PB5 is busy with DS0, though.)
+Not with EXTI. KEY0 is on PE4, and both of them would need wire 4. Take PB6, or any other pin with a number that's still free.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## You hold KEY_UP for ten seconds. How often does it ring?
 
-Only in the moment when you press it (well, a few times, because it bounces). As long as nothing changes, EXTI is silent.
+Not while you hold it. As long as nothing changes, EXTI is silent. It rings when you press (a few times, because it bounces), and maybe once more when you let go, because that bounces, too.
 :::
 
 ## Can you spot the bug?
@@ -139,14 +139,14 @@ void EXTI0_IRQHandler(void)
 
 There's only one SysTick, and now two people are using it. The main program is standing in `delay_ms`, staring at the flag. Then the bell rings, and the handler uses the *same* timer for its own 10 milliseconds, and switches it off when it's done. The main program goes back to staring at the flag, but the timer is off, and the flag will never come up.
 
-We tried it on our board, and that's exactly what happens. So never wait in a handler. Open the door, take the parcel, close the door.
+We tried it on our board, and that's exactly what happens. So never wait in a handler.
 :::
 
 ## Your turn
 
 1. Let DS1 go off when you let go of KEY_UP, instead of using KEY1. (Friendly tip: listen to both edges, and ask the pin which one it was.)
 2. Take out the line that crosses out the note, in one handler only. What happens to DS0 when you press that button? Can you explain it?
-3. Let the handler only make a note, in a variable that you declare with `volatile`. The loop looks at it, does the work, and has all the time in the world to look twice. Now one button can switch the light on *and* off.
+3. Let the handler only make a note, in a variable that you declare with `volatile`. The loop looks at it, waits a moment, looks at the button again, and does the work. Now one button can switch the light on *and* off. (Friendly tip: write `volatile int pressed;` in `exti.c`, and `extern volatile int pressed;` in `exti.h`, so that `main.c` knows it lives somewhere else. And the nap in the loop has to be short, or your finger is gone before anybody looks.)
 
 ## What we changed from the original {.unnumbered}
 
@@ -156,4 +156,5 @@ This chapter follows chapter 18 of the original guide (PDF pages 184 to 195), wi
 - It speaks of 20 wires. This chip has 19.
 - It clears the note at the end of the handler. We do it first, so a press that comes in the meantime doesn't get lost.
 - It has a `delay_ms` in the handler, commented out, and says you can use it against the bouncing. Better not, as you've seen.
+- Its handler looks at the button once more before it switches the light. For our four simple jobs, that isn't needed.
 - Its homework changes the sound of the buzzer. Ours stays with the light.
