@@ -20,6 +20,38 @@ The reader has finished every earlier chapter and none of the later ones, whatev
 - Don't say what a chapter doesn't have.
 - Before writing, look at what the original has told the reader by that page, not at what we have already written.
 
+## Keep the subject
+
+`goals.yml` says what each chapter is about and what the reader can do afterwards, taken from the original guide. Each goal names the section that delivers it, and `make check` fails when that section is gone. A joke, a scene, or an exercise that serves none of the goals doesn't belong in the chapter.
+
+## Let the reader do the work
+
+Reading isn't learning. We want curiosity, surprise, and small successes on the way, like the best playful textbooks. We use their teaching ideas, never their text, section names, or look.
+
+| Moment | When it helps | Write |
+|---|---|---|
+| Talk | Two parts that people mix up, or that need each other. Let them argue | `::: {.talk}`, every paragraph starts with `**Name:**` |
+| Questions | What a beginner would really ask here, even if it feels silly | `::: {.questions}`, a definition list with two to four questions |
+| Your move | The reader can work something out right now, on paper or on the board | `::: {.pencil}`, with the answer in a collapsed callout, "Check your answer" |
+| Stop for a second | A question worth thinking about, without an answer. The next pages may help | `::: {.think}` |
+| Code notes | Code where three or four lines carry the idea | `:::: {.code-notes}` around one code block and a numbered list, each item starting with a `piece of the line` |
+| Recap | Once, right before the guesses: three to five things worth keeping | `::: {.recap}` |
+
+- Every chapter has a recap and at least two other moments, in the middle, where the idea is hard. Three or four are usually enough. Vary them, so that no two neighboring chapters have the same shape.
+- A moment replaces explanation, it doesn't repeat it. Turn a paragraph into a scene instead of adding a scene below it.
+- Unlike the characters, moments are part of the story, and may carry a definition.
+- A talk needs a real disagreement, and somebody learns something. Parts only say things that are technically true. Six to eight lines are plenty.
+- Never put the answer to "Can you spot the bug?" right before it. A few sections earlier is fine.
+- Surprise first, explanation second. Let the reader be wrong for a moment, without making fun of them.
+- `chapters/38-rs485.qmd` shows all of them. That's a sample, not a template: most chapters need fewer.
+
+Before an exercise or a joke goes in, ask:
+
+- Can the reader solve it with what the course has said so far? If the answer needs a rule, the rule must be written down earlier, in plain words.
+- Does the broken code really fail in the way the text says, in the program of this chapter? Follow it step by step.
+- Does the recap give away the bug that comes right after it? Then say it differently.
+- Is a number, a "nearly everybody", or a "half of all" really known? If not, leave it out.
+
 ## Titles
 
 A title should sound like something you'd say, not like a menu entry. Vary them: a question, a promise, a small joke. Keep the word people will search for (USART, DMA, PWM).
@@ -95,6 +127,7 @@ A reader should see what a piece of text is for before reading it. Each level ha
 | Figure | Something to look at or play with | White panel with a small caption |
 | Command or code | Something to type or read as code | Dark panel |
 | Output | What the computer answers: a `text` block | Light panel with a line around it |
+| Moment | The reader takes part: see "Let the reader do the work" | Sans serif, each kind with its own shape |
 | Aside | A character says something beside the story | Colored bubble, sans serif, with a label |
 | Warning | Something that can break the board, the computer, or worse | Solid yellow panel, bold label |
 | Practice | Guess, spot the bug, your turn | One lilac panel at the end |

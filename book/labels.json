@@ -1,0 +1,15 @@
+{
+  "romanesco": "Keep in mind",
+  "broccoli": "Not working?",
+  "cauliflower": "This can wait",
+  "danger": "Careful, this can break things",
+  "talk": "Overheard on the board",
+  "questions": "You’re not the only one asking",
+  "pencil": "Your move",
+  "think": "Stop for a second",
+  "recap": "Take this with you",
+  "board": "On the board",
+  "chip": "Inside the chip",
+  "idea": "Good to know",
+  "manual": "ST's manual, page %d"
+}

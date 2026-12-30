@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const BOOK = resolve(import.meta.dirname, '..');
+const BOOK = process.cwd();
 const SITE = process.argv[2] ? resolve(process.argv[2]) : join(BOOK, '_book');
 const CHROME = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((path) => path && existsSync(path));
 const SCREENS = { desktop: 1280, phone: 375 };
+const TABS_PER_SCREEN = 3;
 
 const chapters = readdirSync(join(BOOK, 'chapters'))
   .filter((name) => name.endsWith('.qmd') && !readFileSync(join(BOOK, 'chapters', name), 'utf8').includes('## Not written yet'))
@@ -66,6 +67,11 @@ function measure() {
       return (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05) < 3;
     })
     .map((text) => `${text.closest('.lab').tagName.toLowerCase()} "${text.textContent.trim()}"`);
+  for (const pin of main.querySelectorAll('.note-pin')) {
+    const { color, backgroundColor } = getComputedStyle(pin);
+    const levels = [light(color), light(backgroundColor)];
+    if ((Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05) < 4.5) faint.push(`code note ${pin.dataset.number}`);
+  }
   return { edges, styles, unstyled, empty, faint, width: innerWidth };
 }
 
@@ -139,7 +145,10 @@ try {
   }
 
   await Promise.all(Object.keys(SCREENS).map(async (screen) => {
-    for (const page of pages) await check(page, screen);
+    const waitingPages = [...pages];
+    await Promise.all(Array.from({ length: TABS_PER_SCREEN }, async () => {
+      while (waitingPages.length) await check(waitingPages.shift(), screen);
+    }));
   }));
   for (const [screen, styles] of Object.entries(storyStyles)) {
     for (const level of ['lead', 'story']) {

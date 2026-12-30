@@ -2,7 +2,7 @@ import pathlib
 import sys
 from html.parser import HTMLParser
 
-BOOK = pathlib.Path(__file__).resolve().parent.parent
+BOOK = pathlib.Path.cwd()
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 NO_TIPS = {"h1", "h2", "h3", "h4", "h5", "h6", "header", "footer", "nav", "title", "a"}
 

@@ -116,6 +116,7 @@ filters:
   - include-code-files
   - filters/board-photo.lua
   - filters/mascots.lua
+  - filters/code-notes.lua
   - filters/terms.lua
   - bit-explorer
 

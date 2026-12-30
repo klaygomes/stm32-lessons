@@ -2,7 +2,7 @@ import pathlib
 import re
 import sys
 
-BOOK = pathlib.Path(__file__).resolve().parent.parent
+BOOK = pathlib.Path.cwd()
 EVERYDAY = {"COM10", "A7", "TV", "GET", "MORE", "OK", "VS1053B", "REC00001", "REC00002", "FF_FS_EXFAT", "IBM", "JPG", "BMP", "GIF", "JPEG", "WIDEST", "PAUSE_LOOPS", "UTF", "R0", "LFN", "FRESULT", "FF_FS_NORTC", "FA_OPEN_APPEND", "NOLOAD", "ADS7843", "ADS7846", "TSC2046", "GT", "CAN_IT_FMP0", "CAN1", "FFFFFF", "FFFF", "MNOPQRSTEFGHIJKL", "AIN", "EOC", "AA", "PWR_FLAG_SB", "PWR_FLAG_WU", "OC", "FULL", "WINDOW_OPENS", "RCC_FLAG_IWDGRST", "TX", "RX", "AF_PP", "DRIVER", "IRQ", "WEAK", "IPD", "IPU", "SOS", "TICKINT", "CLKSOURCE", "COUNTFLAG", "SD", "ENABLE", "DISABLE", "LED1", "LED2", "HD", "DEFINES", "FOLDERS", "CFLAGS", "LDFLAGS", "EQU", "AREA", "SPACE", "DCD", "IF", "ELSE", "ENDIF", "THUMB", "PRESERVE8", "END", "STM32F10X_HD", "USE_STDPERIPH_DRIVER", "HAL", "STSW", "STM32054", "CC", "MEMORY", "MEMRY", "COM5", "PORT", "CMSIS", "DAP", "VS", "F0", "F1", "F2", "F3", "F4", "F7", "L0", "L1", "L4", "M0", "M4", "M7", "CH341SER", "USER", "M3", "COM3", "SERIAL", "WCH", "PZ", "ISP", "KB", "MB", "GB", "ARM", "BR", "BS", "BOOT", "LED", "USB", "PDF", "ST", "PRECHIN"}
 OUR_OWN_CODE = re.compile(r"#define\s+(\w+)")
 
@@ -16,6 +16,7 @@ for page in [BOOK / "index.qmd", *sorted((BOOK / "chapters").glob("*.qmd"))]:
     if "## Not written yet" in text:
         continue
     prose = re.sub(r"^---\n.*?^---\n|^\s*```.*?^\s*```", "", text, flags=re.S | re.M)
+    prose = re.sub(r"^:::: \{\.code-notes\}$.*?^::::$", lambda notes: re.sub(r"^\d+\. `[^`]+`", "", notes[0], flags=re.M), prose, flags=re.S | re.M)
     names = set(re.findall(r"\b[A-Z][A-Z0-9_]*[A-Z0-9]\b", prose))
     problems += [f"{page.name}: add {name} to terms.yml" for name in sorted(names - terms - constants - EVERYDAY)]
 registers = set(re.findall(r"^  (\w+):$", (BOOK / "registers.yml").read_text(), re.M))

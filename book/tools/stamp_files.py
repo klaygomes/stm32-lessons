@@ -3,7 +3,7 @@ import pathlib
 import re
 import sys
 
-BOOK = pathlib.Path(__file__).resolve().parent.parent
+BOOK = pathlib.Path.cwd()
 SITE = BOOK / "_book"
 LINK = re.compile(r'((?:href|src)=")([^":?#]+\.(?:css|js))(?:\?v=(\w+))?(")')
 

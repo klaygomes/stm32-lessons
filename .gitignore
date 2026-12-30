@@ -15,3 +15,15 @@ stm32f10x_conf.h
 *.bin
 !/book/downloads/first-program.bin
 .DS_Store
+
+# Built from the English edition by book/tools/localize.py
+/book-pt/_extensions/
+/book-pt/filters/
+/book-pt/fonts/
+/book-pt/art/
+/book-pt/downloads/
+/book-pt/diagrams/
+/book-pt/styles.css
+/book-pt/theme.scss
+/book-pt/manual.json
+/book-pt/registers.yml

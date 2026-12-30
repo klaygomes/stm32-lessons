@@ -2,6 +2,7 @@ PROBLEMS = Unable to resolve|WARN|ERROR|Cannot open
 
 check:
 	@python3 tools/check_coverage.py
+	@python3 tools/check_goals.py
 	@python3 tools/check_terms.py
 	@cmp downloads/startup.c ../examples/17-interrupts/startup.c
 	@node tools/bit-explorer.test.cjs > /dev/null && echo "Bit explorer gives the right answers."

@@ -1,5 +1,14 @@
-local LABELS = { board = "On the board", chip = "Inside the chip", idea = "Good to know" }
-local LONGEST_PHRASE = 3
+local LONGEST_PHRASE = 4
+
+local function load_labels()
+  local file = assert(io.open(pandoc.path.join({ quarto.project.directory, "labels.json" })))
+  local labels = quarto.json.decode(file:read("a"))
+  file:close()
+  return labels
+end
+
+local LABELS = load_labels()
+local KINDS = { board = true, chip = true, idea = true }
 
 local function load_terms()
   local file = assert(io.open(pandoc.path.join({ quarto.project.directory, "terms.yml" })))
@@ -12,7 +21,7 @@ local function load_terms()
       tip = pandoc.utils.stringify(entry.tip),
       section = entry.manual and pandoc.utils.stringify(entry.manual),
     }
-    assert(LABELS[terms[name].kind], "terms.yml: unknown kind for " .. name)
+    assert(KINDS[terms[name].kind], "terms.yml: unknown kind for " .. name)
   end
   return terms
 end
@@ -35,7 +44,7 @@ end
 local function manual_page(section)
   local found = assert(manual[section], "ST's manual has no section " .. section)
   local url = string.format("https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=%d", found.page)
-  return url, string.format("ST's manual, page %d", found.page), found.title
+  return url, string.format(LABELS.manual, found.page), found.title
 end
 
 local function manual_data(section)

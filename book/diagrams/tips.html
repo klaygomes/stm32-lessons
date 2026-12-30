@@ -1,4 +1,15 @@
 <script type="module">
+  for (const notes of document.querySelectorAll('.code-notes')) {
+    const lines = notes.querySelectorAll('code.sourceCode > span');
+    notes.dataset.lines.split(' ').forEach((line, index) => {
+      const pin = document.createElement('span');
+      pin.className = 'note-pin';
+      pin.dataset.number = index + 1;
+      pin.setAttribute('aria-hidden', 'true');
+      lines[line - 1]?.append(pin);
+    });
+  }
+
   const tip = (term) => {
     const box = document.createElement('div');
     const label = document.createElement('strong');
