@@ -51,7 +51,7 @@ Copy your project from @sec-printf, call it `dma`, and bring `key.c` and `key.h`
 ```{.c include="../../examples/33-dma/dma.c" snippet="init"}
 ```
 
-*Peripheral* is always the side of the serial port, and *memory* is our side. `DIR_PeripheralDST` means that the peripheral is the *destination*. We leave the memory address and the number empty for now, because we'll fill them in for each letter. `M2M` would be for copying from memory to memory, without anybody asking.
+*Peripheral* is always the side of the serial port, and *memory* is our side. `DIR_PeripheralDST` means that the peripheral is the *destination*. We leave the memory address and the number empty for now, because we'll fill them in for each letter. `M2M` would be for copying from memory to memory. There, nobody has to ask, and it runs as fast as it can.
 
 The last line is easy to forget. It tells the serial port that it's allowed to call the porter.
 
@@ -101,7 +101,7 @@ So copy the `adc` project once more, call it `adc-dma`, and throw out `adc.c` an
 
 They're `volatile`, because they change behind the compiler's back.
 
-In `adc_dma.c`, the clocks and the pin are the same as before, plus the one for DMA1. The note says something different now. We carry from the ADC to our array, two bytes at a time, and when the three are delivered, we start again:
+`adc_dma.c` asks for `adc_dma.h` and `delay.h`, and makes the array with `volatile uint16_t readings[CHANNELS];`. In `ADC_DMA_Init`, the clocks and the pin are the same as before, plus the clock for DMA1. The note says something different now. We carry from the ADC to our array, two bytes at a time, and when the three are delivered, we start again:
 
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="dma" dedent=4}
 ```
@@ -117,6 +117,8 @@ Then come the calibration that you know, and one single start:
 ```
 
 (The whole file is [with our examples](https://github.com/klaygomes/stm32-lessons/tree/main/examples/33-dma-adc).)
+
+In the `Makefile`, `adc_dma.c` takes the place of `adc.c`, and you need `$(DRIVER)/src/stm32f10x_dma.c`, too. In `main.c`, ask for `adc_dma.h`.
 
 And now look at `main`. It never asks for a measurement. It never waits for one. It just reads three variables, and they're always fresh:
 
@@ -170,14 +172,14 @@ printf("%d\r\n", 12345);
 
 `say_hello` is done long before the porter is. And `text` lives on the stack (remember @sec-library-project?), so when the function ends, its place is free again. `printf` comes along and uses it for its own things. The DMA doesn't know that. It still goes there, and carries whatever it finds.
 
-So what you give to the DMA has to stay where it is until it's delivered. Write `static char text[]`, and everything's fine.
+So what you give to the DMA has to stay where it is until it's delivered. Write `static char text[]`. And before you `printf` something else, wait until `DMA_is_sending` says no. There's only one door, and two people can't go through it at the same time.
 :::
 
 ## Your turn
 
 1. Let the letter go around forever, with `DMA_Mode_Circular`. How do you stop it?
 2. Turn the three readings into volts and degrees. You know all the formulas.
-3. Press KEY_UP twice, quickly. What happens to the first letter? How could you prevent that?
+3. Call `DMA_Send` twice, one right after the other. What happens to the first letter? How could you prevent that?
 
 ## What we changed from the original {.unnumbered}
 

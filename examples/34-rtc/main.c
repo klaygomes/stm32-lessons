@@ -35,10 +35,12 @@ static void read_time(void)
 // start snippet main
 int main(void)
 {
+    NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
     LED_Init();
     USART1_Init(115200);
 
-    switch (RTC_Start()) {
+    rtc_start start = RTC_Start();
+    switch (start) {
     case STILL_RUNNING: printf("I never stopped counting.\r\n");    break;
     case STARTED_NEW:   printf("What time is it? Tell me!\r\n");    break;
     case NO_CRYSTAL:    printf("The slow crystal doesn't start.\r\n"); break;
@@ -50,7 +52,7 @@ int main(void)
             LED0 = !LED0;
             show_time();
         }
-        if (line_is_ready) {
+        if (line_is_ready && start != NO_CRYSTAL) {
             read_time();
         }
     }

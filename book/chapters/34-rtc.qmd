@@ -90,7 +90,7 @@ And here's the whole start:
 You can read it like a story:
 
 - The island is locked, so that a crazy program can't destroy anything on it. We need a clock for the door (`PWR` and `BKP`), and then we unlock it.
-- Is our note there? Then the clock is still running, and we skip the rest.
+- Is our note there? Then the clock is still running, and we don't set it up again.
 - If not, we clean up, start the crystal and connect it to the RTC. The *prescaler* divides the 32,768 beats down to one. (We write one less, as always.) Then we leave our note.
 - At the end, we ask for an interrupt every second.
 
@@ -137,7 +137,7 @@ Mon 2029-01-01 00:00:00
 
 (Yes, we couldn't resist and jumped to New Year's Eve.)
 
-And now press the reset button! The board starts again, and says `I never stopped counting.` It lost only the time that you needed to press the button, and the clock didn't even lose that.
+And now press the reset button! The board starts again, and says `I never stopped counting.` Your program was gone for a moment, but the clock didn't miss a single second.
 
 ::: {.callout-note}
 ## Try the best part yourself
@@ -159,7 +159,7 @@ Because printing a line takes about two milliseconds, and an interrupt should be
 ::: {.callout-tip collapse="true" icon="false"}
 ## A crystal is wrong by 20 beats in a million. How much is that in a month?
 
-About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a cheap watch. (The RTC can even correct it a little, if you know how wrong yours is.)
+About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a cheap watch. (If yours is too fast, the chip can even slow it down a little.)
 :::
 
 ## Can you spot the bug?

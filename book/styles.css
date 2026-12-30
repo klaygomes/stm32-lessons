@@ -525,3 +525,7 @@ porter-lab .on-port { fill: #ffffff; }
 porter-lab .way { fill: none; stroke: #b9aec4; stroke-width: 4; }
 porter-lab .hand { fill: none; stroke: var(--lab-compare); stroke-width: 4; }
 calendar-lab .calendar-steps { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
+wire-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+wire-lab .now { fill: #fdf3bf; }
+wire-lab .line { fill: none; stroke: var(--accent); stroke-width: 3; }
+wire-lab .theirs { stroke: var(--lab-compare); }

@@ -25,7 +25,7 @@ Every point in the original, and where it went.
 | 386 | The grey part is the backup domain, running from VBAT: only the prescaler, counter and alarm | kept | A little island with its own battery |
 | 386 | With VDD present the RTC can raise RTC_Second, RTC_Overflow and RTC_Alarm | kept | Wake the island, the second only; the alarm is in Your turn |
 | 386 | Claim: the overflow event cannot be set up as an interrupt | dropped | Wrong in the original (see errata), and it never happens before 2106 |
-| 386 | A chip in standby can be woken by the alarm event or the WKUP event (an EXTI feature, not RTC) | kept | Your turn |
+| 386 | A chip in standby can be woken by the alarm event or the WKUP event (an EXTI feature, not RTC) | dropped | The alarm part is in Your turn; KEY_UP waking the chip is in 27 |
 | 386 | The alarm event fires when RTC_CNT equals RTC_ALR | kept | Your turn |
 | 386 | All backup domain and RTC registers are 16 bit | dropped | The library takes care of the registers |
 | 386 | The 32 bit counter is RTC_CNTH and RTC_CNTL | dropped | The library takes care of the registers |

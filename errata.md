@@ -164,3 +164,5 @@
 | 393 | `RTC_WriteBackupRegister`, `RTC_BKP_DR1` | `BKP_WriteBackupRegister`, `BKP_DR1`, as in its own program | `stm32f10x_bkp.h` |
 | 395 | `RTC_Get` turns days into a date | On 31 December of every leap year it gives month 13, day 1 of the next year | Simulated for all days from 1970 to 2099 |
 | 399 | The tip on changing the time quotes `HAL_RTCEx_BKUPRead` | That belongs to the HAL library; this program uses `BKP_ReadBackupRegister` | Page 392 |
+| 405 | The answer and the end can be left out | Every byte needs its ninth beat, and the master has to end the transfer or begin a new one | I2C specification, UM10204 |
+| 420 | `if(k>255) k=255;` with a `u8 k` | Never true: after 255 comes 0 | The range of `u8` |

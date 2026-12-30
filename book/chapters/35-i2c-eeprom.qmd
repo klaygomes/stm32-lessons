@@ -1,6 +1,198 @@
+---
+description: "Tell your board a secret, pull the plug, and ask again tomorrow. It'll remember, thanks to a tiny chip and two wires."
+---
+
 # Remembering things over I2C {#sec-i2c-eeprom}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 35 of the original guide (PDF pages 401 to 421).
+Your board has a terrible memory. Everything it learns while it's running is gone as soon as you switch it off. That's fine for a blinking LED. But your alarm clock should still know when to wake you, and nobody wants to type the Wi-Fi password every morning.
+
+So there's a little chip on your board that never forgets. It's called an **EEPROM**, and it has room for 256 bytes. That's not a lot, about the length of two text messages. But it stays there for many years, without any power.
+
+It's not inside our microcontroller. It's a neighbor, and we have to talk to it. And how do two chips talk?
+
+## Two wires for everybody
+
+You already know the serial port, with one wire for each direction. That's nice for two. But if you want to talk to ten chips, you'd need ten serial ports!
+
+**I2C** works differently. (You say "I squared C", it stands for *inter-integrated circuit*, and Philips invented it.) It has only two wires, and *everyone* is connected to the same two. It's like a room full of people, with one microphone:
+
+- **SCL** is the beat, the *clock*. Our chip taps it, and everybody follows.
+- **SDA** is the *data*, one bit for each beat.
+
+With so many people in the room, you have to say who you're talking to. So everyone has a number, an *address*. You begin with "Number 80, please!", and only number 80 answers. All the others go back to sleep.
+
+The one who taps the beat and calls the names is the *master*, that's us. The others are *slaves*, they only speak when they're asked. (That's what the datasheets call them. In newer ones you'll also find *controller* and *target*.)
+
+## Nobody is allowed to push
+
+But what if two of them speak at the same time, and one says 1 while the other one says 0? With normal outputs, that would be a short circuit.
+
+I2C has a wonderful solution: nobody ever pushes a line up. You can only pull it down, or let go. Two small resistors, 4.7K each, pull both lines up to 3.3 V when nobody touches them. So a 1 means "I let go", and a 0 means "I'm pulling". If several of them pull, nothing bad happens.
+
+Do you remember the odd output from @sec-first-led, the one that can pull but can't push? *Open-drain*? We wondered what it might be good for. This is it!
+
+## One byte, step by step
+
+There are only a few rules:
+
+1. **Begin.** The master pulls SDA down while SCL is still high. That's the signal for "Attention!"
+2. **Eight bits**, the biggest one first. SDA may only change while SCL is low. While SCL is high, the bit counts.
+3. **One answer.** For the ninth beat, the master lets go of SDA. If the other one has understood, it pulls the line down. That's called an *ACK*. If nobody pulls, the line stays high, and that's a *NACK*.
+4. After as many bytes as you like, **the end**: SDA goes up while SCL is high.
+
+::: {#fig-wire-lab}
+{{< include ../diagrams/_wire-lab.qmd >}}
+
+Go through it step by step. Then take the memory chip away, and look at the answer.
 :::
+
+And where's the address? In the first byte, always. It's 7 bits long, and the eighth bit says what you want: 0 for "I want to write" and 1 for "I want to read". Our memory chip has the address `0x50`, that's 80. (The first four bits are fixed, and the other three come from pins that are tied to ground on our board. So you could have eight of these chips on the same two wires.) With the eighth bit, it becomes `0xA0` for writing and `0xA1` for reading.
+
+## Play it by hand
+
+The chip has two I2C blocks inside that can do all of this by themselves. But they're known to be a bit moody, and the author of the original guide doesn't use them. We don't either. We'd rather wiggle the two pins ourselves, because it's a great way to really understand it. And it works on any pin, of any chip.
+
+Copy your project from @sec-printf and call it `i2c-eeprom`. In `i2c.h`, we give our two lines a name:
+
+```{.c include="../../examples/35-i2c-eeprom/i2c.h"}
+```
+
+In the circuit drawing, SCL is on PB6 and SDA on PB7. `i2c.c` asks for `delay.h` and `i2c.h`, and starts with the pins:
+
+```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="pins"}
+```
+
+`Out_OD`, that's open-drain. Did you notice that we let go of both lines *before* we switch them to output? Otherwise there'd be a short, silly pulse, and somebody might take it seriously.
+
+Then the attention signal and the end, just like in the list:
+
+```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="begin"}
+```
+
+And now a trick that makes everything short. Sending a bit and receiving a bit is nearly the same thing! You put something on the line, let the beat go up, look at the line, and let the beat go down. If you want to listen, you just let go first, and that means you send a 1:
+
+```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bit"}
+```
+
+With that, a byte is quickly done, in both directions:
+
+```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bytes"}
+```
+
+When we write, the ninth bit is the answer that we get. When we read, it's the answer that we give. `ACK` means "go on", and `NACK` means "thanks, that's enough".
+
+## Talk to the memory
+
+Now that we speak the language, what do we say? This is `eeprom.h`:
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.h"}
+```
+
+`eeprom.c` asks for `eeprom.h` and `i2c.h`, and has three numbers at the top:
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="names"}
+```
+
+The first question is always: is there anybody? We call the address and see if we get an answer.
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="there"}
+```
+
+To write, we say hello, then *where* in the memory, and then the bytes. The chip moves on to the next place by itself:
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="write"}
+```
+
+Two things in there may surprise you.
+
+**It writes in small portions.** The chip collects the bytes in a little waiting room before it really writes them. If you send too many, it starts again at the beginning of the waiting room, and overwrites what you've just sent! We tried it: we sent the alphabet from A to T in one go, and got back `MNOPQRSTEFGHIJKL`. Some of these chips have room for 8 bytes, and ours has 16. With 8, you're safe with all of them.
+
+**It has to wait.** Writing takes the chip some time, and while it's busy, it doesn't answer at all. That's actually handy. We simply keep asking "are you there?", until it says yes. Ours needed 1.4 milliseconds. (The original guide always waits 10, to be on the safe side.)
+
+Reading is a bit like a phone call where you change your mind. First we say that we want to write, but we only send the place. Then we begin *again*, without an end, and this time we say that we want to read:
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="read"}
+```
+
+We answer every byte with `ACK`, "more, please!", and the last one with `NACK`.
+
+## Tell it a secret
+
+In `main.c`, ask for `eeprom.h` and `i2c.h`, and also for `string.h`. When the board starts, it looks whether there's already a secret. A brand-new place in the memory is always `0xFF`, so that's how we know that nothing's there.
+
+```{.c include="../../examples/35-i2c-eeprom/main.c" snippet="main"}
+```
+
+In the `Makefile`, add `i2c.c` and `eeprom.c`. `make flash-usb`, open the serial window, type something and press Enter. Then press the reset button:
+
+```text
+Tell me a secret!
+I'll never forget it.
+I still know your secret: I like cauliflower
+```
+
+And if you switch it off, and come back next week? It'll still know. (Be careful what you tell it!)
+
+::: {.mascot .broccoli}
+"The memory chip doesn't answer"? Then somebody else is holding the lines, or `SCL` and `SDA` are the wrong way round. A forgotten `Out_OD` is a good candidate, too.
+:::
+
+::: {.callout-note}
+## Don't write everywhere
+We only use the beginning of the memory. When we looked into our chip, we found a few bytes near the end that somebody had already written there. They probably belong to the touch screen, which remembers there how it was adjusted. So leave everything from byte 200 on alone.
+:::
+
+## Who else is in the room?
+
+If you call every address from 0 to 127 and write down who answers, you get a list of all the chips on the two wires. It's the first thing you should do when something doesn't work. On our board, two of them said hello: `0x50`, that's our memory, and `0x68`. The board map in @sec-your-board tells you who that might be. It feels every movement...
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## How long does it take to send one byte?
+
+About a tenth of a millisecond. We wait 10 microseconds for each bit, and there are nine of them with the answer. Reading the whole memory took us 29 milliseconds. I2C can go four times faster, and some chips even more, but for a few bytes, who cares?
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You could write a counter into the EEPROM every second. Is that a good idea?
+
+Better not. Each place can be written about a million times, and then it's worn out. That sounds like a lot, but a million seconds are over in twelve days. Write only when something has really changed.
+:::
+
+## Can you spot the bug?
+
+You want to write 8 letters, one after the other. But only the first one and the sixth one arrive. Where are the others?
+
+```c
+for (int i = 0; i < 8; i++) {
+    I2C_Begin();
+    I2C_WriteByte(TO_WRITE);
+    I2C_WriteByte(i);
+    I2C_WriteByte(letters[i]);
+    I2C_End();
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+After the first letter, the chip is busy with writing. It doesn't hear the next ones at all, and nobody looks at the answers. By the time the sixth letter comes, it's ready again. That's exactly what happened when we tried it: `a....f..`
+
+Always look at the answer, or wait until the chip is there again.
+:::
+
+## Your turn
+
+1. Count how often your board has been started, and keep the number in the EEPROM.
+2. Write a program that calls all the addresses and shows who's there.
+3. Let KEY_UP forget the secret. What do you have to write?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 35 of the original guide (PDF pages 401 to 421), with a few differences:
+
+- It writes a number when you press a button, and reads it with another one. Sending text was the homework. We went straight for that.
+- It switches SDA between input and output all the time. With open-drain, that isn't necessary.
+- It writes byte by byte and waits 10 ms each time. We write in portions and ask the chip when it's ready.
+- It also supports bigger memory chips of the same family. Ours is made for the one on your board.

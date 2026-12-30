@@ -24,7 +24,7 @@ PB5:
   tip: "Pin 5 of port B. On our board it's wired to the LED DS0."
 PB6:
   kind: chip
-  tip: "Pin 6 of port B."
+  tip: "Pin 6 of port B. On the Z500 it's the clock line of I2C."
 PB8:
   kind: chip
   tip: "Pin 8 of port B. On our board it controls the buzzer."
@@ -714,3 +714,21 @@ BKP:
 NOTE:
   kind: chip
   tip: "The number that our program leaves in a backup register, to know next time that the clock is already running."
+EEPROM:
+  kind: idea
+  tip: "A small memory that keeps its bytes without power, and that you can write again and again."
+SDA:
+  kind: idea
+  tip: "The data line of I2C. On the Z500, it's on pin PB7."
+SCL:
+  kind: idea
+  tip: "The clock line of I2C. On the Z500, it's on pin PB6."
+ACK:
+  kind: idea
+  tip: "The ninth bit is low: \"I've got it!\""
+NACK:
+  kind: idea
+  tip: "The ninth bit is high: \"No\", \"enough\", or simply nobody there."
+PB7:
+  kind: chip
+  tip: "Pin 7 of port B. On the Z500 it's the data line of I2C."

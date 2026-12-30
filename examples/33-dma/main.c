@@ -25,6 +25,7 @@ static void write_letter(void)
 // start snippet main
 int main(void)
 {
+    NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
     LED_Init();
     KEY_Init();
     USART1_Init(115200);

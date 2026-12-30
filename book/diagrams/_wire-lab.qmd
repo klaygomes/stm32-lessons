@@ -1,0 +1,14 @@
+```{=html}
+<wire-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Step <output data-shown="step"></output></span><input type="range" data-choice="step" min="0" max="10" value="3"></label>
+    <fieldset><legend>Send</legend><label><input type="radio" name="byte" value="160" checked> <code>0xA0</code></label><label><input type="radio" name="byte" value="72"> the letter H</label></fieldset>
+    <fieldset><legend>The memory chip</legend><label><input type="radio" name="there" value="yes" checked> is there</label><label><input type="radio" name="there" value="no"> isn't there</label></fieldset>
+  </form>
+  <svg viewBox="0 0 640 190" role="img" aria-label="The two lines of I2C while one byte is sent: a start, eight bits, one answer, and an end.">
+    <rect class="now" data-now y="8" height="150" /><text x="0" y="49">SCL</text><text x="0" y="119">SDA</text>
+    <path class="line" data-scl /><path class="line" data-sda /><path class="line theirs" data-theirs /><g data-labels></g>
+  </svg>
+  <dl class="line-states"><div><dt>Who's holding SDA?</dt><dd data-shown="who"></dd></div><div><dt>SDA is</dt><dd data-shown="level"></dd></div><div><dt>What's going on</dt><dd data-shown="story"></dd></div></dl>
+</wire-lab>
+```

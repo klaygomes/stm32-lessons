@@ -12,6 +12,7 @@ int main(void)
 {
     int value = 0;
 
+    NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
     LED_Init();
     KEY_Init();
     USART1_Init(115200);

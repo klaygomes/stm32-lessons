@@ -16,7 +16,7 @@ Every point in the original, and where it went.
 | 368 | Feature list: 12 independently configurable channels (7 + 5) | kept | Who calls the porter? |
 | 368 | Feature list: each channel is wired to hardware DMA requests and also supports software triggering | kept | Who calls the porter? |
 | 368 | Feature list: four software priority levels (very high, high, medium, low) within a controller; ties are settled by hardware (request 0 before request 1) | kept | Who calls the porter? |
-| 368 | Feature list: independent source and destination widths (byte, half word, word) with packing and unpacking; addresses aligned to the width | kept | The delivery note |
+| 368 | Feature list: independent source and destination widths (byte, half word, word) with packing and unpacking; addresses aligned to the width | dropped | We use the same width on both sides, and say in What we changed that it can differ |
 | 368 | Feature list: circular buffer management | kept | The delivery note, diagram |
 | 368 | Feature list: three event flags per channel (half transfer, complete, error), ORed into one interrupt request | kept | Variables that fill themselves, sleepy cauliflower |
 | 368 | Feature list: memory to memory transfer | kept | Write the note and Variables that fill themselves |
@@ -92,10 +92,10 @@ Every point in the original, and where it went.
 | 381 | Code: LED, USART1 115200, buttons; DMAx_Init(DMA1_Channel4, &USART1->DR, send_buf, 5000); Send_Data | kept | Do something else in the meantime |
 | 381 | Code: on KEY_UP enable the USART1 transmit DMA request and start a transfer with DMAx_Enable | kept | Do something else in the meantime |
 | 381 | Code: wait for DMA1_FLAG_TC4, clear it and leave; meanwhile toggle LED2 every 300 ms; a real program could do other work here | kept | Do something else in the meantime |
-| 381 | Code: outside the wait, toggle LED1 every 20 passes of a 10 ms loop | kept | Do something else in the meantime |
+| 381 | Code: outside the wait, toggle LED1 every 20 passes of a 10 ms loop | dropped | DS1 shows enough here |
 | 381 | Explanation: init calls; USART1_TX is on DMA1 channel 4 | kept | Write the note and Do something else in the meantime |
 | 382 | &USART1->DR is the peripheral address (called the receive data register); the array name is the memory address; 5000 bytes, all '5' | kept | Write the note and Do something else in the meantime |
-| 382 | The loop polls KEY_UP, starts one transfer, blinks DS1 until done; DS0 blinks at 200 ms intervals | kept | Write the note and Do something else in the meantime |
+| 382 | The loop polls KEY_UP, starts one transfer, blinks DS1 until done; DS0 blinks at 200 ms intervals | dropped | Our program answers the button; it has no second blinking LED |
 | 382 | Result: DS0 blinks; KEY_UP sends the array to serial port 1 while DS1 blinks until done | kept | Do something else in the meantime |
 | 382 | Tip: the serial terminal is in "5 development tools / 4 common software / serial debug assistant" | moved | 21: Your board says hello |
 | 382 | Warning: USB cable to the USB download port of the USB to serial module, with the P4 jumper caps fitted | moved | 21: Your board says hello |

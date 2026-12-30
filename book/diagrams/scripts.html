@@ -1804,4 +1804,51 @@
   }
   customElements.define('calendar-lab', CalendarLab);
 })();
+(() => {
+  const LEFT = 45;
+  const CELL = 54;
+  const ANSWER = 9;
+  const END = 10;
+  const SCL = { high: 28, low: 60 };
+  const SDA = { high: 98, low: 130 };
+  const x = (cell, part = 0) => LEFT + (cell + part) * CELL;
+
+  class WireLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const step = Number(this.querySelector('[data-choice=step]').value);
+      const byte = Number(this.querySelector('[name=byte]:checked').value);
+      const isThere = this.querySelector('[name=there]:checked').value === 'yes';
+      const bits = Array.from({ length: 8 }, (_, i) => (byte >> (7 - i)) & 1);
+      const answer = isThere ? 0 : 1;
+      const y = (bit) => (bit ? SDA.high : SDA.low);
+      let scl = `M${x(0)} ${SCL.high}H${x(0, 0.8)}V${SCL.low}`;
+      for (let cell = 1; cell <= ANSWER; cell++) scl += `H${x(cell, 0.35)}V${SCL.high}H${x(cell, 0.8)}V${SCL.low}`;
+      scl += `H${x(END, 0.3)}V${SCL.high}H${x(END, 1)}`;
+      let sda = `M${x(0)} ${SDA.high}H${x(0, 0.4)}V${SDA.low}`;
+      bits.forEach((bit, i) => (sda += `H${x(i + 1)}V${y(bit)}`));
+      sda += `H${x(ANSWER)}`;
+      this.querySelector('[data-scl]').setAttribute('d', scl);
+      this.querySelector('[data-sda]').setAttribute('d', `${sda}M${x(END)} ${SDA.low}H${x(END, 0.65)}V${SDA.high}H${x(END, 1)}`);
+      this.querySelector('[data-theirs]').setAttribute('d', `M${x(ANSWER)} ${y(bits[7])}V${y(answer)}H${x(END)}V${SDA.low}`);
+      this.querySelector('[data-now]').setAttribute('x', x(step));
+      this.querySelector('[data-now]').setAttribute('width', CELL);
+      const names = ['begin', ...bits, 'answer', 'end'];
+      this.querySelector('[data-labels]').innerHTML = names.map((name, cell) => `<text x="${x(cell, 0.5)}" y="178" text-anchor="middle">${name}</text>`).join('');
+      const bit = bits[step - 1];
+      const stories = {
+        0: ['we are', 'falling', 'SDA drops while SCL is high. Everybody listens!'],
+        [ANSWER]: isThere ? ['the memory chip', 'low', '"Got it!"'] : ['nobody', 'high', 'Silence. Nobody has this address.'],
+        [END]: ['we are', 'rising', 'SDA goes up while SCL is high. The line is free again.'],
+      };
+      const [who, level, story] = stories[step] ?? [bit ? 'nobody, we let go' : 'we are', bit ? 'high' : 'low', `Bit ${8 - step} is a ${bit}. It counts while SCL is high.`];
+      const show = { step: `${step}`, who, level, story };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('wire-lab', WireLab);
+})();
 </script>

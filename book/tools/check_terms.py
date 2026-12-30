@@ -3,7 +3,7 @@ import re
 import sys
 
 BOOK = pathlib.Path(__file__).resolve().parent.parent
-EVERYDAY = {"AIN", "EOC", "AA", "PWR_FLAG_SB", "PWR_FLAG_WU", "OC", "FULL", "WINDOW_OPENS", "RCC_FLAG_IWDGRST", "TX", "RX", "AF_PP", "DRIVER", "IRQ", "WEAK", "IPD", "IPU", "SOS", "TICKINT", "CLKSOURCE", "COUNTFLAG", "SD", "ENABLE", "DISABLE", "LED1", "LED2", "HD", "DEFINES", "FOLDERS", "CFLAGS", "LDFLAGS", "EQU", "AREA", "SPACE", "DCD", "IF", "ELSE", "ENDIF", "THUMB", "PRESERVE8", "END", "STM32F10X_HD", "USE_STDPERIPH_DRIVER", "HAL", "STSW", "STM32054", "CC", "MEMORY", "MEMRY", "COM5", "PORT", "CMSIS", "DAP", "VS", "F0", "F1", "F2", "F3", "F4", "F7", "L0", "L1", "L4", "M0", "M4", "M7", "CH341SER", "USER", "M3", "COM3", "SERIAL", "WCH", "PZ", "ISP", "KB", "MB", "GB", "ARM", "BR", "BS", "BOOT", "LED", "USB", "PDF", "ST", "PRECHIN"}
+EVERYDAY = {"MNOPQRSTEFGHIJKL", "AIN", "EOC", "AA", "PWR_FLAG_SB", "PWR_FLAG_WU", "OC", "FULL", "WINDOW_OPENS", "RCC_FLAG_IWDGRST", "TX", "RX", "AF_PP", "DRIVER", "IRQ", "WEAK", "IPD", "IPU", "SOS", "TICKINT", "CLKSOURCE", "COUNTFLAG", "SD", "ENABLE", "DISABLE", "LED1", "LED2", "HD", "DEFINES", "FOLDERS", "CFLAGS", "LDFLAGS", "EQU", "AREA", "SPACE", "DCD", "IF", "ELSE", "ENDIF", "THUMB", "PRESERVE8", "END", "STM32F10X_HD", "USE_STDPERIPH_DRIVER", "HAL", "STSW", "STM32054", "CC", "MEMORY", "MEMRY", "COM5", "PORT", "CMSIS", "DAP", "VS", "F0", "F1", "F2", "F3", "F4", "F7", "L0", "L1", "L4", "M0", "M4", "M7", "CH341SER", "USER", "M3", "COM3", "SERIAL", "WCH", "PZ", "ISP", "KB", "MB", "GB", "ARM", "BR", "BS", "BOOT", "LED", "USB", "PDF", "ST", "PRECHIN"}
 OUR_OWN_CODE = re.compile(r"#define\s+(\w+)")
 
 terms = set(re.findall(r"^(\S.*):$", (BOOK / "terms.yml").read_text(), re.M))
