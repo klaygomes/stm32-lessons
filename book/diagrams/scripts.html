@@ -1517,4 +1517,49 @@
   }
   customElements.define('sleep-lab', SleepLab);
 })();
+(() => {
+  const SUPPLY = 3.3;
+  const BITS = 12;
+  const LEFT = 30;
+  const WIDTH = 540;
+  const x = (volts) => LEFT + (volts / SUPPLY) * WIDTH;
+
+  class AdcLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const volts = Number(this.querySelector('[data-choice=volts]').value) / 100;
+      const questions = Number(this.querySelector('[data-choice=questions]').value);
+      let low = 0;
+      let high = SUPPLY;
+      let bits = '';
+      let last = 'none yet';
+      for (let i = 0; i < questions; i++) {
+        const middle = (low + high) / 2;
+        const isAbove = volts >= middle;
+        last = `more than ${middle.toFixed(i < 4 ? 2 : 3)} V? ${isAbove ? 'Yes' : 'No'}`;
+        bits += isAbove ? '1' : '0';
+        if (isAbove) low = middle;
+        else high = middle;
+      }
+      const minimumWidth = 2;
+      this.querySelector('[data-left]').setAttribute('x', x(low));
+      this.querySelector('[data-left]').setAttribute('width', Math.max(x(high) - x(low), minimumWidth));
+      this.querySelector('[data-pin]').setAttribute('d', `M${x(volts)} 36V104`);
+      this.querySelector('[data-pin-text]').setAttribute('x', Math.min(Math.max(x(volts), 60), 540));
+      const number = parseInt(bits || '0', 2);
+      const show = {
+        volts: `${volts.toFixed(2)} V`,
+        questions: `${questions}`,
+        last,
+        bits: questions === BITS ? `${bits} = ${number}` : bits.padEnd(BITS, '·'),
+        between: `${low.toFixed(3)} and ${high.toFixed(3)} V`,
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('adc-lab', AdcLab);
+})();
 </script>

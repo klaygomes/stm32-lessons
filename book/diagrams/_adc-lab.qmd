@@ -1,0 +1,14 @@
+```{=html}
+<adc-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>The voltage on the pin <output data-shown="volts"></output></span><input type="range" data-choice="volts" min="0" max="329" value="212"></label>
+    <label><span>Questions so far <output data-shown="questions"></output></span><input type="range" data-choice="questions" min="0" max="12" value="1"></label>
+  </form>
+  <svg viewBox="0 0 600 150" role="img" aria-label="A scale from 0 to 3.3 volts. With each question, the part where the voltage can be gets half as wide.">
+    <rect class="scale" x="30" y="50" width="540" height="40" rx="6" /><rect class="left-over" data-left y="50" height="40" />
+    <path class="pin" data-pin /><text data-pin-text y="28" text-anchor="middle">your voltage</text>
+    <text x="30" y="122" text-anchor="middle">0 V</text><text x="300" y="122" text-anchor="middle">1.65 V</text><text x="570" y="122" text-anchor="middle">3.3 V</text>
+  </svg>
+  <dl class="line-states"><div><dt>Last question</dt><dd data-shown="last"></dd></div><div><dt>The bits so far</dt><dd data-shown="bits"></dd></div><div><dt>So it must be between</dt><dd data-shown="between"></dd></div></dl>
+</adc-lab>
+```

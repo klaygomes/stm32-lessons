@@ -1,6 +1,172 @@
-# Reading the real world with the ADC {#sec-adc}
+---
+description: "The world isn't just high or low. Here's how your chip learns to see everything in between."
+---
+
+# The ADC, or how to measure a voltage {#sec-adc}
+
+Up to now, our chip has seen the world in black and white. A pin is high, or it's low. The button is pressed, or it isn't.
+
+But the real world has shades. It's not just warm or cold, it's 21.5 degrees. The battery isn't just full or empty. A microphone doesn't know the words yes and no. All of these things give you a voltage, somewhere between nothing and full, and you'd like to know *how much*.
+
+That's the job of the **ADC**, the *analog to digital converter*. It looks at a voltage and gives you a number. And it does it in a way that you've known since you were a child.
+
+## Guess my number
+
+"I'm thinking of a number between 1 and 100." You could guess 1, then 2, then 3. But of course you don't. You ask: "Is it more than 50?" And then: "More than 75?" With every question, you throw away half of what's left. After only seven of them, you've got it.
+
+The ADC plays the same game with the voltage. Is it more than half of 3.3 V? Yes? Then is it more than three quarters? Each answer is one bit, 1 for yes and 0 for no. After twelve questions, it has a number with twelve bits.
+
+::: {#fig-adc-lab}
+{{< include ../diagrams/_adc-lab.qmd >}}
+
+The yellow part is where the voltage can still be. Ask one question after another.
+:::
+
+Twelve bits, that's 4096 different numbers, from 0 for nothing to 4095 for full. One step is less than a thousandth of a volt. (Engineers call this *successive approximation*. There are other kinds of ADCs, but this one is quick, and that's why it's in nearly every microcontroller.)
+
+And how quick is it? It could be done in a bit more than a millionth of a second.
+
+## Don't be in too much of a hurry
+
+But before the guessing can start, the ADC has to get hold of the voltage. It has a tiny bucket inside, just like the one from @sec-touch-key. It connects it to the pin for a moment, lets it fill, and then closes the door. *Then* it plays its game, with what's in the bucket.
+
+If the voltage comes through a thin straw, the bucket needs longer to fill. If you close the door too early, you measure something wrong. So you can choose how long it stays open, from 1.5 beats of the ADC's clock up to 239.5. We're not in a hurry, so we take the longest.
+
+We've seen how much that matters. When the cap on J8 still connected PA1 to the touch pad, we measured that. The pad goes to 3.3 V, through its one million ohms, so you'd expect the full number, 4095. We got 3728. Even 239.5 beats weren't enough for such a thin straw!
+
+## Where can it look?
+
+The chip has three ADCs, and the first one can look at 16 different pins, one after the other. These are called *channels*. PA0 to PA7 are the channels 0 to 7, PB0 and PB1 are 8 and 9, and PC0 to PC5 are 10 to 15.
+
+There are two more channels that aren't pins at all. Number 16 is a small thermometer inside the chip, and number 17 is a reference voltage. We'll use that one in a minute.
+
+On your board, there's a blue knob next to J8. It's a resistor that you can turn, a *potentiometer*. One end is connected to 3.3 V, the other one to ground, and in the middle you can pick up anything in between. Perfect for playing!
+
+Switch the board off, and put the cap on J8 on the two lowest pins, **`ADC` and `RAD`**. (That's where it was when the board was new.) Now the knob is on PA1, and that's channel 1.
+
+::: {.danger}
+Never put more than 3.3 V on a pin that you're measuring with. It can destroy the chip. If you want to measure a battery with 9 V, you have to make it smaller first, with two resistors.
+:::
+
+## Setting it up
+
+Copy your project from @sec-printf and call it `adc`. The new files are `adc.h` and `adc.c`:
+
+```{.c include="../../examples/28-adc/adc.h"}
+```
+
+`adc.c` asks for `adc.h` and `delay.h`, and starts with `ADC1_Init`. First the clocks. The ADC lives on APB2 with its 72 MHz, but do you remember how careful it is? It doesn't want more than 14. Dividing by 6 gives us 12. And the pin becomes a real *analog* one, `AIN`, so that nothing else gets in the way:
+
+```{.c include="../../examples/28-adc/adc.c" snippet="clock" dedent=4}
+```
+
+Then the form. It looks like a lot, but nearly everything says "keep it simple":
+
+```{.c include="../../examples/28-adc/adc.c" snippet="form" dedent=4}
+```
+
+- `Independent` means that the ADCs don't work as a team.
+- `ScanConvMode` would go through a whole list of channels, and `ContinuousConvMode` would start again and again, all by itself. We want one channel, once, when we ask.
+- `ExternalTrigConv` could let a timer start it, and `None` means that we do it ourselves.
+- `DataAlign` says at which end of the 16 bits our 12 should sit. On the right, so it's just a normal number.
+
+And now something that you haven't seen before. The ADC checks itself:
+
+```{.c include="../../examples/28-adc/adc.c" snippet="calibrate" dedent=4}
+```
+
+No two chips are exactly the same, and each ADC is a little bit off in its own way. So it measures its own mistake once and takes it into account from then on. That's called *calibration*. You have to ask for it, and then wait until it's done. (We wait 10 microseconds before that, because the ADC needs a moment to wake up.)
+
+## Take a measurement
+
+```{.c include="../../examples/28-adc/adc.c" snippet="measure"}
+```
+
+First we say which channel, and how long the door stays open. (The `1` in between means that this channel is the first on the list. Ours has only one entry.) Then we start, wait for the flag `EOC`, *end of conversion*, and pick up the number. Reading it also takes the flag down.
+
+And we do that 16 times and take the average. Why? Because there's always a bit of noise on a wire. When we measured a perfectly steady voltage 2000 times, the numbers danced between 2043 and 2056. With the average, they stand still.
+
+::: {.mascot .cauliflower}
+There's also a second list, for channels that are allowed to push in, like an interrupt. They're called *injected* channels. And there's a guard who can call you when the voltage leaves a certain range. You may never need either of them, but now you know that they exist.
+:::
+
+## Turn the knob
+
+Put `adc.c` and `$(DRIVER)/src/stm32f10x_adc.c` on the list in your `Makefile`. In `main.c`, ask for `adc.h`, and the new `main` is short:
+
+```{.c include="../../examples/28-adc/main.c" snippet="main"}
+```
+
+How do you get from the number to volts? 4096 steps are 3.3 V, so one step is 3.3 / 4096, and you have that many of them.
+
+`make flash-usb`, open the serial window, and turn the knob slowly from one end to the other. The number should go from nearly 0 to nearly 4095, and the voltage follows.
 
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 28 of the original guide (PDF pages 306 to 323).
+## We haven't turned the knob ourselves yet
+We tested the program with voltages that the chip made by itself. In the middle of the range, it was off by less than 25 steps out of 4096, that's about 0.02 V. If your knob does something else than we promise here, tell us!
 :::
+
+::: {.mascot .broccoli}
+Turning the knob doesn't change anything? Check the cap on J8, it's the two pins at the bottom. If you touch the touch key and the number moves, then the cap is still where it was two chapters ago.
+:::
+
+## Is your ruler right?
+
+Here's something that surprised us. We've been saying "3.3 V" all the time, and our program believes it. But is it true? The ADC can't tell. For the ADC, 4095 simply means "as much as my own supply", whatever that is. It's like measuring with a ruler that somebody might have stretched.
+
+That's what channel 17 is for. Deep inside the chip there's a small voltage that's always the same, about 1.2 V, no matter how high the supply is. If you measure that, you can work out how long your ruler really is:
+
+```c
+ADC_TempSensorVrefintCmd(ENABLE);
+delay_ms(1);
+uint32_t reference = ADC1_Measure(ADC_Channel_17);
+float supply = 1.2f * 4096 / reference;
+```
+
+We got 1556, and that makes **3.16 V**, not 3.3! So everything that our program prints is about 4 percent too high. For a knob, who cares. But if you want to measure a battery, that's the difference between "still fine" and "nearly empty". (To be fair, the 1.2 V aren't perfect either. ST promises something between 1.16 and 1.24.)
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## The ADC says 1024. How much is that in volts?
+
+A quarter of 4096, so a quarter of 3.3 V. That's 0.825 V. And in binary it's `010000000000`: no, yes, and then ten times no.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## How long does one measurement take with our settings?
+
+21 microseconds. The door stays open for 239.5 beats, and the guessing takes 12.5 more. That's 252 beats, at 12 MHz. With the shortest setting it would be 14 beats, a bit more than one microsecond.
+:::
+
+## Can you spot the bug?
+
+The knob is in the middle, and the board prints a nice 2048. But the voltage is always 0.00, wherever you turn the knob. Why?
+
+```c
+uint32_t value = ADC1_Measure(ADC_Channel_1);
+float voltage = value / 4096 * 3.3f;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+C works from left to right, so it does `value / 4096` first. Both are whole numbers, so the result is a whole number, too, and everything behind the decimal point gets thrown away. 2048 / 4096 is 0. And 0 times 3.3 is still 0.
+
+In our program, the 3.3 comes first. That makes it a calculation with decimals from the beginning.
+:::
+
+## Your turn
+
+1. Let the knob control how fast DS0 blinks.
+2. Build a little voltage bar in your serial window. The higher the voltage, the more `#` in a row.
+3. Measure your ruler with channel 17, and use the result instead of 3.3. How much does your board really have?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 28 of the original guide (PDF pages 306 to 323), with a few differences:
+
+- It goes through the inside of the ADC in seven steps, with the names of all the registers. We tell the parts of the story that you need for a first measurement.
+- It starts a measurement at the end of the setup, and forgets to pick it up. So its first average has a wrong number in it.
+- It uses 3.3 V as the ruler. We checked it.
+- We tested it with the chip's own voltages.

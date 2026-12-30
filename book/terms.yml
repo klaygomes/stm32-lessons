@@ -644,3 +644,9 @@ PWR:
   kind: chip
   tip: "The part of the chip that looks after the power. It also sends the chip to sleep."
   manual: "5.1"
+PB1:
+  kind: chip
+  tip: "Pin 1 of port B."
+PC5:
+  kind: chip
+  tip: "Pin 5 of port C."

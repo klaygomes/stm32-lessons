@@ -135,3 +135,11 @@
 | 301 | The chip waits for the interrupt of the wake-up pin | Waking up from standby is a reset, not an interrupt | RM0008 section 5.3.5 |
 | 305 | In the picture, the last message has no line break, although it is in the program | The chip falls asleep before the last letter is out | Waiting for `TC` solves it, tried on the board |
 | 305 | The debugger cannot load a program because the clocks of the peripherals are off | Because the processor has no clock | RM0008 section 5.3.5 |
+| 307 | The ADCs can work in triple mode | Only in dual mode on this chip | RM0008 section 11.9 |
+| 309 | The outside channels are IN0 to IN5 | IN0 to IN15 | The table on page 310 |
+| 311 | `EXTEN` and `JEXTEN` choose the edge of the trigger | They do not exist on this chip | RM0008 section 11.12.3 |
+| 313 | Injected channels can ask for DMA, too | Only the regular ones | RM0008 section 11.8 |
+| 314 | The mode for the pin is `GPIO_Mode_AN` | `GPIO_Mode_AIN` | `stm32f10x_gpio.h`, and the listing on page 319 |
+| 317 | The knob is on channel 5 | On channel 1 | Page 318, and the schematic |
+| 319-320 | The setup starts a conversion that nobody reads | So each reading gives the result of the one before | RM0008, the EOC flag |
+| 322 | The largest number is 4096 | 4095; there are 4096 different numbers | 12 bits |
