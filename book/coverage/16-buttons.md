@@ -11,8 +11,8 @@ Every point in the original, and where it went.
 | 167 | Chapter map: 16.1 the button, 16.2 hardware design, 16.3 software design, 16.4 what you will see | dropped | The sidebar shows the sections |
 | 168 | A button is an electronic switch: pressing it lightly closes the switch, letting go opens it | kept | Four yellow buttons |
 | 168 | Figure: photo of the four-legged push button used on the board | dropped | The reader has the real ones on the board |
-| 168 | Figure: simple internal diagram with legs 1 to 4. 1-2 and 3-4 are labelled not connected at rest; 1-3 and 2-4 are labelled connected at rest | kept | Four yellow buttons, in words |
-| 168 | Legs that are far apart are connected at rest; legs that are close together are open at rest | kept | Four yellow buttons, in words |
+| 168 | Figure: simple internal diagram with legs 1 to 4. 1-2 and 3-4 are labelled not connected at rest; 1-3 and 2-4 are labelled connected at rest | dropped | The text explains the pairs without the picture |
+| 168 | Legs that are far apart are connected at rest; legs that are close together are open at rest | dropped | Which legs belong together is easy to measure, and never needed on this board |
 | 168 | Claim: when the button is pressed, the connected pairs become open and the open pairs become connected | kept | Four yellow buttons, corrected |
 | 168 | Buttons are usually mechanical spring switches, and the voltage changes as the contacts open and close | kept | The little lie |
 | 168 | Figure: ideal waveform against real waveform, marking press bounce, stable closed period and release bounce | kept | The little lie, interactive picture |
@@ -60,4 +60,4 @@ Every point in the original, and where it went.
 | 174 | Result: DS0 keeps blinking, showing the program is running | kept | Give each button a job |
 | 174 | Result: KEY_UP turns indicator DS1 on; KEY1 turns it off | kept | Give each button a job |
 | 174 | Result: KEY2 makes the buzzer sound; KEY0 stops it | kept | Give each button a job |
-| 174 | Homework 1: use continuous scan mode to adjust the buzzer's loudness and pitch. Hint: if key codes come back too fast, add handling so they are returned at intervals | kept | Your turn, with the LED instead of the buzzer |
+| 174 | Homework 1: use continuous scan mode to adjust the buzzer's loudness and pitch. Hint: if key codes come back too fast, add handling so they are returned at intervals | kept | Your turn, with the light instead of the buzzer, see What we changed |

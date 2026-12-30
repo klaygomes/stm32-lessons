@@ -4,6 +4,14 @@
 #include "bits.h"
 
 // start snippet pins
+#define KEY_UP_PORT  GPIOA
+#define KEY_UP_PIN   GPIO_Pin_0
+
+#define KEY_PORT     GPIOE
+#define KEY0_PIN     GPIO_Pin_4
+#define KEY1_PIN     GPIO_Pin_3
+#define KEY2_PIN     GPIO_Pin_2
+
 #define KEY_UP  PAin(0)
 #define KEY0    PEin(4)
 #define KEY1    PEin(3)

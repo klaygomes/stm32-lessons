@@ -9,13 +9,13 @@ void KEY_Init(void)
     GPIO_InitTypeDef pin;
     pin.GPIO_Speed = GPIO_Speed_2MHz;
 
-    pin.GPIO_Pin  = GPIO_Pin_0;
+    pin.GPIO_Pin  = KEY_UP_PIN;
     pin.GPIO_Mode = GPIO_Mode_IPD;
-    GPIO_Init(GPIOA, &pin);
+    GPIO_Init(KEY_UP_PORT, &pin);
 
-    pin.GPIO_Pin  = GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_4;
+    pin.GPIO_Pin  = KEY0_PIN | KEY1_PIN | KEY2_PIN;
     pin.GPIO_Mode = GPIO_Mode_IPU;
-    GPIO_Init(GPIOE, &pin);
+    GPIO_Init(KEY_PORT, &pin);
 }
 // end snippet init
 
