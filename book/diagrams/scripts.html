@@ -1964,4 +1964,39 @@
   }
   customElements.define('pair-lab', PairLab);
 })();
+(() => {
+  const ID_BITS = 11;
+  const LEFT = 75;
+  const CELL = 50;
+  const ROWS = { first: 38, second: 98, wires: 168 };
+  const hex = (id) => `0x${id.toString(16).toUpperCase().padStart(3, '0')}`;
+  const bitsOf = (id) => Array.from({ length: ID_BITS }, (_, i) => (id >> (ID_BITS - 1 - i)) & 1);
+
+  class RaceLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const first = Number(this.querySelector('[name=first]:checked').value);
+      const second = Number(this.querySelector('[name=second]:checked').value);
+      const a = bitsOf(first);
+      const b = bitsOf(second);
+      const decidedAt = a.findIndex((bit, i) => bit !== b[i]);
+      const winner = Math.min(first, second);
+      const cell = (row, i, text, look) => `<rect class="${look}" x="${LEFT + i * CELL}" y="${ROWS[row] - 22}" width="${CELL - 4}" height="34" rx="4" /><text class="${look}" x="${LEFT + i * CELL + CELL / 2 - 2}" y="${ROWS[row] + 2}" text-anchor="middle">${text}</text>`;
+      const speaker = (row, id, bits) => bits.map((bit, i) => {
+        const hasStopped = decidedAt >= 0 && id !== winner && i > decidedAt;
+        const isDecisive = i === decidedAt;
+        return cell(row, i, hasStopped ? '' : bit, hasStopped ? 'silent' : isDecisive ? 'decisive' : 'bit');
+      }).join('');
+      const wires = bitsOf(winner).map((bit, i) => cell('wires', i, bit, 'heard')).join('');
+      this.querySelector('[data-bits]').innerHTML = speaker('first', first, a) + speaker('second', second, b) + wires;
+      const story = decidedAt < 0 ? 'Both say the same, and nobody notices.' : `At bit ${decidedAt + 1}, the ${first === winner ? 'second' : 'first'} one says 1 but hears 0. It stops, and tries again later.`;
+      const show = { first: hex(first), second: hex(second), story };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('race-lab', RaceLab);
+})();
 </script>

@@ -789,3 +789,41 @@ R30:
 R34:
   kind: board
   tip: "360 ohms. It pulls wire B of RS485 down a little."
+TJA1040:
+  kind: board
+  tip: "The chip that translates between the microcontroller and the two CAN wires."
+PA11:
+  kind: chip
+  tip: "Pin 11 of port A. CAN listens here, or USB1 uses it. The caps on P9 choose."
+PA12:
+  kind: chip
+  tip: "Pin 12 of port A. CAN talks here, or USB1 uses it. The caps on P9 choose."
+P9:
+  kind: board
+  tip: "The jumpers that give PA11 and PA12 either to CAN or to the USB1 socket."
+CRX:
+  kind: board
+  tip: "The pin on P9 where the CAN chip hands over what it hears."
+CTX:
+  kind: board
+  tip: "The pin on P9 where the CAN chip takes what it should say."
+CANH:
+  kind: board
+  tip: "One of the two CAN wires, the one that goes up when somebody says 0."
+CANL:
+  kind: board
+  tip: "One of the two CAN wires, the one that goes down when somebody says 0."
+SJW:
+  kind: chip
+  tip: "How many slices a bit may be stretched or shortened, to stay in step with the others."
+  manual: "24.7.7"
+ABOM:
+  kind: chip
+  tip: "Lets CAN come back by itself after too many mistakes."
+  manual: "24.9.2"
+FIFO:
+  kind: idea
+  tip: "First in, first out: a queue."
+ID:
+  kind: idea
+  tip: "A number that tells you who or what something is."

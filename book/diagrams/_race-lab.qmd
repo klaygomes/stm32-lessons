@@ -1,0 +1,12 @@
+```{=html}
+<race-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <fieldset><legend>The first one wants to say</legend><label><input type="radio" name="first" value="16"> alarm!</label><label><input type="radio" name="first" value="291" checked> the speed</label><label><input type="radio" name="first" value="1440"> the radio station</label></fieldset>
+    <fieldset><legend>The second one wants to say</legend><label><input type="radio" name="second" value="16"> alarm!</label><label><input type="radio" name="second" value="293" checked> the temperature</label><label><input type="radio" name="second" value="1440"> the radio station</label></fieldset>
+  </form>
+  <svg viewBox="0 0 640 210" role="img" aria-label="Two messages begin at the same time. On the wires, a 0 always wins. The one that hears a 0 while it said 1 stops talking.">
+    <text x="0" y="44">first</text><text x="0" y="104">second</text><text x="0" y="174">wires</text><g data-bits></g>
+  </svg>
+  <dl class="line-states"><div><dt>First</dt><dd data-shown="first"></dd></div><div><dt>Second</dt><dd data-shown="second"></dd></div><div><dt>What happens</dt><dd data-shown="story"></dd></div></dl>
+</race-lab>
+```

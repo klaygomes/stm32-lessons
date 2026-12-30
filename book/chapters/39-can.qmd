@@ -1,6 +1,210 @@
+---
+description: "There are dozens of little computers in a car, all on the same two wires. How do they all talk without shouting over each other?"
+---
+
 # CAN, the way cars talk {#sec-can}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 39 of the original guide (PDF pages 460 to 496).
+When you brake hard, a lot has to happen at once. The brakes must not lock, the engine has to slow down, the lights at the back come on, and maybe the radio should be a bit quieter. There's a small computer for each of these things. And they have to tell each other, *right now*.
+
+In the beginning, there was a wire for everything, and cars were stuffed with kilometers of copper. So in 1986, the German company Bosch invented **CAN**, the *controller area network*. Two wires go through the whole car, and everybody is connected to them. Today it's not only in cars, but also in ships, tractors, elevators and hospital beds.
+
+We've already seen two wires that disturb each other less, in @sec-rs485. CAN uses the same trick. But what it does on top of that is really clever.
+
+## Nobody has an address
+
+In I2C, you call somebody by their number: "Hello, number 80!" In CAN, nobody has a number. The *messages* have one.
+
+It's like in a kitchen where people just call out what's going on. "The water's boiling!" You don't say who you're talking to. Whoever cares about the water listens, and everybody else goes on chopping onions.
+
+So a message has a number that says what it's about, the **ID**, and then up to **8 bytes** of data. That's not much, but "speed: 87" fits in easily. In our kitchen, we agree on two of them:
+
+```{.c include="../../examples/39-can/main.c" snippet="names"}
+```
+
+You can add a new computer to the network at any time. Nobody has to know about it. It just begins to listen.
+
+## What if two talk at once?
+
+There's no boss in CAN. Whoever has something to say waits until it's quiet, and starts. But then two of them will start at the same moment one day!
+
+In CAN, that's no accident. It's how it's meant to be. The two wires have two states. When somebody says **0**, they really push the wires apart. When they say **1**, they simply let go. So if one says 0 and the other one 1, you hear the 0. (It's like I2C again, where pulling down is stronger than letting go.)
+
+And everyone *listens while they talk*. If you say 1 and hear a 0, then somebody else is talking, and their message is more important. So you stop at once, without a grudge, and try again later.
+
+::: {#fig-race-lab}
+{{< include ../diagrams/_race-lab.qmd >}}
+
+Two of them start at the same time. Who gets through?
 :::
+
+The number with more zeros at the front wins, so **the smaller ID is always more important**. That's why our alarm has `0x010`. And the best thing is: the winner doesn't even notice that there was a race. Its message isn't damaged, and no time is lost.
+
+## Did anybody hear me?
+
+At the end of each message, there's a tiny break. Everybody who has understood it, up to the last bit, says 0 in there. That's the *acknowledge*. So the sender knows at once that at least one of them was listening.
+
+And if nobody was? Then the sender tries again, all by itself, again and again. There's also a checksum in every message, and whoever finds a mistake interrupts right away, so that everybody throws the message away. And if somebody keeps making mistakes, they have to leave the room for a while. CAN is very strict about that, and that's why people trust it with their brakes.
+
+::: {.mascot .cauliflower}
+There's a longer kind of ID, with 29 bits instead of 11, and there are messages that ask for something instead of telling. You can go a long way without them.
+:::
+
+## 500,000 bits, cut into slices
+
+All of that sounds like a lot of work for our program. It isn't! There's a part in our chip that does nearly everything: it waits until it's quiet, races, listens, checks, and tries again. We only have to fill in a few forms.
+
+Copy your project from @sec-printf, call it `can`, and bring `key.c` and `key.h` from @sec-buttons. This is `can.h`:
+
+```{.c include="../../examples/39-can/can.h"}
+```
+
+`can.c` asks for `string.h`, `can.h` and `delay.h`, and `CAN_Start` begins with the pins. CAN has got **PA11** for listening and **PA12** for talking:
+
+```{.c include="../../examples/39-can/can.c" snippet="pins" dedent=4}
+```
+
+And then the form:
+
+```{.c include="../../examples/39-can/can.c" snippet="form" dedent=4}
+```
+
+There's no "baud rate" on this one, you have to work it out yourself. CAN cuts each bit into thin slices, and you decide how many.
+
+- CAN lives on APB1, with 36 MHz. We divide that by 4, so there are 9 million slices per second.
+- Each bit gets 1 + 13 + 4 = 18 slices. The 1 is always there. That's 500,000 bits per second, a very common speed in cars.
+- After the first 14 slices, the chip *looks* at the wire. That's late in the bit, when everything has settled down, even on a long wire.
+
+`SJW` says how far the chip may move that moment, to keep in step with the others. And `ABOM` lets it come back by itself, if it ever had to leave the room.
+
+## Who's allowed in?
+
+On a busy network, there are thousands of messages per second, and most of them aren't for you. So there's a doorman, the *filter*. He looks at the ID, and only lets in what you want.
+
+You give him two things: an ID, and a *mask* that says which bits he should look at. With a mask of 0, he looks at nothing, and lets everybody in. That's what we do here:
+
+```{.c include="../../examples/39-can/can.c" snippet="filter" dedent=4}
+```
+
+If you only wanted the alarms, you'd write this. (The ID sits a bit further to the left in that field, that's why it's moved by 5.)
+
+```c
+filter.CAN_FilterIdHigh     = 0x010 << 5;
+filter.CAN_FilterMaskIdHigh = 0x7FF << 5;
+```
+
+We tried it, and the speed didn't get in anymore.
+
+Whoever gets in waits in one of two waiting rooms, called *FIFO*. There's room for three messages in each. "First in, first out", like a queue at the baker's.
+
+## Say something
+
+```{.c include="../../examples/39-can/can.c" snippet="say"}
+```
+
+`CAN_Transmit` puts our message into one of three mailboxes, and the chip takes care of the rest. Then we wait until somebody has heard it. If that hasn't happened after 10 milliseconds, we give up.
+
+Listening is easy, too. Is anybody in the waiting room? Then we ask them in:
+
+```{.c include="../../examples/39-can/can.c" snippet="hear"}
+```
+
+## Talk to yourself first
+
+There's a very nice way to try all of this with only *one* board. It's called **loopback**, and it means that the chip hears everything that it says itself, and doesn't need an answer from anybody. So our program starts by talking to itself, and with KEY_UP, you send it out into the world.
+
+In `main.c`, ask for `can.h` and `key.h`, and put the two names from above below them. Then there's a little helper that sends something:
+
+```{.c include="../../examples/39-can/main.c" snippet="send"}
+```
+
+And the rest:
+
+```{.c include="../../examples/39-can/main.c" snippet="main"}
+```
+
+In the `Makefile`, add `can.c`, `key.c`, and `stm32f10x_can.c` from the library. `make flash-usb`, open the serial window, and press KEY1 twice, KEY0 once, and then KEY_UP and KEY1:
+
+```text
+I'm talking to myself.
+I said:   123 10
+I heard:  123 10
+I said:   123 20
+I heard:  123 20
+I said:   010 1
+I heard:  010 1
+Hello, everybody!
+Nobody has heard me.
+```
+
+Poor thing! It's out in the world, and there's nobody there.
+
+## Find a friend
+
+For a real conversation, you need two boards with this program. On each of them, there's something to move first. PA11 and PA12 are shared with the USB1 socket, and the caps on **P9** choose who gets them. Switch off, and put both caps on the side of CAN, so that `PA11` goes to `CRX`, and `PA12` to `CTX`.
+
+::: {#fig-can-parts}
+:::: {.board-photo show="7 9"}
+::::
+
+The connector for the two wires, and the jumpers.
+:::
+
+Then connect the two boards with two wires, `CANH` to `CANH` and `CANL` to `CANL`. Don't cross them. Press KEY_UP on *both*, so that they stop talking to themselves. And then press KEY0 on one of them, and watch DS1 on the other one!
+
+Just like RS485, CAN needs 120 ohms at both ends of the line, to swallow the echo. Your board already has them. With two boards, that's perfect. If you want to connect three, the one in the middle shouldn't have any.
+
+::: {.callout-note}
+## We've only got one board
+So we've tested everything that you can do alone: talking to itself, the doorman, and what happens when nobody's there. All of that works. But we haven't seen two boards talk to each other yet. If you've got a friend with the same board, you'll be the first!
+:::
+
+::: {.mascot .broccoli}
+"Nobody has heard me", even though there are two boards? Check the caps on both, and that both have left loopback. And both need exactly the same speed, of course.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Which one is more important, `0x0FF` or `0x100`?
+
+`0x0FF`. It's the smaller number. In the third bit, it says 0 while the other one says 1, and from there on it's alone.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## How do you get 250,000 bits per second?
+
+The easiest way is to divide by 8 instead of 4. The slices are twice as long then, and the rest stays the same.
+:::
+
+## Can you spot the bug?
+
+You want to send three things. The first two boards understand everything. But when you give the brakes this ID, the driver complains that the radio is always quicker. Why?
+
+```c
+#define RADIO   0x050
+#define WIPERS  0x120
+#define BRAKES  0x700
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The biggest number always loses the race. As long as it's quiet, nobody notices. But when the radio has a lot to tell, the brakes have to wait again and again.
+
+So the numbers aren't just names. Before you give them away, think about who may interrupt whom.
+:::
+
+## Your turn
+
+1. Send the voltage of the blue knob as a message with two bytes. How do you put a number like 3000 into bytes, and get it back?
+2. Let the doorman only let in the alarms.
+3. Let the chip ring a bell when a message comes in, instead of asking all the time. (The bell's name is `USB_LP_CAN1_RX0_IRQn`. What a name!)
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 39 of the original guide (PDF pages 460 to 496), with a few differences:
+
+- It explains every part of a message and every bit of the registers on more than twenty pages. We tell how it works, and use the library.
+- It switches off the repeating of lost messages, although its comment says the opposite. We leave it on.
+- It takes "I've put it into the mailbox" for "it was sent". We wait until somebody has heard it.
+- It looks at the wire in the middle of the bit. We do it a bit later, that's better for long wires.

@@ -175,3 +175,9 @@
 | 451 | RO and DI go to P8 | To the header P6; P8 is the connector for the wires | The schematic on the same page |
 | 452 | R30 and R34 keep A and B more than 2 V apart | About 0.47 V (3.3 V over 360 + 120 + 360 ohms) | The schematic on page 451 |
 | 455-456 | `RS485_Receive_Data` copies up to 64 bytes into an array of 5 | Longer messages overwrite the stack | The listings on pages 455 and 457 |
+| 477 | Example with TS2 = 8 and 54 MHz | TS2 has 3 bits, 7 at most, and APB1 runs at 36 MHz | RM0008, 24.9.2 |
+| 482-483 | BS1 7, BS2 6 and a prescaler of 6 give 500 kbps | 428.6 kbps | The formula on page 482 |
+| 482-483 | `CAN_NART = ENABLE` switches on the repeating of messages | It switches it off (no automatic retransmission) | RM0008, 24.9.2 |
+| 485 | The handler is `CAN1_RX0_IRQHandler` | `USB_LP_CAN1_RX0_IRQHandler` | Startup file for the high-density chips |
+| 491 | Waiting while the status is "failed" means waiting until it is sent | While it is being sent, the status is "pending", so the loop ends at once | `stm32f10x_can.h` |
+| 494 | The program starts in loopback | It starts in normal mode | The listing on page 493 |

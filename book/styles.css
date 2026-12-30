@@ -539,3 +539,9 @@ pair-lab .first { stroke: var(--accent); }
 pair-lab .second { stroke: var(--lab-compare); }
 pair-lab .middle { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
 pair-lab .wrong { fill: var(--lab-compare); font-weight: 700; }
+race-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+race-lab rect.bit { fill: #f1eef4; }
+race-lab rect.decisive { fill: var(--yellow); }
+race-lab rect.silent { fill: none; stroke: #e2dcea; stroke-dasharray: 4 4; }
+race-lab rect.heard { fill: var(--accent); }
+race-lab text.heard { fill: #ffffff; }
