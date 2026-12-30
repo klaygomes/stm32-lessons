@@ -1,0 +1,13 @@
+```{=html}
+<swap-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Beats <output data-shown="beats"></output></span><input type="range" data-choice="beats" min="0" max="8" value="3"></label>
+  </form>
+  <svg viewBox="0 0 640 230" role="img" aria-label="Two rows with eight bits each, joined in a ring. With every beat, each row gives one bit to the other.">
+    <text x="20" y="40">our chip</text><text x="20" y="182">the flash chip</text>
+    <path class="way" d="M592 66H620V168H600M610 159L599 168L610 177" /><path class="way" d="M148 168H120V66H140M130 57L141 66L130 75" />
+    <text x="628" y="122" text-anchor="end" class="wire">MOSI</text><text x="128" y="122" class="wire">MISO</text><g data-cells></g>
+  </svg>
+  <dl class="line-states"><div><dt>We have</dt><dd data-shown="ours"></dd></div><div><dt>It has</dt><dd data-shown="theirs"></dd></div><div><dt>So</dt><dd data-shown="story"></dd></div></dl>
+</swap-lab>
+```

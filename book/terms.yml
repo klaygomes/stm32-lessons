@@ -854,3 +854,42 @@ HX8357:
 ASCII:
   kind: idea
   tip: "The very old agreement on which number stands for which letter. 65 is an A."
+SCK:
+  kind: idea
+  tip: "The beat of SPI."
+MOSI:
+  kind: idea
+  tip: "Master out, slave in: the wire on which our chip talks."
+MISO:
+  kind: idea
+  tip: "Master in, slave out: the wire on which the other chip talks."
+PB12:
+  kind: chip
+  tip: "Pin 12 of port B. On the Z500 it's the chip select of the flash chip."
+PB13:
+  kind: chip
+  tip: "Pin 13 of port B, the beat of SPI2."
+PB14:
+  kind: chip
+  tip: "Pin 14 of port B, where SPI2 listens."
+PB15:
+  kind: chip
+  tip: "Pin 15 of port B, where SPI2 talks."
+EN25Q128:
+  kind: board
+  tip: "A flash chip with 16 MB. Your board may have the same thing from a different company."
+W25Q128:
+  kind: board
+  tip: "A flash chip with 16 MB from the company Winbond, the best known of its kind."
+CPOL:
+  kind: idea
+  tip: "Where the beat of SPI rests: up or down."
+  manual: "25.3.1"
+CPHA:
+  kind: idea
+  tip: "Whether SPI looks at the data on the first or on the second edge of a beat."
+  manual: "25.3.1"
+SPI2:
+  kind: chip
+  tip: "The second of the chip's three SPIs. On the Z500 it talks to the flash chip."
+  manual: "25.1"

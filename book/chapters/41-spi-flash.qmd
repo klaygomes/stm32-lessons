@@ -1,6 +1,214 @@
+---
+description: "256 bytes are nice for a secret. But where do you put a whole diary? There's a chip on your board with room for 16 million letters."
+---
+
 # More room for our data, over SPI {#sec-spi-flash}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 41 of the original guide (PDF pages 559 to 581).
+Our board can keep a secret now. But only a short one. 256 bytes, that's just about enough for a shopping list.
+
+Do you see the small black chip next to the socket for the radio? It has room for **16 megabytes**. That's 65,536 times as much! You could write a diary for the rest of your life in there, or put in fonts, pictures and sounds. And just like its little brother, it doesn't forget anything when the power's gone.
+
+Of course, with so much room, you don't want to wait for ages until everything has arrived. That's why it speaks a much faster language.
+
+## Four wires, and nobody waits
+
+**SPI** stands for *serial peripheral interface*. It has a beat, like I2C, and somebody who taps it. But a lot of things that make I2C slow are simply missing. There's no address, no answer after each byte, and no "I let go". Both sides push their lines up and down with all their strength, and that's quick.
+
+It takes four wires for that:
+
+- **SCK** is the beat. We tap it.
+- **MOSI**, *master out, slave in*. We talk on this one.
+- **MISO**, *master in, slave out*. The other one talks here, at the same time.
+- **CS**, *chip select*. We pull it down when we mean *you*.
+
+If there are three chips, they share the first three wires, but each of them has its own CS. As long as its CS is high, a chip pretends to be asleep. On your board, the flash chip has to share with the socket for the radio. So never pull both of them down at once, or they'll talk at the same time.
+
+## You can't get something for nothing
+
+SPI has a very funny habit. Look at what happens inside. Each side has a little row with eight bits, and the two rows are connected in a ring. With each beat, everybody pushes one bit over to the other side:
+
+::: {#fig-swap-lab}
+{{< include ../diagrams/_swap-lab.qmd >}}
+
+Give it eight beats, and see what happens to the two bytes.
 :::
+
+They *swap*. You can't send without getting something back, and you can't get anything without sending. If you only want to talk, you throw away what comes back. And if you only want to listen, you send something that doesn't matter, usually `0xFF`.
+
+So there's only one function that we need for everything. But first, the setup. Copy your project from @sec-printf, call it `spi-flash`, and make `spi.h`:
+
+```{.c include="../../examples/41-spi-flash/spi.h"}
+```
+
+Our chip has three SPIs. The flash is connected to the second one, and that's on PB13, PB14 and PB15. In `spi.c`, ask for `spi.h`. `SPI2_Init` gets the pins ready:
+
+```{.c include="../../examples/41-spi-flash/spi.c" snippet="pins" dedent=4}
+```
+
+And then the form:
+
+```{.c include="../../examples/41-spi-flash/spi.c" snippet="form" dedent=4}
+```
+
+Most of it is easy to guess. Two of the lines aren't:
+
+- `CPOL` says where the beat rests when nothing's going on, up or down. And `CPHA` says whether we look at the data on the first or on the second edge of each beat. That makes four combinations, and both sides have to agree. Our flash chip is happy with "up" and "the second one".
+- `NSS_Soft` means that we take care of CS ourselves.
+
+And the speed? SPI2 lives on APB1, with 36 MHz. Divided by 2, that's 18 million bits per second. Do you remember I2C? It was at about 80,000.
+
+Here's the function that does it all:
+
+```{.c include="../../examples/41-spi-flash/spi.c" snippet="swap"}
+```
+
+## What's your name?
+
+Now for the flash chip. This is what we'd like to do with it, in `storage.h`:
+
+```{.c include="../../examples/41-spi-flash/storage.h"}
+```
+
+`storage.c` asks for `bits.h`, `spi.h` and `storage.h`. The chip understands about thirty commands, and we need six of them. Each one is just a byte, and we give them names:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="names"}
+```
+
+`TALK_TO_IT` is our CS, on PB12. It has to be up from the very beginning:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="init"}
+```
+
+Let's be polite and ask for its name first. We pull CS down, send the command, and then swap three more bytes, just to hear the answer:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="name"}
+```
+
+The first byte is the company, and the last one tells you the size. Ours says `684018`. The guide says that there should be an EN25Q128, and in the drawing, it's a W25Q128. And ours is neither! `68` is a company called Boya. That's quite normal, the factory buys whatever's available. They all understand the same commands. The `18` at the end is the important part, that's 2 to the power of 24 (`0x18`), so 16 megabytes.
+
+## Read from anywhere
+
+Reading is wonderfully simple. Say the command, say where, and then swap as many bytes as you like. The place has 24 bits, so we send it in three pieces. The chip moves on by itself after each byte:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="read"}
+```
+
+4096 bytes take us 9 milliseconds. (The wire could do it in 2. Most of the time, it's waiting for our loop. For big things like pictures, you'd let the DMA do it.)
+
+## Paper and ink
+
+And now for the strange part. Flash memory is like paper. You can write on it with ink, but you can't take the ink off again.
+
+An empty bit is a **1**. Writing can turn a 1 into a 0. But it can *never* turn a 0 into a 1! Try it:
+
+::: {#fig-ink-lab}
+{{< include ../diagrams/_ink-lab.qmd >}}
+
+Write `0xF0`, and then `0x3C` on top. What do you get?
+:::
+
+We did that on the real chip, too, and got `0x30`. If you want your 1 back, you have to throw away the sheet and take a new one. That's called *erasing*. And you can't just erase a single letter. The smallest sheet has **4096 bytes**, it's called a *sector*.
+
+So if you'd like to change one letter in the middle of a sector, you have to read the whole sector, change the letter in memory, erase, and write everything back. That's what a computer does all day long.
+
+Before every change, the chip wants to hear `ALLOW`. It's like the little cap over a red button, so that nothing happens by accident. And because erasing and writing takes a while, there's also a way to ask "are you still busy?":
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="wait"}
+```
+
+With these two, erasing is easy:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="erase"}
+```
+
+It took ours 39 milliseconds. All the 4096 bytes are `0xFF` after that.
+
+And writing? You already know this one from the EEPROM. There's a waiting room again, only bigger, 256 bytes. If you send more, it starts from the beginning and overwrites itself. So we stop at the end of each *page*, wait, and go on:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="write"}
+```
+
+::: {.danger}
+Your chip isn't empty! When we looked into ours, we found a small disk at the beginning, and Chinese letters from the 12th megabyte on. They were put there at the factory, for other programs. If you erase them, they're gone. So we only use the very last sector, and that one was free.
+:::
+
+## Dear diary
+
+The last sector begins at `0xFFF000`. In `main.c`, ask for `string.h`, `key.h`, and `storage.h`, and write:
+
+```{.c include="../../examples/41-spi-flash/main.c" snippet="place"}
+```
+
+How do we know how much is already in the diary? We just read, until we come to a place that has never been used:
+
+```{.c include="../../examples/41-spi-flash/main.c" snippet="show"}
+```
+
+After that, every line that you type is written behind the last one. There's no need to erase, because there's still empty paper. Only when you press KEY_UP, we take a new sheet:
+
+```{.c include="../../examples/41-spi-flash/main.c" snippet="main"}
+```
+
+In the `Makefile`, add `spi.c`, `storage.c`, and `stm32f10x_spi.c` from the library. You also need `key.c` and `key.h` from @sec-buttons. `make flash-usb`, open the serial window, and tell it about your day. Then press reset, or switch the board off and on again:
+
+```text
+The memory's name is 684018. Dear diary...
+Today I learned SPI.
+It was fun.
+```
+
+::: {.mascot .broccoli}
+Is the name `000000` or `FFFFFF`? Then nobody's answering. The first suspect is always CS: is it PB12, and does it go down? If you've got a radio in the socket next to it, take it out for now.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You send `0x9F`, and get a byte back at the same time. What's in it?
+
+Nothing useful. While you're still sending the command, the chip can't know what you want. So the byte that comes back at the same moment is garbage. The answer only comes with the *next* swap.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## I2C needs two wires for ten chips. How many does SPI need?
+
+Thirteen. SCK, MOSI, MISO, and ten times CS. That's the price for being so quick.
+:::
+
+## Can you spot the bug?
+
+This program should count how often the board was started. The first time, it says 1. The second time, it says 2. And then it says 1, 1, 1, and never anything else. Why?
+
+```c
+uint8_t count;
+Storage_Read(DIARY, &count, 1);
+if (count == NEVER_USED) {
+    count = 0;
+}
+count++;
+Storage_Write(DIARY, &count, 1);
+printf("%d\r\n", count);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+Ink on ink! The first time, a 1 is written on empty paper. The second time, we want a 2, that's `00000010`, but there's a `00000001` already. Only zeros can be added, so the memory now has `00000000`. From there on, it always reads 0, and counts to 1.
+
+You could erase the sector each time, but then it's worn out after 100,000 starts. A better idea: write each new number *behind* the last one, like in our diary, and only erase when the sheet is full.
+:::
+
+## Your turn
+
+1. Fix the counter.
+2. Write the temperature into the diary once a minute, and read it all back the next day.
+3. How many sectors in your chip are empty? Write a program that looks, but please don't let it erase anything!
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 41 of the original guide (PDF pages 559 to 581), with a few differences:
+
+- It writes with KEY_UP, reads with KEY1, and shows everything on the screen. We've got a diary, and you don't need a screen.
+- It only goes on if the chip has exactly the right name. Ours works with any of them.
+- Its write function erases by itself when it has to. We do it by hand, so that you can see what's going on.
+- It begins with the slowest speed. The chip can take the fastest one without any trouble.

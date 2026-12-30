@@ -185,3 +185,8 @@
 | 511 | The times are divided by `FSMC_CLKDivision` | Only in synchronous mode; ours counts HCLK directly | RM0008, 21.5.6 |
 | 534 | `LCD_Set_Window` takes a width and a height | It takes the last column and the last row | The calls on page 536 |
 | 543 | `LCD_ShowString` keeps the left edge in a `u8` | On a screen with 320 dots, edges beyond 255 go wrong | The listing |
+| 565-566 | SPI can divide its clock by 6 | 2, 4, 8, 16, 32, 64, 128 or 256 | RM0008, 25.5.1 |
+| 567-568 | The examples set up SPI1 and look at its flags | SPI2 | The listing on page 571 |
+| 570 | The flash chip is selected with PG13 | With PB12 | The schematic on page 569 |
+| 572 | 16 MB are 128 blocks | 256 blocks of 64 KB | Page 569 |
+| 574 | `C8` is Eon, and the chip on the board is an EN25Q128 | On our board, `9F` answers `684018`: a BoyaMicro with 16 MB | Read from the chip |

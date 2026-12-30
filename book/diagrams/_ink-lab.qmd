@@ -1,0 +1,10 @@
+```{=html}
+<ink-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <fieldset><legend>Write</legend><label><input type="radio" name="byte" value="240" checked> <code>0xF0</code></label><label><input type="radio" name="byte" value="60"> <code>0x3C</code></label><label><input type="radio" name="byte" value="255"> <code>0xFF</code></label></fieldset>
+    <div class="buttons"><button type="button" data-do="write">Write it</button><button type="button" data-do="erase">Erase</button></div>
+  </form>
+  <svg viewBox="0 0 480 80" role="img" aria-label="Eight bits of flash memory. Writing can only turn a 1 into a 0. Erasing turns all of them back into 1."><g data-cells></g></svg>
+  <dl class="line-states"><div><dt>In the memory</dt><dd data-shown="memory"></dd></div><div><dt>You wanted</dt><dd data-shown="wanted"></dd></div><div><dt>What happened</dt><dd data-shown="story"></dd></div></dl>
+</ink-lab>
+```

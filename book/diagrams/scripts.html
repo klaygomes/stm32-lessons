@@ -2118,4 +2118,77 @@
   }
   customElements.define('picture-lab', PictureLab);
 })();
+(() => {
+  const OURS = 0x9f;
+  const THEIRS = 0x68;
+  const LEFT = 150;
+  const CELL = 55;
+  const ROWS = { ours: 45, theirs: 147 };
+  const hex = (byte) => `0x${byte.toString(16).toUpperCase().padStart(2, '0')}`;
+
+  class SwapLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const beats = Number(this.querySelector('[data-choice=beats]').value);
+      const bits = (byte, look) => Array.from({ length: 8 }, (_, i) => ({ bit: (byte >> (7 - i)) & 1, look }));
+      const ours = bits(OURS, 'mine');
+      const theirs = bits(THEIRS, 'yours');
+      for (let i = 0; i < beats; i++) {
+        const out = ours.shift();
+        const back = theirs.shift();
+        ours.push(back);
+        theirs.push(out);
+      }
+      const row = (cells, y) => cells.map(({ bit, look }, i) => `<rect class="${look}" x="${LEFT + i * CELL}" y="${y}" width="${CELL - 5}" height="42" rx="5" /><text class="${look}" x="${LEFT + i * CELL + CELL / 2 - 2}" y="${y + 27}" text-anchor="middle">${bit}</text>`).join('');
+      this.querySelector('[data-cells]').innerHTML = row(ours, ROWS.ours) + row(theirs, ROWS.theirs);
+      const value = (cells) => hex(cells.reduce((sum, { bit }) => sum * 2 + bit, 0));
+      const show = { beats: `${beats}`, ours: value(ours), theirs: value(theirs), story: beats === 0 ? 'Nothing has moved yet.' : beats === 8 ? "They've swapped their bytes, without losing a bit." : `${beats} ${beats === 1 ? 'bit has' : 'bits have'} changed places.` };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('swap-lab', SwapLab);
+})();
+(() => {
+  const EMPTY = 0xff;
+  const hex = (byte) => `0x${byte.toString(16).toUpperCase().padStart(2, '0')}`;
+
+  class InkLab extends HTMLElement {
+    connectedCallback() {
+      this.memory = EMPTY;
+      this.wanted = '';
+      this.story = "It's empty. Every bit is a 1.";
+      this.addEventListener('click', (event) => {
+        const what = event.target.dataset.do;
+        if (what === 'write') this.write(Number(this.querySelector('[name=byte]:checked').value));
+        if (what === 'erase') this.erase();
+      });
+      this.draw();
+    }
+    write(byte) {
+      this.memory &= byte;
+      this.wanted = hex(byte);
+      this.story = this.memory === byte ? 'It worked.' : 'Wrong! Some bits were already 0, and they stay 0.';
+      this.draw();
+    }
+    erase() {
+      this.memory = EMPTY;
+      this.wanted = '';
+      this.story = 'Everything is a 1 again, in the whole sector.';
+      this.draw();
+    }
+    draw() {
+      this.querySelector('[data-cells]').innerHTML = Array.from({ length: 8 }, (_, i) => {
+        const bit = (this.memory >> (7 - i)) & 1;
+        const look = bit ? 'paper' : 'ink';
+        return `<rect class="${look}" x="${4 + i * 60}" y="12" width="52" height="52" rx="6" /><text class="${look}" x="${30 + i * 60}" y="45" text-anchor="middle">${bit}</text>`;
+      }).join('');
+      const show = { memory: hex(this.memory), wanted: this.wanted || 'nothing yet', story: this.story };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('ink-lab', InkLab);
+})();
 </script>

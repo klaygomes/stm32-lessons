@@ -554,3 +554,13 @@ font-lab .line-states { grid-template-columns: repeat(auto-fit, minmax(min(16rem
 picture-lab canvas { display: block; max-width: 100%; margin: 1rem auto; image-rendering: pixelated; border: 1px solid #e2dcea; }
 picture-lab label { min-width: 0; }
 picture-lab input[type='file'] { width: 100%; min-width: 0; font-size: 1rem; font-family: var(--font); }
+swap-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+swap-lab .way { fill: none; stroke: #b9aec4; stroke-width: 4; }
+swap-lab rect.mine { fill: var(--accent); }
+swap-lab text.mine { fill: #ffffff; }
+swap-lab rect.yours { fill: var(--yellow); }
+ink-lab svg { max-width: 30rem; margin: 1rem auto 0; }
+ink-lab rect.paper { fill: #ffffff; stroke: #b9aec4; stroke-width: 2; }
+ink-lab rect.ink { fill: #4a4352; }
+ink-lab text.ink { fill: #ffffff; }
+ink-lab .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
