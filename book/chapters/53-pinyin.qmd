@@ -1,6 +1,250 @@
+---
+description: "Nine keys, and thousands of characters. How on earth does that work? Hundreds of millions of people do it every day, and after this chapter, so can your board."
+---
+
 # Typing Chinese with pinyin {#sec-pinyin}
 
+Look at your keyboard. There are 26 letters on it, and with those, you can write every book in the English language.
+
+Now imagine that you're in China. You need about three thousand characters to read a newspaper. Three thousand keys? That keyboard would be as big as your dining table! And still, people there write messages on their phones as fast as you do.
+
+The original of this course was written in Chinese, and this chapter was in it. We thought about leaving it out. But it's far too beautiful! And who knows, maybe you'll want to write a message to its author one day.
+
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 53 of the original guide (PDF pages 800 to 815).
+## The screen part has only been on a computer
+We don't have the screen here. So we tried this through the serial window, and there, our board wrote Chinese right away. For the screen, we let the same code run on a computer, with the real letters from our flash chip, and a program that pretended to be a finger. The picture further down is from there. Calibrating and touching are the same as in @sec-touch-screen.
 :::
+
+## Write what you hear
+
+The trick is wonderfully simple. You don't type how a character *looks*. You type how it *sounds*.
+
+For that, there's a way to write Chinese with our letters, and it's called **pinyin**. *你* is "ni", and *好* is "hao". Together that's *你好*, "hello", and you know it from @sec-fonts.
+
+But many characters sound the same. For "yi" alone, our table has 36 of them! So the computer shows you all of them, with the most common ones first, and you pick the one that you mean.
+
+And if you have only nine keys, like on an old phone? Then there are three or four letters on each key. In the old days, you had to press the 9 four times to get a *z*. For the word *zhong*, that made 12 presses.
+
+Then somebody had a much better idea: press every key only *once*, and let the machine find out what you mean. 9, 4, 6, 6, 4. How many words sound like that? In Chinese, there are just two, *zhong* and *xiong*. This is called **T9**, "text on 9 keys", and it was in nearly every phone before there were touch screens. (You may remember it from English. It's the reason why people wrote "book" when they wanted to say "cool".)
+
+::: {#fig-t9-lab}
+{{< include ../diagrams/_t9-lab.qmd >}}
+
+Try 6, 4 and pick the first one. Then 4, 2, 6, and the first one again. Congratulations, you've just said hello!
+:::
+
+Do you notice how it always knows a bit more with each key? After a 9, there's a crowd of possibilities. After five keys, there are only two left.
+
+## The big table
+
+So all we need is a table. Each line has three things: the keys, the sound, and all the characters that sound like that:
+
+```{.c include="../../examples/53-pinyin/pinyin.h"}
+```
+
+The table itself is in `syllables.c`, and here are a few of its 390 lines:
+
+```c
+{"64", "ni", "你泥拟呢"},
+{"64", "mi", "米密秘迷蜜眯弥泌"},
+{"426", "hao", "好号毫耗豪壕浩"},
+{"94664", "zhong", "中种重众钟终忠肿"},
+{"94664", "xiong", "雄胸兄凶熊汹"},
+```
+
+You don't have to type that, of course! Get [syllables.c](https://github.com/klaygomes/stm32-lessons/blob/main/examples/53-pinyin/syllables.c) from our examples.
+
+And where do *we* have it from? Do you remember the people who gave every character a number? They also collect how each one is pronounced, and how often it was found in real texts. So we wrote a small Python program that takes their list, and sorts everything the way we need it. It's in the same folder, and it's called `make_syllables.py`.
+
+## Find it
+
+Now it's hard to believe how short the rest is. This is all of `pinyin.c`, with `string.h` and `pinyin.h`:
+
+```{.c include="../../examples/53-pinyin/pinyin.c" snippet="find"}
+```
+
+It goes through the whole table, line by line, and compares the beginning. If you've pressed 9, 4 and 6 so far, it finds everything that starts with 946.
+
+The table is sorted, with the short ones first. So when something fits exactly, it's always in front of the longer ones. *xin* comes before *zhong*.
+
+Is it slow to look at every line? For a person, yes. Our chip does it before your finger has left the key.
+
+## Nine keys on the glass
+
+Copy your project from @sec-fonts and call it `pinyin`. From @sec-touch-screen, bring `lcd`, `draw`, `font`, `touch`, `calibration`, `eeprom`, `i2c`, and `key`, always the `.c` and the `.h` file.
+
+The keyboard gets its own file, `keypad.c`, with `draw.h` and `keypad.h`:
+
+```{.c include="../../examples/53-pinyin/keypad.h"}
+```
+
+```{.c include="../../examples/53-pinyin/keypad.c" snippet="names"}
+```
+
+```{.c include="../../examples/53-pinyin/keypad.c" snippet="draw"}
+```
+
+A key is purple, and when you press it, it becomes yellow for a moment. That's not only pretty. On glass, you can't feel whether you've hit something, so your eyes have to help.
+
+And which key is under your finger? We divide, and that's it:
+
+```{.c include="../../examples/53-pinyin/keypad.c" snippet="where"}
+```
+
+## Put it together
+
+`main.c` needs quite a few friends this time:
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "bigfont.h"
+#include "calibration.h"
+#include "delay.h"
+#include "draw.h"
+#include "eeprom.h"
+#include "i2c.h"
+#include "key.h"
+#include "keypad.h"
+#include "lcd.h"
+#include "led.h"
+#include "pinyin.h"
+#include "storage.h"
+#include "touch.h"
+#include "usart.h"
+#include "utf8.h"
+```
+
+This is what it has to remember: the keys so far, what we've found, and the text that you've already written.
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="names"}
+```
+
+What happens when you press a key? We put it behind the others, and look into the table. If nothing sounds like that, you've made a mistake, and we take the key back:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="press"}
+```
+
+And when you pick a character, we have to cut it out of the line. You can't just take the third byte, because each character has three of them! But `next_letter` from @sec-fonts knows how to walk from one to the next:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="pick"}
+```
+
+Now for the screen. The upper part belongs to the text and the characters, in three rows of eight:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="layout"}
+```
+
+The letters come out of the flash chip as before. But this time, they go onto the screen, and we can make each dot twice as big, so your finger can hit them:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="letter"}
+```
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="show"}
+```
+
+You see that we also print everything into the serial window. That's for all of us who don't have a screen. And in the other direction, you can type there as well: `64` presses two keys, and `=1` picks the first character.
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="line"}
+```
+
+The calibration comes from @sec-touch-screen, and it's nearly the same:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="calibrate"}
+```
+
+And here's what we do with a finger. It counts once, until you lift it again. Otherwise you'd write twenty letters with each touch!
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="finger"}
+```
+
+Is it on a key? Then we press it. Is it on a character? Then we pick it. And now `main`, which only has to wait for somebody to do something:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="main"}
+```
+
+In the `Makefile`, add `key.c`, `i2c.c`, `eeprom.c`, `lcd.c`, `draw.c`, `font.c`, `touch.c`, `calibration.c`, `keypad.c`, `pinyin.c`, `syllables.c`, and `stm32f10x_fsmc.c`. Then `make flash-usb`.
+
+If you have a screen, press KEY2 and touch the three crosses. After that, write something! When there's more than one sound, KEY_UP and KEY1 go through them. KEY0 clears everything.
+
+::: {#fig-pinyin-screen}
+![](../art/lcd-pinyin.png){fig-alt="A screen with nine purple keys at the bottom. Above them are the digits 486, the sound guo, and five characters. The text at the top says hello in Chinese, followed by one more character." width="240"}
+
+"Hello, Chi..." One more touch, and it's finished.
+:::
+
+And in the serial window, it looks like this. That's from our board:
+
+```text
+> 64
+64 = ni (1 of 10): 你泥拟呢
+> =1
+你
+> 426
+426 = hao (1 of 6): 好号毫耗豪壕浩
+> =1
+你好
+```
+
+(The `>` lines are what you type.)
+
+::: {.mascot .broccoli}
+Boxes and question marks instead of characters? Then the serial window can't show them. Look for UTF-8 in its settings, and take a font that knows Chinese. And if nothing at all reacts, did you accidentally press KEY2? Then the board is waiting for a finger on the crosses, and without a screen, it'll wait forever. Press the reset button.
+:::
+
+::: {.mascot .cauliflower}
+A real phone is even smarter. When you've written *中*, it guesses that you want *国* next, because together they mean "China". It also learns which words *you* like. For that, you'd need a second table, with pairs of characters. It's a nice project for a rainy weekend.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Which keys do you press for "guo"? And what else could that be?
+
+4, 8, 6. It could also be *huo*, *hun* or *gun*. And in English, "hum" and "gum". That's why you have to pick at the end. The machine knows which keys you've pressed, but not what you're thinking.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why does our text stop after 14 characters, when `text` has room for 46 bytes?
+
+Three bytes for each character, that's 42, and one for the end. A 15th one would still fit, but we keep a small reserve. And on the screen, there's a nice coincidence: 15 of them are exactly one line.
+:::
+
+## Can you spot the bug?
+
+Somebody wants the function to be faster, and stops as soon as the line in the table can't match anymore. Now "zhong" is never found. Why?
+
+```c
+for (int i = 0; i < syllable_count; i++) {
+    if (strncmp(syllables[i].digits, digits, length) != 0) {
+        break;
+    }
+    found[count++] = &syllables[i];
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+`break` leaves the loop completely. The very first line in the table is "a", with the key 2. That doesn't match, and so we never see the second line. It has to be `continue`, or simply an `if` the other way around, like in ours.
+
+(And there's another one: without a check for `most`, it writes behind the end of `found` when too many lines match.)
+:::
+
+## Your turn
+
+1. When there's nothing left to delete, the delete key should take away the last character of the text. (The keyboard on this page does that.)
+2. For "yi", there are more characters than fit on the screen. Add a "more" button.
+3. Make it an English T9! You need a list of words, sorted by how often they're used. Then finally find out what else you get when you type "book".
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 53 of the original guide (PDF pages 800 to 815), with a few differences:
+
+- It shows the characters, but you can't pick one. In ours, you can, so you can write whole words.
+- It takes away keys that don't match, down to the longest piece that does. We don't let you press them in the first place, and show what it could become while you're typing.
+- Its table comes from the maker of the board. Ours is made from the Unihan database of the Unicode Consortium.
+- It works only with a screen. Ours also listens to the serial window.

@@ -624,3 +624,17 @@ answering-lab .food { fill: var(--yellow); opacity: 0.45; }
 answering-lab .level { fill: none; stroke: var(--accent); stroke-width: 3; }
 answering-lab .nap { fill: #f1eef4; }
 answering-lab [data-silences] rect { fill: var(--lab-compare); opacity: 0.25; }
+wav-lab .line-states { grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+t9-lab .phone { max-width: 22rem; margin: 0 auto 1rem; }
+t9-lab .written { display: block; padding: 0.25rem 0.5rem; border-bottom: 2px solid var(--accent); color: var(--ink); font-size: 1.6rem; }
+t9-lab .typed { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; min-height: 5.5rem; align-content: center; padding: 0.5rem; }
+t9-lab .typed b { min-width: 5.5rem; font-family: var(--font-mono); }
+t9-lab .typed span { display: contents; }
+t9-lab .typed button, t9-lab .characters button { min-height: 2rem; padding: 0.15rem 0.5rem; background: var(--lilac); color: var(--ink); }
+t9-lab .typed button[aria-pressed='true'] { background: var(--accent); color: #ffffff; }
+t9-lab .characters { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.2rem; min-height: 8.4rem; align-content: start; }
+t9-lab .characters button { min-height: 2.6rem; padding: 0; background: none; font-size: 1.4rem; }
+t9-lab .characters button:hover, t9-lab .typed button:hover { background: var(--yellow); color: var(--ink); }
+t9-lab .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+t9-lab .keys button { display: grid; justify-self: stretch; justify-items: center; padding: 0.4rem; font-weight: 400; }
+t9-lab .keys b { font-size: 1.35rem; }

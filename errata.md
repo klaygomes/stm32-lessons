@@ -219,3 +219,5 @@
 | 787 | The size of the format chunk is 20, and `0x10` means linear PCM | For PCM, the size is 16 (`0x10`) and the format is 1, as in the code on page 792 | VS1053b datasheet, 10.8.3 |
 | 788 | The size of the data is the file size minus 60 | Minus 44. 60 belongs to IMA ADPCM, with its longer header | VS1053b datasheet, 10.8.3 and 10.8.4 |
 | 791 | MODE is `0x5804`, "MIC" | Bit 14 chooses the line input. For the microphone, it has to be 0: `0x1804` | VS1053b datasheet, 10.8.1 |
+| 811-812 | The buffer has 7 bytes, and `inputlen` can become 7 | With `inputstr[7] = 0`, it writes behind the end. 6 keys are the most | The listing: `inputstr[inputlen]=key+'0'; if(inputlen<7)inputlen++;` |
+| 812 | After a partial match, the result of the second search is used as the number of matches | Bit 7 can still be set, so there seem to be more than 128 matches | The listing, line 198 |

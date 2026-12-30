@@ -1001,3 +1001,6 @@ AGC:
 CTRL_SYNC:
   kind: idea
   tip: "FatFs asks: is everything really on the disk now?"
+T9:
+  kind: idea
+  tip: "Text on 9 keys: press each key once, and the phone finds out which word you mean."

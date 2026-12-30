@@ -2948,4 +2948,75 @@
   }
   customElements.define('answering-lab', AnsweringLab);
 })();
+
+(() => {
+  const letters = ['', 'abc', 'def', 'ghi', 'jkl', 'mno', 'pqrs', 'tuv', 'wxyz'];
+  const MOST_DIGITS = 6;
+  const MOST_FOUND = 10;
+  const MOST_SHOWN = 24;
+  const keyOf = (letter) => letters.findIndex((group) => group.includes(letter)) + 1;
+  const oldPresses = (sound) => [...sound].reduce((sum, letter) => sum + letters[keyOf(letter) - 1].indexOf(letter) + 1, 0);
+
+  class T9Lab extends HTMLElement {
+    connectedCallback() {
+      this.syllables = this.dataset.syllables.split(' ').map((entry) => {
+        const [, sound, characters] = entry.match(/^([a-z]+)(.+)$/u);
+        return { digits: [...sound].map(keyOf).join(''), sound, characters: [...characters] };
+      });
+      this.digits = '';
+      this.chosen = 0;
+      this.text = '';
+      this.presses = 0;
+      this.old = 0;
+      this.querySelector('[data-keys]').innerHTML = letters
+        .map((group, i) => `<button type="button" data-key="${i + 1}"><b>${i ? i + 1 : '&larr;'}</b>${group || 'delete'}</button>`)
+        .join('');
+      this.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.dataset.key) this.press(Number(button.dataset.key));
+        else if (button.dataset.sound) this.chosen = Number(button.dataset.sound);
+        else this.pick(button.textContent);
+        this.draw();
+      });
+      this.draw();
+    }
+    get found() {
+      return this.digits ? this.syllables.filter(({ digits }) => digits.startsWith(this.digits)).slice(0, MOST_FOUND) : [];
+    }
+    press(key) {
+      this.chosen = 0;
+      this.presses += 1;
+      if (key === 1) {
+        if (this.digits) this.digits = this.digits.slice(0, -1);
+        else this.text = [...this.text].slice(0, -1).join('');
+        return;
+      }
+      if (this.digits.length === MOST_DIGITS) return;
+      const before = this.digits;
+      this.digits += key;
+      if (!this.found.length) this.digits = before;
+    }
+    pick(character) {
+      this.old += oldPresses(this.found[this.chosen].sound);
+      this.text = [...this.text, character].slice(-10).join('');
+      this.digits = '';
+      this.chosen = 0;
+      this.presses += 1;
+    }
+    draw() {
+      const { found } = this;
+      this.querySelector('[data-sounds]').innerHTML = found.map(({ sound }, i) => `<button type="button" data-sound="${i}" aria-pressed="${i === this.chosen}">${sound}</button>`).join('');
+      this.querySelector('[data-characters]').innerHTML = found.length ? found[this.chosen].characters.slice(0, MOST_SHOWN).map((character) => `<button type="button" lang="zh">${character}</button>`).join('') : '';
+      const show = {
+        text: this.text || '...',
+        digits: this.digits || 'press a key',
+        presses: `${this.presses} ${this.presses === 1 ? 'key' : 'keys'}`,
+        old: this.old ? `${this.old}, for the letters alone` : 'Write something first!',
+      };
+      for (const [name, words] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = words;
+    }
+  }
+  customElements.define('t9-lab', T9Lab);
+})();
 </script>
