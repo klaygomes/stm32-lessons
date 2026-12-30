@@ -6,7 +6,7 @@ description: "Duas linhas novas de C, uma lista de compras mais comprida, e quat
 
 A biblioteca já está no seu computador, e você sabe andar lá dentro. Só que, se chamar uma função dela agora, o compilador vai olhar para você com cara de paisagem. Ninguém apresentou um ao outro ainda.
 
-É o que a gente faz hoje. Na maioria das ferramentas, isso é uma hora clicando em configurações, copiando arquivo daqui para lá e colando umas palavras mágicas que ninguém explica. Para nós, são poucas linhas de texto. E o melhor: faz uma vez, e depois é só copiar.
+É o que a gente vai fazer hoje. Na maioria das ferramentas, isso é uma hora clicando em configurações, copiando arquivo daqui para lá e colando umas palavras mágicas que ninguém explica. Para nós, são poucas linhas de texto. E o melhor: faz uma vez, e depois é só copiar.
 
 ## A mudança
 
@@ -15,7 +15,7 @@ Faça uma cópia do `empty-project` do @sec-project-files e chame de `library-pr
 Depois, duas mudancinhas nos arquivos:
 
 - Apague o `registers.h`. O arquivão da ST já conhece todos os registradores do chip. Ele só escreve um pouco diferente, tipo `GPIOB->BSRR`.
-- Copie para o projeto o `stm32f10x_conf.h`, a lista de compras do @sec-library. Ele está em `library/Project/STM32F10x_StdPeriph_Template`. Desse aqui, sim, o projeto precisa de uma cópia, porque quem mexe na lista é você.
+- Copie para o projeto o `stm32f10x_conf.h`, a lista de compras do @sec-library. Ele está em `library/Project/STM32F10x_StdPeriph_Template`. É o único arquivo que precisa de uma cópia sua, porque quem mexe nessa lista é você.
 
 Agora o `main.c`. Ele continua sem fazer nada, só que agora não faz nada com uma biblioteca:
 
@@ -73,7 +73,7 @@ E chame logo antes do `main`:
 ```{.c include="../../examples/10-library-project/startup.c" start-line=18 end-line=19 dedent=4}
 ```
 
-Essa linhazinha é uma linhona. Até agora, o chip vinha passeando com o clock interno, a 8 MHz. A `SystemInit` passa ele para o cristal e multiplica até 72 MHz, o máximo que este chip tem permissão de correr. A gente mediu na nossa placa: antes 8, depois 72.
+Parece uma linhazinha, mas faz uma diferença enorme. Até agora, o chip vinha passeando com o clock interno, a 8 MHz. A `SystemInit` passa ele para o cristal e multiplica até 72 MHz, a velocidade máxima em que este chip pode rodar. A gente mediu na nossa placa: antes 8, depois 72.
 
 ::: {.mascot .romanesco}
 Guarde isso para quando trouxer um programa antigo para um projeto com biblioteca. Tudo o que espera contando agora vai contar bem mais depressa.
@@ -96,9 +96,9 @@ Se os tamanhos aparecerem no final, sem reclamação, é porque todo mundo achou
    2284       4       0    2288     8f0 main.elf
 ```
 
-Pera, 2284 bytes? Para um programa que não faz *nada*? O vazio tinha 136!
+Peraí, 2284 bytes? Para um programa que não faz *nada*? O vazio tinha 136!
 
-A maior parte são as funções do `rcc` e do `gpio`. Ninguém chama, mas elas vêm de carona. Com 512 KB de flash, dá para nem ligar. (Se isso incomoda, veja o primeiro exercício lá embaixo.)
+A maior parte são as funções do `rcc` e do `gpio`. Ninguém chama, mas elas vêm de carona. Com 512 KB de flash, nem precisa esquentar a cabeça. (Se isso incomoda, veja o primeiro exercício lá embaixo.)
 
 Grave na placa com `make flash-usb`. As luzes ficam apagadas, igual da última vez, e é isso mesmo. Esta pasta é o seu novo ponto de partida: sempre que quiser montar alguma coisa com a biblioteca, faça uma cópia dela.
 
@@ -168,7 +168,7 @@ O heap é para outra coisa. Os dois dividem a mesma RAM, e cada um cuida dela de
 A RAM vista de lado. Chame umas funções, peça um pouco de memória e veja os dois se aproximando.
 :::
 
-O perigo mora nesse silêncio da pilha. Quando ela cresce demais, não aparece mensagem de erro. Ela escreve, bem quietinha, por cima do que vier pela frente, e o programa passa a se comportar como se estivesse assombrado. Ou dá um *hard fault*, e você cai numa daquelas funções que param tudo. Então, se o programa funciona numa boa por um tempo e depois trava sem motivo, desconfie da pilha primeiro. Muitas vezes o culpado é um vetor grande *dentro* de uma função.
+O perigo mora nesse silêncio da pilha. Quando ela cresce demais, não aparece mensagem de erro. Ela escreve, bem quietinha, por cima do que vier pela frente, e o programa passa a se comportar como se estivesse assombrado. Ou dá um *hard fault*, e você cai numa daquelas funções que param tudo. Então, se o programa funciona numa boa por um tempo e depois trava sem motivo, desconfie da pilha primeiro. Muitas vezes o culpado é um vetor (*array*) grande *dentro* de uma função.
 
 Num projeto que usa o arquivo da ST, a saída seria aumentar o `Stack_Size`. No nosso, não tem número para mudar. Como não temos heap, a pilha pode usar toda a RAM que as variáveis deixarem sobrando.
 
@@ -222,4 +222,4 @@ Este capítulo segue o capítulo 10 do guia original (páginas 102 a 122 do PDF)
 - Ele copia a biblioteca para dentro do projeto. A gente tem uma cópia só, para todos.
 - Ele diz para não se preocupar com o significado das duas palavras das configurações. A gente tira as duas e vê o que quebra.
 - Ele usa o arquivo de startup da ST e explica palavra por palavra. A gente fica com o nosso e coloca os dois lado a lado.
-- Ele configura o depurador de novo, mais uma bibliotequinha para o `printf`. A primeira coisa a gente já fez, e da segunda ainda não precisa.
+- Ele configura de novo o depurador, e ainda uma bibliotequinha para o `printf`. O depurador a gente já configurou, e a biblioteca ainda não faz falta.

@@ -8,6 +8,6 @@
     - goal: "Explicar o que a SystemInit prepara antes do main"
       where: "O que a SystemInit faz o dia inteiro?"
     - goal: "Mudar o clock do sistema e ver o LED piscar mais devagar, sem passar de 72 MHz"
-      where: "Diminua o ritmo você mesmo"
+      where: "Diminua o ritmo por conta própria"
     - goal: "Ligar o clock de um periférico com a função certa da biblioteca"
       where: "Quem mais está ouvindo?"

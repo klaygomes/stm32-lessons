@@ -1,0 +1,11 @@
+48-file-system:
+  subject: "Trabalhar com arquivos no cartão SD e na flash usando o FATFS"
+  goals:
+    - goal: "Explicar o que um sistema de arquivos acrescenta aos setores crus"
+      where: "Todo livro precisa de um sumário"
+    - goal: "Baixar o FatFs e configurar"
+      where: "Baixe e arrume"
+    - goal: "Escrever as cinco funções de disco que ligam o FatFs ao armazenamento"
+      where: "Cinco respostas"
+    - goal: "Montar os discos, formatar no primeiro uso e escrever e ler um arquivo"
+      where: "Querido diário, mais uma vez"

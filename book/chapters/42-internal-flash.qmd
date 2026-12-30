@@ -25,7 +25,16 @@ And reading? That's the best part. There's no command, no beat, no wire. The fla
 
 Our program lives in the same flash. If we erase the wrong page, we erase *ourselves*, while we're running. That's as bad as it sounds.
 
-The program starts at the front, and grows towards the back. So the safest place for our things is the very last page. It begins at `0x0807F800`.
+The program starts at the front, and grows towards the back. So where do our things go? As far away as they can get!
+
+::: {.pencil}
+The flash begins at `0x08000000`, and it has 256 pages of 2048 bytes. At which address does the very last one begin?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+At `0x0807F800`. That's 255 pages further on, and 255 times 2048 is `0x7F800`. It's the safest place we've got.
+::::
+:::
 
 But what if our program gets really big one day, and reaches that page? We'd never notice! Luckily, there's somebody who watches over the memory, the linker. Open `linker.ld`, and take the last page away from it:
 
@@ -39,9 +48,27 @@ From now on, it complains if the program doesn't fit.
 
 Let's build something that you can see without any window. DS0 blinks. When you press KEY_UP, it blinks twice as fast, and after a few times, it starts again from slow. And the board remembers it.
 
-The simple way would be: erase the page, write the new number. But you know that paper wears out. This one can be erased about **10,000 times**. For a radio in the kitchen, that's a lot. But if you write something down every minute, it's over after a week!
+The paper wears out here, too. A page can be erased about **10,000 times**. So how should we save a new number? Two ways of doing it don't see eye to eye:
 
-There's room for 1024 numbers on our page. So we do it like in a notebook: a new number goes *behind* the old ones, and the last one counts. We only take a new sheet when the page is full.
+::: {.talk}
+**Eraser:** A new number? I wipe the page and write it, nice and tidy.
+
+**Notebook:** And there goes one of your 10,000 lives.
+
+**Eraser:** Ten thousand! That's plenty for a radio in a kitchen.
+
+**Notebook:** Save something every minute, and you're worn out within a week.
+
+**Eraser:** So where do *you* put it? You can't write on top of the old one.
+
+**Notebook:** Underneath. This page has room for 1024 numbers, and the last one counts.
+
+**Eraser:** And when you're full?
+
+**Notebook:** Then I call you. Once in 1024 times.
+:::
+
+We'll do it like the Notebook.
 
 ::: {#fig-page-lab}
 {{< include ../diagrams/_page-lab.qmd >}}
@@ -70,10 +97,15 @@ To read, we look for the first empty place. The number that we want is the one b
 
 And here's the writing:
 
+:::: {.code-notes}
 ```{.c include="../../examples/42-internal-flash/settings.c" snippet="write"}
 ```
 
-`FLASH_Unlock` opens the lock. The flash is locked after every start, so that a crazy program doesn't destroy itself. To open it, the library has to send two secret numbers, `0x45670123` and `0xCDEF89AB`. Nobody hits these two by accident! And when we're done, we lock up again.
+1. `first_free_place()` Where's the next empty line in our notebook?
+2. `FLASH_Unlock` The flash is locked after every start, so that a crazy program can't destroy itself. This sends two secret numbers, `0x45670123` and `0xCDEF89AB`. Nobody hits those by accident!
+3. `free == PLACES` Is the page full? Only then do we erase it, and start at the top again.
+4. `FLASH_Lock` And we lock up behind us.
+::::
 
 Each of these functions waits until the work is done. Writing a number took our chip 57 microseconds, and that includes the search for the empty place. Erasing took 22 milliseconds.
 
@@ -98,6 +130,12 @@ It gets even better. Change something in the program, and load it again. The set
 Does the chip stop working after a wrong experiment? Don't panic. You can always load a new program over USB, even if the old one has destroyed itself. The part that talks to `stm32flash` lives in a different corner, and you can't erase that one.
 :::
 
+::: {.recap}
+- The flash that holds your program can hold your things, too. You read it like any memory.
+- You erase a whole page of 2048 bytes, and write two bytes at a time. Keep your page far from the program.
+- Don't erase for every change. Write behind the old number, and erase when the page is full.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -114,7 +152,14 @@ Usually, nothing bad. Either the new number is already there, or the old one sti
 
 ## Can you spot the bug?
 
-Somebody has written two functions, `write_flash` and `read_flash`. You tell them where, what, and *how many numbers with 16 bits*. Saving a text with them works. But strangely enough, some other variable changes when you read it back. Why?
+Somebody has written these two functions:
+
+```c
+void write_flash(uint32_t where, const uint16_t *numbers, int count);
+void read_flash(uint32_t where, uint16_t *numbers, int count);
+```
+
+Saving a text with them works. But strangely enough, some other variable changes when you read it back. Why?
 
 ```c
 char text[16] = "www.example.com";

@@ -4,7 +4,7 @@ description: "Este cachorro não morde só quando a comida atrasa. Ele morde tam
 
 # O outro watchdog, e a janela dele {#sec-window-watchdog}
 
-O cachorro do @sec-watchdog tem um ponto fraco. Ele só conhece o *tarde demais*. Se a comida chega, ele fica feliz, não importa quanta nem de quanto em quanto tempo.
+O cachorro do @sec-watchdog tem um ponto fraco. Ele só conhece o *muito tarde*. Se a comida chega, ele fica feliz, não importa o quanto, nem quantas vezes.
 
 Agora pense num programa que deu errado para o outro lado. Ele pula metade do serviço e dispara pelo laço mil vezes mais rápido do que devia. Dá comida sem parar, e o cachorro pensa: que dia maravilhoso! Para a maioria dos projetos, tudo bem. Mas numa máquina que precisa fazer cada coisa na hora certa, rápido demais é tão errado quanto devagar demais.
 
@@ -32,7 +32,7 @@ Ele tem mais um truque, e é uma graça. Logo antes de morder, no último passo,
 
 ::: {.questions}
 Não dá para dar comida ali mesmo e seguir a vida?
-:   Dá. Mas o capítulo passado já mostrou por que é má ideia: um handler continua rodando quando o resto do programa morreu faz tempo.
+:   Dá. Mas o capítulo passado já mostrou por que é má ideia: um handler continua rodando mesmo quando o resto do programa já morreu faz tempo.
 
 Então um milissegundo serve para quê?
 :   Para as últimas palavras. Desligar o motor, salvar um número importante ou contar para alguém o que aconteceu.
@@ -40,7 +40,7 @@ Então um milissegundo serve para quê?
 
 ## Arrumando tudo
 
-Copie o projeto do @sec-watchdog e chame de `window-watchdog`. O cachorro antigo se muda, então apague `watchdog.c` e `watchdog.h`, e o novo ganha `window.c` e `window.h`:
+Copie o projeto do @sec-watchdog e chame de `window-watchdog`. O cachorro antigo vai embora, então apague `watchdog.c` e `watchdog.h`, e o novo ganha `window.c` e `window.h`:
 
 ```{.c include="../../examples/24-window-watchdog/window.h"}
 ```
@@ -64,7 +64,7 @@ E esta é a função que põe tudo para andar:
 1. `RCC_APB1PeriphClockCmd` O outro cachorro tinha clock próprio. Este mora numa rua, então a gente precisa ligar o clock dele.
 2. `WWDG_Enable(FULL)` Contador lá no alto, e lá vai ele. Igual ao outro, só um reset faz parar.
 3. `WWDG_ClearFlag` Primeiro a gente risca algum recado velho. *Depois* libera a campainha.
-4. `PreemptionPriority = 0` A maior de todas. Quem só tem um milissegundo não pode pegar fila.
+4. `PreemptionPriority = 0` A prioridade mais alta que existe. Quem só tem um milissegundo não pode pegar fila.
 ::::
 
 Dar comida é levar o contador de volta para o alto:
@@ -81,7 +81,7 @@ Repare que o handler não dá comida. Ele grita "Help!" (socorro!) e aceita o de
 
 ## Um programa com ritmo
 
-No `Makefile`, troque `watchdog.c` por `window.c`, e `stm32f10x_iwdg.c` por `stm32f10x_wwdg.c`. No `main.c`, peça o `window.h` no lugar do `watchdog.h`. E este é o `main` novo:
+No `Makefile`, troque `watchdog.c` por `window.c`, e `stm32f10x_iwdg.c` por `stm32f10x_wwdg.c`. No `main.c`, inclua o `window.h` no lugar do `watchdog.h`. E este é o `main` novo:
 
 ```{.c include="../../examples/24-window-watchdog/main.c" snippet="main"}
 ```
@@ -105,14 +105,14 @@ Duas mordidas, e uma não é igual à outra. Qual botão a gente apertou primeir
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Primeiro o KEY_UP. Foi cedo demais, e ele mordeu direto, sem aviso nenhum. Depois o KEY1. Aí foi tarde demais: o contador teve tempo de descer até 64, a campainha tocou e saiu um último "Help!".
+Primeiro o KEY_UP. Foi muito cedo, e ele mordeu direto, sem aviso nenhum. Depois o KEY1. Aí foi muito tarde: o contador teve tempo de descer até 64, a campainha tocou e saiu um último "Help!".
 ::::
 :::
 
 E o DS0 acende por meio segundo a cada partida, para você ver um reset do outro lado da sala, mesmo sem o cabo. O DS1 muda a cada comida. A cada 40 milissegundos é tão rápido que ele só fica tremelicando, todo nervoso.
 
 ::: {.mascot .broccoli}
-Morde o tempo todo, mesmo sem ninguém encostar em nada? Então alguma coisa no laço mudou o ritmo. Bastam uns `printf` compridos! Seis linhas de 40 letras levam 21 milissegundos, e 40 mais 21 é tarde demais. Faça a conta de quanto dura uma volta e olhe a figura de novo.
+Morde o tempo todo, mesmo sem ninguém encostar em nada? Então alguma coisa no laço mudou o ritmo. Bastam uns `printf` compridos! Seis linhas de 40 letras levam 21 milissegundos, e 40 mais 21 é muito tarde. Faça a conta de quanto dura uma volta e olhe a figura de novo.
 :::
 
 ## Qual cachorro eu levo?
@@ -121,7 +121,7 @@ Morde o tempo todo, mesmo sem ninguém encostar em nada? Então alguma coisa no 
 |---|---|---|
 | Clock | O LSI, só dele, não muito preciso | Vem do APB1, preciso como o seu cristal |
 | Paciência máxima | Uns 26 segundos | Uns 58 milissegundos |
-| Morde quando a comida vem | Tarde demais | Tarde ou cedo demais |
+| Morde quando a comida vem | Muito tarde | Muito tarde ou muito cedo |
 | Avisa antes de morder | Não | Sim, se você quiser |
 
 Para quase tudo o que você montar, leve o independente. Ele é simples, e sobrevive quando o cristal não sobrevive. Fique com o de janela quando o *ritmo* importa, ou quando você precisa daquelas últimas palavras.
@@ -138,7 +138,7 @@ Para quase tudo o que você montar, leve o independente. Ele é simples, e sobre
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você põe `WINDOW_OPENS` em 0x7F. O que o cachorro faz agora?
 
-Vira o cachorro simples. O contador começa em 0x7F, então a janela já nasce aberta, e não existe mais cedo demais.
+Vira o cachorro simples. O contador começa em 0x7F, então a janela já nasce aberta, e não existe mais esse negócio de muito cedo.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -149,7 +149,7 @@ Aí a janela fica aberta por um passo só, menos de um milissegundo, bem antes d
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Este programa liga e já leva uma mordida. Sempre. Mas tem uma `Window_Feed` no laço, e nada ali demora. O que está errado?
+Este programa começa e já leva uma mordida. Sempre. Mas tem uma `Window_Feed` no laço, e nada ali demora. O que está errado?
 
 ```c
 Window_Start();
@@ -178,4 +178,4 @@ Este capítulo segue o capítulo 24 do guia original (páginas 263 a 272 do PDF)
 
 - Lá, a comida é dada no handler da interrupção, e o programa principal não faz nada. A nossa vai no laço principal, porque do outro jeito ninguém percebe quando o laço trava.
 - A tabela de tempos de lá é para um clock de 54 MHz. O nosso roda a 36.
-- A gente testou o que acontece quando a comida chega cedo demais, e quando chega tarde demais.
+- A gente testou o que acontece quando a comida chega muito cedo, e quando chega muito tarde.

@@ -1,0 +1,11 @@
+49-fonts:
+  subject: "Guardar fontes chinesas na flash e mostrar texto em chinês"
+  goals:
+    - goal: "Explicar os códigos de caracteres e como o GBK numera os caracteres chineses"
+      where: "Toda letra do mundo tem um número"
+    - goal: "Achar um glifo na tabela da fonte e desenhar"
+      where: "Um dicionário no meio do caminho"
+    - goal: "Mostrar texto misturado, chinês e latino, na janela serial, ponto por ponto"
+      where: "Pintando com bloquinhos"
+    - goal: "Explicar como os arquivos de fonte vão de um cartão SD para a flash"
+      where: "Como elas foram parar lá?"

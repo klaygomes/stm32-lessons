@@ -10,6 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SOURCE, TARGET = ROOT / "book", ROOT / "book-pt"
 COPIED = ["_extensions", "filters", "fonts", "art", "downloads", "styles.css", "theme.scss", "manual.json"]
 MARKED = ["data-text", "data-where", "aria-label", "title", "placeholder", "alt", "aria-valuetext"]
+MEASURE = re.compile(r"^[~≈]?\d+\.\d+ ?(?:V|ms|mA|µs|s|MHz|GHz|°C)$")
 HYPHENATED = re.compile(r"^[A-Z][a-z]*-[a-z]+$")
 CLASS = re.compile(r"\bclass (\w+) extends")
 WORD = re.compile(r"[A-Za-z]{2,}")
@@ -34,6 +35,8 @@ class Book:
             if key in self.dictionary:
                 self.used.add(key)
                 return text if self.dictionary[key] is None else text.replace(core, self.dictionary[key])
+        if MEASURE.match(core):
+            return text.replace(".", ",")
         if is_prose(core) or where.startswith("visible:"):
             self.missing.setdefault(where, []).append(core)
         return text

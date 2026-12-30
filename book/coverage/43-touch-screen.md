@@ -37,13 +37,13 @@ Every point in the original, and where it went.
 | 601 | The 4.3 inch panel uses FT5336, 5 points; check the back of your screen; the text then says FT5536 is used as the example | dropped | The phone-like glass is only named, see What we changed |
 | 602 | FT5336 is made by FocalTech (Taiwan), up to 13*24 (314) channels, SPI or I2C, used with I2C | dropped | The phone-like glass is only named, see What we changed |
 | 602 | Four wires in I2C mode: SDA, SCL, RST (active low), INT; details in the datasheet and the code | dropped | The phone-like glass is only named, see What we changed |
-| 602 | Hardware used: DS0, KEY_UP, TFTLCD with touch panel, AT24C02 | kept | Touch the cross, please and The file with the school maths |
+| 602 | Hardware used: DS0, KEY_UP, TFTLCD with touch panel, AT24C02 | kept | Touch the cross, please and The file with the school maths; the blinking DS0 is dropped, our program uses no LED |
 | 602 | Figure: LCD connector with T_SCK, T_MOSI, T_MISO, T_CS, T_PEN on pins 5, 7, 9, 11, 13 beside the FSMC lines | kept | Ask the glass, in the code |
 | 602 | Figure: MCU pins PF9 T_MOSI, PF10 T_PEN, PF11 T_CS | kept | Ask the glass, in the code |
 | 603 | T_MOSI PF9, T_MISO PB2, T_SCK PB1, T_CS PF11, T_PEN PF10 | kept | Ask the glass, in the code |
 | 603 | Resistive: these go to the XPT2046 SPI port and pen interrupt. Capacitive: T_PEN = INT, T_CS = RST, T_CLK = SCL, T_MOSI = SDA | kept | Ask the glass, only the simpler glass |
 | 603 | FT5336 is polled, INT unused; the wire is kept for drivers that need it to set their I2C address | dropped | The phone-like glass is only named, see What we changed |
-| 603 | DS0 shows the system runs; KEY_UP forces recalibration (resistive only); AT24C02 stores calibration; LCD shows touches | kept | Paint! |
+| 603 | DS0 shows the system runs; KEY_UP forces recalibration (resistive only); AT24C02 stores calibration; LCD shows touches | kept | Paint!; the blinking DS0 is dropped, our program uses no LED |
 | 603 | Program outline: init, scan, calibrate, main | kept | The order of the sections |
 | 603 | Resistive uses bit-banged SPI, capacitive uses I2C | kept | Ask the glass |
 | 603 | Project 35 adds touch.c, ctiic.c, gt5663.c; add the include path | kept | The file with the school maths |
@@ -76,9 +76,9 @@ Every point in the original, and where it went.
 | 615-617 | Code: GT5663_Scan: poll less often when idle, read the status register and count points, clear the flag, read up to 5 points, swap axes for landscape, discard out-of-range data, clear state on release | dropped | The phone-like glass is only named, see What we changed |
 | 617 | Explanation: a static counter saves CPU while idle; read status for the number of points (text says up to 10), then coordinates, rotate by screen direction, handle bad data; other functions are in the source | dropped | The phone-like glass is only named, see What we changed |
 | 617-619 | Code: main: splash screen for 2 s, "RST" button, six color boxes along the bottom, init | kept | Paint! |
-| 619-620 | Code: main loop: KEY_UP recalibrates, a touch on a color box picks the pen color, elsewhere draws a small square, top right clears, DS0 toggles (delay commented out) | kept | Paint! |
-| 620 | Explanation of main; DS0 is said to blink every 200 ms | kept | Paint! |
-| 620 | Result: download, DS0 blinks, touch interface appears | kept | Paint! |
+| 619-620 | Code: main loop: KEY_UP recalibrates, a touch on a color box picks the pen color, elsewhere draws a small square, top right clears, DS0 toggles (delay commented out) | kept | Paint!; the blinking DS0 is dropped, our program uses no LED |
+| 620 | Explanation of main; DS0 is said to blink every 200 ms | kept | Paint!; the blinking DS0 is dropped, our program uses no LED |
+| 620 | Result: download, DS0 blinks, touch interface appears | kept | Paint!; the blinking DS0 is dropped, our program uses no LED |
 | 621 | Figure: photo of colored handwriting with color boxes and RST | kept | Paint!, with our simulated painting |
 | 621 | Draw on the resistive screen; touch RST to clear; press KEY_UP and follow the prompts if inaccurate | kept | Paint! |
 | 621 | Homework: two on-screen buttons to switch the buzzer on and off; hint: draw them with the LCD functions and test the coordinates | kept | Can you spot the bug? and Your turn |

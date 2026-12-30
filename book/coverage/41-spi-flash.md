@@ -6,7 +6,7 @@ Every point in the original, and where it went.
 |---|---|---|---|
 | 559 | Chapter 41 is called "SPI FLASH experiment" | kept | The title and the introduction |
 | 559 | SPI talks to an external flash (EN25QXX) to read and write data | kept | The title and the introduction |
-| 559 | What the program does: check the flash, show a message on the LCD, KEY_UP writes and KEY1 reads, data shown on LCD and serial assistant, DS0 blinks | kept | Dear diary, without the screen |
+| 559 | What the program does: check the flash, show a message on the LCD, KEY_UP writes and KEY1 reads, data shown on LCD and serial assistant, DS0 blinks | kept | Dear diary, without the screen; no steady blink, DS0 changes when a line is saved |
 | 559 | Reading: the SPI chapter (23) of the Chinese manual, especially registers; for EN25QXX the "W25X16 Chinese manual" | kept | Linked from the tip of SPI |
 | 559 | Chapter map: 41.1 SPI, 41.2 setup, 41.3 hardware, 41.4 software, 41.5 results | dropped | Our page has its own contents list |
 | 560 | SPI: Serial Peripheral Interface, defined by Motorola on MC68HCxx; used with EEPROM, flash, RTC, ADC, DSPs | kept | Four wires, and nobody waits |
@@ -54,7 +54,7 @@ Every point in the original, and where it went.
 | 567 | Step 3: enable with SPI_Cmd (bit 6 of CR1): SPI_Cmd(SPI2, ENABLE) | kept | You can't get something for nothing |
 | 567-568 | Step 4: SPI_I2S_SendData and SPI_I2S_ReceiveData | kept | You can't get something for nothing |
 | 568 | Step 5: SPI_I2S_GetFlagStatus with TXE and RXNE; example checks TXE on SPI1; then ready to talk to the EN25Q128 | kept | You can't get something for nothing |
-| 568 | 41.3 hardware used: DS0, KEY_UP and KEY1, serial port 1, TFTLCD, SPI, external flash EN25Q128 | kept | Dear diary |
+| 568 | 41.3 hardware used: DS0, KEY_UP and KEY1, serial port 1, TFTLCD, SPI, external flash EN25Q128 | kept | Dear diary; no steady blink, DS0 changes when a line is saved |
 | 569 | EN25Q128 is a 128 Mbit (16 MB) SPI flash; also EN25Q08/16/32/64; fully compatible with Winbond W25Q128, which is used for the description | kept | What's your name? |
 | 569 | 16 MB in 256 blocks of 64 KB, each 16 sectors of 4 KB | dropped | Sectors are enough for our program |
 | 569 | The smallest erase is a 4 KB sector, so a 4 KB buffer is needed: the chip needs more than 4 KB of SRAM | kept | Paper and ink |
@@ -65,7 +65,7 @@ Every point in the original, and where it went.
 | 569 | The schematic says W25Q128; EN25QXX and GD25QXX are pin compatible so the name does not matter | kept | What's your name? |
 | 569 | Flash is on SPI2; chip select FLASH_CS on PB12, active low | kept | Four wires, and nobody waits and What's your name? |
 | 569-570 | In your own design, devices sharing an SPI must take turns, chosen by chip select | kept | Four wires, and nobody waits and What's your name? |
-| 570 | DS0 shows the system runs, KEY_UP writes, KEY1 reads, LCD and serial port show the data | kept | Dear diary |
+| 570 | DS0 shows the system runs, KEY_UP writes, KEY1 reads, LCD and serial port show the data | kept | Dear diary; no steady blink, DS0 changes when a line is saved |
 | 570 | 41.4 program outline: configure SPI2 and the flash, write read and write functions, write main | kept | Dear diary |
 | 570 | The text says the chip select is controlled by PG13 | dropped | A slip in the original, it is PB12 |
 | 570 | Project 33 (SPI FLASH) adds spi.c and flash.c in APP and stm32f10x_spi.c in the library group; include the header path | kept | Dear diary |
@@ -90,9 +90,9 @@ Every point in the original, and where it went.
 | 576-577 | Code: EN25QXX_Write with a 4096-byte global buffer: per sector read, check for 0xFF, erase and merge if needed, write without check, move to the next sector | kept | Paper and ink, the idea; our program appends instead |
 | 577 | Explanation of the write method (read, modify, erase, write back, sector by sector); any address and length within capacity | kept | Paper and ink, the idea; our program appends instead |
 | 577 | Other helper functions are simple; see the project | dropped | We show every new file |
-| 577-579 | Code: main: text "www.prechin.net", init LCD, keys, flash, show titles, loop until the ID equals EN25Q128 printing "Check Failed", then KEY_UP writes and shows, KEY1 reads and shows, DS0 every 200 ms | kept | Dear diary |
+| 577-579 | Code: main: text "www.prechin.net", init LCD, keys, flash, show titles, loop until the ID equals EN25Q128 printing "Check Failed", then KEY_UP writes and shows, KEY1 reads and shows, DS0 every 200 ms | kept | Dear diary; no steady blink, DS0 changes when a line is saved |
 | 579 | Explanation of main | kept | Dear diary |
-| 580 | Result: check message, DS0 blinks, KEY_UP writes the string, KEY1 reads it back; figure of the LCD | kept | Dear diary |
+| 580 | Result: check message, DS0 blinks, KEY_UP writes the string, KEY1 reads it back; figure of the LCD | kept | Dear diary; no steady blink, DS0 changes when a line is saved |
 | 580 | Same effect as the I2C experiment: the data survives power off | kept | The introduction and Dear diary |
 | 580 | Warning (red): if the check fails, the chip ID may differ because several makers' chips are bought; read the printed ID and put it into the program | kept | What's your name? and Broccoli |
 | 581 | Figure: serial assistant showing the ID, and flash.h macros for chip IDs (EF13 to EF17, C816, 1C16 GD25QXX, 2016 XM25QHXX, C216 MXIC, C817) | kept | What's your name? |

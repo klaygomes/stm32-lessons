@@ -1,0 +1,13 @@
+36-ds18b20:
+  subject: "Ler a temperatura de um sensor DS18B20 por um fio só"
+  goals:
+    - goal: "Ligar o sensor do lado certo"
+      where: "Encaixe, mas do lado certo"
+    - goal: "Dar o reset no fio e detectar o pulso de presença"
+      where: "Tem alguém aí?"
+    - goal: "Escrever e ler bits com janelas de tempo"
+      where: "Puxões curtos e compridos"
+    - goal: "Começar uma medição e ler o resultado"
+      where: "Qual é a temperatura?"
+    - goal: "Transformar os bytes em graus, inclusive abaixo de zero, e imprimir"
+      where: "Tá quente aí?"

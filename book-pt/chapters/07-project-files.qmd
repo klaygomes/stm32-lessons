@@ -20,7 +20,7 @@ O projeto inteiro. Escolha um arquivo para ver o que ele faz.
 
 Se preferir não digitar tudo, [a pasta pronta está aqui](../downloads/empty-project.zip). Mesmo assim, tente acompanhar com ela aberta do lado. A graça deste capítulo não é ter os arquivos. É perder o medo deles.
 
-## main.c, o que é seu
+## main.c, o seu arquivo
 
 Vamos começar pelo fácil:
 
@@ -49,7 +49,7 @@ Digamos que você tenha escrito `int lives = 3;` em algum lugar (*lives* são as
 ::: {.talk}
 **Flash:** Comigo. Eu não esqueço quando a energia acaba.
 
-**RAM:** *Comigo.* O programa vai querer tirar vidas, e ele não pode simplesmente sair escrevendo em você.
+**RAM:** *Comigo.* O programa vai querer descontar vidas, e ele não pode simplesmente sair escrevendo em você.
 
 **Flash:** E o que é que você tem guardado quando o chip acorda?
 

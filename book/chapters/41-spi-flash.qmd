@@ -84,7 +84,7 @@ Let's be polite and ask for its name first. We pull CS down, send the command, a
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="name"}
 ```
 
-The first byte is the company, and the last one tells you the size. Ours says `684018`. The guide says that there should be an EN25Q128, and in the drawing, it's a W25Q128. And ours is neither! `68` is a company called Boya. That's quite normal, the factory buys whatever's available. They all understand the same commands. The `18` at the end is the important part, that's 2 to the power of 24 (`0x18`), so 16 megabytes.
+The first byte is the company, and the last one tells you the size. Ours says `684018`. The guide says that there should be an EN25Q128, and in the drawing, it's a W25Q128. And ours is neither! `68` is a company called Boya. That's quite normal, the factory buys whatever's available. They all understand the same commands. The `18` at the end is the important part. `0x18` is 24, and 2 to the power of 24 bytes is 16 megabytes.
 
 ## Read from anywhere
 
@@ -99,19 +99,36 @@ Reading is wonderfully simple. Say the command, say where, and then swap as many
 
 And now for the strange part. Flash memory is like paper. You can write on it with ink, but you can't take the ink off again.
 
-An empty bit is a **1**. Writing can turn a 1 into a 0. But it can *never* turn a 0 into a 1! Try it:
+An empty bit is a **1**. Writing can turn a 1 into a 0. But it can *never* turn a 0 into a 1!
+
+::: {.pencil}
+A byte is empty, so it holds `0xFF`. You write `0xF0` into it, and later `0x3C` on top, without erasing. What's in there now?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+`0x30`. A bit stays 1 only if it's 1 in *both*. We tried it on the real chip, and that's what came back.
+::::
+:::
 
 ::: {#fig-ink-lab}
 {{< include ../diagrams/_ink-lab.qmd >}}
 
-Write `0xF0`, and then `0x3C` on top. What do you get?
+Try it yourself: write, and write again on top.
 :::
 
-We did that on the real chip, too, and got `0x30`. If you want your 1 back, you have to throw away the sheet and take a new one. That's called *erasing*. And you can't just erase a single letter. The smallest sheet has **4096 bytes**, it's called a *sector*.
+If you want your 1 back, you have to throw away the sheet and take a new one. That's called *erasing*. And you can't just erase a single letter. The smallest sheet has **4096 bytes**, it's called a *sector*.
 
 So if you'd like to change one letter in the middle of a sector, you have to read the whole sector, change the letter in memory, erase, and write everything back. That's what a computer does all day long.
 
-Before every change, the chip wants to hear `ALLOW`. It's like the little cap over a red button, so that nothing happens by accident. And because erasing and writing takes a while, there's also a way to ask "are you still busy?":
+::: {.questions}
+Why do I have to say `ALLOW` first?
+:   It's like the little cap over a red button, so that nothing happens by accident. The chip wants to hear it before every single change.
+
+And how do I know that it's finished?
+:   You ask. Erasing and writing take a while, and the chip will tell you whether it's still busy.
+:::
+
+Here are both:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="wait"}
 ```
@@ -161,6 +178,13 @@ It was fun.
 Is the name `000000` or `FFFFFF`? Then nobody's answering. The first suspect is always CS: is it PB12, and does it go down?
 :::
 
+::: {.recap}
+- SPI is quick because it leaves things out: no addresses, and no answer after each byte.
+- The two sides always swap. Want to listen? Then send something, anything.
+- The smallest thing that you can erase is a sector of 4096 bytes.
+- Writing goes in pages of 256 bytes, with a wait after each one.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -177,7 +201,7 @@ Thirteen. SCK, MOSI, MISO, and ten times CS. That's the price for being so quick
 
 ## Can you spot the bug?
 
-This program should count how often the board was started. The first time, it says 1. The second time, it says 2. And then it says 1, 1, 1, and never anything else. Why?
+This program should count how often the board was started. Before you load it, you press KEY_UP in the diary, so the page is fresh. The first time, it says 1. The second time, it says 2. And then it says 1, 1, 1, and never anything else. Why?
 
 ```c
 uint8_t count;
@@ -200,7 +224,7 @@ You could erase the sector each time, but then it's worn out after 100,000 start
 
 ## Your turn
 
-1. Fix the counter.
+1. Let KEY1 turn the first letter of your diary into a `*`, and keep all the rest. (Friendly tip: you'll need room for a whole sector in memory.)
 2. Write the temperature into the diary once a minute, and read it all back the next day.
 3. How many sectors in your chip are empty? Write a program that looks, but please don't let it erase anything!
 

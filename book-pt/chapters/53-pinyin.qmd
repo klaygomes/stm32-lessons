@@ -1,0 +1,277 @@
+---
+description: "Nove teclas e milhares de caracteres. Como é que isso cabe? Centenas de milhões de pessoas fazem todo dia, e depois deste capítulo a sua placa também faz."
+---
+
+# Escrevendo em chinês com pinyin {#sec-pinyin}
+
+Dê uma olhada no seu teclado. São 26 letras, e com elas dá para escrever todos os livros da língua portuguesa (com uns acentos de brinde).
+
+Agora imagine que você está na China. Para ler um jornal, são uns três mil caracteres. Três mil teclas? Um teclado desses ia ficar do tamanho da mesa de jantar! E mesmo assim o pessoal de lá digita mensagem no celular tão depressa quanto você.
+
+O original deste curso foi escrito em chinês, e este capítulo estava nele. A gente até pensou em deixar de fora. Mas ele é bonito demais! E quem sabe um dia você não queira mandar uma mensagem para o autor.
+
+::: {.callout-note}
+## A parte da tela só rodou no computador
+Aqui a gente não tem a tela. Então testamos pela janela serial, e ali a nossa placa escreveu em chinês logo de cara. Para a tela, rodamos o mesmo código num computador, com as letras de verdade do nosso chip de flash e um programa fingindo ser um dedo. A imagem lá embaixo veio de lá. A calibração e o toque são os mesmos do @sec-touch-screen.
+:::
+
+## Escreva o que você ouve
+
+O truque é de uma simplicidade linda. Você não digita a *cara* de um caractere. Você digita o *som* dele.
+
+Para isso existe um jeito de escrever chinês com as nossas letras, chamado **pinyin**. *你* é "ni", e *好* é "hao". Juntos dão *你好*, "olá", que você já viu no @sec-fonts.
+
+Só que muitos caracteres têm o mesmo som. Só para "yi", a nossa tabela tem 36! Então o computador mostra todos, com os mais comuns na frente, e você escolhe o que queria dizer.
+
+E se você só tiver nove teclas, como num celular antigo? Aí cada tecla leva três ou quatro letras. Antigamente, você apertava uma vez para a primeira letra, duas para a segunda, e assim por diante.
+
+::: {.pencil}
+As teclas são 2 abc, 3 def, 4 ghi, 5 jkl, 6 mno, 7 pqrs, 8 tuv e 9 wxyz. Quantos apertos custa escrever *zhong*, do jeito antigo?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Doze! Quatro para o z, dois para o h, três para o o, dois para o n e um para o g. Tudo isso por uma palavrinha.
+::::
+:::
+
+Aí alguém teve uma ideia muito melhor: aperte cada tecla *uma vez só* e deixe a máquina descobrir o que você quer dizer. 9, 4, 6, 6, 4. Quantas palavras soam assim? Em chinês, só duas, *zhong* e *xiong*. O nome disso é **T9**, "texto em 9 teclas", e ele morava em quase todo celular antes das telas de toque. (Talvez você se lembre dele. É o motivo de tanta gente ter escrito "cara" quando queria dizer "casa".)
+
+::: {#fig-t9-lab}
+{{< include ../diagrams/_t9-lab.qmd >}}
+
+Experimente 6, 4 e escolha o primeiro. Depois 4, 2, 6 e o primeiro de novo. Parabéns, você acabou de dizer olá!
+:::
+
+Reparou que a cada tecla ele sabe um pouco mais? Depois de um 9, tem uma multidão de possibilidades. Depois de cinco teclas, sobram duas.
+
+## A tabelona
+
+Então a gente só precisa de uma tabela. Cada linha tem três coisas: as teclas, o som e todos os caracteres que soam assim:
+
+```{.c include="../../examples/53-pinyin/pinyin.h"}
+```
+
+A tabela em si mora no `syllables.c`, e aqui vão algumas das 390 linhas:
+
+```c
+{"64", "ni", "你泥拟呢"},
+{"64", "mi", "米密秘迷蜜眯弥泌"},
+{"426", "hao", "好号毫耗豪壕浩"},
+{"94664", "zhong", "中种重众钟终忠肿"},
+{"94664", "xiong", "雄胸兄凶熊汹"},
+```
+
+Não precisa digitar isso, claro! Pegue o [syllables.c](https://github.com/klaygomes/stm32-lessons/blob/main/examples/53-pinyin/syllables.c) nos nossos exemplos.
+
+E de onde foi que *a gente* tirou? Lembra do pessoal que deu um número para cada caractere? Eles também anotam como se pronuncia cada um e quantas vezes ele apareceu em textos de verdade. Então escrevemos um programinha em Python que pega essa lista e arruma tudo do jeito que a gente precisa. Ele está na mesma pasta e se chama `make_syllables.py`.
+
+## Procure
+
+Agora é difícil acreditar como o resto é curto. Isto é o `pinyin.c` inteiro, com `string.h` e `pinyin.h`:
+
+:::: {.code-notes}
+```{.c include="../../examples/53-pinyin/pinyin.c" snippet="find"}
+```
+
+1. `length > 0` Sem tecla, sem resposta. Sem isso, qualquer linha serviria.
+2. `count < most` Nunca mais que dez, porque ninguém quer ler setenta.
+3. `strncmp` Basta o começo bater. Você apertou 9, 4, 6? Então vale tudo o que começa com 946.
+::::
+
+A tabela está em ordem, com os curtos primeiro. Assim, quando alguma coisa bate certinho, ela sempre aparece antes das mais compridas. *xin* vem antes de *zhong*.
+
+Olhar linha por linha não é demorado? Para uma pessoa, é. O nosso chip termina antes de o seu dedo sair da tecla.
+
+## Nove teclas no vidro
+
+Faça uma cópia do seu projeto do @sec-fonts e chame de `pinyin`. Do @sec-touch-screen, traga `lcd`, `draw`, `font`, `touch`, `calibration`, `eeprom`, `i2c` e `key`, sempre o arquivo `.c` e o `.h`.
+
+O teclado ganha um arquivo só dele, o `keypad.c`, com `draw.h` e `keypad.h`:
+
+```{.c include="../../examples/53-pinyin/keypad.h"}
+```
+
+```{.c include="../../examples/53-pinyin/keypad.c" snippet="names"}
+```
+
+```{.c include="../../examples/53-pinyin/keypad.c" snippet="draw"}
+```
+
+A tecla é roxa e, quando você aperta, fica amarela por um instante. Não é só enfeite. No vidro, o dedo não sente se acertou alguma coisa, então os olhos precisam ajudar.
+
+E qual tecla está debaixo do seu dedo? A gente divide, e pronto:
+
+```{.c include="../../examples/53-pinyin/keypad.c" snippet="where"}
+```
+
+::: {.pencil}
+No `keypad.h`, `KEYPAD_TOP` é 225, `KEY_WIDTH` é 106 e `KEY_HEIGHT` é 80. O seu dedo pousa em x = 150, y = 320. Qual tecla você apertou?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+150 dividido por 106 dá 1, então é a coluna do meio. 320 menos 225 dá 95, que dividido por 80 dá 1, então é a linha do meio. 1 vezes 3, mais 1, mais 1: tecla 5, "jkl".
+::::
+:::
+
+## Juntando tudo
+
+Desta vez o `main.c` precisa de uma turma e tanto:
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "bigfont.h"
+#include "calibration.h"
+#include "delay.h"
+#include "draw.h"
+#include "eeprom.h"
+#include "i2c.h"
+#include "key.h"
+#include "keypad.h"
+#include "lcd.h"
+#include "led.h"
+#include "pinyin.h"
+#include "storage.h"
+#include "touch.h"
+#include "usart.h"
+#include "utf8.h"
+```
+
+Isto é o que ele precisa guardar na memória: as teclas até agora, o que a gente achou e o texto que você já escreveu.
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="names"}
+```
+
+O que acontece quando você aperta uma tecla? A gente põe ela atrás das outras e olha na tabela. Se nada soa daquele jeito, você errou, e a gente tira a tecla de volta:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="press"}
+```
+
+E quando você escolhe um caractere, a gente precisa recortar ele da linha. Não dá para pegar o terceiro byte e pronto, porque cada caractere tem três! Mas a `next_letter` do @sec-fonts sabe andar de um para o outro. Ela ainda anda um passo a mais, para medir o escolhido. Só se ele ainda couber é que a gente pega:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="pick"}
+```
+
+Agora a tela. A parte de cima é do texto e dos caracteres, em três fileiras de oito:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="layout"}
+```
+
+As letras saem do chip de flash como antes. Só que desta vez elas vão para a tela, e a gente pode deixar cada pontinho com o dobro do tamanho, para o seu dedo conseguir acertar:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="letter"}
+```
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="show"}
+```
+
+Repare que a gente também imprime tudo na janela serial. É para todo mundo que não tem tela. E no outro sentido dá para digitar ali também: `64` aperta duas teclas, e `=1` escolhe o primeiro caractere.
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="line"}
+```
+
+A calibração vem do @sec-touch-screen, quase sem mudança:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="calibrate"}
+```
+
+E isto é o que a gente faz com um dedo. Ele conta uma vez só, até você tirar da tela. Senão cada toque ia escrever vinte letras!
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="finger"}
+```
+
+Está em cima de uma tecla? A gente aperta. Está em cima de um caractere? A gente escolhe. E agora o `main`, que só precisa esperar alguém fazer alguma coisa:
+
+```{.c include="../../examples/53-pinyin/main.c" snippet="main"}
+```
+
+No `Makefile`, acrescente `key.c`, `i2c.c`, `eeprom.c`, `lcd.c`, `draw.c`, `font.c`, `touch.c`, `calibration.c`, `keypad.c`, `pinyin.c`, `syllables.c` e `stm32f10x_fsmc.c`. Depois, `make flash-usb`.
+
+Se você tiver uma tela, aperte KEY2 e toque nas três cruzinhas. Aí é só escrever! Quando houver mais de um som, KEY_UP e KEY1 passam por eles. KEY0 apaga tudo.
+
+::: {#fig-pinyin-screen}
+![](../art/lcd-pinyin.png){fig-alt="Uma tela com nove teclas roxas embaixo. Acima delas estão os dígitos 486, o som guo e cinco caracteres. O texto no alto diz olá em chinês, seguido de mais um caractere." width="240"}
+
+"Olá, Chi..." Mais um toque, e está pronto.
+:::
+
+E na janela serial fica assim. Isto saiu da nossa placa:
+
+```text
+> 64
+64 = ni (1 of 10): 你泥拟呢
+> =1
+你
+> 426
+426 = hao (1 of 6): 好号毫耗豪壕浩
+> =1
+你好
+```
+
+(As linhas com `>` são o que você digita. E `1 of 10` quer dizer "o primeiro de 10 sons".)
+
+::: {.mascot .broccoli}
+Aparecem quadradinhos e interrogações no lugar dos caracteres? Então a janela serial não consegue mostrar. Procure UTF-8 nas configurações dela e escolha uma fonte que conheça chinês. E se nada reage, será que você apertou KEY2 sem querer? Aí a placa está esperando um dedo nas cruzinhas e, sem tela, vai esperar para sempre. Aperte o botão de reset.
+:::
+
+::: {.mascot .cauliflower}
+Um celular de verdade é ainda mais esperto. Quando você escreve *中*, ele chuta que o próximo é *国*, porque juntos querem dizer "China". Ele também aprende de quais palavras *você* gosta. Para isso precisaria de uma segunda tabela, com pares de caracteres. É um bom projeto para um fim de semana de chuva.
+:::
+
+::: {.recap}
+- O pinyin escreve o som de um caractere com as nossas letras, e muitos caracteres têm o mesmo som.
+- No T9, você aperta cada tecla uma vez e escolhe depois o que queria dizer.
+- Uma tabela guarda tudo: as teclas, o som e os caracteres.
+- Uma tecla que não combina com nada é desfeita na hora.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Que teclas você aperta para "guo"? E o que mais podia ser?
+
+4, 8, 6. Também podia ser *huo*, *hun* ou *gun*. E, em português, um belo "hum". É por isso que no final você tem que escolher. A máquina sabe quais teclas você apertou, mas não o que está pensando.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## `text` tem 46 bytes. Quantos caracteres chineses cabem?
+
+15. Cada um ocupa três bytes, o que dá 45, e um byte é para o fim. A `pick` mede a letra antes de pegar, então o 16º fica de fora. E na tela, 15 deles são exatamente uma linha.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Alguém quis deixar a função mais rápida e parou assim que uma linha da tabela não bate. Agora não dá nem para digitar o 9 de "zhong". Por quê?
+
+```c
+for (int i = 0; length > 0 && i < syllable_count && count < most; i++) {
+    if (strncmp(syllables[i].digits, digits, length) != 0) {
+        break;
+    }
+    found[count++] = &syllables[i];
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+O `break` sai do laço de uma vez. A primeira linha da tabela é "a", com a tecla 2. Ela não bate, e assim a gente nunca chega a ver a segunda. Tem que ser `continue`, ou então um `if` ao contrário, como o nosso.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Quando não houver mais nada para apagar, a tecla de apagar deve tirar o último caractere do texto. (O teclado desta página faz isso.)
+2. Para "yi", há mais caracteres do que cabem na tela. Acrescente um botão "mais".
+3. Transforme num T9 em português! Você vai precisar de uma lista de palavras, ordenada pelo quanto elas são usadas. E aí descubra, enfim, o que mais aparece quando você digita "casa".
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 53 do guia original (páginas 800 a 815 do PDF), com algumas diferenças:
+
+- Ele mostra os caracteres, mas não deixa escolher. No nosso dá, então você consegue escrever palavras inteiras.
+- Ele tira as teclas que não batem, até sobrar o maior pedaço que bate. A gente nem deixa você apertar essas, e vai mostrando no que pode dar enquanto você digita.
+- A tabela dele vem do fabricante da placa. A nossa é feita a partir do banco de dados Unihan, do Unicode Consortium.
+- Ele só funciona com tela. O nosso também escuta a janela serial.

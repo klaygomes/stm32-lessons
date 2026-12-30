@@ -6,7 +6,7 @@ description: "A real thermometer for your room, with one single wire for everyth
 
 In @sec-internal-temperature, we asked the chip how warm it is. It answered nicely, but it only knows its own temperature, and even that could be wrong by 20 degrees.
 
-If you'd like to know how warm your *room* is, you need a real thermometer. There's a famous one, it's called **DS18B20**. It looks like a transistor: a small black thing with three legs. It costs very little, and it's right to half a degree.
+If you'd like to know how warm your *room* is, you need a real thermometer. There's a famous one, it's called **DS18B20**. It looks like a transistor: a small black thing with three legs. It costs very little. It can feel anything from 55 degrees below zero to 125 above, and between -10 and 85 it's right to half a degree.
 
 And here's what makes it special. The I2C memory needed two wires. This one needs only *one*, for both directions, and without any beat. How is that supposed to work?
 
@@ -30,13 +30,17 @@ The socket is next to the motion sensor.
 The sensor has a flat side and a round side. On the board, there's a round shape printed around the socket. The round side of the sensor has to point the same way as that shape, towards the edge of the board. If you put it in the wrong way round, it gets very hot, and it may never work again. Don't burn your fingers when you pull it out!
 :::
 
-The three legs are ground, data, and 3.3 V. The data line goes to **PG11**, and R36 pulls it up. That's a good sign: we can use open-drain again, like in @sec-i2c-eeprom. Everybody may pull the line down, and nobody pushes.
+Hold the sensor with the flat side facing you and the legs pointing down. From left to right, they're ground, data, and 3.3 V. The data line goes to **PG11**, and R36 pulls it up. That's a good sign: we can use open-drain again, like in @sec-i2c-eeprom. Everybody may pull the line down, and nobody pushes.
 
 ## Is anybody there?
 
-There's no beat, so both sides have to agree on *times*. Everything begins with a long pull. We hold the line down for 500 microseconds. That's an eternity on this wire, and it means: "Wake up, everybody!"
+There's no beat, so both sides have to agree on *times*. Everything begins with a long pull. We hold the line down for 500 microseconds, and it has to be at least 480. That's an eternity on this wire, and it means: "Wake up, everybody!"
 
-Then we let go. If there's a sensor, it waits for a moment, and then it pulls the line down itself: "I'm here!" So we look after 70 microseconds. If the line is low, somebody has answered.
+Then we let go. If there's a sensor, it waits 15 to 60 microseconds, and then it pulls the line down itself, for 60 to 240: "I'm here!" So we look after 70 microseconds. If the line is low, somebody has answered. After that, we give it the rest of the 480 microseconds to finish.
+
+::: {.think}
+Is a low line really proof enough? Picture a wire that touches ground by accident. What would our test say then?
+:::
 
 Copy your project from @sec-printf and call it `ds18b20`. This is `ds18b20.h`:
 
@@ -61,7 +65,7 @@ In `ds18b20.c`, ask for `bits.h`, `delay.h` and `ds18b20.h`. Then we give the li
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="there"}
 ```
 
-We look a second time at the end, and then the line has to be up again. If it's still down, that's no sensor, but something that's broken.
+That's why we look a second time, at the very end. By then, the line has to be up again. If it's still down, that's no sensor, that's something broken.
 
 ## Long and short pulls
 
@@ -80,7 +84,14 @@ Look at the wire at different times. When is the answer right, and when is it wr
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bits"}
 ```
 
-What do `__disable_irq` and `__enable_irq` do? They close the door for all interrupts. Imagine the serial port rings just after we've pulled the line down. When we come back, we're too late, and a 1 has turned into a 0. So for these few microseconds, nobody may disturb us.
+::: {.pencil}
+`__disable_irq` closes the door for all interrupts, and `__enable_irq` opens it again. Why so rude? Picture us writing a 1. We've just pulled the line down, and an interrupt keeps us busy for 50 microseconds. What does the sensor hear?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+A 0! We meant to let go after 5 microseconds, but the line stayed down for more than 50, and the sensor looked in the middle of that. So for these few microseconds, nobody may disturb us.
+::::
+:::
 
 And eight bits are a byte again. Watch out, this time the *smallest* bit comes first:
 
@@ -89,14 +100,20 @@ And eight bits are a byte again. Watch out, this time the *smallest* bit comes f
 
 ## Ask for the temperature
 
-What do we say to the sensor? Every sensor has its own number, burned in at the factory, and no two in the world are the same. So you could connect ten of them to the same wire and call them by name. We've only got one, so we simply say `TO_ANYONE`, and then `MEASURE`:
+What do we say to the sensor? First who we're talking to, and then what we want:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="start"}
 ```
 
-And now we have to be patient. The sensor needs up to 750 milliseconds! That's because it measures very finely, in steps of a sixteenth of a degree. (You can ask it to be less exact, and then it's quicker.)
+::: {.questions}
+Who is `TO_ANYONE`?
+:   Every sensor has its own number, burned in at the factory, and no two in the world are the same. So ten of them can share one wire, and you call each one by name. We've only got one, so we don't bother with names.
 
-When it's done, we say `TELL_ME`, and it answers with nine bytes. The first two are the temperature, in sixteenths of a degree. So you just divide by 16. And if it's freezing? Then the number is negative. An `int16_t` is like a `uint16_t` without the `u`, so it can be less than zero, and the sensor writes such numbers in just the same way. We don't have to do anything special.
+Can't I have the temperature right away?
+:   No, the sensor has only just started. Out of the box, it uses 12 bits, steps of a sixteenth of a degree, and needs up to 750 milliseconds for that. You can ask for less, down to 9 bits. That's only half degrees, but it's done in 94 milliseconds.
+:::
+
+When it's done, we say `TELL_ME`, and it answers with nine bytes. The first two are the temperature, the lower half first, in sixteenths of a degree. So you just divide by 16. And if it's freezing? Then the number is negative. An `int16_t` is like a `uint16_t` without the `u`, so it can be less than zero, and the sensor writes such numbers in just the same way. We don't have to do anything special.
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
 ```
@@ -117,6 +134,13 @@ In `main.c`, ask for `ds18b20.h`, and in the `Makefile`, add `ds18b20.c`. `make 
 "I can't hear the sensor"? Switch off the board and check the socket: the three holes on the left, and the round side towards the edge. If you always get exactly 85 degrees, then nobody has asked it to measure yet. That's the number it starts with.
 :::
 
+::: {.recap}
+- One wire does both directions, without a beat. So it all comes down to how long somebody holds it down.
+- A long pull says "wake up". Short and long pulls are the bits, the smallest one first.
+- To read, we pull briefly, let go, and look before 15 microseconds are over.
+- Ask it to measure, wait, and then ask for nine bytes. The last one checks the others.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -126,9 +150,9 @@ The first one is the lower half, so together it's `0x0191`, and that's 401. Divi
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Why does the program wait 800 ms, when the sensor needs 750?
+## Waiting takes 800 ms. How long does all the talking take?
 
-Just to be on the safe side. 750 is the longest time that the datasheet promises. If you've got something better to do in the meantime, do it, and come back later. The sensor doesn't mind.
+Count the bits. Two bytes to start the measuring, two to ask for the result, and nine for the answer. That's 13 bytes, or 104 bits, at about 65 microseconds each: less than 7 milliseconds. The two long "wake up" pulls add 2 more. So nearly all of the time is waiting. If you've got something better to do meanwhile, do it, and come back later.
 :::
 
 ## Can you spot the bug?

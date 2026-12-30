@@ -45,7 +45,7 @@ Copie o projeto do @sec-input-capture e chame de `touch-key`. Os arquivos da cap
 ```
 
 ::: {.think}
-Você tem um balde que não dá para ver, e quer saber quanto tempo ele leva para encher. Por onde começaria?
+Você tem um balde que não dá para ver, e quer saber quanto tempo ele leva para encher. Por onde você começaria?
 :::
 
 Por um balde vazio! O pino vira saída e vai para nível baixo, e tudo escorre. Aí você solta. O pino vira entrada flutuante, ou seja, só escuta, e agora o resistor enche o balde, sozinho. E o timer anota quando o pino passa de baixo para alto.
@@ -107,18 +107,18 @@ Por que um quarto, e não outro número? Olhe o que a nossa área de toque disse
 
 | | Ticks |
 |---|---|
-| Ninguém | uns 1480, e nunca acima de 1600 |
-| Um toquinho rápido | uns 2400 |
-| Um dedo descansando em cima | uns 3550, chegando a 4900 |
+| Ninguém | uns 1.480, e nunca acima de 1.600 |
+| Um toquinho rápido | uns 2.400 |
+| Um dedo descansando em cima | uns 3.550, chegando a 4.900 |
 
 O toquinho dá menos que o dedo descansando, porque o dedo não chega a se espalhar tanto.
 
 ::: {.pencil}
-A nossa primeira tentativa foi pedir metade a mais. Um toquinho dá uns 2400, então parecia seguro. Só que gravamos 20 toques de um dedo de verdade, e ele perdeu 4! Onde ficava essa linha, em ticks? E onde fica a linha com um quarto? Como as duas coisas podem ser verdade?
+A nossa primeira tentativa foi pedir metade a mais. Um toquinho dá uns 2.400, então parecia seguro. Só que gravamos 20 toques de um dedo de verdade, e o programa perdeu 4! Onde ficava essa linha, em ticks? E onde fica a linha com um quarto? Como as duas coisas podem ser verdade?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Metade a mais dá 2220, e um quarto a mais dá 1850. "Uns 2400" é só o meio de muitos toquinhos, e alguns ficam abaixo de 2220. Com 1850, o programa pegou os 20, e isso ainda está bem acima dos 1600 que a área vazia nunca passou.
+Metade a mais dá 2.220, e um quarto a mais dá 1.850. "Uns 2.400" é só o meio de muitos toquinhos, e alguns ficam abaixo de 2.220. Com 1.850, o programa pegou os 20, e isso ainda está bem acima dos 1.600 que a área vazia nunca passou.
 ::::
 :::
 
@@ -126,7 +126,7 @@ E com o dedo pairando logo *acima* da área? Nada. Testamos também, e tem que e
 
 ## Testando
 
-No `Makefile`, troque `capture.c` por `touch.c`. E no `main.c`, peça o `touch.h` no lugar do `capture.h`, e escreva isto:
+No `Makefile`, troque `capture.c` por `touch.c`. E no `main.c`, inclua o `touch.h` no lugar do `capture.h`, e escreva isto:
 
 ```{.c include="../../examples/26-touch-key/main.c" snippet="main"}
 ```
@@ -139,7 +139,7 @@ Hey, that tickles!
 Hey, that tickles!
 ```
 
-A primeira linha é a medida sem ninguém encostando, e a outra é a placa reclamando: "Ei, isso faz cócega!". O DS1 muda a cada toque. Experimente com uma luva, com um lápis, com uma colher. O que a sua placa acha que é um dedo?
+A primeira linha é a medida sem ninguém encostando, e a outra é a placa reclamando: "Ei, isso faz cócegas!". O DS1 muda a cada toque. Experimente com uma luva, com um lápis, com uma colher. O que a sua placa acha que é um dedo?
 
 ::: {.mascot .broccoli}
 Apareceu "Untouched: 65535 ticks", ou um número bem pequeno? Então a área de toque não está ligada. Olhe o jumper no J8. E se ela quase nunca sente você, o dedo provavelmente estava em cima quando ela ligou. Tire o dedo e aperte o botão de reset.
@@ -192,7 +192,7 @@ O laço dá a primeira espiada na mesma hora. Captura ainda não tem, porque o b
 
 1. Imprima os ticks enquanto você toca. Aperte mais forte, depois mais fraco. Dá para transformar o dedo num botão de volume?
 2. Deixe o buzzer apitar enquanto você estiver encostando na área de toque. (Uma dica de amigo: a `Touch_Scan` só avisa dos toques novos. Para este, compare você mesmo o que a `Touch_Measure` devolve.)
-3. Monte um detector de mentiras para plantas. Ligue um fio do pino `ADC` livre do J8 (o de baixo do jumper, que vai para o mesmo lugar) na folha de uma planta, e toque na folha. (É sério! Planta também é água salgada. Este a gente não testou, então conte para nós como foi.)
+3. Monte um detector de mentiras para plantas. Ligue um fio do pino `ADC` livre do J8 (o de baixo do jumper, que vai para o mesmo lugar) na folha de uma planta, e toque na folha. (É sério! Planta também é água salgada. Este a gente não testou, então conte para a gente como foi.)
 
 Quando terminar, devolva o jumper do J8 para onde estava, entre `ADC` e `RAD`.
 

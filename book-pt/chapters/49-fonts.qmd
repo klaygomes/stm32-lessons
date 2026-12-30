@@ -1,0 +1,193 @@
+---
+description: "Tem vinte mil caracteres chineses dormindo na sua placa. Vamos acordar alguns e descobrir como toda letra do mundo vira número."
+---
+
+# De onde vêm as letras da tela {#sec-fonts}
+
+Quando desenhamos as nossas letras no @sec-lcd, fizemos 95, à mão, com uns poucos pontinhos cada. Para o inglês, chega. Só que o mundo é maior que isso! E o *ü*, o *ñ*, o *ø*? E o grego? E o chinês, com seus milhares de caracteres?
+
+Ninguém quer desenhar tudo isso. E, para sorte nossa, nem precisa. Lembra que a gente achou uma coisa no chip de flash, depois do 12º megabyte, colocada lá pela fábrica? E avisamos para não apagar. Agora você vai ver por quê.
+
+Ali mora uma **fonte** inteirinha, com **23.940 lugares** para caracteres. Ela está na sua placa desde o dia em que você comprou. E nem precisa de tela para ver.
+
+## Toda letra do mundo tem um número
+
+Desde o @sec-usart você sabe que computador só entende número. 65 é um A, e 66 é um B. Isso é o ASCII, dos anos 1960, e ele para no 127.
+
+Depois, cada país fez a própria lista para o resto. O número que era um *ü* na Alemanha virava outra coisa completamente diferente na Rússia, e na China já precisavam de dois bytes para cada caractere, de qualquer jeito. Se você já recebeu um e-mail cheio de símbolos estranhos, foi daí que eles saíram.
+
+Então o pessoal sentou junto e fez *uma* lista só, para todo mundo, para sempre. O nome é **Unicode**. Toda letra que alguém usa neste planeta ganha um número só dela. *ü* é 252, *你* é 20.320, e *🥦* é 129.382. (Sim, o brócolis tem número. Ficamos muito felizes com isso.)
+
+Mas um byte só vai até 255! Como é que se manda 129.382 por um fio? Cortando em pedaços, e isso é feito de um jeito muito esperto, chamado **UTF-8**:
+
+::: {#fig-utf-lab}
+{{< include ../diagrams/_utf-lab.qmd >}}
+
+Digite o que quiser. Os bits amarelos são só avisos para quem lê, e o resto é o número.
+:::
+
+Olhe as partes amarelas. Uma letra comum do inglês começa com `0` e é um byte só, igual a 60 anos atrás. Se um byte começa com `110`, vem mais um. Com `1110`, vêm dois, e com `11110`, três. E tudo que começa com `10` está em algum lugar no meio. Assim você sempre sabe onde está, mesmo que tenha perdido o começo.
+
+## Juntando os pedaços
+
+A sua janela serial já manda UTF-8. A gente só precisa entender. Primeiro, tente na mão.
+
+::: {.pencil}
+Chegam três bytes: `11100010`, `10000010`, `10101100`. Risque os avisos para quem lê e cole o resto. Que número dá?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Sobram `0010`, `000010` e `101100`. Juntos, dão `0x20AC`, ou 8364. É o símbolo do euro, €.
+::::
+:::
+
+Faça uma cópia do seu projeto do @sec-spi-flash e chame de `fonts`. Desta vez você não precisa do `key.c` nem do `key.h`. O primeiro arquivo novo é o `utf8.h`. Ele inclui o `stdint.h` e tem uma linha só: `uint32_t next_letter(const char **text);`.
+
+E este é o `utf8.c`, que inclui o `utf8.h`:
+
+```{.c include="../../examples/49-fonts/utf8.c" snippet="next"}
+```
+
+Ele olha o primeiro byte e já sabe quantos vêm atrás. Depois pega os seis bits úteis de cada um e encaixa atrás dos outros.
+
+E por que *duas* estrelas em `const char **text`? Porque a função tem duas tarefas. Ela entrega o número e anda com o nosso dedo até a próxima letra do texto. Para a segunda, precisa saber onde o dedo está.
+
+## Um dicionário no meio do caminho
+
+Agora temos um número, digamos, 20.320. Dá para ir até o chip de flash e buscar o caractere 20.320?
+
+Ainda não. A fonte vem da China e está organizada por uma lista chinesa chamada **GBK**. Ela nasceu de uma lista de 1980, de quando nem existia Unicode. Lá, *你* tem o número `0xC4E3`. Então a gente precisa de um dicionário que traduza de uma para a outra. E a fábrica colocou isso no chip também!
+
+::: {.questions}
+Duas listas para as mesmas letras? A fonte não podia estar na ordem do Unicode?
+:   Podia, se você mesmo fizesse a fonte. Esta foi feita para a lista chinesa, então tem que traduzir.
+
+Não dá para calcular o número GBK a partir do Unicode?
+:   Não. As duas listas põem os caracteres em ordens diferentes. Tem que procurar um por um.
+:::
+
+No começo tem um sumariozinho. Ele diz onde está cada coisa e de que tamanho é. Isto vai no `bigfont.c`, que inclui o `bigfont.h` e o `storage.h`:
+
+```{.c include="../../examples/49-fonts/bigfont.c" snippet="index"}
+```
+
+O `packed` pede ao compilador para não deixar nenhum vão. No chip, os números vêm coladinhos no primeiro byte, e a gente precisa ler exatamente do mesmo jeito.
+
+O dicionário tem 21.793 entradas, em ordem pelo número Unicode. Como você acha uma palavra num dicionário grosso? Não começa na página 1. Abre no meio, olha o que tem ali e já sabe qual metade jogar fora. É o jogo de adivinhação do ADC outra vez! Em no máximo 15 olhadas, você acha:
+
+```{.c include="../../examples/49-fonts/bigfont.c" snippet="dictionary"}
+```
+
+Com o número GBK, dá para calcular onde o caractere está. A lista é como uma rua com 126 casas, e em cada casa moram 190 pessoas. O primeiro byte é a casa, e o segundo, a pessoa. Cada caractere ocupa 32 bytes:
+
+:::: {.code-notes}
+```{.c include="../../examples/49-fonts/bigfont.c" snippet="find"}
+```
+
+1. `letter += 0xFEE0` Um truquezinho. A fonte também tem as letras do inglês na largura das chinesas. No Unicode, elas começam em `0xFF01`, então basta empurrar o nosso número.
+2. `letter <= 0xFFFF` O dicionário só guarda números que cabem em dois bytes. Foi mal, brócolis.
+3. `< 0x7F ? 0x40 : 0x41` Em cada casa tem uma cadeira vazia, no `0x7F`. Quem está atrás dela anda um lugar.
+4. `row * 190 + column` Casa vezes 190, mais a pessoa. Vezes 32 bytes, e lá está o seu caractere.
+::::
+
+O `bigfont.h` é curtinho:
+
+```{.c include="../../examples/49-fonts/bigfont.h"}
+```
+
+## Pintando com bloquinhos
+
+Um caractere tem 16 pontos de largura e 16 de altura. Os bytes vão de cima para baixo, dois em cada coluna, e depois para a direita.
+
+Se você tem uma tela, já sabe o que fazer com isso. Mas a gente quer que todo mundo veja alguma coisa, então vamos pintar na janela serial. Existem sinais para isso, *▀*, *▄* e *█*. Com eles, dá para mostrar dois pontos em cada lugar, um em cima do outro:
+
+```{.c include="../../examples/49-fonts/main.c" snippet="banner"}
+```
+
+E este é o programa. Se a letra não está na fonte, mostramos um quadrado preto:
+
+```{.c include="../../examples/49-fonts/main.c" snippet="main"}
+```
+
+No `main.c`, inclua `string.h`, `bigfont.h`, `storage.h` e `utf8.h`. No `Makefile`, tire o `key.c` e acrescente o `bigfont.c` e o `utf8.c`. `make flash-usb`, abra a janela serial, deixe com pelo menos 80 letras de largura e digite *你好*. É "olá" em chinês, e se fala mais ou menos *ni rau*. O programa pede, em inglês, que você digite algo na língua que quiser, e aí vem isto:
+
+```text
+    █  █▄          █   ▄▄▄▄▄▄▄
+   █  ▄█▄▄▄▄▄█▄    █       ▄▀
+  █▄ ▄▀  ▄  ▄▀  ▀▀█▀▀█    █
+▄▀█ ▀ ▄  █ ▄      █  █▄▄▄▄█▄▄▄▄
+  █   █▀ █  █    █▄  █    █
+  █  █   █   █▄    ▀█     █
+  █ ▀  ▄ █   ▀    ▄▀ █▄   █
+  ▀     ▀       ▄▀   ▀  ▀▄▀
+```
+
+Não é uma beleza? Alguém desenhou todos esses caracteres, ponto por ponto, muitos anos atrás.
+
+E agora experimente o seu nome. Se você se chama *Müller* ou *André*, vai dar certo. Mas nem todo mundo tem essa sorte. A fonte não conhece o *ã*, então *João* e *São Paulo* ganham um quadrado preto. Ela foi feita para a China, afinal. E o brócolis também não está lá. Que pena!
+
+::: {.mascot .broccoli}
+Apareceu "There are no letters in your flash chip" (não há letras no seu chip de flash)? Então alguém apagou, ou a sua placa veio sem. Não dá para pegar com a gente, porque não sabemos quem desenhou. E se saírem letras estranhas no lugar das suas, a sua janela serial não está mandando UTF-8. Procure essa palavra nas configurações dela.
+:::
+
+## Como elas foram parar lá?
+
+A fábrica fez em três passos. Primeiro, um programa no computador pinta cada caractere de uma fonte normal num tamanho minúsculo e anota os pontos. Depois, os arquivos vão para um cartão SD. Aí um programa na placa copia tudo do cartão para o chip de flash, uma folha de cada vez.
+
+Você sabe fazer tudo isso! Ler arquivos está no @sec-file-system, e escrever no chip de flash, no @sec-spi-flash. Então, se quiser uma fonte com *ã* e *ø*, ou uma só de gatos, nada te segura. Só coloque em outro lugar, por favor, e não por cima da antiga.
+
+::: {.recap}
+- O Unicode dá um número a cada letra, e o UTF-8 embala esse número em um a quatro bytes.
+- Uma fonte de fábrica mora no chip de flash, do 12º megabyte em diante.
+- Um dicionário transforma Unicode em GBK, e dividindo ao meio a entrada aparece depressa.
+- O número GBK diz onde estão os 32 bytes de pontinhos.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Imagine que a fábrica tivesse esquecido de pôr o dicionário em ordem. Quanto isso ia custar?
+
+Dividir ao meio não funcionaria mais. Você teria que ler uma entrada depois da outra, até 21.793 viagens ao chip de flash em vez de 15, para cada letra.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Que tamanho teria a fonte com 32 x 32 pontos?
+
+Quatro vezes maior, porque dobra na largura e dobra na altura. São 128 bytes por caractere e 3 megabytes para todos. Esse é um dos motivos de as letras em aparelhos pequenos muitas vezes parecerem meio toscas.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Esta função deveria cortar um texto depois de dez letras. Em inglês, é perfeita. Já em português, de vez em quando aparece um símbolo estranho no final. Por quê?
+
+```c
+void shorten(char *text)
+{
+    if (strlen(text) > 10) {
+        text[10] = 0;
+    }
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Ela conta bytes, não letras. Então, com alguns acentos, sobram menos de dez letras. E se a faca cai no meio de um *é*, a primeira metade fica, e aí está o seu símbolo estranho.
+
+Conte só os bytes que *não* começam com os bits `10`, porque cada letra tem exatamente um desses. Depois corte logo antes do décimo primeiro.
+:::
+
+## Agora é com você {#your-turn}
+
+1. O chip também tem uma fonte menor, de 12 x 12 pontos e 24 bytes por caractere. Consegue mostrar essa?
+2. Se você tem uma tela: escreva "olá" em dez línguas.
+3. Desenhe o seu próprio *ã* num papel quadriculado, 16 por 16, transforme em 32 bytes e ensine o nosso programa a usar quando a fonte não conhecer uma letra.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 49 do guia original (páginas 730 a 750 do PDF), com algumas diferenças:
+
+- Lá, o texto foi escrito para quem está na China e quer ver a própria língua numa tela. Aqui somos visitas, então a gente dá uma olhada em volta, e sem tela.
+- Lá se explica como fazer os arquivos da fonte com dois programas para Windows, e eles são copiados de um cartão. A gente usa o que já está na placa.
+- Lá se trabalha direto com a lista chinesa. A gente começa pelo UTF-8, porque é o que o seu computador manda.

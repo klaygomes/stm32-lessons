@@ -23,7 +23,7 @@ No computador, esse outro é o sistema operacional, que pinta as letras numa jan
 3. `send_char(text[i])` A `send_char` do @sec-usart, uma letra atrás da outra.
 ::::
 
-O nome chique disso é *redirecionar* o `printf`. Um dia deu vontade de mandar tudo para outra porta serial, ou para um display? É só mexer aqui.
+O nome chique disso é *redirecionar* o `printf`. Se um dia der vontade de mandar tudo para outra porta serial, ou para um display, é só mexer aqui.
 
 ## A biblioteca que ficou de fora
 
@@ -49,7 +49,7 @@ A única interessante é sobre memória. O `printf` precisa de um espaço para m
 ```{.c include="../../examples/22-printf/printf.c" snippet="memory"}
 ```
 
-No fundo, é só um ponteiro. O heap começa onde as variáveis terminam, e cada vez que alguém pede mais, o ponteiro sobe um pouco. A gente para 4096 bytes antes do fim da RAM, para sempre sobrar lugar para a pilha, que vem descendo pelo outro lado. E aquele `(void *)-1` é o jeito que a biblioteca entende um "foi mal, acabou".
+No fundo, é só um ponteiro. O heap começa onde as variáveis terminam, e cada vez que alguém pede mais, o ponteiro sobe um pouco. A gente para 4.096 bytes antes do fim da RAM, para sempre sobrar lugar para a pilha, que vem descendo pelo outro lado. E aquele `(void *)-1` é o jeito que a biblioteca entende um "foi mal, acabou".
 
 As outras perguntas ficam até engraçadas numa placa como a nossa. "Isto é uma tela?" É, por que não. "Dá para ler alguma coisa dela?" Não. "Qual é o número deste programa?" Ah... um?
 
@@ -89,7 +89,7 @@ Você vai usar `%d` para número inteiro o tempo todo, e `%.2f` para coisas como
 
 ## Testando
 
-No `main.c`, peça o `<stdio.h>` lá em cima. É o cardápio onde o `printf` está. (Os sinais de menor e maior querem dizer que o arquivo é do compilador, não seu.) Embaixo dos outros includes, jogue fora o `main` velho e escreva este:
+No `main.c`, inclua o `<stdio.h>` lá em cima. É o cardápio onde o `printf` está. (Os sinais de menor e maior querem dizer que o arquivo é do compilador, não seu.) Embaixo dos outros includes, jogue fora o `main` velho e escreva este:
 
 ```{.c include="../../examples/22-printf/main.c" snippet="main"}
 ```
@@ -104,7 +104,7 @@ voltage = 12.34
 name    = cauliflower
 ```
 
-O programa fala inglês: é o número, o mesmo número em hexadecimal e em octal, a tensão e o nome, que por acaso é "couve-flor". Duas vezes por segundo, para sempre, até você fechar a janela, e o DS0 muda junto.
+O programa fala inglês: é o número, o mesmo número em hexadecimal e em octal, a tensão e o nome, que por acaso é "couve-flor". E isso se repete duas vezes por segundo, para sempre, até você fechar a janela, e o DS0 muda junto.
 
 A partir de hoje, acabou o chute. Será que essa função está sendo chamada? Imprime alguma coisa. O que tem neste registrador? Imprime. Não é elegante, e existem jeitos muito mais espertos de espiar um chip por dentro. Mas quase sempre isso basta.
 
@@ -142,7 +142,7 @@ O texto não aparece, ou só aparece muito depois? Está faltando o `\n` no fina
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Você imprime `0.1f + 0.2f` com `%.2f`, e depois com `%.9f`. Dá 0.3 nas duas?
+## Você imprime `0.1f + 0.2f` com `%.2f`, e depois com `%.9f`. Dá 0,3 nas duas?
 
 Com `%.2f` sai 0.30. Com `%.9f` aparece algo como 0.300000012. O chip não consegue guardar o 0,1 exatinho, do mesmo jeito que você não consegue escrever um terço com umas poucas casas. Fica sempre um tiquinho fora, e o `%.2f`, muito educado, arredonda e esconde.
 :::

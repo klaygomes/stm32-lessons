@@ -6,7 +6,7 @@ description: "64 KB de memória dão e sobram, até o dia em que não dão. Sua 
 
 Já tentou cozinhar para vinte pessoas numa cozinha minúscula? Você sabe o que fazer e tem tudo de que precisa. Só não tem onde apoiar nada.
 
-O nosso chip tem 64 KB de memória para as variáveis. É uma cozinha jeitosa, e a maioria dos nossos programas não usou nem um décimo dela. Mas uma imagem para a tela inteira pede 300 KB. Uns segundos de música pedem mais ainda. E aí você fica lá, parado, com a panela quente na mão.
+O nosso chip tem 64 KB de memória para as variáveis. É uma cozinha jeitosa, e a maioria dos nossos programas não usou nem um décimo dela. Mas uma imagem para a tela inteira pede 300 KB. Uns segundos de música pedem mais ainda. E aí você fica lá, com a panela quente na mão e sem saber o que fazer.
 
 Por isso alguém fez uma despensa do lado da cozinha. Está vendo aquele chip preto e comprido perto do alto da placa? É um **IS62WV51216**, e guarda mais um *megabyte*. É 16 vezes o que temos lá dentro.
 
@@ -18,7 +18,7 @@ Conversar com ela você já sabe, porque a gente já usou esse truque. No @sec-l
 
 Ela pede um monte de fios. São 19 para dizer de que lugar a gente está falando e 16 para levar os dados. Depois vêm o "estou lendo", o "estou escrevendo", o "é com você" e mais dois que dizem "só a metade da esquerda" ou "só a metade da direita", para quando queremos escrever um byte só. São 40 pinos para um chip. (Agora você sabe por que o nosso microcontrolador tem 144 perninhas.)
 
-E quem faz tudo isso por nós é o FSMC. A memória simplesmente aparece no endereço **`0x68000000`**. Dali em diante, é um lugar como outro qualquer. Dá para apontar para ele, escrever nele e colocar variáveis lá.
+E quem faz tudo isso por nós é o FSMC. A memória aparece, e pronto, no endereço **`0x68000000`**. Dali em diante, é um lugar como outro qualquer. Dá para apontar para ele, escrever nele e colocar variáveis lá.
 
 Faça uma cópia do seu projeto do @sec-printf e chame de `external-sram`. Os arquivos novos são `extra.h` e `extra.c`:
 

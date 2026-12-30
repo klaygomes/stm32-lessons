@@ -80,7 +80,7 @@ Quando inventaram essa língua, não havia número para tudo. Por isso algumas p
 
 ::: {.questions}
 `CCRCFAIL` quer dizer que a conferência veio errada. E a gente trata como resposta boa?!
-:   Trata. Algumas respostas simplesmente não têm conferência, mas o nosso chip confere assim mesmo, e reclama.
+:   Trata. Algumas respostas não vêm com conferência nenhuma, mas o nosso chip confere assim mesmo, e reclama.
 
 Então a gente nunca confere nenhuma?
 :   Aqui, não, e é um certo desleixo. Se for construir algo importante, olhe com mais cuidado.

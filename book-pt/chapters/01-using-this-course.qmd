@@ -26,7 +26,7 @@ No final sempre tem alguma coisa para você tentar por conta própria. Dá uma v
 
 ## Uma ajudinha pelo caminho
 
-Você vai ver palavras coloridas por todas estas páginas. A cor conta onde a coisa mora:
+Você vai ver palavras coloridas ao longo destas páginas. A cor conta onde a coisa mora:
 
 - Verde, como em Z500: está **na placa**. Dá para pôr o dedo em cima.
 - Roxo, como em STM32F103ZET6: está **dentro do chip**, e é igual em qualquer placa que use esse chip.
@@ -45,7 +45,7 @@ Capacete, chave de boca, pronto! Quando alguma coisa se recusar a funcionar, me 
 :::
 
 ::: {.mascot .cauliflower}
-E eu estou aqui para avisar que isso pode esperar. Ninguém precisa entender tudo hoje. Sério.
+E eu estou aqui para avisar que tem coisa que pode esperar. Ninguém precisa entender tudo hoje. Sério.
 :::
 
 ## Quando bater a vontade de saber mais
@@ -66,10 +66,10 @@ Sua placa está ignorando você. Aí você pega outro cabo, muda para outra port
 
 Não faz ideia, né? Por isso, na próxima, vá passar um café, refaça os últimos passos e mude uma coisa de cada vez.
 
-Às vezes o culpado nem vai ser você, vamos ser nós. Se achar um erro por aqui, [conte pra gente](https://github.com/klaygomes/stm32-lessons/issues), para a próxima pessoa não tropeçar nele. O pessoal que escreveu o guia original pedia a mesma coisa aos leitores, e a gente acha essa uma boa tradição.
+Às vezes a culpa nem vai ser sua, vai ser nossa. Se achar um erro por aqui, [conte para a gente](https://github.com/klaygomes/stm32-lessons/issues), para a próxima pessoa não tropeçar nele. O pessoal que escreveu o guia original pedia a mesma coisa aos leitores, e a gente acha essa uma boa tradição.
 
 ::: {.recap}
-- Cada capítulo olha dentro do chip e olha a placa. Depois você escreve, roda e tenta alguma coisa por conta própria.
+- Em cada capítulo, a gente olha dentro do chip e olha a placa. Depois você escreve, roda e tenta alguma coisa por conta própria.
 - Palavra verde está na placa, palavra roxa está dentro do chip, e pontilhado marca uma ideia.
 - O manual e o datasheet são para consultar, não para ler de uma vez.
 - Travou? Faça uma pausa, volte alguns passos e mude uma coisa de cada vez.

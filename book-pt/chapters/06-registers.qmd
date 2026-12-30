@@ -4,7 +4,7 @@ description: "Como é que uma linha de C estica o braço e encosta no hardware d
 
 # Como o código alcança o hardware {#sec-registers}
 
-Se você já brincou com outros chips pequenos, deve ter usado registradores. Mas conseguiria explicar para um amigo o que um registrador *é*? Se não conseguir, tudo bem. Vá com essa pergunta na cabeça enquanto lê, e tenho quase certeza de que no final você vai ter a resposta.
+Se você já brincou com outros chips pequenos, deve ter usado registradores. Mas conseguiria explicar para um amigo o que um registrador *é*? Se não conseguir, tudo bem. Fique com essa pergunta na cabeça enquanto lê, e tenho quase certeza de que no final você vai ter a resposta.
 
 ## Uma rua que não acaba mais
 
@@ -26,7 +26,7 @@ Dê um passeio pela @fig-memory-map. Três quadras interessam para a gente:
 
 Agora escolha a quadra lá de baixo e olhe o endereço 0. Ele é um espelho: dá um segundo endereço a uma memória que já tem o seu, e isso se chama [*remapeamento*]{.plain}. O processador sempre começa a ler no 0, e os pinos de BOOT decidem o que ele encontra lá. Esse é o truque por trás dos modos de boot do @sec-minimal-system.
 
-Os periféricos não estão todos amontoados. Cada um mora numa das três ruas que a gente viu no @sec-the-chip: APB1, APB2 ou AHB. Saber em qual rua está um periférico faz falta na hora de dar o clock para ele, e [esta tabela]{manual="3.3"} do manual da ST mostra.
+Os periféricos não estão todos amontoados. Cada um mora numa das três ruas que a gente viu no @sec-the-chip: APB1, APB2 ou AHB. Você vai precisar saber em qual rua está um periférico na hora de ligar o clock dele, e [esta tabela]{manual="3.3"} do manual da ST mostra.
 
 Os pinos do chip vêm em grupos de 16 chamados **portas**, de A a G. PB5 é o pino 5 da porta B. O hardware que cuida deles se chama GPIO, de *general purpose input/output*, entrada e saída de uso geral.
 

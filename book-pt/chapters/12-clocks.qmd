@@ -4,9 +4,9 @@ description: "Quem toca o tambor lá dentro, como se chega a 72 milhões de bati
 
 # O clock, o coração do chip {#sec-clocks}
 
-No @sec-library-project a gente chamou uma funçãozinha, a `SystemInit`, e de repente o chip passou a correr nove vezes mais depressa. A gente pegou o presente e ficou feliz. Mas não bateu uma curiosidade de saber de onde saem esses 72 MHz? O cristal da sua placa só faz 8!
+No @sec-library-project a gente chamou uma funçãozinha, a `SystemInit`, e de repente o chip passou a rodar nove vezes mais rápido. A gente pegou o presente e ficou feliz. Mas não bateu uma curiosidade de saber de onde saem esses 72 MHz? O cristal da sua placa é de 8 MHz!
 
-O clock é o coração do chip. Se ele para, para tudo, e se bate rápido demais, as coisas dão errado de um jeito muito esquisito. Então hoje a gente vai seguir a batida, do cristal até um pino. E no final vamos diminuir o ritmo por conta própria e ver o LED ficar mais devagar junto.
+O clock é o coração do chip. Se ele para, para tudo, e se bate rápido demais, as coisas dão errado de um jeito muito esquisito. Então hoje a gente vai seguir a batida, do cristal até um pino. E no final é a gente que vai diminuir o ritmo, para ver o LED ficar mais devagar junto.
 
 ## Cinco clocks num chip só
 
@@ -24,11 +24,11 @@ A maioria você já conhece, do @sec-the-chip e da placa, no @sec-minimal-system
 
 Os nomes são mais fáceis do que parecem. H é de *high speed*, alta velocidade, e L de *low speed*, baixa. I é *interno*, dentro do chip, e E é *externo*, lá fora na placa.
 
-O PLL é a ovelha diferente da família, porque sozinho ele não faz batida nenhuma. A gente dá uma, e ele devolve mais rápido, de 2 a 16 vezes. É um baterista que ouve você bater uma palma e responde com nove toques ligeiros. E aí está o nosso 72: o cristal faz 8, e o PLL faz 9 batidas de cada uma. (Ele aceita o cristal, metade do cristal ou metade do HSI. O HSI inteiro não dá, vai saber por quê.)
+O PLL é o diferentão da família, porque sozinho ele não faz batida nenhuma. A gente dá uma, e ele devolve mais rápido, de 2 a 16 vezes. É um baterista que ouve uma palma sua e responde com nove batidas rapidinhas. E aí está o nosso 72: o cristal faz 8, e o PLL tira 9 batidas de cada uma. (Ele aceita o cristal, metade do cristal ou metade do HSI. O HSI inteiro não dá, vai saber por quê.)
 
 ## Siga a batida
 
-Dali, a batida viaja pelo chip. A ST desenha isso como uma grande *árvore de clock*, que ocupa [uma página inteira do manual]{manual="7.2"}. Este é o pedaço de que você vai precisar quase sempre. Mude alguma coisa lá em cima e veja onde vai parar:
+De lá, a batida viaja pelo chip. A ST desenha isso como uma grande *árvore de clock*, que ocupa [uma página inteira do manual]{manual="7.2"}. Este é o pedaço de que você vai precisar quase sempre. Mude alguma coisa lá em cima e veja onde vai parar:
 
 ::: {#fig-clock-tree}
 {{< include ../diagrams/_clock-tree.qmd >}}
@@ -65,7 +65,7 @@ Como saber em qual caminho uma parte mora? Abra o `stm32f10x_rcc.h` e procure pe
 Dá para abrir o `system_stm32f10x.c` agora e ler. Ele é comprido, porque foi escrito para todos os chips da família, mas para o nosso se resume a isto:
 
 1. Volta para o HSI e coloca todos os ajustes de clock como no começo. Assim ela sempre parte do mesmo lugar.
-2. Acorda o cristal e espera. Cristal precisa de um tempinho até balançar direito.
+2. Acorda o cristal e espera. Cristal precisa de um tempinho até vibrar direitinho.
 3. Pede para a flash não ter pressa. (Já, já a gente fala disso.)
 4. Ajusta os três caminhos e diz ao PLL por quanto multiplicar.
 5. Liga o PLL e espera outra vez.
@@ -97,7 +97,7 @@ No fim, você fica com SYSCLK, AHB e APB2 a 72 MHz, e APB1 a 36. Guarde esses n�
 
 Quer outra velocidade? Perto do começo do arquivo tem uma lista, com linhas como `SYSCLK_FREQ_36MHz`. Daria para trocar os comentários de lugar. Só que todos os seus projetos dividem esse arquivo, e mudariam todos juntos! Então vamos escrever uma função nossa.
 
-## Diminua o ritmo você mesmo
+## Diminua o ritmo por conta própria
 
 Copie o projeto do @sec-library-led e chame de `clocks`. No `main.c`, coloque esta função acima do `main`:
 
@@ -197,6 +197,6 @@ O APB1 está a 72 MHz, e ele só foi feito para 36. Tinha que ser `RCC_HCLK_Div2
 Este capítulo segue o capítulo 12 do guia original (páginas 133 a 144 do PDF), com algumas diferenças:
 
 - Ele imprime a `SystemInit` inteira. A gente conta a história dela em seis passos e explica por que a flash precisa esperar.
-- A lição de casa de lá pede para rodar o chip acima de 72 MHz e ver o que acontece. A gente prefere que não.
+- A lição de casa do original pede para rodar o chip acima de 72 MHz e ver o que acontece. A gente prefere que não.
 - A nossa função também atualiza o `SystemCoreClock`, para o resto da biblioteca saber a velocidade nova.
 - Medimos as três velocidades na placa.

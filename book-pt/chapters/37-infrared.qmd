@@ -1,0 +1,191 @@
+---
+description: "Zap! A sua placa consegue entender um controle remoto. Só precisa de bom ouvido para pausas curtas e compridas."
+---
+
+# Entendendo um controle remoto {#sec-infrared}
+
+Você aperta um botão do sofá, e do outro lado da sala a televisão muda de canal. Não tem cabo, e não dá para ver nem ouvir nada. O que acontece no meio do caminho?
+
+Luz! É só uma cor que o seu olho não enxerga, um pouco além do vermelho. Por isso o nome é *infravermelho*. Quer ver? Olhe a ponta do seu controle remoto pela câmera do celular e aperte um botão. (Em alguns celulares, só funciona com a câmera de selfie.) Viu piscar?
+
+Na parte de baixo da placa, entre os dois LEDs e o botão branco, tem uma pecinha que enxerga essa luz. Ela está ali esperando você apertar alguma coisa.
+
+::: {#fig-infrared-part}
+:::: {.board-photo show="31"}
+::::
+
+O receptor de infravermelho.
+:::
+
+## Como conversar numa sala cheia de luz?
+
+Só que tem um problema. O sol também está cheio de luz infravermelha, e toda lâmpada quente também. Como o receptor vai saber o que é o seu controle e o que é o sol?
+
+O controle não se contenta em acender a luz. Enquanto ela está "acesa", ele a faz piscar 38.000 vezes por segundo. O sol não pisca desse jeito. Então o receptor só dá ouvidos a esse ritmo e ignora todo o resto. Ele ainda tira o pisca-pisca para nós, e o que sai no pino é bem limpinho: **nível alto** quando não tem nada, e **nível baixo** enquanto o controle está mandando.
+
+## Pausa curta, pausa comprida
+
+Agora falta um alfabeto. Existem vários, e um dos mais comuns é de uma empresa chamada *NEC*. Funciona assim:
+
+- Começa com um "Atenção!" comprido: 9 milissegundos de luz e 4,5 de escuro.
+- Depois vêm 32 bits. Todo bit começa com o mesmo pulso curto de luz. O que vale é a *pausa* depois dele. Pausa curta é **0**, pausa comprida é **1**.
+- Os 32 bits são quatro bytes: o número do controle, o oposto dele, o número da tecla e o oposto dele também.
+- Bem no final vem um último pulso curto. Sem ele, ninguém saberia onde a última pausa termina.
+
+::: {.questions}
+Oposto de um byte? Para que serve isso?
+:   Todo 0 vira 1, e todo 1 vira 0. Se alguma coisa se perder no caminho, os dois deixam de combinar, e dá para perceber.
+
+E se eu ficar com o botão apertado?
+:   Aí o controle não repete tudo. A cada décimo de segundo, mais ou menos, ele só manda um "continuo aqui".
+:::
+
+::: {#fig-remote-lab}
+{{< include ../diagrams/_remote-lab.qmd >}}
+
+Oito bits de uma tecla. Para baixo quer dizer luz. O bit menor vem primeiro, então cuidado com a ponta por onde você começa!
+:::
+
+## Uma campainha e um cronômetro
+
+Como medir todas essas pausas? Dava para ficar na porta contando, mas a gente tem coisa muito melhor. Todo pulso começa quando o fio *desce*. Então pedimos uma interrupção na borda de descida, como no @sec-external-interrupts. Cada vez que ela toca, a gente olha um cronômetro e zera ele de novo.
+
+De um toque da campainha até o outro, só existem quatro tempos possíveis:
+
+```text
+13500 µs   Atenção!
+11250 µs   Continuo aqui
+ 2250 µs   um 1
+ 1125 µs   um 0
+```
+
+O truque todo é esse. O pulso tem sempre o mesmo tamanho, então nem é preciso olhar a pausa separada.
+
+Copie o projeto do @sec-printf e chame de `infrared`. Este é o `remote.h`:
+
+```{.c include="../../examples/37-infrared/remote.h"}
+```
+
+O receptor está no **PB9**. No `remote.c`, inclua o `remote.h`. Precisamos das duas flags que estão lá e de um lugar para ir juntando os 32 bits:
+
+```c
+volatile int key_has_come;
+volatile int key_is_held;
+
+static volatile uint32_t code;
+```
+
+A preparação não tem nenhuma novidade para você. Um pino com pull-up, o TIM4 fazendo de cronômetro que conta microssegundos e uma campainha na linha 9:
+
+```{.c include="../../examples/37-infrared/remote.c" snippet="init"}
+```
+
+(As linhas de 5 a 9 dividem uma campainha só. Por isso o nome é `EXTI9_5`.)
+
+Controle remoto é coisa barata, e o clock dele não é muito certinho. Então a gente nunca pergunta "é 2250?", e sim "é *mais ou menos* 2250?", com uns nove por cento de folga para mais ou para menos. Se um tempo não se encaixa em nada, era outra coisa.
+
+::: {.pencil}
+Por que tanto rigor? Digamos que a gente aceite qualquer tempo até um quarto menor ou maior que o certo. Olhe de novo a nossa lista de quatro. Onde isso dá encrenca?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Lá em cima. Um "Atenção!" curto poderia ter 10.125, e um "Continuo aqui" comprido poderia ter 14.062. Os dois se sobrepõem, e não dá mais para saber quem é quem. Com nove por cento, eles nem encostam.
+::::
+:::
+
+E este é o ouvido:
+
+:::: {.code-notes}
+```{.c include="../../examples/37-infrared/remote.c" snippet="bell"}
+```
+
+1. `TIM_SetCounter(TIM4, 0)` Zere o cronômetro logo de cara, para medir o próximo intervalo.
+2. `TIM_FLAG_Update` O contador deu a volta inteira? Então foi uma pausa longa entre duas teclas, e não dá para confiar no número.
+3. `code >> 1 | bit << 31` O bit novo entra pela ponta esquerda, e todos os outros andam uma casa. Depois de 32, o primeiro que chegou está na ponta direita, exatamente onde é o lugar dele.
+4. `bits_missing = 0` Apareceu algo esquisito, a gente esquece tudo e espera o próximo "Atenção!".
+::::
+
+Depois alguém precisa conferir o resultado e desmontar:
+
+```{.c include="../../examples/37-infrared/remote.c" snippet="key"}
+```
+
+O `^` compara dois números bit a bit e dá 1 onde eles são diferentes. Um número e o seu oposto são diferentes em *todos* os lugares, então o resultado tem que ser `0xFF`.
+
+## Zap!
+
+```{.c include="../../examples/37-infrared/main.c" snippet="main"}
+```
+
+No `main.c`, inclua o `remote.h`. No `Makefile`, acrescente o `remote.c`, e também o `stm32f10x_exti.c` e o `stm32f10x_tim.c` da biblioteca. Rode `make flash-usb`, abra a janela serial, pegue o controle remoto que veio com a placa e aperte uns botões. Deve aparecer algo assim:
+
+```text
+remote 0, key 25
+remote 0, key 69
+still holding it
+```
+
+É o programa falando inglês: `remote` é o controle, `key` é a tecla, e `still holding it` quer dizer "continua apertando". Anote qual número é de qual botão, e você ganha um dicionário só seu. Todos os botões têm o mesmo número de controle, só a tecla muda.
+
+::: {.callout-note}
+## A gente fez o papel do controle remoto
+Não tinha ninguém aqui para apertar botão. Então fizemos o chip tocar os sinais no próprio pino, igualzinho um receptor faria: sinais normais, lentos, rápidos, um com erro no meio e ruído puro. O programa entendeu todos os bons e nenhum dos ruins. Mas um controle remoto de verdade ainda precisa passar na prova. O que o seu diz?
+:::
+
+::: {.mascot .broccoli}
+Não acontece nada? Primeiro, veja pela câmera do celular se o controle pisca mesmo. Pode ter uma tirinha de plástico no compartimento da pilha, que você precisa puxar. E se for testar com o controle da televisão, talvez ele fale outro alfabeto. Aqui só o NEC funciona.
+:::
+
+::: {.recap}
+- O controle faz a luz piscar 38.000 vezes por segundo, e o receptor só ouve isso. No pino, nível baixo quer dizer que o controle está mandando.
+- Todo bit começa com o mesmo pulso. A pausa depois dele diz se é 0 ou 1.
+- A gente cronometra de uma borda de descida até a próxima e aceita o "mais ou menos".
+- Cada tecla vem com o seu oposto, então dá para conferir.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Quanto tempo leva para mandar uma tecla?
+
+Uns 68 milissegundos. São 13,5 do "Atenção!" e depois os 32 bits. E o tempo é sempre esse, para qualquer tecla! Para cada bit comprido, existe um curto no byte oposto. Então metade dos 32 é sempre comprida.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## O vizinho tem a mesma placa. O seu controle manda na dele?
+
+Se vocês estiverem na mesma sala, manda. Luz não atravessa parede, então geralmente ninguém liga. É por isso que todos esses controles podem usar os mesmos números.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Esta versão também junta os bits, e a conferência passa numa boa. Só que, para a tecla 25, a janela mostra `remote 103, key 255`. Aperte outra tecla: o "controle" muda, e a tecla dá 255 de novo. Será que o seu controle pifou?
+
+```c
+code = code << 1 | bit;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+O controle está ótimo. Aqui, cada bit novo entra pela direita e empurra os mais velhos para a esquerda. Então o primeiro a chegar vai parar lá no topo, e os 32 bits ficam de trás para a frente.
+
+Cada byte sai ao contrário, e os quatro trocam de lugar. O que a gente lê como "tecla" é o oposto do número do controle: 255 em vez de 0. O que a gente lê como "controle" é o oposto da tecla, de trás para a frente. E a conferência continua passando, então ninguém reclama!
+
+Escolha "pela ponta errada" na @fig-remote-lab para ver um byte virar. O programa original junta os bits assim e imprime os 32: `00FF9867`. Ainda dá para distinguir as teclas, mas cadê o seu 25? Está escondido no `98`, de trás para a frente.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Acenda e apague o DS0 e o DS1 com duas teclas diferentes, e faça o buzzer apitar com uma terceira.
+2. Deixe um LED mais forte ou mais fraco enquanto alguém segura uma tecla.
+3. Que números os outros controles da casa mandam? Algum deles manda alguma coisa que o nosso programa entenda?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 37 do guia original (páginas 437 a 447 do PDF), com algumas diferenças:
+
+- Lá, o programa fica dentro da interrupção durante o sinal inteiro, quase 70 ms, contando. A gente só dá uma olhada no cronômetro.
+- Lá, o "continuo aqui" é ignorado.
+- Lá não se confere nada. A gente compara a tecla com o oposto dela.
+- O guia tem muito mais a dizer sobre a luz infravermelha e sobre como os controles são feitos.

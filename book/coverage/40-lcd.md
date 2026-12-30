@@ -117,7 +117,7 @@ Every point in the original, and where it went.
 | 543 | Code: LCD_ShowString (wraps inside a given area) | dropped | Our text is one line with a color behind it |
 | 544-545 | Code: LCD_ShowFontHZ: looks up 32x29 glyphs by their two code bytes in CnChar32x29 and draws them | dropped | Chinese characters are not needed in an English course |
 | 545 | Code: LCD_ShowPicture (pairs of bytes, low first) | kept | And now a real picture |
-| 545-546 | List of the driver's API functions with comments, including LCD_ReadPoint | kept | Boxes, lines and circles |
+| 545-546 | List of the driver's API functions with comments, including LCD_ReadPoint | kept | Boxes, lines and circles; reading a pixel back (LCD_ReadPoint) is dropped, we only write |
 | 546 | Most functions are built on drawing points; LCD_ShowChar is the worked example | kept | Boxes, lines and circles |
 | 546-547 | Code: LCD_ShowChar again (calls LCD_DrawPoint_Color) | kept | How do you draw a letter? |
 | 547 | Parameters explained: position, character, size 12/16/24, mode 0 plain or 1 overlay (over pictures); three font arrays asc2_1206, 1608, 2412 | dropped | Our text is one line with a color behind it |
@@ -140,7 +140,7 @@ Every point in the original, and where it went.
 | 554 | Image step 4: save as picture.h in the tftlcd folder; figures (there is no step 3 in the text) | kept | And now a real picture, with our own tool on the page |
 | 555 | Figure: the generated gImage_picture array | kept | And now a real picture, with our own tool on the page |
 | 555 | Include picture.h and call LCD_ShowPicture(10,60,56,56,gImage_picture); width and height must match the extraction or it displays wrongly | kept | And now a real picture, with our own tool on the page |
-| 555-557 | Code: main: init, black text, "Hello World!" in 12, 16, 24, Chinese 普中科技, website, fill, read a pixel back and fill with it, print the colour, show a 200x112 picture, blink every 200 ms | kept | The big moment |
+| 555-557 | Code: main: init, black text, "Hello World!" in 12, 16, 24, Chinese 普中科技, website, fill, read a pixel back and fill with it, print the colour, show a 200x112 picture, blink every 200 ms | kept | The big moment; reading a pixel back is dropped |
 | 557 | Explanation of main: default portrait with white background | kept | The big moment |
 | 557 | Result: D1 blinks; plug in the module, press reset, text appears; figure of the screen | kept | The big moment |
 | 557-558 | Make sure the driver selected in tftlcd.h matches the one printed on the screen, for example ILI9481; figure of the macro | kept | Who are you? |

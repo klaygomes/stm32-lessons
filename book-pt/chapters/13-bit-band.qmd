@@ -4,7 +4,7 @@ description: "Cada bit ganha uma porta da frente só para ele, e acender um LED 
 
 # Um bit de cada vez, com bit-banding {#sec-bit-band}
 
-Não seria uma maravilha escrever `LED0 = 0;` e a luz acender? Sem função, sem porta, sem pino. Quem já mexeu num velho chip 8051 conhece isso de lá: ele tem uma palavra especial, `sbit`, que dá nome a um pino, e daí em diante é só usar como uma variável.
+Não seria uma maravilha escrever `LED0 = 0;` e a luz acender? Sem função, sem porta, sem pino. Quem já mexeu num velho chip 8051 já conhece isso: ele tem uma palavra especial, `sbit`, que dá nome a um pino, e daí em diante é só usar como uma variável.
 
 O STM32 não tem essa palavra. Mas tem uma coisa escondida no mapa de memória que é no mínimo tão boa quanto, e com umas poucas linhas a gente consegue exatamente o mesmo. O nome é *bit-banding*. Parece nome de banda punk, mas é um truque muito esperto.
 
@@ -30,7 +30,7 @@ E essas portinhas novas... não comem a minha memória?
 :   Não. São só endereços. Ninguém construiu 32 MB de coisa nenhuma, e você nem tem tudo isso!
 :::
 
-A gente testou na nossa placa. Escrevemos um 1 em `0x42218194`, e o bit 5 do ODR subiu. Depois escrevemos um 1 na portinha do lado, `0x42218198`, e lá foi o bit 6. Os outros bits nem ficaram sabendo.
+A gente testou na nossa placa. Escrevemos um 1 em `0x42218194`, e o bit 5 do ODR subiu. Depois escrevemos um 1 na portinha do lado, `0x42218198`, e lá subiu o bit 6. Os outros bits nem ficaram sabendo.
 
 ## Onde ficam essas portinhas?
 
@@ -74,7 +74,7 @@ Não precisa saber escrever isso de cabeça. Digite uma vez e, daqui em diante, 
 
 ## Um nome para cada pino
 
-Agora fica gostoso. Cada pino ganha um nome curtinho, um para escrever e outro para ler:
+Agora vem a parte boa. Cada pino ganha um nome curtinho, um para escrever e outro para ler:
 
 ```{.c include="../../examples/13-bit-band/bits.h" snippet="pins"}
 ```
@@ -96,7 +96,7 @@ E é isso! De agora em diante, `LED0 = 0;` acende a luz e `LED0 = 1;` apaga.
 
 ## Piscar numa linha só
 
-Você ainda precisa chamar a `LED_Init()` primeiro. Portinha não adianta nada em casa sem clock. Mas olhe o que aconteceu com o laço:
+Você ainda precisa chamar a `LED_Init()` primeiro. Portinha não adianta nada numa casa sem clock. Mas olhe o que aconteceu com o laço:
 
 ```{.c include="../../examples/13-bit-band/main.c" snippet="blink" dedent=4}
 ```
@@ -115,7 +115,7 @@ Em algumas coisas, sim:
 
 Para um pino, o BSRR também dá conta desse último. Só que BSRR é coisa de pino. As portinhas existem para quase todos os registradores do chip.
 
-E quando a ideia é mudar vários pinos no mesmo instante, a biblioteca continua sendo a melhor escolha. Uma portinha só leva a um quarto.
+E quando a ideia é mudar vários pinos no mesmo instante, a biblioteca continua sendo a melhor escolha. Cada portinha leva a um quarto só.
 
 ::: {.recap}
 - Cada bit dos periféricos, e do primeiro MB da RAM, tem uma palavra só dele que leva até lá.
@@ -135,7 +135,7 @@ O LED acende! Atrás daquela portinha só cabe um bit, então o chip olha o últ
 ::: {.callout-tip collapse="true" icon="false"}
 ## A portinha do bit 5 é `0x42218194`. Onde fica a do bit 7?
 
-Em `0x4221819C`. São duas portinhas adiante, cada uma com largura 4, então mais 8. (Em hexadecimal, 4 mais 8 é C.)
+Em `0x4221819C`. São duas portinhas adiante, e elas vão de 4 em 4, então mais 8. (Em hexadecimal, 4 mais 8 é C.)
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -150,7 +150,7 @@ PBin(5) = 0;
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Está escrevendo no IDR, que só serve para escutar. O chip não reclama, só ignora você. Tinha que ser `PBout(5)`.
+O código escreve no IDR, que só serve para escutar. O chip não reclama, só ignora você. Tinha que ser `PBout(5)`.
 :::
 
 ## Agora é com você {#your-turn}
@@ -164,6 +164,6 @@ Está escrevendo no IDR, que só serve para escutar. O chip não reclama, só ig
 Este capítulo segue o capítulo 13 do guia original (páginas 145 a 153 do PDF), com algumas diferenças:
 
 - Ele escreve os endereços de todos os 14 registradores, um por um. A gente deixa o compilador tirar da struct da ST.
-- Os comentários ao lado dos endereços de lá estão errados para as portas F e G. (O programa em si está certo.)
-- Ele coloca tudo num arquivo chamado `system.h`, numa pasta do que é comum a todos os projetos. O nosso se chama `bits.h`, porque é o que tem dentro.
+- Os comentários ao lado dos endereços do original estão errados para as portas F e G. (O programa em si está certo.)
+- Ele coloca tudo num arquivo chamado `system.h`, numa pasta para o que todos os projetos dividem. O nosso se chama `bits.h`, porque é o que tem dentro.
 - Testamos duas das portinhas na placa, e também o que acontece com um 2 e com um 3.

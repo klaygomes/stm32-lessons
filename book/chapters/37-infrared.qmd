@@ -30,10 +30,15 @@ Now we need an alphabet. There are several, and one of the most common ones is f
 - It starts with a long "Attention!": 9 milliseconds of light, and 4.5 of darkness.
 - Then there are 32 bits. Every bit begins with the same short flash. What counts is the *break* after it. A short break is a **0**, and a long break is a **1**.
 - The 32 bits are four bytes: the number of the remote, its opposite, the number of the key, and its opposite again.
+- At the very end comes one last short flash. Without it, nobody could tell where the last break stops.
 
-The opposite? Every 0 becomes a 1, and every 1 becomes a 0. That way, you notice when something was lost on the way.
+::: {.questions}
+The opposite of a byte? What's that good for?
+:   Every 0 becomes a 1, and every 1 becomes a 0. If something got lost on the way, the two don't fit together anymore, and you notice.
 
-And if you keep the button pressed, the remote doesn't say it all again. Every tenth of a second or so, it just sends a short "I'm still here".
+And if I keep the button pressed?
+:   Then the remote doesn't say it all again. Every tenth of a second or so, it just sends a short "I'm still here".
+:::
 
 ::: {#fig-remote-lab}
 {{< include ../diagrams/_remote-lab.qmd >}}
@@ -43,7 +48,7 @@ Eight bits of a key. Down means light. The smallest bit comes first, so be caref
 
 ## A bell and a stopwatch
 
-How do we measure all these breaks? We could stand at the door and count, but we know better now. Each flash starts when the line goes *down*. So we ask for an interrupt on a falling edge, like in @sec-external-interrupts. Each time it rings, we look at a stopwatch, and start it again from 0.
+How do we measure all these breaks? We could stand at the door and count, but we've got something much better than that. Each flash starts when the line goes *down*. So we ask for an interrupt on a falling edge, like in @sec-external-interrupts. Each time it rings, we look at a stopwatch, and start it again from 0.
 
 From one bell to the next, there are only four possible times:
 
@@ -77,14 +82,28 @@ The setup has nothing new for you. A pin with a pull-up, TIM4 as a stopwatch tha
 
 (Lines 5 to 9 share one bell. That's why it's called `EXTI9_5`.)
 
-And here's the ear. (If the stopwatch has run all the way around, it was a long pause between two keys, and we don't trust the number.)
+Remote controls are cheap, and their clocks aren't very exact. So we never ask "is it 2250?", but "is it *about* 2250?", about nine percent more or less. If a time doesn't fit at all, it was something else.
 
+::: {.pencil}
+Why so strict? Say we accept any time that's up to a quarter too short or too long. Look at our list of four again. Where does that get you into trouble?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+At the top. A short "Attention!" could now be 10,125, and a long "I'm still here" could be 14,062. The two overlap, so you can't tell them apart anymore. With nine percent, they just don't touch.
+::::
+:::
+
+And here's the ear:
+
+:::: {.code-notes}
 ```{.c include="../../examples/37-infrared/remote.c" snippet="bell"}
 ```
 
-Remote controls are cheap, and their clocks aren't very exact. So we never ask "is it 2250?", but "is it *about* 2250?", about nine percent more or less. (With more than that, the first two times on our list would get mixed up.) If a time doesn't fit at all, it was something else, and we wait for the next "Attention!"
-
-The new bit comes in from the left, and all the others move over by one. After 32 of them, the first one has arrived at the right end, exactly where it belongs.
+1. `TIM_SetCounter(TIM4, 0)` Start the stopwatch again right away, for the next gap.
+2. `TIM_FLAG_Update` Has it run all the way around? Then that was a long pause between two keys, and we don't trust the number.
+3. `code >> 1 | bit << 31` The new bit comes in at the left end, and all the others move over by one. After 32 of them, the first one has arrived at the right end, exactly where it belongs.
+4. `bits_missing = 0` Anything strange, and we forget it all, and wait for the next "Attention!"
+::::
 
 Then somebody has to check the result, and take it apart:
 
@@ -117,6 +136,13 @@ There was nobody here to press a button. So we let the chip play the signals on 
 Nothing happens? First, use your phone's camera to see if the remote is blinking at all. There may be a small plastic strip in its battery box that you have to pull out. And if you try the remote of your television, it may speak a different alphabet. Only NEC works here.
 :::
 
+::: {.recap}
+- The remote flickers its light 38,000 times per second, and the receiver listens only to that. At the pin, low means that the remote is sending.
+- Every bit starts with the same flash. The break after it says 0 or 1.
+- We time from one falling edge to the next, and accept "about right".
+- Each key comes with its opposite, so you can check it.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -133,7 +159,7 @@ If they're standing in the same room, yes. Light doesn't go through walls, so us
 
 ## Can you spot the bug?
 
-This one collects the bits, too. But when you look into `code` afterwards, there's no 25 for key 25. There's a 152! Is the remote broken?
+This one collects the bits, too, and the check is happy. But for key 25, the window says `remote 103, key 255`. Press another key: the "remote" changes, and the key is 255 again. Is your remote control broken?
 
 ```c
 code = code << 1 | bit;
@@ -142,9 +168,11 @@ code = code << 1 | bit;
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-The remote is fine. The first bit that arrives is the smallest one. But here, every new bit comes in from the right and pushes the older ones to the left. So the first one ends up as the *biggest*, and the byte is backwards. Choose "the wrong end" in @fig-remote-lab, and you'll see it.
+The remote is fine. Here, every new bit comes in from the right and pushes the older ones to the left. So the first one to arrive ends up at the very top, and all 32 bits are back to front.
 
-The original program does it like that. You can still tell the keys apart, but the numbers aren't the ones that the remote has sent.
+Each byte is backwards, and the four bytes have swapped places. What we read as "key" is the opposite of the remote's number: 255 instead of 0. What we read as "remote" is the opposite of the key, backwards. And the check still passes, so nobody complains!
+
+Choose "the wrong end" in @fig-remote-lab to see one byte turn around. The original program collects the bits like this, and prints all 32 of them: `00FF9867`. You can still tell the keys apart, but where's your 25? It's hiding in `98`, backwards.
 :::
 
 ## Your turn

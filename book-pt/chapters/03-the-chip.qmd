@@ -6,11 +6,11 @@ description: "De onde ele vem, o que quer dizer aquele nome enorme e o que acont
 
 STM32F103ZET6. Quem é que inventa um nome desses? Parece mais senha de Wi-Fi do que chip. E, se quem fabrica é a ST, por que também está escrito ARM nele?
 
-Vamos resolver isso primeiro, e depois a gente abre a tampa e dá uma olhada lá dentro. Uma parte vai grudar na cabeça, outra não, e tudo bem. Este é um capítulo para voltar.
+Vamos resolver isso primeiro, e depois a gente abre a tampa e dá uma olhada lá dentro. Uma parte vai grudar na cabeça, outra não, e tudo bem. É um capítulo para visitar de novo.
 
 ## O que um nome desses quer dizer?
 
-Desmontando peça por peça, nem é tão feio. O **ST** e o **M** vêm da empresa que fabrica, a STMicroelectronics. O M ainda calha de combinar com "microcontrolador", o que ajuda a lembrar. E o **32** quer dizer que ele trabalha com 32 bits de cada vez, enquanto os chipinhos que vieram antes costumam trabalhar com 8.
+Desmontado peça por peça, ele nem é tão feio. O **ST** e o **M** vêm da empresa que fabrica, a STMicroelectronics. O M ainda por cima combina com "microcontrolador", o que ajuda a lembrar. E o **32** quer dizer que ele trabalha com 32 bits de cada vez, enquanto os chipinhos que vieram antes costumam trabalhar com 8.
 
 Aliás, micro*controlador* não é a mesma coisa que micro*processador*. O processador do seu notebook precisa de uma placa inteira de outros chips em volta para conseguir fazer alguma coisa. Um microcontrolador já vem com memória própria e com as próprias ligações para o mundo lá fora, tudo no mesmo pacote. É muito mais lento, mas é pequeno, barato e gasta pouquíssima energia.
 
@@ -37,7 +37,7 @@ STM32F103RCT6. O R quer dizer 64 pinos, e o C, 256 KB. O T e o 6 continuam onde 
 
 Olhe de perto o chip e você vai achar outro nome impresso: ARM. Afinal, quem fez, a ST ou a ARM?
 
-As duas! É um pouco como carro. A ARM, uma empresa britânica, projeta o motor e vende o projeto. Outras compram e constroem o próprio carro em volta. Os projetos menores, chamados Cortex-M, foram feitos para tomar o lugar dos velhos chips de 8 bits. A ST pegou um chamado **Cortex-M3**, colocou em volta memória e um monte de coisas úteis, e esse é o nosso STM32. Essas coisas têm um nome que você vai ouvir o tempo todo: **periféricos**. Os timers, as portas seriais e os circuitos atrás dos pinos são todos periféricos. Muitas outras empresas fazem a mesma coisa, então o que você aprender aqui sobre o processador também vale para os chips delas.
+As duas! É mais ou menos como num carro. A ARM, uma empresa britânica, projeta o motor e vende o projeto. Outras compram e constroem o próprio carro em volta. Os projetos menores, chamados Cortex-M, foram feitos para tomar o lugar dos velhos chips de 8 bits. A ST pegou um chamado **Cortex-M3**, colocou em volta memória e um monte de coisas úteis, e esse é o nosso STM32. Essas coisas têm um nome que você vai ouvir o tempo todo: **periféricos**. Os timers, as portas seriais e os circuitos atrás dos pinos são todos periféricos. Muitas outras empresas fazem a mesma coisa, então o que você aprender aqui sobre o processador também vale para os chips delas.
 
 A ARM faz três tipos de projeto, e alguém lá claramente se divertiu com as letras:
 
@@ -54,7 +54,7 @@ A ARM faz três tipos de projeto, e alguém lá claramente se divertiu com as le
 | F0 | Cortex-M0 | simples e barata |
 | **F1** | **Cortex-M3** | **pau para toda obra, até 72 MHz** |
 | L0, L1, L4 | Cortex-M0+, M3, M4 | gastar muito pouco, para o que roda na bateria |
-| F3 | Cortex-M4 | serviços com muita tensão para medir |
+| F3 | Cortex-M4 | serviços com muitas tensões para medir |
 | F2 | Cortex-M3 | a irmã mais rápida da F1 |
 | F4 | Cortex-M4 | rápida, algumas até 180 MHz |
 | F7 | Cortex-M7 | mais rápida ainda |
@@ -74,7 +74,7 @@ Meu programa roda no Cortex-M3 de outra empresa?
 
 ## E o que tem dentro do nosso?
 
-Agora a tampa sai. É difícil acreditar no tanto de coisa que colocaram num negócio do tamanho de um selo:
+Hora de abrir a tampa. É difícil acreditar no tanto de coisa que colocaram num negócio do tamanho de um selo:
 
 - **Processador:** um Cortex-M3 de 32 bits, até 72 MHz. Ele multiplica num passo só e sabe dividir direto no hardware.
 - **Memória:** 512 KB de flash para o programa e 64 KB de RAM para os dados.
@@ -107,10 +107,10 @@ As ruas dentro do nosso chip. Escolha o que ele deve fazer e siga o caminho.
 :::
 
 ::: {.think}
-O processador quer uma coisa da RAM. Bem nesse instante, o DMA também quer uma coisa da RAM. Se o cruzamento fosse seu, o que você faria?
+O processador quer uma coisa da RAM. Bem nesse instante, o DMA também quer uma coisa da RAM. Se você mandasse no cruzamento, o que faria?
 :::
 
-Teste as viagens na @fig-chip-roads, e você vai reparar em algumas coisas:
+Experimente os trajetos na @fig-chip-roads, e você vai reparar em algumas coisas:
 
 - A leitura do programa tem uma rua só dela, direto da flash para o processador. Isso acontece o tempo todo, então é ótimo que nunca precise esperar no cruzamento.
 - Todo o resto passa pela matriz de barramento. Se dois querem ir pelo mesmo caminho no mesmo instante, cada um espera a sua vez.
@@ -140,7 +140,7 @@ E se você quiser ligar alguma coisa por conta própria, tem um truque simples: 
 
 ## Como aprender isso sem enlouquecer
 
-Aqui os autores originais deram uns conselhos aos leitores, e eles continuam bons:
+Neste ponto, os autores originais deram uns conselhos aos leitores, e eles continuam bons:
 
 1. **Comece pelo básico.** Controlar pinos, interrupções, timers e a porta serial. Quem entende essas quatro coisas se vira em quase qualquer microcontrolador.
 2. **Depois vá para as conexões:** SPI, I2C, o ADC e companhia. Funcionam quase do mesmo jeito em todo chip.
@@ -167,12 +167,12 @@ Ele tem 48 pinos e 64 KB de flash, no mesmo tipo de formato achatado do nosso. O
 ::: {.callout-tip collapse="true" icon="false"}
 ## O nosso tem 144 pinos, mas só 112 são seus. O que os outros 32 estão fazendo?
 
-Mantendo o chip vivo, na maior parte. Mais de vinte levam energia para dentro, em vários lugares ao mesmo tempo. Os outros cuidam de serviços como o cristal ou o reinício do chip, e um não está ligado a nada.
+Quase todos estão mantendo o chip vivo. Mais de vinte levam energia para dentro, em vários lugares ao mesmo tempo. Os outros cuidam de serviços como o cristal ou o reinício do chip, e um não está ligado a nada.
 :::
 
 ## Agora é com você {#your-turn}
 
-1. Ache o rótulo no seu próprio chip e leia letra por letra. Que parte do texto a @fig-chip-name não explica? (Uma dica de amigo: tem coisa ali que só diz onde e quando o chip foi fabricado.)
+1. Ache o rótulo no seu próprio chip e leia letra por letra. Que parte do que está escrito no chip a @fig-chip-name não explica? (Uma dica de amigo: tem coisa ali que só diz onde e quando o chip foi fabricado.)
 2. Escolha uma coisa na sua casa que tenha um microcontrolador dentro. O que ela sente, o que decide e o que mexe?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}

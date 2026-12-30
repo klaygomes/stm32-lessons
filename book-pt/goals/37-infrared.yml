@@ -1,0 +1,11 @@
+37-infrared:
+  subject: "Decodificar um controle remoto infravermelho"
+  goals:
+    - goal: "Explicar como o infravermelho e uma portadora levam dados por uma sala cheia de luz"
+      where: "Como conversar numa sala cheia de luz?"
+    - goal: "Ler o aviso inicial, os bits e o código de repetição do NEC"
+      where: "Pausa curta, pausa comprida"
+    - goal: "Cronometrar os pulsos com uma interrupção externa"
+      where: "Uma campainha e um cronômetro"
+    - goal: "Imprimir o código de cada tecla apertada"
+      where: "Zap!"

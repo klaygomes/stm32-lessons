@@ -25,7 +25,7 @@ As partes da placa de que este capítulo fala.
 
 ## Saco vazio não para em pé: a alimentação
 
-Os volts (V) dizem com quanta força a eletricidade empurra. O chip quer de 2,0 a 3,6 deles, e a gente dá 3,3 V. Com pouco, ele não roda. Com muito, queima, então este é um lugar onde vale a pena tomar cuidado.
+Os volts (V) dizem com quanta força a eletricidade empurra. O chip quer de 2,0 a 3,6 V, e a gente dá 3,3 V. Com pouco, ele não roda. Com muito, queima, então aqui vale a pena ter cuidado.
 
 Só que a USB entrega 5 V. Por isso a placa tem uma pecinha chamada *regulador*, o V1. Ele pega os 5 V e transforma em 3,3 V bem firmes.
 
@@ -56,14 +56,14 @@ No @sec-the-chip, a gente disse que um clock é uma batida constante, e que tudo
 
 **Cristal:** *Mais ou menos.* Eu chego bem mais perto do meu número do que você.
 
-**Clock interno:** E precisa de dois pinos, de peças extras e de um tempinho até embalar.
+**Clock interno:** E você precisa de dois pinos, de peças extras e de um tempinho até pegar o embalo.
 
 **Cristal:** Tudo verdade. E quando a hora certa importa, o programa chama quem?
 
 **Clock interno:** ...Você. Mas quem dá a partida no chip sou eu.
 :::
 
-Consegue achar o Y1 na sua placa? Depois que um programa liga o cristal, ele bate 8 milhões de vezes por segundo (8 MHz), e você não ouve nadinha. É uma escolha popular, porque o chip multiplica isso com facilidade até chegar à velocidade máxima, 72 MHz. Ele está ligado em dois pinos do chip, OSC_IN e OSC_OUT (pinos 23 e 24). Com o programa já rodando, dá para passar a usar o cristal.
+Consegue achar o Y1 na sua placa? Depois que um programa liga o cristal, ele bate 8 milhões de vezes por segundo (8 MHz), e você não ouve nadinha. Muita gente usa esse valor, porque o chip multiplica isso com facilidade até chegar à velocidade máxima, 72 MHz. Ele está ligado em dois pinos do chip, OSC_IN e OSC_OUT (pinos 23 e 24). Com o programa já rodando, dá para passar a usar o cristal.
 
 Um cristal precisa de uma ajudinha para balançar direito. É para isso que servem os dois *capacitores* pequenos ao lado dele, C28 e C29. Um capacitor é como um baldinho de eletricidade: ele enche e esvazia. O tamanho certo depende do cristal. A medida é o picofarad (pF), em geral alguma coisa entre 10 e 33, e aqui são 22.
 
@@ -74,7 +74,7 @@ Que número esquisito! Comece com 32.768 e vá dividindo por dois. Quantas vezes
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Quinze vezes, e você cai exatamente no 1. A eletrônica é ótima em contar de dois em dois, então dá para dividir esse cristal até sobrar um tique por segundo, na medida.
+Quinze vezes, e você cai exatamente no 1. A eletrônica é ótima em dividir por dois, então dá para dividir esse cristal até sobrar um tick por segundo, na medida.
 ::::
 :::
 
@@ -125,7 +125,7 @@ Na nossa placa, os dois jumpers vêm de fábrica no GND. Então o BOOT0 está em
 
 ## Cadê o gato do teclado?
 
-Peraí. Se os jumpers estão no GND, como é que a gente entrou no bootloader? Ninguém tocou neles!
+Espere aí. Se os jumpers estão no GND, como é que a gente entrou no bootloader? Ninguém tocou neles!
 
 O truque é este. O chip USB-serial tem duas linhas sobrando, RTS e DTR, e os projetistas ligaram uma ao BOOT0 e a outra à linha de reset, cada uma através de uma chavinha eletrônica. Assim o computador faz o que você teria que fazer na mão: puxa o BOOT0 para cima, aperta o reset, grava o programa, solta tudo e aperta o reset de novo.
 
@@ -167,7 +167,7 @@ Nada! O chip só olha o BOOT0 quando começa. Mas, no próximo reset, ele vai pa
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## O computador enxerga a placa, mas nenhum programa grava, e o LED de força está apagado. O que houve?
+## O computador enxerga a placa, mas nenhum programa grava, e o LED de energia está apagado. O que houve?
 
 A chave está desligada. O chip USB-serial recebe energia antes da chave, por isso o computador continua achando a porta. Já o microcontrolador não recebe nada.
 :::
@@ -175,8 +175,8 @@ A chave está desligada. O chip USB-serial recebe energia antes da chave, por is
 ## Agora é com você {#your-turn}
 
 1. Ache na sua placa as partes da @fig-minimal-parts. Consegue achar também os capacitorzinhos, do C26 ao C29? (Uma dica de amigo: estão coladinhos nos cristais.)
-2. Você vai segurar o botão RST apertado. Antes disso, diga o que cada luz vai fazer, a DS0 e o LED de força. Depois tente.
-3. Agora faça o seu programa desaparecer, e depois traga de volta! Desligue a placa. Mude o jumper que une BT0 e GND para unir BT0 e 3.3V, um degrau acima, e deixe o outro jumper quieto. Ligue de novo. Cadê a luz piscando? Então desligue, ponha o jumper no lugar e ligue.
+2. Você vai segurar o botão RST apertado. Antes disso, diga o que cada luz vai fazer, a DS0 e o LED de energia. Depois tente.
+3. Agora faça o seu programa desaparecer, e depois traga de volta! Desligue a placa. Mude o jumper que une BT0 e GND para unir BT0 e 3.3V, uma posição acima, e deixe o outro jumper quieto. Ligue de novo. Cadê a luz piscando? Então desligue, ponha o jumper no lugar e ligue.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

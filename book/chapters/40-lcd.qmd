@@ -34,14 +34,39 @@ How do you talk to that controller? It has 16 wires for the data, and a few more
 
 You could wiggle all of these by hand, like in @sec-i2c-eeprom. For every single pixel, you'd set 16 pins, pull WR down, and let it go. It would work, but you could watch the picture grow line by line.
 
-Our chip can do better. It has a part called **FSMC**. It was made to connect extra memory, and memory needs the same kind of wires: data, "I'm writing", "I'd like to read". The only thing that a memory doesn't have is RS. But it has *address* wires! And here comes the trick, and it's a beautiful one: we connect RS to one of the address wires, and tell the FSMC that there's a memory outside.
+Our chip can do better. It has a part called **FSMC**, made to connect extra memory. And memory needs the same kind of wires: data, "I'm writing", "I'd like to read". So could it talk to our screen? The two aren't so sure:
 
-On your board, it's address wire number 10. So if we write to an address where this wire is 0, the screen thinks "a command!". And if the wire is 1, it thinks "data!".
+::: {.talk}
+**Screen:** I have to know what you're sending, a command or data. That's what my RS wire is for.
+
+**FSMC:** Never heard of it. I talk to memory, and no memory has an RS.
+
+**Screen:** Then we can't work together. Pity.
+
+**FSMC:** Wait. Memory has *address* wires, lots of them, and I set them all by myself.
+
+**Screen:** And what am I supposed to do with an address?
+
+**FSMC:** Take just one of those wires, and call it RS.
+
+**Screen:** So if it's 0, I hear a command, and if it's 1, data? I can live with that.
+:::
+
+It's a beautiful trick. We tell the FSMC that there's a memory outside, and on your board, RS hangs on address wire number 10.
 
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="address"}
 ```
 
 `0x6C000000` is where this "memory" begins. And why `0x800`, that's bit 11, isn't it? Yes! Our data is two bytes wide, but the chip counts addresses in single bytes. So everything outside is moved by one.
+
+::: {.pencil}
+Another board has RS on address wire number 6. What would `DATA` be over there?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+`0x6C000080`. Wire 6 is bit 7 of our address, because everything is moved by one. And bit 7 alone is `0x80`.
+::::
+:::
 
 From now on, sending something to the screen looks like putting a number into a variable. The chip moves all the wires for us.
 
@@ -61,7 +86,7 @@ Then copy your project from @sec-printf and call it `lcd`. We'll have quite a fe
 ```{.c include="../../examples/40-lcd/lcd.h"}
 ```
 
-Is yours smaller, for example 240 by 320? Then change the two numbers.
+Is yours smaller, for example 240 by 320? Then change the two numbers. The poster further down is drawn for a tall screen, so you'll have to move its parts closer together, too.
 
 `lcd.c` asks for `bits.h`, `delay.h`, and `lcd.h`. The two addresses from above come next, and `#define LIGHT PBout(0)`, for the light behind the screen. (Some screens don't care about that pin, and are always bright.) And then a helper that sends a command with its data:
 
@@ -70,7 +95,7 @@ Is yours smaller, for example 240 by 320? Then change the two numbers.
 
 The macro looks wild, but it only saves us from counting. You write `SEND(0x3A, 0x55)`, and it puts all the values into an array, and finds out how many there are.
 
-The next function is `pins_init`. There are 20 pins, and all of them get handed over to the FSMC:
+The next function is `pins_init`. 20 pins go to the FSMC, and one more, an ordinary output, is for the light:
 
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="pins" dedent=4}
 ```
@@ -102,7 +127,7 @@ Now we wake the screen up. It's a bit like a morning with a teenager: call, wait
 
 `0x01` is a reset, and `0x11` means "wake up". `0x3A` says that our colors have 16 bits, `0x36` where the top is, and `0x29` finally switches the picture on. Nearly all of these controllers understand these five commands.
 
-And what's in `settings`? A long list of numbers from the company that made the screen, for voltages and colors. We've taken the one for the ILI9481 from the original guide, and nobody expects you to understand it. (You'll find it in [the whole file](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/lcd.c).) If yours is a different one, it'll run with its own settings from the factory. Maybe the colors look a bit pale then.
+And what's in `settings`? A long list of numbers from the company that made the screen, for voltages and colors. We've taken the one for the ILI9481 from the original guide, and nobody expects you to understand it. (You'll find it in [the whole file](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/lcd.c).) If yours is a different one, it should run with its own settings from the factory. Maybe the colors look a bit pale then.
 
 ## A window, and then color after color
 
@@ -157,8 +182,14 @@ This is our C. Click on the dots, and make your own letter! Whatever you like: a
 
 There are 95 letters and signs, from the space to the `~`, in the same order as in ASCII. So to find a letter, we only take away the number of the space. Then we go through the dots, and paint a little box for each. If the boxes are bigger, the text is bigger, too:
 
+:::: {.code-notes}
 ```{.c include="../../examples/40-lcd/draw.c" snippet="text"}
 ```
+
+1. `letter = '?'` A sign that we haven't drawn gets a question mark.
+2. `column < 5` We walk through six columns, but the sixth one is always empty. That's the gap between two letters.
+3. `(dots >> row) & 1` Is this dot on? Then its box gets `color`, and if not, `behind`.
+::::
 
 `font.h` asks for `stdint.h`, and then it only says `extern const uint8_t font[95][5];`. Please don't type `font.c` yourself. [Take ours](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/font.c).
 
@@ -201,6 +232,13 @@ And in your serial window, the screen tells you its name.
 Only white? Then the light is on, but nobody has understood us. Is the name in the serial window something sensible? If it's `0000` or `FFFF`, or a different one each time, the screen isn't in its socket properly. If the name is right, but the picture isn't, the controller probably needs its own settings.
 :::
 
+::: {.recap}
+- A controller on the back of the screen looks after the pixels. Each color is a number with 16 bits.
+- The FSMC makes it look like memory, with one address for commands and another one for data.
+- To paint, open a window and pour in colors. Boxes, lines and letters are all built on that.
+- A letter is just a few dots that somebody has drawn.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -212,7 +250,7 @@ Red, as red as it gets. The five bits on the left are all 1, and the rest is 0. 
 ::: {.callout-tip collapse="true" icon="false"}
 ## How often per second could we fill the whole screen?
 
-About 16 times. We measured 61 milliseconds for one. That's not enough for a film, but you'll rarely have to change all of it. If only a number changes, you only paint the number.
+About 16 times. Our chip needs 61 milliseconds to push the colors out for one. We timed that without a screen, so nobody saw them arrive. That's not enough for a film, but you'll rarely have to change all of it. If only a number changes, you only paint the number.
 :::
 
 ## Can you spot the bug?

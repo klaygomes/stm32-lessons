@@ -8,7 +8,7 @@ When you brake hard, a lot has to happen at once. The brakes must not lock, the 
 
 In the beginning, there was a wire for everything, and cars were stuffed with kilometers of copper. So in 1986, the German company Bosch invented **CAN**, the *controller area network*. Two wires go through the whole car, and everybody is connected to them. Today it's not only in cars, but also in ships, tractors, elevators and hospital beds.
 
-We've already seen two wires that disturb each other less, in @sec-rs485. CAN uses the same trick. But what it does on top of that is really clever.
+We've already seen two wires that noise can't easily upset, in @sec-rs485. CAN uses the same trick. But what it does on top of that is really clever.
 
 ## Nobody has an address
 
@@ -27,7 +27,11 @@ You can add a new computer to the network at any time. Nobody has to know about 
 
 There's no boss in CAN. Whoever has something to say waits until it's quiet, and starts. But then two of them will start at the same moment one day!
 
-In CAN, that's no accident. It's how it's meant to be. The two wires have two states. When somebody says **0**, they really push the wires apart. When they say **1**, they simply let go. So if one says 0 and the other one 1, you hear the 0. (It's like I2C again, where pulling down is stronger than letting go.)
+::: {.think}
+Two of them are talking at once. You're the inventor now. Who should give way, and what happens to the message that's already half out?
+:::
+
+In CAN, two talking at once is no accident. It's how it's meant to be. The two wires have two states. When somebody says **0**, they really push the wires apart. When they say **1**, they simply let go. So if one says 0 and the other one 1, you hear the 0. (It's like I2C again, where pulling down is stronger than letting go.)
 
 And everyone *listens while they talk*. If you say 1 and hear a 0, then somebody else is talking, and their message is more important. So you stop at once, without a grudge, and try again later.
 
@@ -43,7 +47,16 @@ The number with more zeros at the front wins, so **the smaller ID is always more
 
 At the end of each message, there's a tiny break. Everybody who has understood it, up to the last bit, says 0 in there. That's the *acknowledge*. So the sender knows at once that at least one of them was listening.
 
-And if nobody was? Then the sender tries again, all by itself, again and again. There's also a checksum in every message, and whoever finds a mistake interrupts right away, so that everybody throws the message away. And if somebody keeps making mistakes, they have to leave the room for a while. CAN is very strict about that, and that's why people trust it with their brakes.
+::: {.questions}
+And if nobody was listening?
+:   Then the sender tries again, all by itself, again and again.
+
+What if a message arrives broken?
+:   Every message carries a checksum. Whoever finds a mistake interrupts right away, so that everybody throws the message away.
+
+And if one of the computers is the broken one?
+:   If somebody keeps making mistakes, they have to leave the room for a while. CAN is very strict about that, and that's why people trust it with their brakes.
+:::
 
 ::: {.mascot .cauliflower}
 There's a longer kind of ID, with 29 bits instead of 11, and there are messages that ask for something instead of telling. You can go a long way without them.
@@ -92,7 +105,16 @@ filter.CAN_FilterIdHigh     = 0x010 << 5;
 filter.CAN_FilterMaskIdHigh = 0x7FF << 5;
 ```
 
-We tried it, and the speed didn't get in anymore.
+We tried it, and the speed didn't get in anymore. There are 14 of these doormen, by the way, numbered from 0. A message gets in if any one of them says yes.
+
+::: {.pencil}
+You give one doorman the ID `0x120`, and the mask `0x7F0`. Which messages does he let in?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+All sixteen from `0x120` to `0x12F`, our speed among them. The mask ends in four zeros, so he doesn't look at the last four bits.
+::::
+:::
 
 Whoever gets in waits in one of two waiting rooms, called *FIFO*. There's room for three messages in each. "First in, first out", like a queue at the baker's.
 
@@ -162,12 +184,19 @@ So we've tested everything that you can do alone: talking to itself, the doorman
 "Nobody has heard me", even though there are two boards? Check the caps on both, and that both have left loopback. And both need exactly the same speed, of course.
 :::
 
+::: {.recap}
+- Messages have numbers, computers don't. Whoever cares about a message, listens.
+- When two start together, the IDs settle it right on the wire, and the winner's message stays whole.
+- Somebody has to say "got it", or the sender tries again.
+- The speed comes from how fast the slices tick, and how many of them make one bit.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Which one is more important, `0x0FF` or `0x100`?
+## `0x100` and `0x0FF` start together. At which of the 11 bits is it decided?
 
-`0x0FF`. It's the smaller number. In the third bit, it says 0 while the other one says 1, and from there on it's alone.
+At the third. Both begin with two zeros. Then `0x0FF` says 0 and `0x100` says 1. So `0x100` stops, and from there on, `0x0FF` is alone.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -197,8 +226,8 @@ So the numbers aren't just names. Before you give them away, think about who may
 ## Your turn
 
 1. Send the voltage of the blue knob as a message with two bytes. How do you put a number like 3000 into bytes, and get it back?
-2. Let the doorman only let in the alarms.
-3. Let the chip ring a bell when a message comes in, instead of asking all the time. (You switch it on with `CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE)`, and its name is `USB_LP_CAN1_RX0_IRQn`. What a name!)
+2. Let in the alarms and the speed, and nothing else. (Remember, you've got more than one doorman.)
+3. Let the chip ring a bell when a message comes in, instead of asking all the time. (You switch it on with `CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE)`, and its name is `USB_LP_CAN1_RX0_IRQn`. What a name! And in the handler, take the message out with `CAN_Receive`, or the bell never stops ringing.)
 
 ## What we changed from the original {.unnumbered}
 

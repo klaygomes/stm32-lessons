@@ -61,11 +61,11 @@ E terceiro, a gente avisa os pinos do que eles vão ser:
 ```{.c include="../../examples/11-library-led/led.c" snippet="form" dedent=4}
 ```
 
-Aí está ela, a fichinha do @sec-library. `GPIO_InitTypeDef` é a ficha em branco, e `pin` é a nossa cópia. A gente preenche as linhas, e a `GPIO_Init` pega a ficha e faz todos os deslocamentos e zeramentos por nós. O `&` na frente de `pin` quer dizer "a ficha está ali": a função recebe o endereço e vai lá olhar. (`GPIOB` também é um endereço. Ele leva à struct com todos os registradores da porta B, aquela do @sec-registers.)
+Aí está ela, a fichinha do @sec-library. `GPIO_InitTypeDef` é a ficha em branco, e `pin` é a nossa cópia. A gente preenche as linhas, e a `GPIO_Init` pega a ficha e desloca e zera tudo o que precisa por nós. O `&` na frente de `pin` quer dizer "a ficha está ali": a função recebe o endereço e vai lá olhar. (`GPIOB` também é um endereço. Ele leva à struct com todos os registradores da porta B, aquela do @sec-registers.)
 
 E viu que o modo e a velocidade só foram preenchidos uma vez? O segundo LED quer os mesmos, então a gente só troca o pino e entrega a ficha de novo.
 
-Preencha uma você mesmo e veja o que sai do outro lado:
+Agora preencha uma ficha e veja o que sai do outro lado:
 
 ::: {#fig-pin-form}
 {{< include ../diagrams/_pin-form.qmd >}}
@@ -144,7 +144,7 @@ Apareceu "undefined reference to `LED_Init`"? Então o make ainda não sabe do `
 | `GPIO_ReadOutputDataBit` | O que foi que *a gente* mandou este pino ser? | ODR |
 | `GPIO_ReadOutputData` | A mesma coisa, para os 16 pinos | ODR |
 
-`GPIO_WriteBit` e `GPIO_Write` vão aparecer pouco. E cuidado com a `GPIO_Write`. Quando ela diz 16, são *os 16 mesmo*: se tiver outra coisa ligada na mesma porta, ela também recebe um valor novo.
+`GPIO_WriteBit` e `GPIO_Write` vão aparecer pouco. E cuidado com a `GPIO_Write`. Ela mexe *nos 16 mesmo*: se tiver outra coisa ligada na mesma porta, ela também recebe um valor novo.
 
 ::: {.recap}
 - Os LEDs moram no `led.h` e no `led.c`, e o próximo projeto é só copiar.
@@ -209,7 +209,7 @@ Este capítulo segue o capítulo 11 do guia original (páginas 123 a 132 do PDF)
 
 - Ele transforma os pinos em saída primeiro e apaga os LEDs depois, então eles acendem por um instantinho quando a placa liga. A gente faz na ordem contrária.
 - Ele chama os LEDs de LED1 e LED2. A gente usa LED0 e LED1, como no esquema.
-- A espera de lá conta até seis milhões, e a nossa até três.
+- A espera do original conta até seis milhões, e a nossa até três.
 - Ele dá uma pasta para cada driver. Com dois arquivinhos, a gente deixa junto do `main.c`.
 - Ele explica de novo como um arquivo `.h` evita ser incluído duas vezes. A gente fez isso no @sec-project-files.
 - Ele mostra como pular até uma função no Keil.

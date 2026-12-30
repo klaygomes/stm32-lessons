@@ -30,20 +30,20 @@ O LSI bate umas 40.000 vezes por segundo. Dividindo por 64 e contando a partir d
 A linha é a paciência que ainda resta. Cada ponto vermelho é uma mordida.
 :::
 
-Mexeu no último controle? Aí está a pegadinha. O LSI não é um clock preciso, nem de longe. Ele *deveria* ter 40 kHz, mas pode ficar em qualquer lugar entre 30 e 60, e cada chip é de um jeito. A gente mediu o nosso: pedimos 1280 milissegundos, e a mordida veio lá pelos 1250. Em outra placa, podia vir com 900.
+Mexeu no último controle? Aí está a pegadinha. O LSI não é um clock preciso, nem de longe. Ele *deveria* ter 40 kHz, mas pode ficar em qualquer lugar entre 30 e 60, e cada chip é de um jeito. A gente mediu o nosso: pedimos 1.280 milissegundos, e a mordida veio lá pelos 1.250. Em outra placa, podia vir com 900.
 
 ::: {.pencil}
 Você divide por 32 e conta a partir de 1249. No papel, qual é a paciência desse cachorro? E num chip com o LSI a 30 kHz, ou a 60?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-1250 vezes 32 batidas dá 40.000 batidas, então no papel é um segundo certinho. A 30 kHz vira 1,33 segundo, e a 60 kHz, só 0,67. Se a comida viesse a cada 900 milissegundos, o cachorro desse último chip ia te morder.
+1.250 vezes 32 batidas dá 40.000 batidas, então no papel é um segundo certinho. A 30 kHz vira 1,33 segundo, e a 60 kHz, só 0,67. Se a comida viesse a cada 900 milissegundos, o cachorro desse último chip ia te morder.
 ::::
 :::
 
 Por isso, capriche na folga. Se uma volta do laço leva um segundo, não dê 1,1 segundo de paciência para o cachorro. Dê três.
 
-O contador tem 12 bits, então o maior número é 4095. Com o maior divisor, 256, isso dá 26 segundos, no papel. Um LSI lento estica para 35, um apressado encurta para 17.
+O contador tem 12 bits, então o maior número é 4.095. Com o maior divisor, 256, isso dá 26 segundos, no papel. Um LSI lento estica para 35, um apressado encurta para 17.
 
 ## Cinco linhas curtinhas
 
@@ -79,7 +79,7 @@ Dar comida é uma linha:
 
 ## Testando
 
-Três arquivos entram na lista do `Makefile`: o `watchdog.c` e o `key.c`, que são seus, e o `$(DRIVER)/src/stm32f10x_iwdg.c` numa linha só para ele. E no `main.c`, embaixo dos includes (os antigos, mais `key.h` e `watchdog.h`), vai isto:
+Três arquivos entram na lista do `Makefile`: o `watchdog.c` e o `key.c`, que são seus, e o `$(DRIVER)/src/stm32f10x_iwdg.c` numa linha só dele. E no `main.c`, embaixo dos includes (os antigos, mais `key.h` e `watchdog.h`), vai isto:
 
 ```{.c include="../../examples/23-watchdog/main.c" snippet="main"}
 ```
@@ -120,7 +120,7 @@ Tem um erro facílimo de cometer. O programa já tem um timer que toca sozinho, 
 
 **Laço principal:** E se eu travar?
 
-**Timer:** Travar? Eu nem ia notar. Te interrompo, faço o meu e vazo.
+**Timer:** Travar? Eu nem ia notar. Te interrompo, faço o meu e caio fora.
 
 **Laço principal:** Então o que acontece com o cachorro?
 
@@ -167,7 +167,7 @@ IWDG_Enable();
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-10000 × 40 / 64 dá 6250, e no contador só cabe até 4095. O que não cabe é cortado, e sobram 2154 ticks, uns 3,4 segundos. É a mesma armadilha dos timers do @sec-timers. Com `IWDG_Prescaler_256`, e 256 na conta, aí cabe.
+10000 × 40 / 64 dá 6.250, e no contador só cabe até 4.095. O que não cabe é cortado, e sobram 2.154 ticks, uns 3,4 segundos. É a mesma armadilha dos timers do @sec-timers. Com `IWDG_Prescaler_256`, e 256 na conta, aí cabe.
 :::
 
 ## Agora é com você {#your-turn}
@@ -182,6 +182,6 @@ Este capítulo segue o capítulo 23 do guia original (páginas 254 a 262 do PDF)
 
 - Lá, o programa imprime "system reset" toda vez que começa. Aqui a gente pergunta ao chip se foi mesmo o watchdog.
 - Lá, os registradores são explicados um por um, com os números secretos de cada um. Deles quem cuida é a biblioteca.
-- A fórmula de lá esquece o último tick, então os 1280 milissegundos são na verdade 1281,6.
+- A fórmula de lá esquece o último tick, então os 1.280 milissegundos são na verdade 1.281,6.
 - A gente mediu a paciência na placa.
 - Acrescentamos o aviso sobre dar comida a partir de um timer.

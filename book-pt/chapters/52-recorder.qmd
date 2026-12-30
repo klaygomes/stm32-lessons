@@ -1,0 +1,344 @@
+---
+description: "Aperte um botão, fale alguma coisa, aperte de novo, e pronto: um arquivo de som de verdade para mandar para a sua avó. Mas antes a gente precisa aprender a escutar sem perder uma palavra."
+---
+
+# Gravando! {#sec-recorder}
+
+O nosso chip de música já sabe tocar. Mas você reparou na coisinha redonda logo acima dele? É um microfone! O mesmo chip também sabe escutar.
+
+Então hoje a gente monta um gravador de voz. Aperte um botão, e ele anota tudo o que ouve. Aperte outro, e ele toca para você. O arquivo que sai dali é um WAV absolutamente normal. Dá para colocar o cartão no computador, clicar duas vezes, e lá está você, com a voz esquisita, como todo mundo em gravação.
+
+::: {.callout-note}
+## O nosso microfone só ouviu uma noite quieta
+A gente testou tudo isso na placa, com o chip de flash no lugar do cartão. Os segundos bateram, a pausa funcionou, todos os botões fizeram o seu serviço, e o chip de música tocou os nossos arquivos. Só que era de madrugada, e não tinha fone. Então tudo o que a gente sabe é que o microfone escuta *alguma coisa*, e que ela cresce quando a gente pede mais. Dê um oi para o seu por nós!
+:::
+
+## Números, 8.000 vezes por segundo
+
+O que é gravar um som, afinal? No @sec-music, a gente desenhou um na mão. A gente dizia ao chip onde o alto-falante tinha que estar, milhares de vezes por segundo.
+
+Gravar é a mesma coisa de trás para a frente. O ar empurra o microfone, e o chip mede o quanto, com um ADC como o nosso. Ele faz isso 8.000 vezes a cada segundo, e de cada vez sai um número de 16 bits. A gente anota todos, um atrás do outro. Pronto! O nome disso é **PCM**, e não tem esperteza nenhuma.
+
+E 8.000 basta? Para voz, basta. O telefone passou décadas se virando com 8.000. Já uma música fica com cara de rádio velho, por isso o CD usa 44.100.
+
+## Uma etiqueta na caixa
+
+Se a gente guardasse só os números, ninguém ia saber o que fazer com eles. Então colamos uma etiqueta na frente, que você já conhece: 44 bytes dizendo o que tem dentro.
+
+::: {#fig-wav-lab}
+{{< include ../diagrams/_wav-lab.qmd >}}
+
+Clique nos bytes para ver o que querem dizer. Quando fizer a sua primeira gravação, abra ela aqui!
+:::
+
+Experimentou a duração "acabou de começar"? Eis o nosso probleminha.
+
+::: {.think}
+A etiqueta vem primeiro no arquivo, e precisa dizer o tamanho da gravação. Você acabou de apertar o botão. O que diabos você escreve ali?
+:::
+
+A gente escreve 0 e, quando termina, volta ao começo do arquivo e escreve a etiqueta outra vez.
+
+Faça uma cópia do seu projeto do @sec-music e chame de `recorder`. O `tune.c` e o `tune.h` você não precisa mais. Depois crie o `wav.h`:
+
+```{.c include="../../examples/52-recorder/wav.h"}
+```
+
+E o `wav.c`, com `stdint.h` e `wav.h`. Desta vez usamos uma `struct`, para dar para ler o que tem dentro:
+
+```{.c include="../../examples/52-recorder/wav.c" snippet="header"}
+```
+
+```{.c include="../../examples/52-recorder/wav.c" snippet="write"}
+```
+
+O `f_lseek(file, 0)` volta para o começo. Assim a mesma função serve para as duas vezes.
+
+## "Escute!"
+
+Agora vamos ensinar o `sound.c` a escutar. Para isso entram mais uns registradores. Um deles a gente já usou. Só que, durante uma gravação, ele passa a significar uma coisa completamente diferente:
+
+```{.c include="../../examples/52-recorder/sound.c" snippet="listen-names"}
+```
+
+O `HOW_MANY` diz quantos números estão esperando por nós, e no `HEARD` a gente pega o próximo. (É o registrador 9, o mesmo que antes contava "é um MP3".)
+
+```{.c include="../../examples/52-recorder/sound.c" snippet="listen"}
+```
+
+`RATE` é só quantos números a gente quer por segundo. `MONO_PCM` quer dizer um microfone e números puros, sem enfeite. Aí a gente liga o `RECORD` e reinicia o chip, porque ele só olha esses registradores quando acorda.
+
+E o **ganho** (*gain*)? Um microfone é uma criatura tímida, as tensões dele são minúsculas. Com 1024, o chip pega do jeito que vêm, e com 2048, dobra. O 0 é especial. Aí o chip decide sozinho: aumenta quando você cochicha e abaixa quando você grita. Isso se chama AGC, *automatic gain control*, controle automático de ganho.
+
+## Um chip com um errinho
+
+E esse tal de `repair`? Pois é, os engenheiros cometeram um erro. Quando você pede para o VS1053 gravar, ele escuta, mas nunca entrega número nenhum. A gente testou, e veio exatamente nada!
+
+Só que o chip tem um pouquinho de memória para programas pequenos. Então eles escreveram 30 números que você precisa colocar lá dentro, e aí funciona. Os números estão impressos no [datasheet do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf), na página 54. Coloque isto acima da `Sound_Listen`:
+
+```{.c include="../../examples/52-recorder/sound.c" snippet="repair"}
+```
+
+Consegue ler? Nem eu. É um programa para o processador que mora dentro do chip de música. Só tome cuidado para não trocar número nenhum.
+
+Aliás, isso acontece mais do que se imagina. Um chip pronto não dá para mudar, então, quando tem um erro lá dentro, o fabricante ensina como dar a volta. A ST tem uma lista dessas para o nosso chip também. É a *errata sheet*, a folha de erratas.
+
+## Buscando os números
+
+```{.c include="../../examples/52-recorder/sound.c" snippet="heard"}
+```
+
+A gente sempre pega 256 de uma vez, o que dá 512 bytes. Lembre que um arquivo WAV quer o byte de baixo primeiro, então a gente vira os dois.
+
+O chip consegue segurar até 1024 números para nós. E se tiver mais de 768? Aí estamos muito atrasados, e ele está prestes a jogar tudo fora. Se a gente ler bem nessa hora, leva uma salada de velho com novo. Então esperamos até ele ter recomeçado do zero.
+
+No `sound.h`, acrescente as funções novas e o quanto a gente pega de cada vez:
+
+```c
+#define SOUND_HEARD 512
+
+void Sound_Listen(int samples_per_second);
+void Sound_SetGain(int times);
+int Sound_Heard(uint8_t *bytes);
+```
+
+## Sete segundos, e só chegaram dois
+
+Pois a gente achou que ia ser fácil. Pede 256 números, escreve no arquivo, pede os próximos. Gravamos durante sete segundos e fomos olhar o arquivo. Tinha dois segundos!
+
+Cadê os outros cinco?
+
+::: {.pencil}
+No chip cabem 1024 números, e a cada segundo chegam 8.000 novos. Quanto tempo dá para olhar para o outro lado antes de lotar?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+1024 dividido por 8.000 dá 0,128. São só 128 milissegundos! E 1024 parecia tanta coisa.
+::::
+:::
+
+E toda vez que a gente escrevia alguma coisa, o chip de flash ficava ocupado apagando. Cartão também faz isso. Quase sempre é rápido, até que um dia ele diz "um momentinho, por favor" e vai arrumar a casa. Nesse tempo ninguém escuta, e lá se vão as palavras.
+
+Você conhece isso de uma ligação, quando está procurando uma caneta. "Peraí, peraí, qual era mesmo o número?" A solução é uma secretária eletrônica! Alguém precisa *agarrar* o som, o tempo todo, não importa o que o resto do programa esteja fazendo.
+
+E a gente tem a coisa certinha para isso: um timer com a sua interrupção. Ela nunca espera pelo cartão. Só guarda o som numa sala de espera, e o `main` passa para buscar quando puder.
+
+::: {#fig-answering-lab}
+{{< include ../diagrams/_answering-lab.qmd >}}
+
+A parte cinza é quando o cartão está ocupado. Quanto tempo o `main` pode olhar para o outro lado? E com a interrupção, quanto tempo?
+:::
+
+Lá do @sec-timers, traga o `timer.c` e o `timer.h`. Tire o `TIM4_IRQHandler` antigo do `timer.c`, porque vamos escrever um novo. Depois crie o `listener.h`:
+
+```{.c include="../../examples/52-recorder/listener.h"}
+```
+
+E o `listener.c`, com `listener.h`, `sound.h` e `timer.h`:
+
+:::: {.code-notes}
+```{.c include="../../examples/52-recorder/listener.c" snippet="room"}
+```
+
+1. `SEATS 32` São 32 cadeiras, cada uma com lugar para 512 bytes. Juntando todas, dá mais ou menos um segundo de som.
+2. `came - left < SEATS` `came` conta quantos já entraram, `left`, quantos já saíram. Todas as cadeiras ocupadas? Então não entra mais ninguém.
+3. `room[came % SEATS]` Com o `%`, a gente anda em círculo: depois da cadeira 31, vem a cadeira 0 de novo.
+::::
+
+Do outro lado, o `main` pede o próximo:
+
+```{.c include="../../examples/52-recorder/listener.c" snippet="next"}
+```
+
+Viu que o `left` não anda na mesma hora? A interrupção tem uma opinião sobre isso:
+
+::: {.talk}
+**TIM4_IRQHandler:** Você já pegou o seu som. Devolve a cadeira?
+
+**main:** Não! Eu só tenho o endereço dela. Ainda tô lendo o que tá em cima.
+
+**TIM4_IRQHandler:** Mas tem gente nova esperando na porta.
+
+**main:** Então usa as outras 31 cadeiras. Se botar alguém nesta agora, metade do pedaço vai ser som velho e metade som novo.
+
+**TIM4_IRQHandler:** E quando é que eu recebo ela?
+
+**main:** Quando eu voltar pra buscar o próximo. Aí você sabe que terminei.
+:::
+
+E, por fim, começar, parar e o ganho:
+
+```{.c include="../../examples/52-recorder/listener.c" snippet="start"}
+```
+
+O timer toca a cada 10 milissegundos. Na hora de mudar o ganho, a gente para o timer um instante. Senão ele podia tocar bem no meio de uma frase nossa para o chip de música, e aí iam falar dois ao mesmo tempo.
+
+## Não incomode o cartão
+
+Tem mais um lugar em que a interrupção pode aprontar. Quando a gente manda um setor para o cartão, ele quer os bytes de uma tacada só. Então, no `card.c`, fechamos a porta um instante, como fizemos no @sec-ds18b20. Na `Card_Write`, coloque `__disable_irq();` antes do primeiro `while` e `__enable_irq();` depois do segundo:
+
+```{.c include="../../examples/52-recorder/card.c" snippet="write"}
+```
+
+A gente não tinha cartão, então essas linhas novas nunca rodaram com um. Reparou que a porta já está aberta de novo quando a gente pergunta "tudo bem aí?"? Essa é a parte que pode demorar, e ali a gente quer ser incomodado.
+
+A `Card_Read` ganha a mesma coisa. Nela, feche a porta lá no topo, porque o cartão pode responder depressa. E abra antes de *cada* `return`.
+
+## Um jeito mais gentil de tratar a flash
+
+Se você grava no chip de flash, tem mais um serviço. No @sec-file-system, a gente foi preguiçoso. O FatFs entregava 512 bytes, e nós apagávamos e reescrevíamos uma folha inteira de 4096. Para encher uma folha, fazíamos isso oito vezes!
+
+É muito melhor deixar a folha em cima da mesa até ela ficar cheia, e só então guardar:
+
+```{.c include="../../examples/52-recorder/disk.c" snippet="flash"}
+```
+
+`NO_SHEET` é `0xFFFFFFFF`. Leve esse trecho para cima da `disk_read` e, lá dentro, chame a `put_sheet_back()` antes da `Storage_Read`. E na `disk_ioctl`, faça o mesmo no `CTRL_SYNC`. É o que o FatFs pergunta quando um arquivo é fechado: "Está tudo no disco mesmo?" A gente sempre dizia que sim. Agora faz diferença!
+
+```c
+case CTRL_SYNC:
+    if (drive == FLASH) {
+        put_sheet_back();
+    }
+    return RES_OK;
+```
+
+Depois disso, gravamos sete segundos de novo. E vieram sete!
+
+## O gravador
+
+O `main.c` precisa de `stdio.h`, `stdlib.h`, `fatfs/ff.h`, `delay.h`, `key.h`, `led.h`, `listener.h`, `sound.h`, `usart.h` e `wav.h`. Isto é o que a gente precisa guardar na cabeça:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="names"}
+```
+
+Quando você aperta o botão, a gente procura um nome que ainda esteja livre: `REC00001.wav`, `REC00002.wav`, e assim por diante. Assim você nunca grava por cima de uma gravação antiga.
+
+```{.c include="../../examples/52-recorder/main.c" snippet="start"}
+```
+
+A `f_stat` pergunta se um arquivo existe. E a primeira etiqueta diz "0 bytes", como o combinado.
+
+Cada vez que alguém sai da sala de espera, vai para o arquivo. Uma vez por segundo, a gente imprime o quanto foi alto:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="save"}
+```
+
+Quando você termina, pode ter ainda um pessoal na sala de espera. A gente deixa todo mundo passar e só então escreve a etiqueta de verdade. E não esqueça o `f_close`! Antes dele, nada está garantido.
+
+```{.c include="../../examples/52-recorder/main.c" snippet="stop"}
+```
+
+Tocar é quase igual ao capítulo anterior. Mas o chip não faz as duas coisas ao mesmo tempo, então primeiro ele precisa parar de escutar:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="listen"}
+```
+
+```{.c include="../../examples/52-recorder/main.c" snippet="play"}
+```
+
+O ganho vai de 0 a 15:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="gain"}
+```
+
+E agora, tudo junto:
+
+```{.c include="../../examples/52-recorder/main.c" snippet="main"}
+```
+
+Viu que a gente chama a `Listener_Next` *sempre*, mesmo sem estar gravando? Nesse caso, o som vai para o lixo. Assim a sala de espera está vazia quando você aperta o botão, e não aparece som velho no começo.
+
+No `Makefile`, tire o `tune.c`. Acrescente `wav.c`, `listener.c`, `timer.c` e `stm32f10x_tim.c`. Depois, `make flash-usb`.
+
+KEY0 começa, e apertando de novo, dá pausa. KEY2 para e salva. Aperte KEY2 mais uma vez para ouvir. Com KEY_UP e KEY1, você muda o ganho. O DS0 fica aceso durante a gravação, e o DS1 durante a pausa.
+
+```text
+Ready
+Recording flash:/recorder/REC00004.wav
+1 s, loudest 254
+2 s, loudest 344
+3 s, loudest 706
+4 s, loudest 899
+5 s, loudest 1058
+6 s, loudest 1284
+7 s, loudest 3046
+Saved flash:/recorder/REC00004.wav, 7 seconds
+Playing flash:/recorder/REC00004.wav
+Ready
+```
+
+O programa fala inglês. `Ready` é "pronto", `Recording` é "gravando", `loudest` é o valor mais alto daquele segundo, `Saved` é "salvo" e `Playing` é "tocando". Fale alguma coisa e veja os números pularem! O máximo que cabe é 32.767. Se chegar lá, está alto demais, e vai sair arranhado. Aí diminua o ganho.
+
+::: {.mascot .romanesco}
+Enquanto ele escuta, você deve ouvir a própria voz no fone. É prático, mas deixe o fone longe do microfone. Se o microfone ouvir a própria voz, ela fica cada vez mais alta, até virar um apito.
+:::
+
+::: {.mascot .broccoli}
+Todos os números saem bem pequenos, por mais alto que você fale? Confira de novo os 30 números do `repair`. E olhe o MODE! Se você ligar também o bit 14, o microfone perde o amplificador, e tudo fica umas dez vezes mais baixo. Esse bit serve para coisas que já chegam fortes, como um rádio ligado na tomada amarela de baixo.
+:::
+
+::: {.mascot .cauliflower}
+O chip também sabe escrever um tipo menor de WAV, chamado IMA ADPCM. Ele não guarda o número em si, só o quanto ele mudou, e para isso bastam 4 bits. O arquivo fica com um quarto do tamanho. Só que precisa de uma etiqueta mais comprida, e os bytes vêm em outra ordem. O datasheet explica a partir da página 56.
+:::
+
+::: {.recap}
+- PCM são números e mais nada: aqui, 8.000 por segundo, de 16 bits cada.
+- A etiqueta do WAV diz o tamanho do som, então a gente escreve no começo e de novo no final.
+- O chip só escuta depois do `RECORD`, de um reinício e dos 30 números do conserto.
+- Um cartão lento não pode deixar buracos no som, então uma interrupção agarra o som e o `main` salva.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Quanto tempo dá para gravar num cartão de 32 GB?
+
+Um segundo tem 16.000 bytes. Então são dois milhões de segundos, ou 23 dias sem parar! Só que um arquivo WAV não passa de 4 GB, porque há apenas 32 bits para o tamanho. Isso chega depois de três dias.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você puxa o cabo de energia no meio da gravação. O que fica no arquivo?
+
+Provavelmente nada que preste. A etiqueta ainda diz "0 bytes", e o FatFs não anotou no disco o tamanho do arquivo. O som pode até estar lá, mas ninguém sabe dele.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Alguém quis ver se a interrupção estava viva. Depois disso, o programa trava logo no começo e nunca mais faz nada. Por quê?
+
+```c
+void TIM4_IRQHandler(void)
+{
+    TIM_ClearITPendingBit(TIM4, TIM_IT_Update);
+    LED1 = 0;
+    delay_ms(1);
+    LED1 = 1;
+    ...
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Não é só porque uma interrupção não deve esperar. O SysTick é um só, e a `KEY_Scan`, lá no `main`, está usando ele na `delay_ms` dela. A interrupção chega no meio, acerta o despertador para si e desliga quando termina. Aí o `main` fica esperando um alarme que não toca nunca mais.
+
+É por isso também que a `wait_until_ready`, no `sound.c`, só conta e não usa espera.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Grave com 16.000 números por segundo. O que precisa mudar? E quanto tempo a sala de espera aguenta nesse caso?
+2. Faça a gravação começar sozinha quando o barulho aumentar. Agora você descobre o que o seu gato faz o dia inteiro.
+3. Toque a gravação de trás para a frente! (Quem você precisa inverter são os números, não os bytes.)
+4. Faça a gravação sobreviver a um cabo puxado. A cada cinco segundos, escreva a etiqueta de novo, volte para o fim do arquivo com `f_lseek(&file, f_size(&file))` e chame a `f_sync`, que salva tudo e deixa o arquivo aberto. Depois puxe o cabo no meio de uma gravação. Ela está lá?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 52 do guia original (páginas 785 a 799 do PDF), com algumas diferenças:
+
+- Lá, o mesmo laço lê o chip e escreve no cartão. A gente agarra o som com um timer, para um cartão lento não fazer buracos nele.
+- Ele liga o bit da entrada de linha. Nesta placa é o mesmo pino, só que sem o amplificador do microfone. A gente deixa o bit desligado.
+- Lá, a última gravação é tocada com a tecla de toque. A gente usa o KEY2.
+- Ele também explica a parte "fact" de um arquivo WAV, que só serve para os comprimidos.
+- Lá, tudo aparece na tela. A gente usa a janela serial.

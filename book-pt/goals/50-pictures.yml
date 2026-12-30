@@ -1,0 +1,11 @@
+50-pictures:
+  subject: "Um porta-retratos digital que mostra as fotos do cartão SD"
+  goals:
+    - goal: "Decodificar um arquivo BMP pelo cabeçalho e pelos dados dos pixels"
+      where: "BMP, o honesto"
+    - goal: "Mostrar imagens JPEG com a biblioteca TJpgDec"
+      where: "Deixe outra pessoa desembrulhar"
+    - goal: "Reconhecer o tipo de cada arquivo"
+      where: "Isso é mesmo uma imagem?"
+    - goal: "Passar pelas fotos de uma pasta, com os nomes, com botões e pausa"
+      where: "Começa o espetáculo"

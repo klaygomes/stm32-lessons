@@ -1,0 +1,238 @@
+---
+description: "Chega de número de setor. De agora em diante, os dados têm nome, e o seu computador consegue ler o que a placa escreveu."
+---
+
+# Arquivos de verdade, com o FATFS {#sec-file-system}
+
+A gente já sabe escrever num chip de flash e num cartão. Mas vamos ser sinceros, não tem graça nenhuma. "O diário está em `0xFFF000`, e a temperatura, um pouco depois, acho que era o setor 70.000..." Em três semanas, nem você vai saber o que está onde.
+
+O seu computador resolveu isso há muito tempo. Lá, você diz `diary.txt` e pronto. Não sabe onde ele está, e nem quer saber.
+
+O melhor de tudo é que o pessoal combinou *como* fazer isso. Se a gente seguir as mesmas regras, você tira o cartão da placa, coloca no notebook e dá dois cliques no que a placa escreveu.
+
+## Todo livro precisa de um sumário
+
+Essas regras se chamam **FAT** e são de 1977. Foram usadas nos disquetes e continuam na maioria dos pen drives. A ideia é simples.
+
+O disco é cortado em pedaços do mesmo tamanho. Na frente, fica uma lista com o nome de todos os arquivos. Do lado de cada nome, está o tamanho do arquivo e onde fica o *primeiro* pedaço.
+
+E o resto? Para isso existe uma tabela grande, com um número para cada pedaço. Ele diz para onde ir *depois*. Então você vai pulando de pedaço em pedaço, como numa caça ao tesouro, até um que diz "fim".
+
+::: {.pencil}
+A lista diz que o `notes.txt` começa no pedaço 2. A tabela diz que depois do 2 vem o 5, depois do 5 vem o 6, e o 6 diz "fim". Diz também que depois do 3 vem o 4, e o 4 diz "fim". Em quais pedaços estão as suas anotações, e em que ordem?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+No 2, depois no 5, depois no 6. Nada nessa trilha leva ao 3 ou ao 4, então eles são de outra pessoa, mesmo estando bem no meio.
+::::
+:::
+
+Agora seja o disco:
+
+::: {#fig-fat-lab}
+{{< include ../diagrams/_fat-lab.qmd >}}
+
+Salve o gato, escreva duas páginas no diário, apague o gato e escreva mais três páginas. Depois siga os números!
+:::
+
+Foi essa tabela que deu nome à coisa toda: *file allocation table*, tabela de alocação de arquivos. E não é esperto? Um arquivo pode crescer quando quiser, mesmo sem espaço logo atrás. Ele continua em outro canto.
+
+(Você também viu por que dá para recuperar muitas fotos apagadas. Quando você apaga alguma coisa, só a lista e a tabela mudam.)
+
+## Deixe outra pessoa fazer
+
+Dava para a gente escrever tudo isso? Claro. Mas existem nomes compridos, discos estragados, três tamanhos diferentes de números e milhares de outros detalhes. Desta vez, vamos pegar uma coisa que já está pronta, e é excelente.
+
+O nome é **FatFs**, e quem cuida dele há vinte anos é um engenheiro japonês que assina como ChaN. É de graça, é pequeno e está em milhões de aparelhos.
+
+O FatFs sabe tudo sobre arquivos, mas nada sobre cartões ou chips de flash. Então há uma fronteira, e ela passa bem no meio. A gente precisa responder cinco perguntas para ele: se prepare, como você está, leia um setor, escreva um setor e me conte alguma coisa sobre você. É só isso que ele quer saber.
+
+## Baixe e arrume
+
+Faça uma cópia do seu projeto do @sec-sd-card e chame de `file-system`. A gente quer ter *dois* discos: um cartão e o chip de flash da placa. Então traga o `spi.c`, o `spi.h`, o `storage.c` e o `storage.h` do @sec-spi-flash, e o `key.c` e o `key.h` do @sec-buttons.
+
+Agora vá até a [casa do FatFs](https://elm-chan.org/fsw/ff/) e baixe. No pé da página, tem um link chamado *Download*. Usamos a versão R0.16. Crie uma pasta `fatfs` no seu projeto e copie para lá estes arquivos da pasta `source`: `ff.c`, `ff.h`, `diskio.h`, `ffunicode.c` e `ffconf.h`.
+
+É no `ffconf.h` que você diz do que precisa. Ele é cheio de explicações. Mude estas nove linhas e deixe o resto quieto:
+
+```c
+#define FF_USE_MKFS       1
+#define FF_USE_STRFUNC    1
+#define FF_CODE_PAGE      437
+#define FF_USE_LFN        1
+#define FF_VOLUMES        2
+#define FF_STR_VOLUME_ID  1
+#define FF_VOLUME_STRS    "card","flash"
+#define FF_FS_NORTC       1
+#define FF_NORTC_YEAR     2026
+```
+
+A primeira deixa a gente preparar um disco novo, e a segunda dá algo parecido com o `printf`, só que para arquivos. `LFN` vem de *long file names*, nomes de arquivo compridos. Depois avisamos que são dois discos e damos a eles nomes que gente consegue lembrar, `card` (cartão) e `flash`. As duas últimas dizem que não temos relógio, então todo arquivo vai ser de 2026.
+
+(Cartões de 64 GB para cima costumam vir com um sistema mais novo, o exFAT. Para eles, você também colocaria o `FF_FS_EXFAT` em 1. Isso a gente não testou.)
+
+## Cinco respostas
+
+O nosso lado da fronteira fica no `disk.c`. Ele inclui `string.h`, `fatfs/ff.h`, `fatfs/diskio.h`, `card.h` e `storage.h`. O primeiro disco é o cartão, e o segundo, o chip de flash:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="names"}
+```
+
+Só entregamos ao FatFs os primeiros 12 megabytes do chip de flash. Depois deles, ficam as letras que vieram de fábrica. E lembra do disquinho que a gente achou lá no comecinho? Na nossa placa, era um disco FAT chamado PRECHIN, sem nenhum arquivo. É ele que vamos usar agora.
+
+*Se prepare* e *como você está*:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="start"}
+```
+
+*Leia*. Já temos tudo de que precisamos, é só passar adiante:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="read"}
+```
+
+Escrever no cartão é igualmente fácil. Já o chip de flash dá trabalho! O FatFs escreve em pedacinhos de 512 bytes. E lembra que só dá para apagar uma folha inteira, de 4096?
+
+::: {.think}
+Você está com 512 bytes novos na mão, e o lugar deles é no meio de uma folha. Como colocar lá sem perder os outros 3584?
+:::
+
+Pegamos a folha, trocamos o pedacinho e escrevemos tudo de volta:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="flash"}
+```
+
+(Se nada mudou, a gente nem encosta. Economiza um monte de papel. Este chip se gasta, então não deixe um programa escrever nele o tempo todo. Para isso, use um cartão.)
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="write"}
+```
+
+E a última, *me conte alguma coisa sobre você*:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="questions"}
+```
+
+Pronto! Daqui para a frente, a gente nunca mais pensa em setor.
+
+## Querido diário, mais uma vez
+
+No `main.c`, inclua o `fatfs/ff.h` e o `key.h`. Temos um diário no chip de flash e, quem sabe, uma cópia no cartão. Cada disco precisa de uma variável onde o FatFs guarda as anotações dele:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="names"}
+```
+
+Para escrever alguma coisa, você abre o arquivo, escreve e fecha. Como um livro de verdade. O `FA_OPEN_APPEND` quer dizer "abra no final, e se não existir, faça um novo":
+
+```{.c include="../../examples/48-file-system/main.c" snippet="append"}
+```
+
+Para ler, passamos por ele linha por linha:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="show"}
+```
+
+Quer saber quais arquivos existem? Dá para abrir uma pasta também e pedir um item depois do outro:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="list"}
+```
+
+E para copiar um arquivo? Lê um pedaço aqui, escreve ali e vai assim até acabar. A função nem sabe que são dois chips completamente diferentes! Ela só enxerga dois nomes:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="copy"}
+```
+
+Agora tudo junto:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="main"}
+```
+
+::: {.questions}
+Que história é essa de *montar*?
+:   Quer dizer: "Dê uma olhada neste disco e guarde o que está onde."
+
+E se o disco for novinho?
+:   Aí não tem sistema de arquivos nenhum nele. O FatFs avisa, e a gente cria um com o `f_mkfs`. Isso se chama *formatar*.
+:::
+
+::: {.danger}
+O `f_mkfs` apaga o disco inteiro. A gente só faz isso no chip de flash, e só se o FatFs não encontrar nada lá. Nunca deixe um programa fazer isso com um cartão sem perguntar antes!
+:::
+
+No `Makefile`, você precisa de `spi.c`, `storage.c`, `key.c`, `disk.c`, `fatfs/ff.c`, `fatfs/ffunicode.c` e, da biblioteca, `stm32f10x_spi.c`. `make flash-usb`, abra a janela serial, digite alguma coisa e aperte o reset:
+
+```text
+      51  diary.txt
+Now I can write real files.
+And they have names!
+```
+
+Essa é a lista de arquivos, com o tamanho na frente, seguida do que digitamos no diário: "Agora eu sei escrever arquivos de verdade. E eles têm nome!"
+
+E agora coloque um cartão no encaixe e aperte o KEY1. Se aparecer "Copied" (copiado), leve o cartão para o computador. Abra. Tem um arquivo, e dentro dele estão as palavras que você contou para a placa. Não é demais?
+
+::: {.callout-note}
+## Não deu para testar tudo
+No chip de flash, tudo isso funciona, testamos. Para o cartão, deixamos o mesmo código escrever num cartão de mentira num computador, e depois abrimos esse num Mac. O Mac achou dois arquivos, nenhum erro, e leu todas as linhas. Mas um cartão de verdade ainda não passou pelo nosso encaixe.
+:::
+
+::: {.mascot .broccoli}
+O FatFs sempre conta o que deu errado, na forma de um número. Mostre esse número! 1 quer dizer que a leitura ou a escrita falhou, então olhe o `disk.c`. 3 quer dizer que o disco não está pronto, e 4, que não existe esse arquivo. 13 quer dizer que não há sistema de arquivos. A lista completa está no `ff.h`, em `FRESULT`.
+:::
+
+::: {.recap}
+- O FAT guarda uma lista de nomes e uma tabela que diz qual pedaço vem depois de qual.
+- O FatFs sabe tudo de arquivos. Você só responde as cinco perguntas dele sobre setores.
+- O chip de flash não troca 512 bytes sozinhos, então a gente reescreve a folha inteira em volta deles.
+- Formatar apaga o disco, então nunca faça isso com um cartão sem perguntar.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Um arquivo tem uma letra só. Quanto espaço ele ocupa no disco?
+
+Um pedaço inteiro, e um pedaço pode ter milhares de bytes. Ninguém divide pedaço com ninguém. É por isso que o seu computador mostra dois números, o tamanho e o "tamanho em disco".
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você copia o diário para o cartão e, mais tarde, aperta o KEY1 de novo. Agora são duas cópias?
+
+Uma só. O `FA_CREATE_ALWAYS` quer dizer "faça um arquivo novo, mesmo que já exista um". A cópia antiga vai para o lixo, e ninguém pergunta nada antes.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Este programa mede a temperatura uma vez por segundo e salva. Depois de um dia, alguém tropeça no cabo. O arquivo está lá, mas vazio! Cadê os 86.400 números?
+
+```c
+f_open(&file, "card:/temperature.txt", FA_CREATE_ALWAYS | FA_WRITE);
+while (1) {
+    f_printf(&file, "%d\r\n", (int)Temperature_Read());
+    delay_ms(1000);
+}
+f_close(&file);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+O programa nunca chega no `f_close`. Quase todos os números estão no cartão, mas ninguém anotou na lista qual é o tamanho do arquivo agora. Então continua 0.
+
+Existe uma função para isso, a `f_sync`. Ela põe tudo em dia e deixa o arquivo aberto. Chame uma vez por minuto, e você perde no máximo um minuto.
+
+É também por isso que o computador pede para você "ejetar" o pen drive: algumas mudanças podem estar esperando na memória.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Grave a temperatura num arquivo, uma vez a cada dez segundos. Depois abra numa planilha e faça um gráfico.
+2. Faça os arquivos terem data de verdade. Ponha o `FF_FS_NORTC` em 0 e escreva a `get_fattime` usando o relógio do @sec-rtc.
+3. Monte uma linha de comando pequena: `dir` mostra os arquivos, `type diary.txt` mostra um, e `del diary.txt` apaga. (A função para isso é a `f_unlink`.)
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 48 do guia original (páginas 701 a 729 do PDF), com algumas diferenças:
+
+- Lá usam a versão R0.12. A gente pegou a atual, R0.16.
+- Lá entram nomes de arquivo em chinês e muitas funções auxiliares para pastas inteiras. A gente escreve e lê um arquivo, e copia.
+- Lá mostram quanto espaço sobra no cartão. A gente prefere colocar um arquivo nele.
+- Quando não consegue ler o cartão, o programa de lá tenta de novo para sempre. O nosso avisa você.

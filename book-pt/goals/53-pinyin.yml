@@ -1,0 +1,13 @@
+53-pinyin:
+  subject: "Um método de escrita pinyin num teclado de toque de nove teclas"
+  goals:
+    - goal: "Explicar como sequências de dígitos representam sílabas pinyin"
+      where: "Escreva o que você ouve"
+    - goal: "Organizar a tabela que leva dos dígitos ao pinyin e aos caracteres"
+      where: "A tabelona"
+    - goal: "Procurar na tabela, guardando os resultados exatos e parciais"
+      where: "Procure"
+    - goal: "Desenhar o teclado e detectar qual tecla foi tocada"
+      where: "Nove teclas no vidro"
+    - goal: "Escrever caracteres chineses na tela"
+      where: "Juntando tudo"

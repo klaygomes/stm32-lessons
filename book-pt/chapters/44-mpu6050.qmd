@@ -4,7 +4,7 @@ description: "Incline a sua placa e outra, aqui nesta página, se inclina junto.
 
 # Para que lado é em cima? Pergunte ao MPU6050 {#sec-mpu6050}
 
-Deite o celular de lado e a imagem vira junto. Levante, e ele acorda. Ele conta os seus passos e sabe quando caiu no chão. (Às vezes descobre meio tarde.)
+Deite o celular de lado e a imagem vira junto. Levante, e ele acorda. Ele conta os seus passos e percebe quando cai no chão. (Às vezes descobre meio tarde.)
 
 Como é que ele sabe? Lá dentro tem um chip que sente movimento. E a sua placa também tem um, lá embaixo, do lado do soquete do sensor de temperatura. É o **MPU6050**. O mesmo tipo de sensor segura um drone no ar e não deixa um robozinho de duas rodas cair de cara.
 
@@ -108,9 +108,9 @@ E agora, em quem a gente confia? Vamos perguntar aos dois.
 
 **Puxão:** Falou quem deu 23 voltas numa mesa parada.
 
-**Giro:** Me dá o próximo décimo de segundo, e não tem pra ninguém.
+**Giro:** No próximo décimo de segundo, não tem pra ninguém.
 
-**Puxão:** E me dá a próxima hora.
+**Puxão:** E na próxima hora, não tem pra ninguém.
 :::
 
 Então a gente mistura! Acreditamos 98 por cento no giro, que é ótimo nas coisas rápidas. E com os outros 2 por cento, o puxão vai trazendo a gente de volta para a verdade, de pouquinho em pouquinho. É só isso:
@@ -127,7 +127,7 @@ Então a gente mistura! Acreditamos 98 por cento no giro, que é ótimo nas cois
 
 Esse truque todo se chama *filtro complementar*.
 
-E presta? No computador, inventamos uma placa que balança para lá e para cá enquanto alguém chacoalha, e testamos a conta nela. Só com o puxão, o ângulo chegou a errar 26 graus. Com a mistura, menos de 5.
+E presta? Inventamos, num computador, uma placa que balança para lá e para cá enquanto alguém chacoalha, e testamos a conta nela. Só com o puxão, o ângulo chegou a errar 26 graus. Com a mistura, menos de 5.
 
 Para o yaw, então, a gente soma o giro e torce pelo melhor.
 
@@ -179,7 +179,7 @@ Ninguém aqui conseguiu inclinar a nossa placa. Medimos o sensor numa placa para
 :::
 
 ::: {.mascot .broccoli}
-Apareceu "The motion sensor doesn't answer"? Então teste o `i2c.c` primeiro, com o chip de memória que você já conhece. Se o `0x68` estava na sua lista de endereços, o sensor está bem. Se o nome que ele diz é outro, a sua placa pode ter um parente próximo. Tire a conferência e tente assim mesmo.
+Apareceu "The motion sensor doesn't answer"? Então teste o `i2c.c` primeiro, com o chip de memória que você já conhece. Se o `0x68` estava na sua lista de endereços, o sensor está bem. Se o nome que ele diz é outro, a sua placa pode ter um parente próximo. Tire essa verificação e tente assim mesmo.
 :::
 
 ::: {.mascot .cauliflower}
@@ -236,4 +236,4 @@ Este capítulo segue o capítulo 44 do guia original (páginas 622 a 646 do PDF)
 - Lá, carregam no sensor um programa fechado que calcula os ângulos. A gente mesmo calcula, em poucas linhas que dá para ler.
 - Lá, a placa aparece num programa para Windows de outra empresa. O nosso está nesta página.
 - Lá, são explicados muitos outros registradores do sensor, um por um.
-- A gente mede o giro em repouso primeiro e desconta.
+- A gente primeiro mede o giro com a placa parada, e desconta.

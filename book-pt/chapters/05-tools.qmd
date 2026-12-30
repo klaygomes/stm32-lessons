@@ -20,7 +20,7 @@ Da ideia até o programa rodando. Escolha uma ferramenta para ver o que ela faz.
 
 Uma delas você já tem, o stm32flash, lá do @sec-your-board. Então faltam três: um editor, um compilador e o make.
 
-O compilador da @fig-tool-road tem um nome e tanto: `arm-none-eabi-gcc`. Cada pedaço quer dizer alguma coisa. **arm** é o tipo de processador para o qual ele faz programas. **none** quer dizer que lá não existe sistema operacional, nem Windows, nem Linux. **eabi** é um conjunto de regras para os pedaços de um programa se encaixarem. E **gcc** é o compilador em si, um dos mais usados do mundo.
+O compilador da @fig-tool-road tem um nome e tanto: `arm-none-eabi-gcc`. Cada pedaço quer dizer alguma coisa. **arm** é o tipo de processador para o qual ele faz programas. **none** quer dizer que o chip não tem sistema operacional, nem Windows, nem Linux. **eabi** é um conjunto de regras para os pedaços de um programa se encaixarem. E **gcc** é o compilador em si, um dos mais usados do mundo.
 
 Pode ser que o seu computador já tenha um compilador, mas esse faz programas para o próprio computador. A gente precisa de um que *rode* no computador e faça programas para um chip diferente.
 
@@ -178,13 +178,13 @@ answer.c:3:17: error: expected ';' before '}' token
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Faltou o ponto e vírgula depois do 7. O compilador até diz onde olhar: linha 3, posição 17. E diz o que esperava: um `;` antes do `}`. Mensagem de erro assusta, mas comece de cima e leia a primeira com calma. Muitas vezes ela conta exatamente o que fazer.
+Faltou o ponto e vírgula depois do 7. O compilador até diz onde olhar: linha 3, coluna 17. E diz o que esperava: um `;` antes do `}`. Mensagem de erro assusta, mas comece de cima e leia a primeira com calma. Muitas vezes ela conta exatamente o que fazer.
 :::
 
 ## Agora é com você {#your-turn}
 
 1. Mude os números no `answer.c` e veja o resultado mudar.
-2. Tire o `-Os` e rode o comando de novo. Quantas linhas a sua função tem agora? (Antes, chute: mais ou menos?)
+2. Tire o `-Os` e rode o comando de novo. Quantas linhas a sua função tem agora? (Antes, chute: mais linhas ou menos?)
 3. Quebre o arquivo de propósito: tire uma chave, ou escreva `return` errado. Leia o que o compilador diz. É bom já ter visto algumas dessas antes de dar de cara com elas sem querer.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
@@ -195,4 +195,4 @@ Este capítulo segue o capítulo 5 do guia original (páginas 46 a 54 do PDF), m
 - Boa parte do capítulo mostra como contornar a licença do Keil. Deixamos de fora. As nossas ferramentas não precisam de licença e não limitam o tamanho do programa.
 - Lá se instala um pacote que ensina o Keil sobre o chip e traz alguns arquivos para ele. A gente só diz ao compilador qual é o processador, e esses arquivos vão ser escritos por nós mesmos.
 - O conselho de não correr atrás da versão mais nova continua aqui. O guia também avisa sobre caracteres especiais no nome da pasta do Keil, e a gente diz o mesmo sobre as suas pastas.
-- O testezinho com o compilador é nosso. Testamos num Mac, mas ainda não testamos os passos de instalação em todos os sistemas. Se no seu for diferente, conte pra gente.
+- O testezinho com o compilador é nosso. Testamos num Mac, mas ainda não testamos os passos de instalação em todos os sistemas. Se no seu for diferente, conte para a gente.

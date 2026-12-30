@@ -7,7 +7,7 @@ Every point in the original, and where it went.
 | 437 | Chapter 37 is called "Infrared remote control experiment" | kept | The introduction and Zap! |
 | 437 | The board comes with an integrated infrared receiver and a remote control; this chapter decodes the remote | kept | The introduction and Zap! |
 | 437 | Decoding uses the external interrupt | kept | A bell and a stopwatch and Zap! |
-| 437 | What the program does: decode the key codes with an external interrupt, print them, blink DS0 | kept | A bell and a stopwatch and Zap! |
+| 437 | What the program does: decode the key codes with an external interrupt, print them, blink DS0 | kept | A bell and a stopwatch and Zap!; no steady blink, DS0 changes with each key |
 | 437 | Reading: the external interrupt experiment | kept | A bell and a stopwatch |
 | 437 | Chapter map: 37.1 infrared remote, 37.2 hardware, 37.3 software, 37.4 results | dropped | Our page has its own contents list |
 | 438 | Visible colours by wavelength, red to violet; red is 0.62 to 0.76 um, violet 0.38 to 0.46 um | kept | The introduction, in plain words |
@@ -49,14 +49,14 @@ Every point in the original, and where it went.
 | 440 | Facing the bulge of the receiver, pins left to right are 1 VOUT, 2 GND, 3 VDD | dropped | The receiver is already on the board |
 | 441 | Since the output idles high and goes low on a burst, trigger an interrupt on the falling edge and time the high levels to get 0 or 1 | kept | A bell and a stopwatch |
 | 441 | For more, see the external interrupt experiment, or search online | kept | A bell and a stopwatch, linked to 18 |
-| 441 | Hardware used: LED DS0, serial port 1, remote and receiver; LED and serial circuits were covered before | kept | Zap! |
+| 441 | Hardware used: LED DS0, serial port 1, remote and receiver; LED and serial circuits were covered before | kept | Zap!; no steady blink, DS0 changes with each key |
 | 441 | The remote is an external part; only the receiver is on the board | kept | Zap! |
 | 441 | Figure: schematic "IRED": IR1 pin 1 OUT to net IRED, pin 2 Vss to GND, pin 3 Vdd to VCC3.3 | kept | A bell and a stopwatch |
 | 441 | Figure: chip pin list, IRED on PB9 | kept | A bell and a stopwatch |
 | 441 | The receiver output goes to PB9; the internal pull-up saves a resistor, though a 10K could be added | kept | A bell and a stopwatch |
 | 441 | PB9 is set up as an external interrupt and decoded following NEC | kept | A bell and a stopwatch |
-| 441 | Roles: DS0 shows the program runs, the remote sends codes, the receiver gets them, serial port 1 prints them | kept | Zap! |
-| 442 | What the software does: decode with the external interrupt, print, blink DS0 | kept | Zap! |
+| 441 | Roles: DS0 shows the program runs, the remote sends codes, the receiver gets them, serial port 1 prints them | kept | Zap!; no steady blink, DS0 changes with each key |
+| 442 | What the software does: decode with the external interrupt, print, blink DS0 | kept | Zap!; no steady blink, DS0 changes with each key |
 | 442 | Outline: PB9 clock and EXTI mapping, decoding function in the EXTI handler, main | kept | A bell and a stopwatch and Zap! |
 | 442 | Project "29 infrared remote" adds hwjs.c (decoder) and the library file stm32f10x_exti.c with its header path; EXTI functions live there | kept | A bell and a stopwatch and Zap! |
 | 442-443 | Code: Hwjs_Init: GPIOB and AFIO clocks, PB9 input with pull-up, map EXTI line 9, clear pending, falling-edge interrupt, NVIC channel EXTI9_5 with preemption 0 and sub priority 1 | kept | A bell and a stopwatch |
@@ -67,11 +67,11 @@ Every point in the original, and where it went.
 | 445 | The text explains the count, the leader test, that bits are stored in hw_jsm (said to be low bit first), and that hw_jsbz is set after 32 bits | kept | A bell and a stopwatch, with the time from edge to edge |
 | 445 | Tip: compare against a range around each nominal time, not an exact value, to tolerate noise | kept | A bell and a stopwatch |
 | 445-446 | Code: main: set up SysTick, priority group 2, LED, USART1 at 115200 and Hwjs_Init | kept | Zap! |
-| 446 | Code: main loop: when hw_jsbz is set, clear it, print hw_jsm as 8 hex digits and clear it; toggle DS0 every 20 passes of 10 ms | kept | Zap! |
+| 446 | Code: main loop: when hw_jsbz is set, clear it, print hw_jsm as 8 hex digits and clear it; toggle DS0 every 20 passes of 10 ms | kept | Zap!; no steady blink, DS0 changes with each key |
 | 446 | The text repeats the flow of main | kept | Zap! |
-| 446 | Result: DS0 blinks; pressing a remote key prints the decoded word (address, inverted address, command, inverted command) | kept | Zap! |
+| 446 | Result: DS0 blinks; pressing a remote key prints the decoded word (address, inverted address, command, inverted command) | kept | Zap!; no steady blink, DS0 changes with each key |
 | 446 | To see the output: the serial assistant on the disc, USB cable to the USB to serial port, jumper caps on P4 | moved | 21: Your board says hello |
-| 447 | Figure: serial terminal at 115200 showing the received code 00FF9867 | kept | Can you spot the bug?, key 25 and 152 |
+| 447 | Figure: serial terminal at 115200 showing the received code 00FF9867 | kept | Can you spot the bug?, the word 00FF9867 |
 | 447 | On the supplied remote every key has the same address bytes; only the command and its inverse differ | kept | Zap! |
 | 447 | Knowing the command gives its inverse, so to control other things compare the command | kept | Zap! |
 | 447 | Homework: control the board's 2 LEDs and the buzzer with the remote; hint: compare the decoded data | kept | Your turn |

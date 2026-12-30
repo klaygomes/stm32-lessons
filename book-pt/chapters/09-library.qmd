@@ -22,7 +22,7 @@ Viu? Mágica nenhuma, são registradores com nomes mais bonitos. Às vezes a bib
 
 Foi por isso que você fez do jeito difícil primeiro: de agora em diante, quando uma dessas funções aprontar alguma, dá para abrir e entender o que está lá dentro.
 
-E por que se dar ao trabalho? Principalmente por causa de você no mês que vem, que vai ter que ler tudo isso de novo. `GPIO_ResetBits(GPIOB, GPIO_Pin_5)` já conta o que faz. `1u << 21` obriga a contar nos dedos. E quando o LED mudar de pino, você troca duas palavras, e não uma fileira de números.
+E por que se dar ao trabalho? Principalmente pensando no mês que vem, quando você vai ter que ler tudo isso de novo. `GPIO_ResetBits(GPIOB, GPIO_Pin_5)` já conta o que faz. `1u << 21` obriga a contar nos dedos. E quando o LED mudar de pino, você troca duas palavras, e não uma fileira de números.
 
 ::: {.pencil}
 Agora fale em bibliotequês. Escreva a linha que *acende* o DS1. (Ele está no PE5, lembra?)
@@ -34,15 +34,15 @@ Agora fale em bibliotequês. Escreva a linha que *acende* o DS1. (Ele está no P
 :::
 
 ::: {.mascot .romanesco}
-Você vai ler na internet que esta biblioteca é velha, e é verdade. Hoje a ST recomenda uma mais nova, a HAL, junto com um programa que escreve parte do código para você. Só que ela é bem maior e esconde muito mais coisa. Esta aqui é fininha o bastante para dar para ver do outro lado, então é ótima para aprender. Se um dia você mudar para a HAL, vai saber o que acontece lá embaixo.
+Você vai ler na internet que esta biblioteca é velha, e é verdade. Hoje a ST recomenda uma mais nova, a HAL, junto com um programa que escreve parte do código para você. Só que ela é bem maior e esconde muito mais coisa. Esta aqui é tão fininha que dá para enxergar o que tem por baixo, então é ótima para aprender. Se um dia você mudar para a HAL, vai saber o que acontece lá embaixo.
 :::
 
 ::: {.questions}
 Qual é a pegadinha?
 :   O programa fica um pouco maior e um pouco mais lento, porque toda função ocupa um espacinho e gasta um tempinho. Na maioria dos projetos você nem vai notar.
 
-Se eu entrar na biblioteca, fico preso nela?
-:   Preso coisa nenhuma. Quando cada byte contar, volte para os registradores, ou misture os dois no mesmo programa. O chip não liga.
+Depois que eu começar a usar a biblioteca, dá para voltar atrás?
+:   Dá, sim. Quando cada byte contar, volte para os registradores, ou misture os dois no mesmo programa. O chip nem se importa.
 :::
 
 ## Falando a mesma língua
@@ -57,7 +57,7 @@ Foi o que quase aconteceu com o software desses chips. Aí a ARM e os fabricante
 Da sua ideia até o chip. Escolha uma camada.
 :::
 
-Graças ao CMSIS, a função que ajusta o clock se chama `SystemInit` em todos esses chips, e se chega ao processador sempre do mesmo jeito. Já os nomes dos pinos e dos timers continuam por conta de cada empresa, porque cada uma fabrica os seus.
+Graças ao CMSIS, a função que ajusta o clock se chama `SystemInit` em todos esses chips, e o acesso ao processador é sempre igual. Já os nomes dos pinos e dos timers continuam por conta de cada empresa, porque cada uma fabrica os seus.
 
 ## Pegando a sua cópia
 
@@ -75,7 +75,7 @@ Não se assuste com a montoeira de arquivos. A maior parte são exemplos, e do r
 
 ## Quem inclui quem
 
-Eis o punhado. O seu programa inclui um único arquivo `.h`, e esse inclui os próximos. Siga as setas:
+Olha o punhado aí. O seu programa inclui um único arquivo `.h`, e esse inclui os próximos. Siga as setas:
 
 ::: {#fig-library-files}
 {{< include ../diagrams/_library-files.qmd >}}
@@ -85,7 +85,7 @@ Os arquivos que importam, e quem inclui quem. Aponte para um deles para saber pa
 
 Os nomes são todos parecidos, mas tem um sistema por trás. Tudo o que começa com `stm32f10x_` é desta família de chips, e o final diz de qual parte ele trata: `gpio` é dos pinos, `tim` dos timers, `rcc` dos clocks. O arquivo `.h` é o cardápio, e o `.c` é a cozinha.
 
-Mais dois vão cruzar o seu caminho. O `stm32f10x_it.c` é o lugar das funções que reagem a acontecimentos de supetão. Ele mora na mesma pasta do `stm32f10x_conf.h`. Dá para usar, mas não é obrigatório. E você sabe que nada roda sem um arquivo de startup, então a ST também escreveu alguns. Estão numa pasta chamada `startup`, um para cada tamanho de chip. O nosso seria o que termina em `_hd`, de *high density*, que é o jeito deles de dizer "um monte de flash". Mas a gente já tem um arquivo de startup, e conhece cada linha dele.
+Mais dois vão cruzar o seu caminho. O `stm32f10x_it.c` é o lugar das funções que reagem a coisas que acontecem de repente. Ele mora na mesma pasta do `stm32f10x_conf.h`. Dá para usar, mas não é obrigatório. E você sabe que nada roda sem um arquivo de startup, então a ST também escreveu alguns. Estão numa pasta chamada `startup`, um para cada tamanho de chip. O nosso seria o que termina em `_hd`, de *high density*, que é o jeito deles de dizer "um monte de flash". Mas a gente já tem um arquivo de startup, e conhece cada linha dele.
 
 ## Como procurar as coisas
 
@@ -117,7 +117,7 @@ void GPIO_ResetBits(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
 1. `@brief` O que a função faz, numa linha: zera os bits escolhidos da porta. Leia esta primeiro.
 2. `@param  GPIOx` O que ela quer de você, uma linha dessas para cada coisa: aqui, qual porta, de A a G, e quais pinos, um ou vários. `@retval` é o que ela devolve: desta vez, nada (*None*).
 3. `assert_param(IS_GPIO_ALL_PERIPH` Uma conferida para ver se você não entregou bobagem. Normalmente não faz nada, a não ser que você ligue.
-4. `GPIOx->BRR` O serviço de verdade, uma linha. Já se conhecem, né?
+4. `GPIOx->BRR` O serviço de verdade, uma linha. Vocês já se conhecem, né?
 ::::
 
 Quase toda função ali vem escrita desse jeito. Leu uma, sabe ler todas.

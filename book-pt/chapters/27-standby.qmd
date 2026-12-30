@@ -12,7 +12,7 @@ A resposta é simples, e você conhece por experiência própria. Se não tem na
 
 ## Cochilo, sono pesado e quase morto
 
-Antes mesmo disso, dá para economizar bastante acordado. Rodar mais devagar, como no @sec-clocks, e desligar o clock de tudo o que você não usa. (Deu para notar que a segunda a ST já faz pela gente: tudo nasce desligado até alguém pedir.)
+Antes mesmo de dormir, dá para economizar bastante. Rodar mais devagar, como no @sec-clocks, e desligar o clock de tudo o que você não usa. (Deu para notar que essa segunda parte a ST já faz pela gente: tudo nasce desligado até alguém pedir.)
 
 E aí há três jeitos de dormir. Quanto mais fundo o sono, menos energia gasta, e mais difícil é acordar. Experimente todos:
 
@@ -24,12 +24,12 @@ Onde a luz continua acesa. Quanto mais fundo o sono, mais escura a casa.
 
 No **modo sleep**, só o processador tira uma soneca. O resto continua trabalhando, e qualquer interrupção o acorda. Não economiza tanto assim, mas também não custa nada.
 
-No **modo stop**, todos os clocks rápidos param, e com eles quase tudo no chip. Mas a RAM continua alimentada, então nada é esquecido. Quando alguém o acorda, o programa continua de onde estava. (Só o cristal e o PLL precisam ser ligados de novo, por isso ele volta rodando a 8 MHz.)
+No **modo stop**, todos os clocks rápidos param, e com eles quase tudo no chip. Mas a RAM continua alimentada, então nada é esquecido. Quando alguém o acorda, o programa continua de onde estava. (Só o cristal e o PLL precisam ser ligados de novo, por isso, logo que volta, está rodando a 8 MHz.)
 
-E no **standby** as luzes apagam de verdade. Até a energia da RAM é cortada. Quando acorda, ele não lembra de nada e começa do começo, como depois de um reset. Só um cantinho fica ligado: o calendário, o watchdog independente e um pino de ouvido em pé.
+E no **standby** as luzes apagam de verdade. Até a energia da RAM é cortada. Quando acorda, ele não lembra de nada e começa do começo, como depois de um reset. Só um cantinho fica ligado: o calendário, o watchdog independente e um pino de orelha em pé.
 
 ::: {.mascot .romanesco}
-O watchdog independente não dorme nunca. Se você ligou ele, a fome continua aumentando no standby, e ele vai acordar o chip com uma mordida.
+O watchdog independente não dorme nunca. Se você ligou o bicho, a fome continua aumentando no standby, e ele vai acordar o chip com uma mordida.
 :::
 
 E quanto dá isso? Estes são os números da ST para um chip menor da mesma família. O nosso gasta um pouco mais, mas a história é a mesma:
@@ -39,7 +39,7 @@ E quanto dá isso? Estes são os números da ST para um chip menor da mesma fam�
 | Acordado a 72 MHz | uns 50 mA | 2 dias |
 | Sleep | uns 30 mA | 3 dias |
 | Stop | uns 0,02 mA | mais de dez anos |
-| Standby | uns 0,002 mA | até as pilhas apodrecerem |
+| Standby | uns 0,002 mA | até as pilhas estragarem sozinhas |
 
 Não é erro de digitação. Entre a primeira linha e a última, a diferença é de mais de dez mil vezes!
 
@@ -61,8 +61,8 @@ E no `standby.c`, depois do `#include "standby.h"`, vem o caminho da cama. É be
 ```
 
 1. `RCC_APB1PeriphClockCmd` A parte do chip que cuida da energia se chama **PWR**, e como todo mundo, primeiro precisa de clock.
-2. `PWR_WakeUpPinCmd` Quem pode acordar a gente? O PA0 passa a noite esperando um degrau de baixo para alto. O KEY_UP é o único botão ligado nos 3,3 V, lembra? A gente disse que um dia explicava o motivo. É o botão de acordar!
-3. `PWR_ClearFlag` Risca o recado velho de despertar. Se ele tivesse sobrado da última vez, o chip acordava na mesma hora.
+2. `PWR_WakeUpPinCmd` Quem pode acordar a gente? O PA0 passa a noite esperando uma borda de subida (de baixo para alto). O KEY_UP é o único botão ligado nos 3,3 V, lembra? A gente disse que um dia explicava o motivo. É o botão de acordar!
+3. `PWR_ClearFlag` Risca o recado antigo de quem acordou o chip. Se ele tivesse sobrado da última vez, o chip acordava na mesma hora.
 4. `PWR_EnterSTANDBYMode` E agora, boa noite. Desta linha a gente não volta.
 ::::
 
@@ -88,7 +88,7 @@ Coloque `standby.c` e `$(DRIVER)/src/stm32f10x_pwr.c` na lista do `Makefile`. No
 ```{.c include="../../examples/27-standby/main.c" snippet="main"}
 ```
 
-Por cinco segundos ele fica acordado, piscando e contando para trás. Aí vai dormir. Desta vez não há laço infinito, porque o programa acaba de verdade. É o primeiro dos nossos a fazer isso!
+Por cinco segundos ele fica acordado, piscando e fazendo contagem regressiva. Aí vai dormir. Desta vez não há laço infinito, porque o programa acaba de verdade. É o primeiro dos nossos a fazer isso!
 
 E aquele `while` vazio antes do fim? É o `TC` do @sec-usart, e aqui ele faz falta mesmo. Se a gente dormisse antes, o finalzinho do "Good night" (boa noite) ficava entalado no chip. (No guia original, é justamente o que acontece. Na foto da janela serial de lá, a última linha saiu sem o final.)
 
@@ -118,7 +118,7 @@ A reset! What a way to wake me up.
 5...
 ```
 
-Essa é a reclamação "Um reset! Isso é jeito de me acordar?". Experimente os outros botões amarelos também. Eles tocam a campainha, mas ninguém escuta.
+Essa é a placa reclamando: "Um reset! Isso é jeito de me acordar?" Experimente os outros botões amarelos também. Eles tocam a campainha, mas ninguém escuta.
 
 ::: {.mascot .broccoli}
 O depurador não acha mais a placa? Calma, não quebrou. Ela só está no décimo sono e não atende a porta. Ou você usa `make flash-usb`, que reseta o chip antes. Ou aperta o botão branco e digita `make flash` antes de os cinco segundos acabarem.
@@ -149,9 +149,9 @@ E por que alguém escolheria um dos outros dois? O stop tem uma resposta.
 E se você só tem um instantinho sobrando entre duas interrupções, há uma instrução para isso, a `__WFI();`. O nome vem de *wait for interrupt*, espere uma interrupção, e é o sono leve. Dá para escrever dentro de qualquer laço vazio.
 
 ::: {.recap}
-- O sleep para só o processador. O stop para os clocks rápidos, mas guarda a RAM. O standby desliga até a RAM.
+- O sleep para só o processador. O stop desliga os clocks rápidos, mas guarda a RAM. O standby desliga até a RAM.
 - Depois do standby, o programa começa do topo, e a `PWR_FLAG_SB` conta que ele estava dormindo.
-- Um degrau de baixo para alto no PA0, o seu KEY_UP, acorda o chip.
+- Uma borda de subida (de baixo para alto) no PA0, o seu KEY_UP, acorda o chip.
 - Deixe a última letra sair antes de fechar os olhos.
 :::
 
@@ -160,7 +160,7 @@ E se você só tem um instantinho sobrando entre duas interrupções, há uma in
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você fica segurando o KEY_UP enquanto a placa pega no sono. Ela acorda na mesma hora?
 
-Era para continuar dormindo. O pino espera um degrau de baixo para *alto*, e se já está alto, não há degrau. Tem que soltar e apertar de novo. (O manual avisa que ligar o pino de despertar quando ele já está alto também conta como degrau. Mas a gente risca esse recado logo depois, e a função da ST risca mais uma vez.)
+Era para continuar dormindo. O pino espera uma borda de subida, de baixo para *alto*, e se já está alto, não há borda. Tem que soltar e apertar de novo. (O manual avisa que ligar o pino de despertar quando ele já está alto também conta como borda. Mas a gente risca esse recado logo depois, e a função da ST risca mais uma vez.)
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

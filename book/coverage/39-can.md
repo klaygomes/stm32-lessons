@@ -6,7 +6,7 @@ Every point in the original, and where it went.
 |---|---|---|---|
 | 460 | Chapter 39 is called "CAN communication experiment" | kept | The title, the introduction and Find a friend |
 | 460 | The chip's own CAN controller links two development boards; keys choose the mode and send data | kept | The title, the introduction and Find a friend |
-| 460 | What the program does: KEY_UP switches the CAN mode, KEY1 sends, mode and sent and received data are printed over the serial port, DS0 blinks to show the system runs | kept | Talk to yourself first |
+| 460 | What the program does: KEY_UP switches the CAN mode, KEY1 sends, mode and sent and received data are printed over the serial port, DS0 blinks to show the system runs | kept | Talk to yourself first; the blinking DS0 is dropped, our program only uses DS1 for the alarm |
 | 460 | Reading: the bxCAN chapter of the Chinese reference manual (chapter 22), especially the registers, and a "CAN introduction tutorial" if CAN is unfamiliar | kept | Linked from the tip of CAN |
 | 460 | Chapter map: 39.1 CAN, 39.2 setup steps, 39.3 hardware, 39.4 software, 39.5 results | dropped | Our page has its own contents list |
 | 461 | CAN means Controller Area Network, an ISO standard serial protocol | kept | The introduction |
@@ -60,7 +60,7 @@ Every point in the original, and where it went.
 | 470 | In the example unit 1 sends recessive where unit 2 sends dominant; unit 1 loses, switches to receiving, unit 2 keeps the bus | kept | What if two talk at once?, in the diagram |
 | 470 | STM32F1 has bxCAN (Basic Extended CAN), CAN 2.0A and B, built to handle many messages with little CPU load, priorities for sending, and time-triggered support for safety-critical use | kept | 500,000 bits, cut into slices and Say something |
 | 471 | bxCAN features: 2.0A and B active, up to 1 Mbps, time-triggered communication, 3 transmit mailboxes, 2 receive FIFOs 3 deep | dropped | We tell what our program uses |
-| 471 | Filter banks: 28 shared by CAN1 and CAN2 on connectivity line chips, 14 on other STM32F103 | kept | Who's allowed in?, one doorman is enough |
+| 471 | Filter banks: 28 shared by CAN1 and CAN2 on connectivity line chips, 14 on other STM32F103 | kept | Who's allowed in?, the 14 doormen |
 | 471 | The STM32F103ZET6 has one CAN controller; STM32F105/107 have two | dropped | About other chips |
 | 471 | Figure: dual bxCAN block diagram with numbered regions 1 to 5 | dropped | A detail of the registers, the library takes care of it |
 | 471-472 | CAN1 is master and CAN2 slave; only CAN1 controls the storage access controller, so CAN1's clock must be on to use CAN2 | dropped | A detail of the registers, the library takes care of it |
@@ -121,7 +121,7 @@ Every point in the original, and where it went.
 | 486 | Code: example of filling CanTxMsg and calling CAN_Transmit | kept | Say something |
 | 486-487 | Receive with CAN_Receive(CANx, FIFO, CanRxMsg); code: CanRxMsg members including FMI | kept | Say something |
 | 487 | Step 6: status; check the FIFO and call CAN_Receive; CAN_TransmitStatus, CAN_MessagePending, CAN_GetFlagStatus | kept | Say something |
-| 487 | 39.3 hardware used: DS0, KEY_UP and KEY1, serial port 1, CAN controller, TJA1040 transceiver | kept | Talk to yourself first |
+| 487 | 39.3 hardware used: DS0, KEY_UP and KEY1, serial port 1, CAN controller, TJA1040 transceiver | kept | Talk to yourself first; the blinking DS0 is dropped, our program only uses DS1 for the alarm |
 | 487 | Figure: CAN schematic: U8 TJA1040 (TXD 1, GND 2, VCC 3 to VCC5, RXD 4, VREF 5 unconnected, CAN_L 6, CAN_H 7, S 8 to GND), C42 104, C43 and C44 30 pF, R18 120 ohm, terminal P7 (1 CANH, 2 CANL) | kept | Find a friend |
 | 487 | Figure: header P9: 6 CAN_RX, 5 CAN_TX, 4 PA11, 3 PA12, 2 USB_D-, 1 USB_D+ | kept | Find a friend |
 | 488 | Figure: chip pin strip: PA11 pin 103 (USART1_CTS/CAN_RX/TIM1_CH4/USBDM), PA12 pin 104 (USART1_RTS/CAN_TX/TIM1_ETR/USBDP) | kept | Find a friend |
@@ -129,7 +129,7 @@ Every point in the original, and where it went.
 | 488 | Figure: board layout around P7, U8, R18, C42 to C44 and P9 with the two caps between CRX/PA11 and CTX/PA12 | kept | Find a friend, in words |
 | 488 | R18 is the 120 ohm terminator; remove it if the board is not at an end of the bus | kept | Find a friend |
 | 488 | Join CANH to CANH and CANL to CANL between two boards, do not cross them | kept | Find a friend |
-| 488 | DS0 shows the system runs, KEY_UP switches mode, KEY1 sends, serial port 1 prints | kept | Talk to yourself first |
+| 488 | DS0 shows the system runs, KEY_UP switches mode, KEY1 sends, serial port 1 prints | kept | Talk to yourself first; the blinking DS0 is dropped, our program only uses DS1 for the alarm |
 | 488-489 | Program outline: initialise CAN1 (mode, baud, filter), write send and receive functions, write main | kept | The order of the sections |
 | 489 | Project 31 (CAN experiment) adds can.c in APP and stm32f10x_can.c in the library group; include the header path | kept | Talk to yourself first |
 | 489-491 | Code: CAN_Mode_Init(tsjw, tbs2, tbs1, brp, mode): comments with ranges, formula and example 36M/((8+9+1)x4)=500 kbps, clocks, pins, init struct, filter 0 accept all, optional FIFO0 interrupt with NVIC on USB_LP_CAN1_RX0_IRQn (priority 1, 0) | kept | 500,000 bits, cut into slices |
@@ -137,9 +137,9 @@ Every point in the original, and where it went.
 | 491-492 | Code: CAN_Send_Msg(msg, len): standard data frame ID 0x12, transmit, wait while status is failed up to 0xFFF, return 0 ok or 1 failed | kept | Say something |
 | 491-492 | Code: CAN_Receive_Msg(buf): return 0 if FIFO0 empty, else copy the data and return DLC | kept | Say something |
 | 492 | Send sets ID, length and data and requests transmission; receive copies data into buf | kept | Say something |
-| 492-494 | Code: main: init at 72 MHz, priority group 2, LED, USART 115200, keys, CAN normal 500 kbps; KEY_UP toggles mode and prints it; KEY1 sends bytes 0 to 7 and prints them or "Send Failed!"; prints received bytes; DS0 toggles every 200 ms | kept | Talk to yourself first and Find a friend |
-| 494 | Explanation of main, including that the starting mode is called loop back CAN_Mode_Normal and that DS0 blinks every 200 ms | kept | Talk to yourself first and Find a friend |
-| 494-495 | Result: DS0 blinks; in normal mode two boards with the same program exchange data with KEY1; with only one board switch to loop back with KEY_UP and see sent and received data | kept | Talk to yourself first and Find a friend |
+| 492-494 | Code: main: init at 72 MHz, priority group 2, LED, USART 115200, keys, CAN normal 500 kbps; KEY_UP toggles mode and prints it; KEY1 sends bytes 0 to 7 and prints them or "Send Failed!"; prints received bytes; DS0 toggles every 200 ms | kept | Talk to yourself first and Find a friend; the blinking DS0 is dropped, our program only uses DS1 for the alarm |
+| 494 | Explanation of main, including that the starting mode is called loop back CAN_Mode_Normal and that DS0 blinks every 200 ms | kept | Talk to yourself first and Find a friend; the blinking DS0 is dropped, our program only uses DS1 for the alarm |
+| 494-495 | Result: DS0 blinks; in normal mode two boards with the same program exchange data with KEY1; with only one board switch to loop back with KEY_UP and see sent and received data | kept | Talk to yourself first and Find a friend; the blinking DS0 is dropped, our program only uses DS1 for the alarm |
 | 495 | Open the serial assistant on the disc; USB cable to the board's USB download port, P4 jumper caps fitted | moved | 21: Your board says hello |
 | 495 | Figure: serial assistant showing LoopBack Mode, sent data and received data | kept | Talk to yourself first, with our own output |
 | 495 | With one board, normal mode shows only sending; receiving needs the other board to press KEY1; loop back shows both | kept | Talk to yourself first |

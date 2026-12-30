@@ -1,0 +1,13 @@
+51-music:
+  subject: "Um tocador de música com o chip decodificador VS1053"
+  goals:
+    - goal: "Conversar com o decodificador pelas interfaces de comando e de dados"
+      where: "Um barramento, duas portas"
+    - goal: "Iniciar o decodificador e ajustar o clock dele"
+      where: "Bom dia!"
+    - goal: "Mudar o volume"
+      where: "Mais alto! Não, mais baixo!"
+    - goal: "Testar o chip com o som de teste (sine test)"
+      where: "Sai algum som daí?"
+    - goal: "Tocar as músicas da pasta MUSIC, com botões para trocar de música e de volume"
+      where: "O tocador"

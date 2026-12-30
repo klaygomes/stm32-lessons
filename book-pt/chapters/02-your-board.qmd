@@ -30,7 +30,7 @@ São duas portas micro-USB do lado esquerdo, e elas são iguaizinhas! A que voc�
 
 Pegue o cabo micro-USB, conecte a USB2 ao computador e ligue a chave. Acendeu uma luzinha do lado? Então a sua placa está viva! Daqui em diante, esse cabo faz tudo: alimenta a placa, leva os seus programas até ela e, mais para a frente, traz mensagens de volta.
 
-Só tem um probleminha. Nesse cabo, o computador fala USB, e o microcontrolador espera uma coisa bem mais simples, chamada *serial*. Por isso a placa tem um intérprete sentado no meio do caminho, um chip chamado CH340. O computador nem desconfia. Para ele, está conversando com uma porta serial.
+Só tem um probleminha. Nesse cabo, o computador fala USB, e o microcontrolador espera uma coisa bem mais simples, chamada *serial*. Por isso a placa tem um intérprete sentado no meio do caminho, um chip chamado CH340. O computador nem desconfia. Na cabeça dele, está falando com uma porta serial comum.
 
 Vamos ver se os dois se encontraram. Para isso, você precisa de um *terminal*, uma janela onde se digitam comandos em vez de clicar. A gente vai usar muito, então é bom saber onde fica o seu.
 
@@ -85,7 +85,7 @@ Antes de mandar qualquer coisa, vamos só bater na porta e ver se tem alguém em
 stm32flash -b 115200 -i "-rts&-dtr,,rts,dtr,-dtr,,:-rts,dtr,-dtr" /dev/cu.usbserial-120
 ```
 
-Pois é, esse trecho do meio parece que um gato passeou em cima do teclado. Ele está aí para poupar trabalho: põe o microcontrolador no modo "pode mandar o programa novo" e depois reinicia o chip. Em algumas placas, isso é feito na mão, com botões e jumpers. Aqui é só copiar e nunca mais pensar no assunto.
+Pois é, o trecho do meio parece obra de um gato passeando no teclado. Ele está aí para poupar trabalho: põe o microcontrolador no modo "pode mandar o programa novo" e depois reinicia o chip. Em algumas placas, isso é feito na mão, com botões e jumpers. Aqui é só copiar e nunca mais pensar no assunto.
 
 Se der tudo certo, o chip responde e diz quem é:
 
@@ -126,7 +126,7 @@ E se eu gravar um programa muito ruim? A placa estraga?
 
 Reparou no conector cinza grandão do lado esquerdo? É para um *depurador*, uma caixinha que se compra à parte. Ele também grava programas, mas o talento dele mesmo é outro: parar o chip a qualquer momento e olhar lá dentro enquanto o programa roda.
 
-Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não passe adiante. No dia em que um programa deixar você de cabelo em pé, ele vai virar o seu melhor amigo.
+Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não se desfaça dele. No dia em que um programa fizer você arrancar os cabelos, ele vai virar o seu melhor amigo.
 
 ::: {.recap}
 - Três coisas para saber hoje: o microcontrolador, a USB2 e a chave liga/desliga.
@@ -145,7 +145,7 @@ Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não
 
 Este capítulo segue o capítulo 2 do guia original (páginas 18 a 26 do PDF), com algumas diferenças:
 
-- Lá, usam um programa da própria PRECHIN para Windows, o PZ-ISP, e gravam um dos exemplos do disco deles. A gente usa o `stm32flash`, que funciona em mais sistemas, e um programinha nosso. Testamos num Mac. Se no seu sistema for diferente, conte pra gente.
+- Lá, usam um programa da própria PRECHIN para Windows, o PZ-ISP, e gravam um dos exemplos do disco deles. A gente usa o `stm32flash`, que funciona em mais sistemas, e um programinha nosso. Testamos num Mac. Se no seu sistema for diferente, conte para a gente.
 - O original fala do depurador da PRECHIN. Qualquer depurador para chips ARM com o mesmo conector deve servir.
 - O jogo e os exercícios são nossos.
 - Lá, as portas USB são chamadas de Mini USB. São micro-USB.

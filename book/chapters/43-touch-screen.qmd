@@ -19,9 +19,22 @@ There are two kinds of touch screens. The one in your phone feels the electricit
 
 It's a sandwich. There's a sheet of glass and a sheet of plastic, and both are covered with something that you can see through, but that conducts electricity. Between them, there's a tiny bit of air. When you press, the two layers touch.
 
-And how do you find out *where*? You know the blue knob on your board, don't you? One end is on 3.3 V, the other one on ground, and in the middle, you get anything in between. The touch layer is a knob, too, only flat! We put 3.3 V on the left edge and ground on the right edge. Where your finger presses, the other layer picks up the voltage. Close to the left, it's high, and close to the right, it's low.
+::: {.think}
+Two sheets that touch: that's a switch! But a switch only says *that* you press. How could this one ever say *where*?
+:::
 
-Then we do the same from top to bottom, and we've got both numbers. The little chip on the back does it for us. It has an ADC with 12 bits, so we get numbers from 0 to 4095.
+You know the blue knob on your board, don't you? One end is on 3.3 V, the other one on ground, and in the middle, you get anything in between. The touch layer is a knob, too, only flat! We put 3.3 V on the left edge and ground on the right edge. Where your finger presses, the other layer picks up the voltage. A little chip on the back measures it. It has an ADC with 12 bits, so it counts from 0 to 4095, and 4095 means 3.3 V.
+
+::: {.pencil}
+You press a quarter of the way in from the left edge. Which voltage does the other layer pick up? And which number does the chip make of it?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+About 2.5 volts, three quarters of 3.3 V, because you're still three quarters of the way from the ground side. That's a number around 3070. (A real glass doesn't use its whole range, so yours will be a bit different.)
+::::
+:::
+
+Then we do the same from top to bottom, and we've got both numbers.
 
 You really have to *press* a bit, by the way. Use your fingernail, or a pencil without a tip.
 
@@ -37,7 +50,7 @@ Try it. First without the crosses, and then with them:
 Draw something with your finger or with the mouse. Where does the ink come out?
 :::
 
-You know this from banks and parcel services: "Please touch the cross." Now you know why they ask! You touch three points that the program knows. Then it has three pairs, "the glass says this, and the screen means that". And with three pairs, you can work out everything: how much it's shifted, how much it's stretched, and how it's turned. That's called *calibration*.
+Has a machine ever asked you to touch a little cross? Now you know why! You touch three points that the program knows. Then it has three pairs, "the glass says this, and the screen means that". And with three pairs, you can work out everything: how much it's shifted, how much it's stretched, and how it's turned. That's called *calibration*.
 
 ## The file with the school maths
 
@@ -81,10 +94,16 @@ The chip on the glass speaks SPI. But its wires don't go to one of the SPIs in o
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="init"}
 ```
 
-The swap is just like in @sec-spi-flash, only that we tap the beat ourselves. To ask a question, we send one byte. `0xD0` means "where from left to right?", and `0x90` means "where from top to bottom?". Then we get 16 bits back, and our 12 are in the middle:
+The swap is just like in @sec-spi-flash, only that we tap the beat ourselves:
 
+:::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="ask"}
 ```
+
+1. `swap(question)` One byte asks the question. `WHERE_X` is "where from left to right?", and `WHERE_Y` is "where from top to bottom?".
+2. `swap(0) << 8` The answer is 16 bits, in two helpings. What we send meanwhile doesn't matter.
+3. `>> 3` Our 12 bits sit in the middle, so we push the three on the right out.
+::::
 
 But a finger isn't a needle. It trembles, and in the moment when you touch or let go, the numbers jump around wildly. So we ask five times, put the answers in order, and take the one in the *middle*. That's better than an average: a single crazy number can't spoil it, because it's always at the edge.
 
@@ -145,6 +164,13 @@ If the ink doesn't come out under your finger, press KEY_UP, and touch the cross
 The first cross is there, but nothing happens? Press harder, with something thin. Still nothing? Look at the back of the screen for the name of the touch chip. ADS7843, ADS7846 and TSC2046 speak the same language as the XPT2046. Chips with `FT` or `GT` at the beginning don't.
 :::
 
+::: {.recap}
+- Two see-through layers touch where you press. In each direction, they work like the blue knob.
+- The glass has its own idea of where things are, so three crosses teach us how to translate.
+- We only believe a reading if the answers agree, and the finger is still there.
+- The six numbers stay in the EEPROM, so you don't have to do the crosses again.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -177,7 +203,7 @@ while (1) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-Your finger is slow. While you tap once, the loop runs dozens of times, and each time, it switches the buzzer. In the end, it's on or off, depending on the exact moment when you let go.
+Your finger is slow. While you tap once, the loop goes round and round, easily a hundred times, and each time, it switches the buzzer. In the end, it's on or off, depending on the exact moment when you let go.
 
 After switching, wait until the finger is gone: `while (Touch_is_pressed()) {}`. It's the same thing that we had with the real buttons.
 :::
@@ -186,7 +212,7 @@ After switching, wait until the finger is gone: `while (Touch_is_pressed()) {}`.
 
 1. Draw two buttons on the screen, "on" and "off", and let them switch DS0. (Don't forget to add `led.c` again.)
 2. Add thicker and thinner brushes to the row at the top.
-3. Save the painting. Where would you put 300 KB?
+3. Make the board remember your painting: not the 300 KB of pixels, but the path of your finger. Keep the points in the flash from @sec-spi-flash, and let KEY1 paint them all again. How will you know where the finger was lifted?
 
 ## What we changed from the original {.unnumbered}
 

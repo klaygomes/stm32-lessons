@@ -1,0 +1,13 @@
+52-recorder:
+  subject: "Gravar e tocar som como arquivos WAV"
+  goals:
+    - goal: "Explicar as amostras PCM de 8 kHz, 16 bits, mono"
+      where: "Números, 8.000 vezes por segundo"
+    - goal: "Escrever o cabeçalho WAV de uma gravação"
+      where: "Uma etiqueta na caixa"
+    - goal: "Entrar no modo de gravação, com controle de ganho e o patch do chip"
+      where: "Um chip com um errinho"
+    - goal: "Coletar as amostras do decodificador"
+      where: "Buscando os números"
+    - goal: "Gravar no cartão SD e tocar de volta usando os botões"
+      where: "O gravador"
