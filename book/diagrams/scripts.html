@@ -2442,4 +2442,39 @@
   }
   customElements.define('rooms-lab', RoomsLab);
 })();
+(() => {
+  const STEPS = [
+    { command: '0', us: 'Good morning! Everybody, start from the beginning.', big: '(It listens, but it never answers this one.)', old: '(It listens, but it never answers this one.)', known: { big: 'nothing yet', old: 'nothing yet' } },
+    { command: '8', us: "I'm running on 3.3 V. Is that all right with you?", big: 'Fine with me!', old: '(Silence. It has never heard of this question.)', known: { big: 'made after 2006', old: 'an old card' } },
+    { command: '55, then 41', us: 'Are you awake?', big: "Just a moment... now I am. And I'm a big one!", old: 'Just a moment... now I am.', known: { big: "it's awake, and it counts in sectors", old: "it's awake, and it counts in bytes" } },
+    { command: '2', us: "What's your name?", big: 'SanDisk, SU32G, made in May.', old: 'Some company that no longer exists.', known: { big: 'who made it', old: 'who made it' } },
+    { command: '3', us: 'Take a number, please.', big: "I'm number 0xAAAA.", old: "I'm number 0x1234.", known: { big: 'how to call it', old: 'how to call it' } },
+    { command: '9', us: 'How big are you?', big: '62,333,952 sectors.', old: '1,921,024 sectors.', known: { big: '30,436 MB', old: '938 MB' } },
+    { command: '7', us: 'I mean you now!', big: "Yes, I'm listening.", old: "Yes, I'm listening.", known: { big: "it's ready to work", old: "it's ready to work" } },
+    { command: '55, then 6', us: "Let's use all four wires.", big: 'Good idea!', old: 'Good idea!', known: { big: 'now it gets fast', old: 'now it gets fast' } },
+  ];
+
+  class CardLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const number = Number(this.querySelector('[data-choice=step]').value);
+      const card = this.querySelector('[name=card]:checked').value;
+      const hasGivenUp = card === 'none' && number > 3;
+      const step = STEPS[number - 1];
+      const show = {
+        step: `${number} of ${STEPS.length}`,
+        command: hasGivenUp ? 'none' : step.command,
+        us: hasGivenUp ? '(We stopped asking. There is nobody.)' : step.us,
+        them: card === 'none' ? '(Silence.)' : step[card],
+        wires: number === STEPS.length && card !== 'none' ? '4' : '1',
+        known: card === 'none' ? (number < 3 ? 'nothing yet' : "there's no card") : step.known[card],
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('card-lab', CardLab);
+})();
 </script>

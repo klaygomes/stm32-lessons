@@ -205,3 +205,6 @@
 | 656 | The test finds 1024 KB, so the memory is good | It writes and reads each place at once, so a smaller chip would pass, too, and the last place at 1 MB is the first one again | The listing |
 | 659 | The external SDRAM | SRAM | Page 648 |
 | 662 | The external SDRAM | SRAM | Page 648 |
+| 676-677 | SDIO has its own clock of 48 MHz, and APB2 runs at 90 MHz | Numbers of the F4. Here, SDIO gets HCLK, 72 MHz | RM0008, 22.3 |
+| 689 | PD7 is set up as an input for the card | PD7 switches RS485 and resets the network chip on this board; the "card detect" contact isn't connected | The schematics on pages 451 and 687 |
+| 692-694 | `SD_ReadBlock` returns early on an error | The interrupts stay switched off | The listing |

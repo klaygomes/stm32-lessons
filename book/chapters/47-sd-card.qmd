@@ -1,6 +1,193 @@
-# Our first SD card {#sec-sd-card}
+---
+description: "Eight polite questions, and then a tiny card gives you thirty billion places to write on. Here's how to talk to it."
+---
+
+# Talking to an SD card {#sec-sd-card}
+
+We've come a long way. First 256 bytes, then 16 megabytes. And now we go for *gigabytes*.
+
+There's a small metal slot on your board, for a **microSD card**. You know them from cameras and old phones, and there's probably one in a drawer somewhere in your home. On a card like that, there's room for thousands of photos. Or for the temperature in your room, measured every second, for the next 200 years.
+
+The best thing about it is that you can take it out. Your board writes something on it, you put it into your computer, and there it is.
 
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 47 of the original guide (PDF pages 671 to 700).
+## The slot was empty
+We don't have a card here. So our program says, quite correctly, that there's nobody in the slot. To test the rest, we built a card out of software. It was very strict: it complained about every wrong question and every wrong order. We tried an old one, a small one, and a big one, wrote 64 sectors, and read them back 500 times. That's good, but it's not the same as a real card. So tell us how yours behaves!
 :::
+
+## A card is a computer, too
+
+You might think that a card is just a piece of memory. But there's a little computer inside that looks after it. It decides where your data really goes, and it moves things around when a corner gets worn out. You never see any of that.
+
+So you don't *wire* a card, you *talk* to it. There's one wire for the beat, one for questions and answers, called **CMD**, and four for the data. Our chip has a part that speaks this language, the **SDIO**. It sends the questions, waits for the answers, and adds a checksum to all of it.
+
+Every question has a number. And before you may read a single byte, you have to be polite and go through a little ceremony. It has been the same for more than twenty years:
+
+::: {#fig-card-lab}
+{{< include ../diagrams/_card-lab.qmd >}}
+
+Go through the conversation. Then try it with a very old card, and with an empty slot.
+:::
+
+Why so complicated? Because nobody knows what you've put into the slot! It could be a card with 64 MB from the year 2001, or one with 32 GB from last week. Both of them have to work, and the old one has never heard of the new questions. So we ask, listen to what comes back, and sometimes also to what *doesn't* come back.
+
+## Ask a question
+
+Everything on a card is sorted into *sectors* with 512 bytes. You can't read or write less than that. This is what we want to have in the end, `card.h`:
+
+```{.c include="../../examples/47-sd-card/card.h"}
+```
+
+Copy your project from @sec-printf and call it `sd-card`. In `card.c`, ask for `string.h`, `card.h`, `delay.h`, and `stm32f10x.h`. First, we give the questions some names, because nobody can remember all these numbers:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="names"}
+```
+
+Below that, a few more things that we'll need: which flags mean trouble, how long we're willing to wait, and what we've learned about the card.
+
+```c
+#define ALL_FLAGS       0x00C007FF
+#define ERRORS          (SDIO_FLAG_DTIMEOUT | SDIO_FLAG_DCRCFAIL | SDIO_FLAG_RXOVERR | SDIO_FLAG_TXUNDERR | SDIO_FLAG_STBITERR)
+#define READY           (1 << 8)
+#define PATIENCE        0xFFFFFF
+
+static card_kind kind;
+static uint32_t my_number;
+static uint32_t sector_count;
+```
+
+The six pins get handed over to the SDIO, in a function called `pins_init`. There are resistors on the board that pull the lines up:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="pins" dedent=4}
+```
+
+The beat can be slow or fast. Every card starts slowly, with 400,000 beats per second at most. We divide our 72 MHz by the number plus 2, so 178 is just right:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="speed"}
+```
+
+And here's how we ask something. We fill in a form, send it, and wait until there's an answer, or until it's clear that there won't be one:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="say"}
+```
+
+When the language was invented, there weren't enough numbers for everything. So some questions are *special*. You first say number 55, "the next one is special", and only then the real one.
+
+Did you notice `CCRCFAIL`? It means that the checksum of the answer was wrong. And we treat it like a good answer! That's because a few answers simply don't have a checksum, but our chip always checks it. (For the others, we're a bit careless here. If you build something important, look more closely.)
+
+## The ceremony
+
+Now comes the conversation from the figure. First, we wake the card up, and find out what kind it is:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="wake"}
+```
+
+The card needs a while to wake up, so we ask up to a thousand times. In the answer, bit 31 says "I'm awake", and bit 30 says "I'm a big one".
+
+And the rest of the ceremony:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="init"}
+```
+
+At the end, we switch to four wires and the faster beat.
+
+There's one ugly part, and that's the size. Every card has a small table with 128 bits about itself, and the size is somewhere in the middle of it, cut into pieces. In big cards, it's in a different place than in small ones. You don't have to understand this, it comes straight from the rulebook of the SD cards:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="size"}
+```
+
+## Read and write
+
+The most important part is short. We say that we expect 512 bytes, and which way they'll go:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="data"}
+```
+
+A big card counts in sectors, a small one in bytes. That's what `place_of` is for. If you forget it, a big card gives you completely wrong data, and never complains.
+
+The bytes arrive in a waiting room, a *FIFO* with 32 places for four bytes each. We pick them up as quickly as we can:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="read"}
+```
+
+As quickly as we can? How quick is that? We measured our loop, and it needs 118 beats of our processor for four bytes. The card could send them in 24! Then the waiting room would overflow, and that's exactly what the flag `RXOVERR` is for. So we've chosen `FAST` in a way that the card leaves us 160 beats. That's still almost 2 MB per second. (If you want more, you need the DMA from @sec-dma.)
+
+Writing is the same thing the other way round. But at the end, we ask "how are you?", again and again, until the card says that it's ready. It's still busy with putting our data away, and that can take a while:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="write"}
+```
+
+::: {.danger}
+Our program only *reads*. If you call `Card_Write`, it overwrites whatever is in that sector, without asking. One wrong sector is enough to make all the photos on a card disappear. So take a card that you don't need anymore, and copy everything from it first.
+:::
+
+## Is anybody in the slot?
+
+```{.c include="../../examples/47-sd-card/main.c" snippet="main"}
+```
+
+In `main.c`, ask for `card.h`, and in the `Makefile`, add `card.c` and `stm32f10x_sdio.c`. Then `make flash-usb`, open the serial window, and push your card into the slot until it clicks:
+
+```text
+Is there a card in the slot?
+Is there a card in the slot?
+A big card with 7580 MB.
+The first sector ends with 55 AA.
+```
+
+(The last two lines come from our software card. Yours will say something else.)
+
+`55 AA` at the end of the first sector is a very old sign. It says "this disk has been set up properly", and nearly every card and every hard disk has it.
+
+And why does a card with 8 GB only have 7580 MB? The companies count in thousands, 1000 x 1000 x 1000, and we count in 1024s. It sounds better on the package.
+
+::: {.mascot .broccoli}
+The program doesn't see your card? Take it out, and look at the contacts. Then try a different one, and if you can, an older one. If it's found, but reading doesn't work, make `FAST` bigger. That makes the beat slower. Cards with more than 32 GB often work, but nobody has promised you that.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You want to change one single byte on the card. What do you have to do?
+
+Read the whole sector, change the byte in memory, and write all 512 back. There's no other way. You know that from the flash chip, and there it was even 4096.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why does every card have to start with a slow beat?
+
+Because we don't know yet who's there. It's like talking to a stranger: you speak slowly and clearly at first. Every card in the world understands 400 kHz. When we've got to know each other, we can go faster.
+:::
+
+## Can you spot the bug?
+
+This program wants to read the first two sectors. The first one is fine. The second one is always the wrong one, but only with big cards. Why?
+
+```c
+say(READ_SECTOR, 0 * 512, SDIO_Response_Short);
+...
+say(READ_SECTOR, 1 * 512, SDIO_Response_Short);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+It counts in bytes. That's right for small cards. But a big one thinks "sector number 512, coming right up!", and gives you something from a quarter of a megabyte further back.
+
+And why did they change it? With 32 bits, you can count up to 4 GB if you count in bytes. If you count in sectors, you get up to 2 *terabytes*.
+:::
+
+## Your turn
+
+1. Print the whole first sector, 16 bytes in each line. Can you find some words in it?
+2. Take an empty card, and write your name into the very last sector. Is it still there after you've taken the card out and put it back?
+3. How long does it take to read 1000 sectors? How many bytes per second is that?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 47 of the original guide (PDF pages 671 to 700), with a few differences:
+
+- It explains the inside of the SDIO for ten pages. We tell what you need for a conversation.
+- Its driver is much longer. It also knows some even older kinds of cards, the DMA, and several sectors at once.
+- It shows the size of the card on the screen. We also read a sector.
+- It uses a pin for "is there a card?" that isn't connected on this board. We simply ask.

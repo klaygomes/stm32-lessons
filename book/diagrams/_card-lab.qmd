@@ -1,0 +1,10 @@
+```{=html}
+<card-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Step <output data-shown="step"></output></span><input type="range" data-choice="step" min="1" max="8" value="1"></label>
+    <fieldset><legend>In the slot</legend><label><input type="radio" name="card" value="big" checked> a card with 32 GB</label><label><input type="radio" name="card" value="old"> a very old one</label><label><input type="radio" name="card" value="none"> nothing</label></fieldset>
+  </form>
+  <div class="talk"><p class="us" data-shown="us"></p><p class="them" data-shown="them"></p></div>
+  <dl class="line-states"><div><dt>Command</dt><dd data-shown="command"></dd></div><div><dt>Wires for data</dt><dd data-shown="wires"></dd></div><div><dt>What we know now</dt><dd data-shown="known"></dd></div></dl>
+</card-lab>
+```

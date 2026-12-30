@@ -588,3 +588,7 @@ rooms-lab .look-2 { fill: #bfe3c6; }
 rooms-lab .look-3 { fill: #f6c6d6; }
 rooms-lab .look-4 { fill: #c4dcf5; }
 rooms-lab .number { pointer-events: none; }
+card-lab .talk { display: grid; gap: 0.75rem; margin: 1rem 0; }
+card-lab .talk p { max-width: 80%; margin: 0; padding: 0.6rem 1rem; border-radius: 1rem; font-family: var(--font); font-size: 1.05rem; }
+card-lab .us { justify-self: start; background: var(--accent); color: #ffffff; border-bottom-left-radius: 0.2rem; }
+card-lab .them { justify-self: end; background: var(--yellow); border-bottom-right-radius: 0.2rem; }

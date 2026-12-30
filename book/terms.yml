@@ -914,3 +914,14 @@ SRAM:
 NULL:
   kind: idea
   tip: "A pointer that points to nothing. It's the usual way to say \"I haven't got anything for you\"."
+CMD:
+  kind: idea
+  tip: "The wire for questions and answers between our chip and an SD card."
+CCRCFAIL:
+  kind: chip
+  tip: "Says that the checksum of a card's answer was wrong, or that there wasn't any."
+  manual: "22.9.11"
+RXOVERR:
+  kind: chip
+  tip: "Says that the waiting room of the SDIO was full, and data got lost."
+  manual: "22.9.11"
