@@ -939,4 +939,77 @@
   }
   customElements.define('clock-tree', ClockTree);
 })();
+(() => {
+  const PERIPHERALS = 0x40000000;
+  const DOORS = 0x42000000;
+  const PORT_A = 0x10800;
+  const hex = (number) => `0x${number.toString(16).toUpperCase()}`;
+
+  class BitBand extends HTMLElement {
+    bit = 5;
+    connectedCallback() {
+      this.doors = this.querySelector('.doors');
+      this.doors.replaceChildren(...Array.from({ length: 16 }, (_, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 15 - i;
+        button.addEventListener('click', () => {
+          this.bit = 15 - i;
+          this.draw();
+        });
+        return button;
+      }));
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const port = this.querySelector('[data-choice=port]');
+      const register = this.querySelector('[data-choice=register]');
+      const bytesBefore = PORT_A + port.value * 0x400 + Number(register.value);
+      [...this.doors.children].forEach((button) => button.setAttribute('aria-pressed', Number(button.textContent) === this.bit));
+      const show = {
+        name: `${port.selectedOptions[0].text}->${register.selectedOptions[0].text} (${hex(PERIPHERALS + bytesBefore)})`,
+        'register-step': `+ ${hex(bytesBefore * 32)}`,
+        'bit-name': `bit ${this.bit}`,
+        'bit-step': `+ ${hex(this.bit * 4)}`,
+        door: hex(DOORS + bytesBefore * 32 + this.bit * 4),
+      };
+      for (const [place, text] of Object.entries(show)) this.querySelector(`[data-${place}]`).textContent = text;
+    }
+  }
+  customElements.define('bit-band', BitBand);
+})();
+(() => {
+  const TOP = 28;
+  const BOTTOM = 190;
+  const LEFT = 60;
+  const ROUND_WIDTH = 255;
+
+  class CountDown extends HTMLElement {
+    connectedCallback() {
+      this.beats = this.querySelector('[data-choice=beats]');
+      this.addEventListener('input', (event) => {
+        if (event.target !== this.beats) this.beats.value = 0;
+        this.draw();
+      });
+      this.draw();
+    }
+    draw() {
+      const [us, mhz] = ['us', 'mhz'].map((name) => Number(this.querySelector(`[data-choice=${name}]`).value));
+      const ticks = us * mhz;
+      const load = ticks - 1;
+      this.beats.max = ticks * 2 - 1;
+      const beats = Number(this.beats.value);
+      const value = load - (beats % ticks);
+      const x = LEFT + (beats / ticks) * ROUND_WIDTH;
+      const y = BOTTOM - (value / load) * (BOTTOM - TOP);
+      const show = { beats, top: load, load, val: value, flag: beats >= ticks ? '1, time is up!' : '0, not yet', done: `${ticks} beats` };
+      for (const [place, text] of Object.entries(show)) this.querySelector(`[data-${place}]`).textContent = text;
+      this.querySelector('[data-dot]').setAttribute('cx', x);
+      this.querySelector('[data-dot]').setAttribute('cy', y);
+      this.querySelector('[data-line]').setAttribute('d', `M${x} ${y}V${BOTTOM}`);
+    }
+  }
+  customElements.define('count-down', CountDown);
+})();
 </script>

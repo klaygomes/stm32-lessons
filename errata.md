@@ -75,3 +75,12 @@
 | 139 | The two bits that choose the system clock are in `RCC->CR` | They are in `RCC->CFGR` | RM0008 section 7.3.2 |
 | 139 | `SystemInit` changes to HSE, and then calls `SetSysClock` | `SetSysClock` starts HSE and changes to the PLL | `system_stm32f10x.c` |
 | 143 | The comments call PCLK1 and PCLK2 AHB clocks | APB clocks | The function names on the same page |
+| 146, 149 | The first 1 MB of the peripheral area holds every register on the three buses | Nearly every one. The part for external memory (FSMC) sits elsewhere | RM0008 memory map |
+| 148 | The mask clears the top three bits and keeps five | Three hex digits (12 bits) and five hex digits (20 bits) | `0x000FFFFF` |
+| 149, 151 | ODR and IDR of port F are at `0x40011A0C` and `0x40011A08`, of port G at `0x40011E0C` and `0x40011E08` | `0x40011C0C` and `0x40011C08`, `0x4001200C` and `0x40012008` | RM0008 memory map; only the comments are wrong |
+| 155 | The library has no function to set up SysTick | `SysTick_CLKSourceConfig` in `misc.c`, which page 157 uses, and `SysTick_Config` in `core_cm3.h` | The library itself |
+| 156 | VAL uses bits 0 to 24 | Bits 0 to 23 | The table on the same page |
+| 156 | CALIB can be written, and holds the count for 10 ms | It can only be read, and on this chip it holds the count for 1 ms at 9 MHz | `core_cm3.h`, RM0008 section 10.1.1 |
+| 158-159 | LOAD gets the number of beats | One less, because the zero counts too | `SysTick_Config` in `core_cm3.h` |
+| 158 | `delay_us` can wait up to 798915 microseconds | 1864135 at 72 MHz; the comment is for a faster chip | 9 beats for each microsecond, 24 bits |
+| 160 | SysTick runs on the system clock | On an eighth of it | `SysTick_Init` on page 157 |

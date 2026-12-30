@@ -1,0 +1,15 @@
+```{=html}
+<bit-band class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Port</span><select data-choice="port"><option value="0">GPIOA</option><option value="1" selected>GPIOB</option><option value="2">GPIOC</option><option value="3">GPIOD</option><option value="4">GPIOE</option><option value="5">GPIOF</option><option value="6">GPIOG</option></select></label>
+    <label><span>Register</span><select data-choice="register"><option value="8">IDR</option><option value="12" selected>ODR</option></select></label>
+  </form>
+  <div class="doors" role="group" aria-label="The 16 bits of the register"></div>
+  <ol class="route-steps">
+    <li><span>The street with all the doors starts at</span><b>0x42000000</b></li>
+    <li><span><i data-name></i>: 32 doors for each byte before it</span><b data-register-step></b></li>
+    <li><span><i data-bit-name></i>: 4 more for each bit before it</span><b data-bit-step></b></li>
+    <li class="total"><span>so its own door is</span><b data-door></b></li>
+  </ol>
+</bit-band>
+```

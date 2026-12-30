@@ -472,3 +472,22 @@ PA8:
 USART2:
   kind: chip
   tip: "One of the chip's serial ports. It lives on APB1."
+APB2ENR:
+  kind: chip
+  tip: "The register with the clock switches for everything on the APB2 bus. It belongs to RCC."
+  manual: "7.3.7"
+SysTick:
+  kind: chip
+  tip: "A small, simple timer inside the processor itself. It counts down to zero and starts over."
+LOAD:
+  kind: chip
+  tip: "SysTick's starting number. It has room for 24 bits, so up to 16,777,215."
+VAL:
+  kind: chip
+  tip: "The number SysTick is at right now."
+CTRL:
+  kind: chip
+  tip: "SysTick's switches: on or off, which clock, and a flag that says the time is up."
+CALIB:
+  kind: chip
+  tip: "A SysTick register with a factory setting. We don't need it."
