@@ -26,6 +26,7 @@
 #define TCP_WND                   (2 * TCP_MSS)
 #define TCP_SND_BUF               (2 * TCP_MSS)
 #define MEMP_NUM_TCP_PCB          8
+#define LWIP_TCP_KEEPALIVE        1
 
 #define LWIP_NETIF_HOSTNAME       1
 #define LWIP_NETIF_LINK_CALLBACK  0

@@ -6,7 +6,7 @@ description: "Type an address into your browser, and a page opens. It's not from
 
 There's one big socket left on your board that we've never used. You know it from the back of your router. It's for a network cable.
 
-So far, the board could only talk to the one computer that it was plugged into. But once it's on the network, *everybody* can talk to it. Your phone, your TV, your sister in the next room. You could switch on an LED from the sofa!
+So far, the board could only talk to somebody at the other end of a wire, or right in front of it. But once it's on the network, *everybody* can talk to it. Your phone, your TV, your sister in the next room. You could switch on an LED from the sofa!
 
 This is the last chapter. And we've kept something really nice for it.
 
@@ -19,7 +19,7 @@ The network socket, and the chip that belongs to it.
 
 ::: {.callout-note}
 ## Our board has only visited itself
-We don't have a network cable here. But the network chip has a mirror! You can tell it to send everything straight back to itself. So we let the board be both: the web page, and the visitor. It opened its own page 34 times, called itself, and sent itself a postcard with 1400 bytes. 212 packets went out, and all 212 came back. How it gets an address from a router, we tried with a router made of software. What nobody has done yet is look at the page from another computer. Will you be the first?
+We don't have a network cable here. But the network chip has a mirror! You can tell it to send everything straight back to itself. So we let the board be both: the web page, and the visitor. It opened its own page 34 times, called itself, and sent itself a postcard with 1400 bytes. 218 packets went out, and all 218 came back. How it gets an address from a router, we tried with a router made of software. What nobody has done yet is look at the page from another computer. Will you be the first?
 :::
 
 ## Envelopes in envelopes
@@ -36,11 +36,11 @@ Write something, and click on the envelopes. The bytes are real, even the checks
 
 The outer one is **Ethernet**. It's only for this one cable. Every network card in the world has a number with six bytes, the **MAC** address, and here it says who should pick it up.
 
-Then comes **IP**, the *internet protocol*. That's the envelope for the whole world. `192.168.1.77` is an address like that. The four numbers tell all the routers on the way where to send it.
+Then comes **IP**, the *internet protocol*. That's the envelope for the whole world. `192.168.1.77` is an address like that. The four numbers tell every router on the way where to send it. (Addresses with `192.168` in front are only for inside your house, though. When something goes out into the world, your router puts its own address on it.)
 
 And the inner one? There, you can choose. With **UDP**, you send a postcard. You throw it into the mailbox, and that's it. It'll probably arrive. With **TCP**, you make a phone call. First you both say hello, and then every byte is counted. If something gets lost, the other side says "sorry, what was that?", and it's sent again.
 
-Both also have a number for the *door*. A house has one address, but there may be many people inside. Door 80 is always the one for web pages.
+Both also have a number for the *door*. A house has one address, but there may be many people inside. Door 80 is usually the one for web pages.
 
 ## Someone who knows all the rules
 
@@ -210,6 +210,8 @@ A page is nice, but sometimes, you want to talk. So here's a little chat, in `ch
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="friend"}
 ```
 
+What if your friend's laptop simply goes to sleep in the middle of a talk? Nobody says goodbye then, and we'd wait forever. That's what `KEEPALIVE` is for. When it's been quiet for 10 seconds, we ask "are you still there?", and after three times without an answer, we hang up.
+
 When somebody calls us on door 8088, we say hello:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="server"}
@@ -225,7 +227,7 @@ We can also call *them*. Then somebody has to be waiting at door 8087:
 
 `tcp_write` only puts the text on a pile, and `tcp_output` says "now, please". And with `MORE`, we tell it that the sentence isn't finished yet.
 
-Postcards are much easier. There's no hello, and nobody hangs up. Whatever comes to door 8089, we show it, and send it back:
+Postcards are much easier. There's no hello, and nobody hangs up. Whatever comes to door 8089, we show the first 99 letters of it, and send it back:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="postcard"}
 ```
@@ -337,14 +339,14 @@ Never sleep in a program with a network. Look at the clock instead, like we do f
 ## Your turn
 
 1. Every time you reload the page after clicking on DS0, the LED changes again! Do you see why? Make four links out of it: DS0 on, DS0 off, and the same for DS1.
-2. Put the light sensor from @sec-light-sensor, or the angle from @sec-mpu6050 on your page. If you write `<meta http-equiv=refresh content=2>` into it, it's loaded again every two seconds.
-3. Let the board keep a diary on the card, and show it as a page. You've learned everything that you need for that.
+2. When you've done that, put the light sensor from @sec-light-sensor, or the angle from @sec-mpu6050 on your page. If you write `<meta http-equiv=refresh content=2>` into it, it's loaded again every two seconds.
+3. Let the board keep a diary on the card, and show the last few lines of it on the page. (Stay below 2000 bytes, that's as much as fits into one `tcp_write` here. If you want to send more, look for `tcp_sent` in lwIP's file `doc/rawapi.txt`.)
 
 ## And now?
 
 That's it. You've reached the end!
 
-Do you remember the first chapter? There was a blue board with far too many parts on it, and you didn't know what a single one of them was for. Since then, you've made an LED breathe, taught the board to read, hear, see and remember, and it's been a photo frame, a music box, a USB stick and a web page. And you haven't just copied that. You know why it works.
+Do you remember the very first page? There was a blue board with far too many parts on it, and you didn't know what a single one of them was for. Since then, you've made an LED breathe, taught the board to read, hear, see and remember, and it's been a photo frame, a music box, a USB stick and a web page. And you haven't just copied that. You know why it works.
 
 There are other boards, and other chips. They have different names for their registers, but you'll recognize everything. You know how to read a manual now, and that's what lasts.
 
@@ -360,5 +362,5 @@ This chapter follows chapter 57 of the original guide (PDF pages 857 to 877), wi
 - Without a router, it takes a fixed address, and you have to change the settings of your computer. Ours finds one by itself.
 - You choose the tests with the buttons, and it shows them on the screen. Ours runs everything at the same time, and uses the serial window.
 - For the tests, it has a Windows program from the disc. We use `nc`.
-- It describes more of the DM9000, like its older versions, and how it saves power.
+- It describes more of the DM9000, like its other models, and how it saves power.
 - The last words are ours. The original ends with the chapter.

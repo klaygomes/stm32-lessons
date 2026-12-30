@@ -46,6 +46,19 @@ static void on_error(void *nothing, err_t error)
     printf("The line is dead (%d).\r\n", error);
     friend = NULL;
 }
+
+static void become_friends(struct tcp_pcb *somebody)
+{
+    friend = somebody;
+    tcp_recv(friend, on_text);
+    tcp_err(friend, on_error);
+    ip_set_option(friend, SOF_KEEPALIVE);
+    friend->keep_idle  = 10000;
+    friend->keep_intvl = 5000;
+    friend->keep_cnt   = 3;
+    printf("Somebody is here: %s\r\n", ipaddr_ntoa(&friend->remote_ip));
+    Chat_Say("Hello from the board!");
+}
 // end snippet friend
 
 // start snippet server
@@ -59,11 +72,7 @@ static err_t on_friend(void *nothing, struct tcp_pcb *somebody, err_t error)
         tcp_abort(somebody);
         return ERR_ABRT;
     }
-    friend = somebody;
-    tcp_recv(friend, on_text);
-    tcp_err(friend, on_error);
-    printf("Somebody is here: %s\r\n", ipaddr_ntoa(&somebody->remote_ip));
-    Chat_Say("Hello from the board!");
+    become_friends(somebody);
     return ERR_OK;
 }
 // end snippet server
@@ -75,9 +84,7 @@ static err_t on_answer(void *nothing, struct tcp_pcb *phone, err_t error)
 {
     (void)nothing;
     (void)error;
-    tcp_recv(phone, on_text);
-    printf("They've answered!\r\n");
-    Chat_Say("Hello from the board!");
+    become_friends(phone);
     return ERR_OK;
 }
 
@@ -95,7 +102,12 @@ void Chat_Call(const char *address)
     }
     friend = phone;
     tcp_err(phone, on_error);
-    tcp_connect(phone, &place, THEIR_DOOR, on_answer);
+    if (tcp_connect(phone, &place, THEIR_DOOR, on_answer) != ERR_OK) {
+        printf("I can't find the way to %s.\r\n", address);
+        friend = NULL;
+        tcp_err(phone, NULL);
+        tcp_abort(phone);
+    }
 }
 // end snippet client
 
