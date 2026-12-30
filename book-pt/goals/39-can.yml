@@ -8,6 +8,6 @@
     - goal: "Escolher quais mensagens chegam com os filtros de aceitação"
       where: "Quem pode entrar?"
     - goal: "Testar o envio e a recepção numa placa só, em modo loopback"
-      where: "Primeiro, fale sozinho"
+      where: "Primeiro, um monólogo"
     - goal: "Ligar duas placas em modo normal e trocar dados"
-      where: "Arranje um amigo"
+      where: "Chame um amigo"

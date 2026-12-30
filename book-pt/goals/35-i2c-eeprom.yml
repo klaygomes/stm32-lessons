@@ -1,0 +1,13 @@
+35-i2c-eeprom:
+  subject: "Guardar dados numa EEPROM pelo I2C feito por software"
+  goals:
+    - goal: "Explicar os dois fios do I2C, os endereços e os pull-ups em open-drain"
+      where: "Dois fios para todo mundo"
+    - goal: "Descrever o começo, o fim, os bits de dados e a confirmação"
+      where: "Um byte, passo a passo"
+    - goal: "Gerar os sinais do I2C com pinos comuns"
+      where: "Tudo na unha"
+    - goal: "Escrever e ler a memória AT24C02"
+      where: "Converse com a memória"
+    - goal: "Verificar se a memória está lá e mostrar que os dados sobrevivem ao desligar"
+      where: "Conte um segredo"

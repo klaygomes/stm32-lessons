@@ -239,7 +239,7 @@ A real phone is even smarter. When you've written *中*, it guesses that you wan
 ::: {.callout-tip collapse="true" icon="false"}
 ## `text` has 46 bytes. How many Chinese characters fit?
 
-15. Each one takes three bytes, that's 45, and one byte is for the end. `pick` measures the letter before it takes it, so the 16th stays outside. And on the screen, 15 of them are exactly one line.
+15\. Each one takes three bytes, that's 45, and one byte is for the end. `pick` measures the letter before it takes it, so the 16th stays outside. And on the screen, 15 of them are exactly one line.
 :::
 
 ## Can you spot the bug?

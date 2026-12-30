@@ -15,13 +15,13 @@ Só que o nosso chip sabe falar USB *sozinho*! É para isso que existe a segunda
 A outra entrada USB e os jumpers que ligam ela ao nosso chip.
 :::
 
-E o que você ganha com isso? Um chip a menos, por exemplo. Mas é mais que isso. Quando você mesmo fala USB, pode ser *o que bem entender*. O computador pergunta "quem é você?" e acredita em tudo o que você responder.
+E o que você ganha com isso? Um chip a menos, por exemplo. Mas é mais que isso. Falando USB por conta própria, dá para ser *o que bem entender*. O computador pergunta "quem é você?" e acredita em tudo o que você responder.
 
 Vamos começar com uma coisa que você conhece bem: fingir que somos uma porta serial.
 
 ::: {.callout-note}
 ## O nosso cabo estava na outra entrada
-Quando escrevemos isto, ninguém tinha como ligar um segundo cabo na nossa placa. Então este programa ainda não conversou com um computador de verdade! Mas a gente também não quis chutar. Conferimos no chip de verdade que a parte USB dele se comporta como o manual da ST diz. Depois montamos um computador *de software*, que conecta a nossa placa, faz todas as perguntas e manda textos de tudo quanto é tamanho. O nosso código passou. Se você testar com o de verdade, conte para a gente como foi!
+Quando escrevemos isto, não tinha como ligar um segundo cabo na nossa placa. Então este programa ainda não conversou com um computador de verdade! Mas a gente também não quis chutar. Conferimos no chip de verdade que a parte USB dele se comporta como o manual da ST diz. Depois montamos um computador *de software*, que conecta a nossa placa, faz todas as perguntas e manda textos de tudo quanto é tamanho. O nosso código passou. Se você testar com o de verdade, conte para a gente como foi!
 :::
 
 ## Tem alguém na porta
@@ -37,10 +37,10 @@ E aí começam as perguntas:
 ::: {#fig-usb-chat}
 {{< include ../diagrams/_usb-chat.qmd >}}
 
-Arraste o controle e escute os dois. Tudo isso acontece em menos de um segundo, toda vez que você conecta alguma coisa no computador. (Só a última tem que esperar por você.)
+Arraste o controle e escute os dois. Tudo isso acontece em menos de um segundo, toda vez que você conecta alguma coisa no computador. (Só a última etapa tem que esperar por você.)
 :::
 
-Antes disso terminar, nada mais funciona. Mesmo que você só queira mandar uma letra.
+Enquanto isso não termina, nada mais funciona. Mesmo que você só queira mandar uma letra.
 
 ## Caixas de correio
 
@@ -62,7 +62,7 @@ A caixa 0 é para as perguntas, e todo mundo tem. Para uma porta serial, precisa
 
 O guia original usa uma biblioteca grande da ST para tudo isso, e diz que um iniciante levaria um ou dois anos para escrever uma. Quer saber? A esta altura a gente já tem bastante prática, e vamos escrever só o que precisamos. São umas 450 linhas, o arquivo mais comprido que você vai escrever neste curso. Então pegue alguma coisa para beber antes.
 
-Faça uma cópia do seu projeto do @sec-usart e chame de `usb-serial`. O `usart.c` e o `usart.h` você não precisa. Os arquivos novos são o `usb.c` e o `usb.h`:
+Faça uma cópia do seu projeto do @sec-usart e chame de `usb-serial`. Do `usart.c` e do `usart.h` você não precisa. Os arquivos novos são o `usb.c` e o `usb.h`:
 
 ```{.c include="../../examples/55-usb-serial/usb.h"}
 ```
@@ -152,7 +152,7 @@ E aqui vai o resto do que todo aparelho USB precisa saber responder:
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="standard"}
 ```
 
-Quando a gente não sabe alguma coisa, devolve 0, e aí o computador recebe um **stall**. Não é um erro. É o jeito educado de dizer "não entendi o que você quis dizer". Computador pergunta de tudo, só para ver o que acontece.
+Quando a gente não sabe alguma coisa, devolve 0, e aí o computador recebe um **stall**. Não é um erro. É o jeito educado de dizer "não sei do que você está falando". Computador pergunta de tudo, só para ver o que acontece.
 
 Agora juntamos as perguntas com as respostas:
 
@@ -166,7 +166,7 @@ Repare no `new_address`. Por que não assumir o número novo na mesma hora? Escu
 
 **Placa:** Número 7, anotado. Vou trocar neste instante e já digo OK.
 
-**Computador:** Vai dizer OK como quem? Eu ainda tô esperando o número 0.
+**Computador:** E vai responder OK com que número? Eu ainda tô esperando o número 0.
 
 **Placa:** Mas você acabou de falar que eu sou o 7!
 
@@ -182,7 +182,7 @@ A parte USB toca a campainha para tudo. Um pacote, um reset ou quando fica tudo 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="interrupt"}
 ```
 
-Por que tem um "CAN" no nome do handler? Os dois dividem a interrupção, como dividem os pinos. E também o quartinho de 512 bytes. Então não dá para usar os dois ao mesmo tempo.
+Por que tem um "CAN" no nome do handler? O CAN e o USB dividem a interrupção, como dividem os pinos. E também o quartinho de 512 bytes. Então não dá para usar os dois ao mesmo tempo.
 
 O `TICK` chega mil vezes por segundo, enquanto o computador está acordado. Se passam 3 milissegundos sem nada, ou ele dormiu, ou o cabo sumiu.
 
@@ -234,7 +234,7 @@ E, finalmente, enviar e receber:
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="use"}
 ```
 
-Se ninguém está escutando, a `Serial_Send` desiste. Senão ela ia esperar para sempre alguém vir buscar o pacote. E olha o pacote vazio de novo: o laço continua até sair um menor que 64.
+Se ninguém está escutando, a `Serial_Send` desiste. Senão ela ia esperar para sempre alguém vir buscar o pacote. E olhe aí o pacote vazio de novo: o laço continua até sair um menor que 64.
 
 O `usb_serial.h` tem as quatro funções:
 
@@ -282,7 +282,7 @@ putty -serial COM5 -sercfg 115200,8,n,1,N
 ```
 :::
 
-Digite alguma coisa, aperte Enter, e ela responde "You said", que é "você disse". Fica igualzinho ao @sec-usart. Só que desta vez não tem ninguém no meio!
+Digite alguma coisa, aperte Enter, e ela responde "You said", que é "você disse". Fica igualzinho ao que a gente fez no @sec-usart. Só que desta vez não tem ninguém no meio!
 
 ::: {.mascot .broccoli}
 Não aparece nada? Primeiro olhe o DS0. Se ele está piscando, o programa está rodando. O DS1 está apagado? Então os dois não se conheceram: confira os jumpers do P9 e tente outro cabo. Esse é de longe o motivo mais comum. E se você tem duas placas, ou um depurador, pode haver mais de um `usbmodem`. Tire o cabo e veja qual deles some.

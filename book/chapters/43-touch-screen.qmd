@@ -182,7 +182,7 @@ No. If you press in two places, the two layers touch twice, and the voltage is s
 ::: {.callout-tip collapse="true" icon="false"}
 ## Five answers: 2010, 2013, 4095, 2008, 2011. What do we take?
 
-2011. In order, they're 2008, 2010, 2011, 2013, 4095, and that's the one in the middle. The average would be 2427, and your line would have a big spike.
+2011\. In order, they're 2008, 2010, 2011, 2013, 4095, and that's the one in the middle. The average would be 2427, and your line would have a big spike.
 :::
 
 ## Can you spot the bug?

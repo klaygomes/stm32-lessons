@@ -1,0 +1,11 @@
+33-dma:
+  subject: "Mover dados com o DMA enquanto o processador faz outra coisa"
+  goals:
+    - goal: "Explicar o que uma transferência de DMA precisa saber"
+      where: "O bilhete de entrega"
+    - goal: "Escolher o canal de DMA que atende um periférico"
+      where: "Quem chama o entregador?"
+    - goal: "Configurar uma transferência da memória para a USART1"
+      where: "Escreva o bilhete"
+    - goal: "Começar uma transferência com um botão e continuar piscando até terminar"
+      where: "Enquanto isso, faça outra coisa"

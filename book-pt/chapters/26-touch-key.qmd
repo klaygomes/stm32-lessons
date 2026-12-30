@@ -191,7 +191,7 @@ O laço dá a primeira espiada na mesma hora. Captura ainda não tem, porque o b
 ## Agora é com você {#your-turn}
 
 1. Imprima os ticks enquanto você toca. Aperte mais forte, depois mais fraco. Dá para transformar o dedo num botão de volume?
-2. Deixe o buzzer apitar enquanto você estiver encostando na área de toque. (Uma dica de amigo: a `Touch_Scan` só avisa dos toques novos. Para este, compare você mesmo o que a `Touch_Measure` devolve.)
+2. Deixe o buzzer apitar enquanto você estiver encostando na área de toque. (Uma dica de amigo: a `Touch_Scan` só avisa dos toques novos. Para este, compare por conta própria o que a `Touch_Measure` devolve.)
 3. Monte um detector de mentiras para plantas. Ligue um fio do pino `ADC` livre do J8 (o de baixo do jumper, que vai para o mesmo lugar) na folha de uma planta, e toque na folha. (É sério! Planta também é água salgada. Este a gente não testou, então conte para a gente como foi.)
 
 Quando terminar, devolva o jumper do J8 para onde estava, entre `ADC` e `RAD`.

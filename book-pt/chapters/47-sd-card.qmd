@@ -12,7 +12,7 @@ E o melhor é que dá para tirar. A placa escreve alguma coisa nele, você coloc
 
 ::: {.callout-note}
 ## Não deu para testar tudo
-Aqui o encaixe estava vazio, não temos cartão. Então o nosso programa diz, com toda a razão, que não tem ninguém ali. Para testar o resto, construímos um cartão de software. Ele era muito exigente: reclamava de toda pergunta errada e de toda ordem errada. Experimentamos um antigo, um pequeno e um grande, escrevemos 64 setores e lemos tudo de volta 500 vezes. É bom, mas não é um cartão de verdade. Conte para a gente como o seu se comporta!
+Aqui o encaixe estava vazio, não temos cartão. Então o nosso programa diz, com toda a razão, que não tem ninguém ali. Para testar o resto, construímos um cartão de mentira, em software. Ele era muito exigente: reclamava de toda pergunta errada e de toda ordem errada. Experimentamos um antigo, um pequeno e um grande, escrevemos 64 setores e lemos tudo de volta 500 vezes. É bom, mas não é um cartão de verdade. Conte para a gente como o seu se comporta!
 :::
 
 ## O cartão também é um computador
@@ -127,7 +127,7 @@ Os bytes chegam numa sala de espera, uma *FIFO* com 32 lugares de quatro bytes c
 ```{.c include="../../examples/47-sd-card/card.c" snippet="read"}
 ```
 
-O mais depressa que consegue? E quanto é isso? Medimos o nosso laço na placa, contando as batidas do próprio processador. Sem cartão, portanto sem esperar dado nenhum, ele gasta 118 batidas para quatro bytes. O cartão conseguiria mandar os quatro em 24! A sala de espera ia transbordar, e é exatamente para avisar isso que existe a flag `RXOVERR`. Então escolhemos o `FAST` de um jeito que o cartão nos deixe 160 batidas. Ainda dá quase 2 MB por segundo, e sobra uma folga para uma interrupção no meio. (Se quiser mais, vai precisar do DMA do @sec-dma.)
+O mais depressa que consegue? E quanto é isso? Medimos o nosso laço na placa, contando as batidas do próprio processador. Sem cartão, portanto sem esperar dado nenhum, ele gasta 118 batidas para quatro bytes. O cartão conseguiria mandar os quatro em 24! A sala de espera ia transbordar, e é exatamente para avisar isso que existe a flag `RXOVERR`. Então escolhemos um `FAST` que nos dá 160 batidas. Ainda dá quase 2 MB por segundo, e sobra uma folga para uma interrupção no meio. (Se quiser mais, vai precisar do DMA do @sec-dma.)
 
 Escrever é a mesma coisa no sentido contrário. Só que no final a gente pergunta "tudo bem aí?" várias e várias vezes, até o cartão dizer que está pronto. Ele ainda está ocupado guardando os dados, e isso pode demorar um pouco:
 
@@ -152,11 +152,11 @@ A big card with 7580 MB.
 The first sector ends with 55 AA.
 ```
 
-O programa fica perguntando se tem um cartão no encaixe. Quando tem, ele conta que é um cartão grande de 7580 MB e que o primeiro setor termina em `55 AA`. (Essas duas últimas linhas vêm do nosso cartão de software. O seu vai dizer outra coisa.)
+O programa fica perguntando se tem um cartão no encaixe. Quando tem, ele conta que é um cartão grande de 7580 MB e que o primeiro setor termina em `55 AA`. (Essas duas últimas linhas vêm do nosso cartão de mentira. O seu vai dizer outra coisa.)
 
 `55 AA` no fim do primeiro setor é um sinal muito antigo. Quer dizer "este disco foi preparado direitinho", e quase todo cartão e todo HD tem.
 
-E por que um cartão de 8 GB só tem 7580 MB? Principalmente porque as empresas contam de mil em mil, 1000 x 1000 x 1000, e a gente conta de 1024 em 1024. Fica mais bonito na embalagem.
+E por que um cartão de 8 GB só tem 7580 MB? Principalmente porque as empresas contam de mil em mil, 1.000 x 1.000 x 1.000, e a gente conta de 1.024 em 1.024. Fica mais bonito na embalagem.
 
 ::: {.mascot .broccoli}
 O programa não enxerga o seu cartão? Tire e olhe os contatos. Depois tente outro e, se der, um mais antigo. Se ele é encontrado, mas a leitura não funciona, aumente o `FAST`. Isso deixa a batida mais lenta. Este programa foi escrito para cartões de até 32 GB. Não sabemos como os maiores se comportam.
@@ -174,13 +174,13 @@ O programa não enxerga o seu cartão? Tire e olhe os contatos. Depois tente out
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você quer mudar um único byte no cartão. O que precisa fazer?
 
-Ler o setor inteiro, mudar o byte na memória e escrever os 512 de volta. Não tem outro jeito. Você já viu isso no chip de flash, e lá eram 4096.
+Ler o setor inteiro, mudar o byte na memória e escrever os 512 de volta. Não tem outro jeito. Você já viu isso no chip de flash, e lá eram 4.096.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Com o programa rodando, você tira o cartão e coloca de novo. Dá para continuar lendo?
 
-Não. Sem energia, o cartão esquece tudo: que está acordado, o número dele, os quatro fios. Para ele, você voltou a ser um estranho, então é preciso chamar a `Card_Init` outra vez.
+Não. Sem energia, o cartão esquece tudo: que está acordado, o número dele, os quatro fios. Ele não conhece mais você, então é preciso chamar a `Card_Init` outra vez.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -196,7 +196,7 @@ say(READ_SECTOR, 1 * 512, SDIO_Response_Short);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Ele conta em bytes. Para cartão pequeno, está certo. Só que o grande pensa "setor número 512, é pra já!" e entrega uma coisa que está um quarto de megabyte mais para a frente.
+O programa conta em bytes. Para cartão pequeno, está certo. Só que o grande pensa "setor número 512, é pra já!" e entrega uma coisa que está um quarto de megabyte mais para a frente.
 
 E por que mudaram? Com 32 bits, contando em bytes, você vai até 4 GB. Contando em setores, chega a 2 *terabytes*.
 :::
@@ -213,5 +213,5 @@ Este capítulo segue o capítulo 47 do guia original (páginas 671 a 700 do PDF)
 
 - Lá, o interior do SDIO é explicado em dez páginas. A gente conta o que é preciso para uma conversa.
 - O driver de lá é muito mais comprido. Ele também conhece tipos de cartão ainda mais antigos, o DMA e vários setores de uma vez.
-- Lá, o tamanho do cartão aparece na tela. A gente ainda lê um setor.
+- Lá, o tamanho do cartão aparece na tela. A gente, além disso, lê um setor.
 - Lá, preparam um pino, o PD7, que nesta placa não tem nada a ver com o cartão, e nunca olham para ele. A gente simplesmente pergunta ao cartão.

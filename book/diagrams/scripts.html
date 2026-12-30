@@ -1,5 +1,6 @@
 <script type="module">
 const visible = (text) => text;
+const short = (value) => Number(value).toLocaleString(document.documentElement.lang, { useGrouping: false, maximumSignificantDigits: 6 });
 const decimal = (value, digits) => value.toLocaleString(document.documentElement.lang, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
 (() => {
   const PERIOD = 500;
@@ -178,7 +179,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       this.part('formula').textContent = squared ? 'step * step * 500 / (250 * 250)' : 'step * 300 / 250';
       this.part('ccr').textContent = String(ccrAt(step, squared));
       this.part('delay').textContent = String(this.seconds * DELAY_PER_BREATH_SECOND);
-      this.part('seconds').textContent = `${this.seconds} s`;
+      this.part('seconds').textContent = `${short(this.seconds)} s`;
       this.part('on-time').textContent = `${Math.round(duty * 100)}% on`;
     }
   }
@@ -1212,7 +1213,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
 
   function inWords(microseconds) {
     const [value, unit] = microseconds >= 1e6 ? [microseconds / 1e6, microseconds === 1e6 ? 'second' : 'seconds'] : microseconds >= 1000 ? [microseconds / 1000, 'ms'] : [microseconds, 'microseconds'];
-    return `${Number(value.toPrecision(4)).toLocaleString(document.documentElement.lang, { useGrouping: false, maximumSignificantDigits: 4 })} ${unit}`;
+    return `${short(value.toPrecision(4))} ${unit}`;
   }
 
   class TimerLab extends HTMLElement {
@@ -1271,7 +1272,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
           return `<rect class="${kind}" x="${left + 1}" y="20" width="${BIT_WIDTH - 2}" height="136" rx="4" /><text x="${left + BIT_WIDTH / 2}" y="149" text-anchor="middle">${bit}</text>`;
         })
         .join('');
-      const micros = (count) => `${Number(((count * 1e6) / baud).toPrecision(3))} microseconds`;
+      const micros = (count) => `${short(((count * 1e6) / baud).toPrecision(3))} microseconds`;
       const quoted = letter === "'" || letter === '\\' ? `\\${letter}` : letter;
       const show = { send: `send_char('${quoted}');`, binary: code.toString(2).padStart(8, '0'), bit: micros(1), whole: micros(10) };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-${name}]`).textContent = text;
@@ -1593,7 +1594,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       const show = {
         real: `${real} °C`,
         start: `${decimal(start, 2)} V`,
-        voltage: `${voltage.toFixed(3)} V`,
+        voltage: `${decimal(voltage, 3)} V`,
         printed: `${printed.toFixed(1)} °C`,
         wrong: wrong === 0 ? 'nothing' : `${Math.abs(wrong)} degrees`,
       };
@@ -2321,7 +2322,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
         y: Math.cos(radians(pitch)) * Math.sin(radians(roll)),
         z: Math.cos(radians(pitch)) * Math.cos(radians(roll)),
       };
-      const show = { pitch: `${pitch}°`, roll: `${roll}°`, yaw: `${yaw}°`, ...Object.fromEntries(Object.entries(pull).map(([axis, g]) => [axis, `${(g + 0).toFixed(2).replace('-0.00', '0.00')} g`])) };
+      const show = { pitch: `${pitch}°`, roll: `${roll}°`, yaw: `${yaw}°`, ...Object.fromEntries(Object.entries(pull).map(([axis, g]) => [axis, `${decimal(Math.round(g * 100) / 100 + 0, 2)} g`])) };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
     async connect() {

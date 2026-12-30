@@ -1,0 +1,150 @@
+---
+description: "O chip só tem dois DACs. Mas, com dois resistores e dois capacitores minúsculos, qualquer pino com PWM vira mais um."
+---
+
+# Acabaram os DACs? O PWM faz de conta {#sec-pwm-dac}
+
+O nosso chip tem dois DACs, e parece de sobra. Aí você quer som no ouvido esquerdo, som no direito, *e* ainda por cima diminuir a luz de uma lâmpada. Pronto, acabaram os DACs. E muito chip menor não tem nenhum!
+
+Dá para comprar uma peça a mais. Ou usar uma coisa que você já tem, e de montão: timer com PWM.
+
+No capítulo passado, a gente disse que o PWM só finge. Liga tudo, desliga tudo, bem depressa, e o seu olho vê a média. Alto-falante e ADC não caem nessa tão fácil. Então falta alguém que faça o que o olho faz: alisar.
+
+## Um balde que não dá conta
+
+A peça você conhece, é a nossa velha amiga do @sec-touch-key: um balde que enche por um canudo. Na língua da eletricidade, um capacitor atrás de um resistor.
+
+Agora imagine que a outra ponta do canudo fica pulando entre uma caixa-d'água cheia e uma vazia, 281.250 vezes por segundo. O canudo é fino, então o balde não acompanha. Antes de ele encher mais um tiquinho, a água já está voltando. Aí ele fica parado em algum lugar no meio, tremendo um pouco.
+
+::: {.think}
+Em algum lugar no meio, tudo bem, mas *onde*? E o que o seu programa teria que mudar para subir esse ponto?
+:::
+
+Se o canudo passa metade do tempo na caixa cheia, o balde fica pela metade. Se passa um quarto do tempo, um quarto.
+
+Isso é um DAC! O nome dele é *filtro passa-baixa*, porque as mudanças lentas passam e as rápidas não.
+
+Na sua placa tem dois em fila, entre o PA8 e um pino do J9. O segundo alisa o que o primeiro deixou sobrar:
+
+```text
+ PA8 ──[ R39 4,7K ]──┬──[ R40 47K ]──┬── J9
+                     │               │
+                 C49 1nF        C50 100pF
+                     │               │
+                    GND             GND
+```
+
+::: {#fig-filter-lab}
+{{< include ../diagrams/_filter-lab.qmd >}}
+
+Primeiro escute direto no PA8, depois de um filtro, depois dos dois. O que acontece se o PWM ficar mais lento?
+:::
+
+## Rápido ou preciso, escolha um
+
+Testou o PWM mais lento? O balde tem mais tempo para acompanhar, e a tensão começa a dançar. Então, para um DAC dos bons, o PWM tem que ser *rápido*.
+
+Só que ele também deveria ter muitos degraus, porque cada degrau é uma tensão que dá para escolher. E aí está o problema. O timer conta a 72 MHz, e mais que isso não vai. Com 256 degraus por volta, dá 72.000.000 / 256 = 281.250 voltas por segundo. Com 4.096 degraus, como no DAC de verdade, você cairia para 17.578. É 16 vezes mais lento, e o filtro não daria mais conta de esconder.
+
+Então ficamos com 256 degraus. São 8 bits, e um degrau vale 0,013 V. Não é tão fino quanto o de verdade, mas sai quase de graça.
+
+::: {.questions}
+Então agora fica perfeitamente lisinho?
+:   Não de todo. Pelas nossas contas, a tensão ainda balança uns 0,06 V quando o PWM está meio a meio. Isso é mais que um degrau.
+
+Então por que não pôr um capacitor bem maior e acabar logo com isso?
+:   O balanço ia sossegar, sim. Só que o balde também ia demorar para seguir você. E este filtro foi feito para som, então a música precisa passar.
+:::
+
+## Um timer avançado, com uma chave a mais
+
+O PA8 é do canal 1 do TIM1, um dos dois timers grandões. Então copie o seu projeto `dac`, chame de `pwm-dac`, e jogue fora o `dac.c` e o `dac.h`. Os arquivos novos são o `pwm_dac.h`:
+
+```{.c include="../../examples/32-pwm-dac/pwm_dac.h"}
+```
+
+E o `pwm_dac.c`, que inclui o `pwm_dac.h`. Quase tudo ali vai parecer bem familiar, porque é o nosso LED que respirava, do @sec-pwm, outra vez:
+
+:::: {.code-notes}
+```{.c include="../../examples/32-pwm-dac/pwm_dac.c" snippet="init"}
+```
+
+1. `RCC_APB2Periph_TIM1` O TIM1 recebe o clock do APB2. E desta vez não tem `AFIO`, porque o PA8 é o pino normal dele.
+2. `TIM_Prescaler` O timer não é freado nem um pouco.
+3. `TIM_OCPolarity_High` No LED, tudo era de ponta-cabeça. Aqui, mais tem que querer dizer mais mesmo.
+4. `TIM_CtrlPWMOutputs` Lembra de um bit chamado `MOE`, sobre o qual a gente avisou? Olha ele aqui.
+::::
+
+E por que alguém precisaria de uma chave a mais? Os timers grandes foram feitos para motores, e com motor você quer uma chave geral que desligue tudo de uma vez. A gente testou o que acontece sem ela: o timer roda, tudo parece certo, e o PA8 fica em 0. Nem um pulsinho!
+
+Escolher uma tensão volta a ser uma linha só:
+
+```{.c include="../../examples/32-pwm-dac/pwm_dac.c" snippet="write"}
+```
+
+## Ponha o jumper deitado
+
+Agora a gente quer medir o que sai, com o canal 1 do ADC, como no @sec-adc. Olhe o J8, e depois um pouco à esquerda. Tem uma coluninha curta de pinos bem do lado. Os dois de baixo são o J9.
+
+Desligue a placa e tire o jumper do J8. Agora coloque a pecinha *deitada*: um lado no **pino `ADC` de baixo** do J8, e o outro no **pino do J9 que fica bem ao lado**. Se você virar a placa, vai achar `PDC` escrito ali. É a saída do nosso filtro.
+
+No `Makefile`, o `pwm_dac.c` entra no lugar do `dac.c`, e o `stm32f10x_tim.c` no lugar do `stm32f10x_dac.c`. No `main.c`, inclua o `pwm_dac.h` no lugar do `dac.h`. O resto é quase igual ao de antes:
+
+```{.c include="../../examples/32-pwm-dac/main.c" snippet="main"}
+```
+
+`make flash-usb`, abra a janela serial e aperte o KEY_UP. As duas tensões devem subir juntas, 0,21 V a cada aperto.
+
+::: {.callout-note}
+## Não deu para mudar o jumper de lugar
+Não tinha ninguém na nossa placa quando escrevemos isto, então só testamos a primeira metade. O PWM no PA8 está certo: olhamos o pino 200.000 vezes para cada valor, e ele estava em nível alto exatamente tantas vezes quanto devia. Mas a tensão depois do filtro a gente não mediu. O guia original mostra uma foto em que o ADC lê quase 0,2 V a mais, e não sabemos por quê. Quanto dá aí?
+:::
+
+::: {.mascot .broccoli}
+O ADC mostra uma tensão que não tem nada a ver com a sua? Então, provavelmente, o jumper não está atravessado. E não esqueça de colocar ele de volta quando terminar.
+:::
+
+::: {.recap}
+- Um capacitor atrás de um resistor não acompanha um PWM rápido, então estaciona na média. Mais tempo em nível alto, mais tensão.
+- Degrau fino custa velocidade. A gente fica com 256.
+- O PA8 é o canal 1 do TIM1, e timer avançado fica mudo até o `MOE` ser ligado.
+- A tensão sai no J9, e o ADC pode conferir.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## De que valor você precisa para 1 V, se a alimentação for mesmo de 3,3 V?
+
+Uns 78. É 256 / 3,3. E 1 V cravado não dá: com 77 sai 0,99, e com 78 sai 1,01. Na nossa placa, com os seus 3,16 V, dá mais ou menos 81.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Um LED no J9 acenderia com essa tensão?
+
+Quase nada. Tudo tem que se espremer por 4,7K e depois 47K, e sobram alguns centésimos de miliampere. Essa saída é boa para medir e para escutar, não para iluminar.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Você quer mais degraus, então muda o `PWM_DAC_STEPS` para 65536. É mesmo o máximo que um timer de 16 bits aguenta. Depois escreve 32768, que é a metade. Mas, em vez de um belo 1,65 V, a tensão no J9 fica pulando para cima e para baixo entre 0 e 3,3 V. Por quê?
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Agora uma volta leva 65.536 ticks, e cabem só umas 1.100 voltas por segundo. Para o seu olho, ainda é rápido. Para os nossos baldinhos, é uma eternidade. Eles enchem até a boca e esvaziam até o fundo toda vez, então o filtro não filtra mais nada.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça a tensão subir e descer devagar sozinha, e acompanhe com o ADC.
+2. Tire a média de uma medição só, em vez de 16. Dá para ver o balanço?
+3. Mude os degraus para 1024. A tensão fica mais fina, ou só com mais ruído?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 32 do guia original (páginas 357 a 366 do PDF), com algumas diferenças:
+
+- Ele explica o filtro com uma série de Fourier. A gente usa um balde.
+- Ele diz que o resultado erra no máximo meio degrau. Pelas nossas contas, só o balanço já é maior que isso.
+- O PWM dele é de ponta-cabeça duas vezes, o que também funciona. O nosso não inverte nada.

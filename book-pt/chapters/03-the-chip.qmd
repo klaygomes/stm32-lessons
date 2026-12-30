@@ -146,7 +146,7 @@ Neste ponto, os autores originais deram uns conselhos aos leitores, e eles conti
 2. **Depois vá para as conexões:** SPI, I2C, o ADC e companhia. Funcionam quase do mesmo jeito em todo chip.
 3. **Deixe as coisas grandes para mais tarde,** como sistemas operacionais, redes e sistemas de arquivos.
 4. **Fique à vontade com a linguagem C,** principalmente com ponteiros. Se eles forem um sofrimento, o *Pointers on C*, do Kenneth Reek, é um bom livro (em inglês).
-5. **Digite o código você mesmo.** Lendo, todo mundo entende um programa. Aí a pessoa senta na frente de um arquivo vazio e não sabe por onde começar, ou passa uma hora caçando uma letra maiúscula. Não é tempo perdido. É assim que a coisa entra nos dedos.
+5. **Digite o código com as próprias mãos.** Lendo, todo mundo entende um programa. Aí a pessoa senta na frente de um arquivo vazio e não sabe por onde começar, ou passa uma hora caçando uma letra maiúscula. Não é tempo perdido. É assim que a coisa entra nos dedos.
 6. **Pergunte e pesquise.** Alguém já teve o seu problema. A ST tem uma [comunidade](https://community.st.com) bem receptiva, em inglês.
 
 ::: {.recap}

@@ -1,0 +1,13 @@
+56-usb-storage:
+  subject: "Transformar a placa num pendrive USB para o cartão SD e a flash"
+  goals:
+    - goal: "Explicar como os comandos de armazenamento em massa viajam pelo USB"
+      where: "Pedido, bytes, pronto"
+    - goal: "Oferecer o cartão SD e a flash SPI como dois discos"
+      where: "Dois discos atrás de uma porta"
+    - goal: "Ler e escrever setores quando o computador pedir"
+      where: "Ler e escrever"
+    - goal: "Informar a identidade e a capacidade de cada disco"
+      where: "Quem é você, e de que tamanho?"
+    - goal: "Mostrar os dois discos no computador, com LEDs indicando a atividade"
+      where: "Trabalho, trabalho, trabalho"

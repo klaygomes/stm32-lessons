@@ -1,0 +1,13 @@
+57-ethernet:
+  subject: "Conectar a placa a uma rede com o DM9000 e o lwIP"
+  goals:
+    - goal: "Explicar as camadas do TCP/IP"
+      where: "Envelope dentro de envelope"
+    - goal: "Enviar e receber pacotes com o DM9000"
+      where: "Sai e entra"
+    - goal: "Ligar o lwIP ao chip e conseguir um endereço por DHCP, ou escolher um sozinho"
+      where: "Junte os dois"
+    - goal: "Servir uma página da web que controla a placa e mostra leituras"
+      where: "A sua própria página na web"
+    - goal: "Trocar mensagens como servidor TCP, cliente TCP e por UDP"
+      where: "Um telefone e uma caixa de correio"

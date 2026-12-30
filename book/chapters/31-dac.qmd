@@ -145,7 +145,7 @@ The DAC can draw on its own, too. It knows a triangle, up and down, and it knows
 ::: {.callout-tip collapse="true" icon="false"}
 ## Which number do you need for 1 V, if the supply really is 3.3 V?
 
-1241. If 3.3 V are 4096 steps, then 1 V is 4096 / 3.3 of them. On our board, with its 3.16 V, it takes about 1296.
+1241\. If 3.3 V are 4096 steps, then 1 V is 4096 / 3.3 of them. On our board, with its 3.16 V, it takes about 1296.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

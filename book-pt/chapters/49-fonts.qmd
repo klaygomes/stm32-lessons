@@ -14,7 +14,7 @@ Ali mora uma **fonte** inteirinha, com **23.940 lugares** para caracteres. Ela e
 
 Desde o @sec-usart você sabe que computador só entende número. 65 é um A, e 66 é um B. Isso é o ASCII, dos anos 1960, e ele para no 127.
 
-Depois, cada país fez a própria lista para o resto. O número que era um *ü* na Alemanha virava outra coisa completamente diferente na Rússia, e na China já precisavam de dois bytes para cada caractere, de qualquer jeito. Se você já recebeu um e-mail cheio de símbolos estranhos, foi daí que eles saíram.
+Depois, cada país fez a própria lista para o resto. O número que era um *ü* na Alemanha virava outra coisa completamente diferente na Rússia, e na China um byte nem dava para o começo: cada caractere precisava de dois. Se você já recebeu um e-mail cheio de símbolos estranhos, foi daí que eles saíram.
 
 Então o pessoal sentou junto e fez *uma* lista só, para todo mundo, para sempre. O nome é **Unicode**. Toda letra que alguém usa neste planeta ganha um número só dela. *ü* é 252, *你* é 20.320, e *🥦* é 129.382. (Sim, o brócolis tem número. Ficamos muito felizes com isso.)
 
@@ -26,7 +26,7 @@ Mas um byte só vai até 255! Como é que se manda 129.382 por um fio? Cortando 
 Digite o que quiser. Os bits amarelos são só avisos para quem lê, e o resto é o número.
 :::
 
-Olhe as partes amarelas. Uma letra comum do inglês começa com `0` e é um byte só, igual a 60 anos atrás. Se um byte começa com `110`, vem mais um. Com `1110`, vêm dois, e com `11110`, três. E tudo que começa com `10` está em algum lugar no meio. Assim você sempre sabe onde está, mesmo que tenha perdido o começo.
+Olhe as partes amarelas. Uma letra comum do inglês começa com `0` e é um byte só, do mesmo jeito que há 60 anos. Se um byte começa com `110`, vem mais um. Com `1110`, vêm dois, e com `11110`, três. E tudo que começa com `10` está em algum lugar no meio. Assim você sempre sabe onde está, mesmo que tenha perdido o começo.
 
 ## Juntando os pedaços
 
@@ -60,7 +60,7 @@ Ainda não. A fonte vem da China e está organizada por uma lista chinesa chamad
 
 ::: {.questions}
 Duas listas para as mesmas letras? A fonte não podia estar na ordem do Unicode?
-:   Podia, se você mesmo fizesse a fonte. Esta foi feita para a lista chinesa, então tem que traduzir.
+:   Podia, se a fonte fosse feita por você. Esta foi feita para a lista chinesa, então tem que traduzir.
 
 Não dá para calcular o número GBK a partir do Unicode?
 :   Não. As duas listas põem os caracteres em ordens diferentes. Tem que procurar um por um.
@@ -124,17 +124,17 @@ No `main.c`, inclua `string.h`, `bigfont.h`, `storage.h` e `utf8.h`. No `Makefil
 
 Não é uma beleza? Alguém desenhou todos esses caracteres, ponto por ponto, muitos anos atrás.
 
-E agora experimente o seu nome. Se você se chama *Müller* ou *André*, vai dar certo. Mas nem todo mundo tem essa sorte. A fonte não conhece o *ã*, então *João* e *São Paulo* ganham um quadrado preto. Ela foi feita para a China, afinal. E o brócolis também não está lá. Que pena!
+E agora experimente o seu nome. Se você se chama *Müller* ou *André*, vai dar certo. Mas nem todo mundo tem essa sorte. A fonte não conhece o *ã* (nem o *õ*, nem o *ç*), então *João* e *São Paulo* ganham um quadrado preto. Ela foi feita para a China, afinal. E o brócolis também não está lá. Que pena!
 
 ::: {.mascot .broccoli}
-Apareceu "There are no letters in your flash chip" (não há letras no seu chip de flash)? Então alguém apagou, ou a sua placa veio sem. Não dá para pegar com a gente, porque não sabemos quem desenhou. E se saírem letras estranhas no lugar das suas, a sua janela serial não está mandando UTF-8. Procure essa palavra nas configurações dela.
+Apareceu "There are no letters in your flash chip" (não há letras no seu chip de flash)? Então alguém apagou, ou a sua placa veio sem. E a gente não pode passar a fonte para você, porque nem sabe quem desenhou. E se saírem letras estranhas no lugar das suas, a sua janela serial não está mandando UTF-8. Procure essa palavra nas configurações dela.
 :::
 
 ## Como elas foram parar lá?
 
 A fábrica fez em três passos. Primeiro, um programa no computador pinta cada caractere de uma fonte normal num tamanho minúsculo e anota os pontos. Depois, os arquivos vão para um cartão SD. Aí um programa na placa copia tudo do cartão para o chip de flash, uma folha de cada vez.
 
-Você sabe fazer tudo isso! Ler arquivos está no @sec-file-system, e escrever no chip de flash, no @sec-spi-flash. Então, se quiser uma fonte com *ã* e *ø*, ou uma só de gatos, nada te segura. Só coloque em outro lugar, por favor, e não por cima da antiga.
+Você sabe fazer tudo isso! Ler arquivos está no @sec-file-system, e escrever no chip de flash, no @sec-spi-flash. Então, se quiser uma fonte com *ã* e *ø*, ou uma só de gatos, nada segura você. Só coloque em outro lugar, por favor, e não por cima da antiga.
 
 ::: {.recap}
 - O Unicode dá um número a cada letra, e o UTF-8 embala esse número em um a quatro bytes.

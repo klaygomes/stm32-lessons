@@ -4,7 +4,7 @@ description: "Zap! A sua placa consegue entender um controle remoto. Só precisa
 
 # Entendendo um controle remoto {#sec-infrared}
 
-Você aperta um botão do sofá, e do outro lado da sala a televisão muda de canal. Não tem cabo, e não dá para ver nem ouvir nada. O que acontece no meio do caminho?
+Do sofá, você aperta um botão, e do outro lado da sala a televisão muda de canal. Não tem cabo, e não dá para ver nem ouvir nada. O que acontece no meio do caminho?
 
 Luz! É só uma cor que o seu olho não enxerga, um pouco além do vermelho. Por isso o nome é *infravermelho*. Quer ver? Olhe a ponta do seu controle remoto pela câmera do celular e aperte um botão. (Em alguns celulares, só funciona com a câmera de selfie.) Viu piscar?
 
@@ -21,7 +21,7 @@ O receptor de infravermelho.
 
 Só que tem um problema. O sol também está cheio de luz infravermelha, e toda lâmpada quente também. Como o receptor vai saber o que é o seu controle e o que é o sol?
 
-O controle não se contenta em acender a luz. Enquanto ela está "acesa", ele a faz piscar 38.000 vezes por segundo. O sol não pisca desse jeito. Então o receptor só dá ouvidos a esse ritmo e ignora todo o resto. Ele ainda tira o pisca-pisca para nós, e o que sai no pino é bem limpinho: **nível alto** quando não tem nada, e **nível baixo** enquanto o controle está mandando.
+O controle não se contenta em acender a luz. Enquanto ela está "acesa", ele a faz piscar 38.000 vezes por segundo. O sol não pisca desse jeito. Então o receptor só dá ouvidos a esse ritmo e ignora todo o resto. Ele ainda tira o pisca-pisca para a gente, e o que sai no pino é bem limpinho: **nível alto** quando não tem nada, e **nível baixo** enquanto o controle está mandando.
 
 ## Pausa curta, pausa comprida
 
@@ -89,7 +89,7 @@ Por que tanto rigor? Digamos que a gente aceite qualquer tempo até um quarto me
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Lá em cima. Um "Atenção!" curto poderia ter 10.125, e um "Continuo aqui" comprido poderia ter 14.062. Os dois se sobrepõem, e não dá mais para saber quem é quem. Com nove por cento, eles nem encostam.
+Lá em cima. Um "Atenção!" curto poderia ter 10.125, e um "Continuo aqui" comprido poderia ter 14.062. Os dois se sobrepõem, e não dá mais para saber quem é quem. Com nove por cento, eles não se encostam, mas é por pouco.
 ::::
 :::
 
@@ -102,7 +102,7 @@ E este é o ouvido:
 1. `TIM_SetCounter(TIM4, 0)` Zere o cronômetro logo de cara, para medir o próximo intervalo.
 2. `TIM_FLAG_Update` O contador deu a volta inteira? Então foi uma pausa longa entre duas teclas, e não dá para confiar no número.
 3. `code >> 1 | bit << 31` O bit novo entra pela ponta esquerda, e todos os outros andam uma casa. Depois de 32, o primeiro que chegou está na ponta direita, exatamente onde é o lugar dele.
-4. `bits_missing = 0` Apareceu algo esquisito, a gente esquece tudo e espera o próximo "Atenção!".
+4. `bits_missing = 0` Apareceu algo esquisito? A gente esquece tudo e espera o próximo "Atenção!".
 ::::
 
 Depois alguém precisa conferir o resultado e desmontar:
@@ -129,7 +129,7 @@ still holding it
 
 ::: {.callout-note}
 ## A gente fez o papel do controle remoto
-Não tinha ninguém aqui para apertar botão. Então fizemos o chip tocar os sinais no próprio pino, igualzinho um receptor faria: sinais normais, lentos, rápidos, um com erro no meio e ruído puro. O programa entendeu todos os bons e nenhum dos ruins. Mas um controle remoto de verdade ainda precisa passar na prova. O que o seu diz?
+Não tinha ninguém aqui para apertar botão. Então fizemos o chip tocar os sinais no próprio pino, igualzinho a um receptor: sinais normais, lentos, rápidos, um com erro no meio e ruído puro. O programa entendeu todos os bons e nenhum dos ruins. Mas um controle remoto de verdade ainda precisa passar na prova. O que o seu diz?
 :::
 
 ::: {.mascot .broccoli}
@@ -148,13 +148,13 @@ Não acontece nada? Primeiro, veja pela câmera do celular se o controle pisca m
 ::: {.callout-tip collapse="true" icon="false"}
 ## Quanto tempo leva para mandar uma tecla?
 
-Uns 68 milissegundos. São 13,5 do "Atenção!" e depois os 32 bits. E o tempo é sempre esse, para qualquer tecla! Para cada bit comprido, existe um curto no byte oposto. Então metade dos 32 é sempre comprida.
+Uns 68 milissegundos. São 13,5 do "Atenção!" e depois os 32 bits. E o tempo é sempre esse, para qualquer tecla! Para cada bit comprido, existe um curto no byte oposto. Então metade dos 32 bits é sempre comprida.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## O vizinho tem a mesma placa. O seu controle manda na dele?
+## O vizinho tem a mesma placa. O seu controle funciona na dele?
 
-Se vocês estiverem na mesma sala, manda. Luz não atravessa parede, então geralmente ninguém liga. É por isso que todos esses controles podem usar os mesmos números.
+Se vocês estiverem na mesma sala, funciona. Luz não atravessa parede, então geralmente ninguém liga. É por isso que todos esses controles podem usar os mesmos números.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

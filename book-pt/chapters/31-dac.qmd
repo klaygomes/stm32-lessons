@@ -1,0 +1,196 @@
+---
+description: "Você dá um número para o chip, e ele faz uma tensão com isso. É assim que computador canta."
+---
+
+# O DAC, ou como um número vira tensão {#sec-dac}
+
+Dê play no celular. A música é só uma lista comprida de números, milhões deles. Só que alto-falante não entende número. Ele quer uma tensão que sobe e desce, com delicadeza e em passinhos miúdos.
+
+Então alguém precisa traduzir. No @sec-adc, a gente transformou tensão em número. Agora é o caminho de volta, e quem faz isso é o **DAC**, o *conversor digital-analógico*. Os dois formam uma dupla: o ADC escuta, e o DAC fala.
+
+Ué, mas isso a gente não já fez, com o LED que respirava? Não exatamente. O PWM só *finge*. O pino continuava ou todo ligado ou todo desligado, só que tão depressa que o olho não acompanhava. Um DAC entrega 1,5 V de verdade, que fica ali parado.
+
+## Somando metades
+
+Lembra do jogo de adivinhação? Cada bit respondia uma pergunta: é mais que a metade, mais que um quarto?
+
+O DAC joga o mesmo jogo de trás para a frente. O primeiro bit vale a metade de 3,3 V, o seguinte um quarto, o outro um oitavo, e assim por diante, até sobrar uma migalhinha. Aí ele pega os que você ligou e soma tudo.
+
+::: {.pencil}
+Ligue só o segundo e o terceiro bit, o de um quarto e o de um oitavo. Que tensão sai?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Uns 1,24 V. Um quarto de 3,3 V é 0,825, um oitavo é 0,41, e juntos são três oitavos.
+::::
+:::
+
+::: {#fig-dac-lab}
+{{< include ../diagrams/_dac-lab.qmd >}}
+
+Monte a sua tensão. Consegue fazer 2 V?
+:::
+
+Ele também tem doze bits, então dá para escolher entre 4.096 tensões diferentes. (Existe ainda um modo de oito bits, para quando se quer economizar memória.)
+
+O chip tem dois desses, cada um com o seu pino. O primeiro fala no **PA4** e o segundo no PA5. Eles podem trabalhar cada um na sua ou juntos, um para o ouvido esquerdo e outro para o direito, por exemplo.
+
+## Prepare o terreno
+
+A gente quer subir a tensão com o KEY_UP e descer com o KEY1. Então copie o seu projeto `adc`, chame de `dac`, e traga o `key.c` e o `key.h` do @sec-buttons.
+
+Aí vem um `dac.h` novo:
+
+```{.c include="../../examples/31-dac/dac.h"}
+```
+
+E no `dac.c`, que inclui o `dac.h`, a gente escreve a `DAC1_Init`. Ela começa pelos clocks e pelo pino:
+
+```{.c include="../../examples/31-dac/dac.c" snippet="pin" dedent=4}
+```
+
+Tem coisa esquisita aí, não tem? A gente quer que uma tensão *saia*, e configura o pino como *entrada* analógica. É assim mesmo que se faz. Assim que você liga o DAC, ele toma conta do pino, não importa o que foi dito antes. O `AIN` só garante que todo o resto fique fora do caminho, sem gastar energia à toa.
+
+Depois vem a ficha, com a chave geral no final:
+
+```{.c include="../../examples/31-dac/dac.c" snippet="form" dedent=4}
+```
+
+- O `Trigger` deixaria um timer decidir quando sai a próxima tensão, ou um pino. Com `None`, ela sai assim que a gente escreve um número.
+- O `WaveGeneration` faz o DAC desenhar uma coisa sozinho. A gente já chega lá. Com `None`, a linha de baixo não importa.
+- O `OutputBuffer` é o ajudante na saída, e a gente manda ele para casa. Por quê? Essa merece uma história à parte.
+
+## O ajudante que não alcança o chão
+
+O nosso DAC é meio fraquinho: basta alguma coisa puxar corrente dele que a tensão arreia. Por isso a ST pôs um ajudante na saída, o *buffer* de saída. O autor do guia original não vai com a cara dele, e diz que ele não consegue descer até 0. Vamos perguntar ao próprio ajudante.
+
+::: {.talk}
+**DAC:** Sem você, eu não dou conta de alimentar quase nada.
+
+**Buffer:** Pra isso que eu tô aqui! Eu copio a sua tensão, e tenho muito mais braço.
+
+**DAC:** E um zero, você copia?
+
+**Buffer:** Quase.
+
+**DAC:** Quase?
+
+**Buffer:** É que eu não alcanço bem o chão. Nem o teto.
+:::
+
+E esse "quase" é quanto? A gente tem um ADC, então vamos descobrir! Neste chip, o primeiro ADC consegue escutar no PA4 enquanto o DAC está falando ali. Não precisa nem de fio. Foi isto que medimos:
+
+| Pedimos | Sem o ajudante | Com o ajudante |
+|---|---|---|
+| 0 | 1 | 40 |
+| 400 | 401 | 369 |
+| 2000 | 1998 | 2000 |
+| 4000 | 3997 | 4039 |
+| 4095 | 4092 | 4075 |
+
+É verdade! Com o ajudante, ele empaca nas duas pontas. Não alcança o chão e não alcança o teto. Sem ele, o DAC nunca erra mais que 3 degraus em 4.096. Isso é muito bom! Então, enquanto a ideia for só medir a tensão, deixe o ajudante em casa. Se for ligar alguma coisa que precisa de corrente, você vai querer ele de volta. (Ligue o ajudante na @fig-dac-lab e veja o que acontece com 0 V.)
+
+## Diga um número
+
+Depois disso tudo, usar o DAC é uma linha só:
+
+```{.c include="../../examples/31-dac/dac.c" snippet="write"}
+```
+
+O `12b_R` quer dizer doze bits, encostados à direita. É a mesma escolha do `DataAlign` no ADC, e volta a ser um número normal.
+
+Quanto demora para a tensão chegar lá? A ST diz 3 milionésimos de segundo, ou 4 no máximo. Então daria para falar até 250.000 números por segundo. Uma música de CD precisa de 44.100.
+
+Agora o `main.c`. Inclua também o `adc.h`, o `dac.h` e o `key.h`:
+
+```{.c include="../../examples/31-dac/main.c" snippet="main"}
+```
+
+Os botões mudam o número, e a gente cuida para ele nunca sair da faixa. Depois escreve no DAC, espera um instantinho, e pergunta ao ADC o que ele está vendo no canal 4. Que é o PA4.
+
+No `Makefile`, vão o `dac.c` e o `key.c`, mais o `$(DRIVER)/src/stm32f10x_dac.c` da biblioteca. `make flash-usb`, abra a janela serial e aperte o KEY_UP algumas vezes. O `about` que aparece é o nosso "mais ou menos":
+
+```text
+DAC  400, about 0.32 V, ADC  401
+DAC  800, about 0.64 V, ADC  800
+DAC 1200, about 0.97 V, ADC 1199
+DAC 1600, about 1.29 V, ADC 1599
+```
+
+Que beleza, né? Uma metade do chip fala, e a outra concorda. E o DS0 muda a cada aperto também.
+
+::: {.think}
+Os dois concordam, com diferença de poucos degraus. Isso prova que tem mesmo 1,29 V no pino?
+:::
+
+## Pergunte a um terceiro
+
+Se você tiver um multímetro, encoste a ponta vermelha no pino do J8 chamado `DAC`, e a preta no `GND`. Aquele é o PA4. Apareceu a mesma tensão da janela serial?
+
+Quase, mas talvez um pouco menor. Lembra que os nossos 3,3 V na verdade eram 3,16? O DAC usa a mesma alimentação como régua. Então 2000 não dá 1,61 V, e sim 1,54. E o ADC nem percebe, porque mede com a mesma régua! Dois amigos podem concordar e estar errados juntos.
+
+::: {.mascot .cauliflower}
+O DAC também sabe desenhar sem ninguém mandar número por número. Ele conhece um triângulo, que sobe e desce, e conhece ruído, uma mistura maluca de tensões, que nem rádio fora de estação. Cada vez que um timer dá um empurrão, ele avança um passo. A gente testou o triângulo, e ele foi de 0 a 4095 e voltou sem ajuda nenhuma.
+:::
+
+::: {.recap}
+- O DAC soma fatias da alimentação: metade, um quarto, e por aí vai, doze delas.
+- O canal 1 sai no PA4. O pino fica em `AIN`, e o DAC toma conta dele.
+- Com o buffer de saída desligado, você tem quase a faixa inteira, mas quase nenhuma força.
+- A `DAC1_Write` recebe um número de 0 a 4095, e a tensão fica lá até você escrever outro.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## De que número você precisa para 1 V, se a alimentação for mesmo de 3,3 V?
+
+1241\. Se 3,3 V são 4.096 degraus, então 1 V são 4096 / 3,3 deles. Na nossa placa, com os seus 3,16 V, dá mais ou menos 1296.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Dá para fazer o DS0 respirar com o DAC?
+
+Não, por dois motivos. O DS0 está no PB5, e o DAC só alcança o PA4 e o PA5. E sem o ajudante, ele nem teria força. Ou seja, o PWM não era má ideia.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+A tensão está em 0. Você aperta o KEY1 para descer mais uma vez, e de repente ela pula para 3,3 V! O que aconteceu?
+
+```c
+uint16_t value = 0;
+
+if (key == KEY1_PRESSED) {
+    value -= 400;
+}
+if (value > 4095) {
+    value = 4095;
+}
+if (value < 0) {
+    value = 0;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Um `uint16_t` não pode ser negativo. O `u` é de *unsigned*, sem sinal. Quando você tira 400 de 0, ele dá a volta, como o marcador de um carro velho que alguém gira para trás, e vai parar em 65.136. Isso é mais que 4095, então lá vai potência máxima.
+
+O último `if` nunca faz nada, e o compilador até avisa. É por isso que o nosso `value` é um `int`.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça a tensão subir devagar de 0 até 3,3 V e descer de novo, sem apertar nada. Pronto, um triângulo!
+2. Troque os passos de 400 para 100, e deixe a tensão andar enquanto o botão estiver apertado. (A `KEY_Scan` já sabe fazer isso.)
+3. Ligue com um fio o pino `DAC` do J8 a um dos dois pinos `ADC`, e meça no canal 1 em vez do 4. Antes, tire o jumper do J8.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 31 do guia original (páginas 341 a 356 do PDF), com algumas diferenças:
+
+- Ele percorre o interior do DAC, com todos os registradores. A gente explica o que você precisa para usar.
+- Ele descreve um aviso para quando o DAC não é alimentado rápido o bastante. Isso é de outros chips. O nosso não tem.
+- Ele imprime a tensão que o DAC deveria ter. A gente mede também a de verdade, e é assim que aparece o que o buffer de saída faz.
+- Apertamos os botões pelo depurador, e não tínhamos multímetro.

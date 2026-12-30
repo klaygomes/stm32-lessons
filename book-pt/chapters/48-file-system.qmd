@@ -78,7 +78,7 @@ O nosso lado da fronteira fica no `disk.c`. Ele inclui `string.h`, `fatfs/ff.h`,
 ```{.c include="../../examples/48-file-system/disk.c" snippet="names"}
 ```
 
-Só entregamos ao FatFs os primeiros 12 megabytes do chip de flash. Depois deles, ficam as letras que vieram de fábrica. E lembra do disquinho que a gente achou lá no comecinho? Na nossa placa, era um disco FAT chamado PRECHIN, sem nenhum arquivo. É ele que vamos usar agora.
+Só entregamos ao FatFs os primeiros 12 megabytes do chip de flash. Depois deles, ficam as letras que vieram de fábrica. E lembra do disquinho que a gente achou no comecinho do chip? Na nossa placa, era um disco FAT chamado PRECHIN, sem nenhum arquivo. É ele que vamos usar agora.
 
 *Se prepare* e *como você está*:
 
@@ -90,10 +90,10 @@ Só entregamos ao FatFs os primeiros 12 megabytes do chip de flash. Depois deles
 ```{.c include="../../examples/48-file-system/disk.c" snippet="read"}
 ```
 
-Escrever no cartão é igualmente fácil. Já o chip de flash dá trabalho! O FatFs escreve em pedacinhos de 512 bytes. E lembra que só dá para apagar uma folha inteira, de 4096?
+Escrever no cartão é igualmente fácil. Já o chip de flash dá trabalho! O FatFs escreve em pedacinhos de 512 bytes. E lembra que só dá para apagar uma folha inteira, de 4.096?
 
 ::: {.think}
-Você está com 512 bytes novos na mão, e o lugar deles é no meio de uma folha. Como colocar lá sem perder os outros 3584?
+Você está com 512 bytes novos na mão, e o lugar deles é no meio de uma folha. Como colocar lá sem perder os outros 3.584?
 :::
 
 Pegamos a folha, trocamos o pedacinho e escrevemos tudo de volta:
@@ -171,7 +171,7 @@ E agora coloque um cartão no encaixe e aperte o KEY1. Se aparecer "Copied" (cop
 
 ::: {.callout-note}
 ## Não deu para testar tudo
-No chip de flash, tudo isso funciona, testamos. Para o cartão, deixamos o mesmo código escrever num cartão de mentira num computador, e depois abrimos esse num Mac. O Mac achou dois arquivos, nenhum erro, e leu todas as linhas. Mas um cartão de verdade ainda não passou pelo nosso encaixe.
+No chip de flash, tudo isso funciona, testamos. Para o cartão, deixamos o mesmo código escrever num cartão de mentira num computador, e depois abrimos esse cartão num Mac. O Mac achou dois arquivos, nenhum erro, e leu todas as linhas. Mas um cartão de verdade ainda não passou pelo nosso encaixe.
 :::
 
 ::: {.mascot .broccoli}
@@ -180,8 +180,8 @@ O FatFs sempre conta o que deu errado, na forma de um número. Mostre esse núme
 
 ::: {.recap}
 - O FAT guarda uma lista de nomes e uma tabela que diz qual pedaço vem depois de qual.
-- O FatFs sabe tudo de arquivos. Você só responde as cinco perguntas dele sobre setores.
-- O chip de flash não troca 512 bytes sozinhos, então a gente reescreve a folha inteira em volta deles.
+- O FatFs sabe tudo de arquivos. Você só responde às cinco perguntas dele sobre setores.
+- O chip de flash não consegue trocar só 512 bytes, então a gente reescreve a folha inteira em volta deles.
 - Formatar apaga o disco, então nunca faça isso com um cartão sem perguntar.
 :::
 

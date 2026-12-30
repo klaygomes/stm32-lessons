@@ -9,7 +9,7 @@ Até agora, a placa sabia piscar, apitar e mandar texto para o computador. É le
 Uma tela colorida é outra história. No alto da placa tem um soquete comprido para ela, com duas fileiras de furos. E é só ela funcionar que tudo o que você aprendeu até aqui ganha uma cara: o termômetro, o relógio, o controle remoto.
 
 ::: {.callout-note}
-## Neste capítulo, precisa da tela
+## Para este capítulo, você precisa da tela
 Ela não é soldada na placa, e muitos kits já vêm com uma. A gente não tem uma aqui. Então o nosso programa roda na placa e pinta uma imagem inteira em um décimo de segundo, mas ninguém viu essa imagem ainda. O que a gente *fez* foi pôr as mesmas funções de pintura para rodar num computador, e é de lá que vem a figura mais abaixo. Se a sua sair diferente, conte para a gente!
 :::
 
@@ -57,7 +57,7 @@ O nosso chip sabe fazer melhor. Ele tem uma parte chamada **FSMC**, feita para l
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="address"}
 ```
 
-`0x6C000000` é onde essa "memória" começa. E por que `0x800`, que é o bit 11? É isso mesmo! Os nossos dados têm dois bytes de largura, mas o chip conta os endereços de byte em byte. Por isso, tudo lá fora anda uma casa.
+`0x6C000000` é onde essa "memória" começa. Mas `0x800` é o bit 11, e não o 10, não é? Isso mesmo! Os nossos dados têm dois bytes de largura, mas o chip conta os endereços de byte em byte. Por isso, tudo lá fora anda uma casa.
 
 ::: {.pencil}
 Outra placa tem o RS no fio de endereço número 6. Qual seria o `DATA` lá?
@@ -72,7 +72,7 @@ Daqui em diante, mandar alguma coisa para a tela tem a mesma cara de guardar um 
 
 ## Encaixe a tela
 
-Desligue a placa e encaixe a tela no soquete comprido, de modo que ela cubra a placa. Olhe duas vezes se não sobrou pino para fora, nas duas pontas!
+Desligue a placa e encaixe a tela no soquete comprido, de modo que ela cubra a placa. Confira duas vezes se não ficou nenhum pino para fora, nas duas pontas!
 
 ::: {#fig-lcd-socket}
 :::: {.board-photo show="3"}
@@ -93,7 +93,7 @@ O `lcd.c` inclui `bits.h`, `delay.h` e `lcd.h`. Depois vêm os dois endereços l
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="send"}
 ```
 
-A macro tem uma cara meio selvagem, mas só serve para poupar a gente de contar. Você escreve `SEND(0x3A, 0x55)`, e ela põe todos os valores num vetor e descobre quantos são.
+A macro assusta um pouco, mas só serve para poupar a gente de contar. Você escreve `SEND(0x3A, 0x55)`, e ela põe todos os valores num vetor e descobre quantos são.
 
 A próxima função é a `pins_init`. São 20 pinos para o FSMC e mais um, uma saída comum, para a luz:
 
@@ -105,10 +105,10 @@ E a `bus_init` diz ao FSMC que tipo de memória ele tem pela frente:
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="bus" dedent=4}
 ```
 
-A tela é lenta para ler e rápida para escrever. Por isso são dois conjuntos de tempos, e é para isso que existe o `ExtendedMode`. Os números são degraus do clock de 72 MHz. Na escrita, o WR fica embaixo por cinco deles, o que dá 69 bilionésimos de segundo. Se a imagem sair com uns pontos esquisitos, aumente esses números e dê mais tempo à tela.
+A tela é lenta quando a gente lê e rápida quando a gente escreve. Por isso são dois conjuntos de tempos, e é para isso que existe o `ExtendedMode`. Os números são degraus do clock de 72 MHz. Na escrita, o WR fica embaixo por cinco deles, o que dá 69 bilionésimos de segundo. Se a imagem sair com uns pontos esquisitos, aumente esses números e dê mais tempo à tela.
 
 ::: {.mascot .romanesco}
-Reparou na ordem? Os dois ponteiros recebem os valores *antes* da `FSMC_NORSRAMStructInit`. Essa função escreve através deles. A gente fez ao contrário da primeira vez, e o nosso chip travou na hora.
+Reparou na ordem? Os dois ponteiros recebem os valores *antes* da `FSMC_NORSRAMStructInit`. Essa função escreve através deles. Na primeira vez, a gente fez na ordem inversa, e o chip travou na hora.
 :::
 
 ## Quem é você?
@@ -136,7 +136,7 @@ E como se pinta? Você escolhe uma janela na tela, um retângulo. Depois manda u
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="window"}
 ```
 
-É só isso que a gente precisa da tela. *Todo* o resto é construído em cima dessas duas!
+É só disso que a gente precisa da tela. *Todo* o resto é construído em cima dessas duas!
 
 ## Caixas, linhas e círculos
 
@@ -200,7 +200,7 @@ Uma imagem é ainda mais simples que uma letra. É uma lista comprida de cores, 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="picture"}
 ```
 
-Mas de onde sai essa lista? O guia original usa um programa antigo de Windows para isso. A gente fez uma coisa mais simpática para você. Escolha qualquer imagem e leve os dois arquivos para casa. (Tudo acontece no seu navegador, e a imagem não é mandada para lugar nenhum.)
+Mas de onde sai essa lista? O guia original usa um programa antigo de Windows para isso. A gente fez uma coisa mais simpática para você. Escolha qualquer imagem e baixe os dois arquivos. (Tudo acontece no seu navegador, e a imagem não é mandada para lugar nenhum.)
 
 ::: {#fig-picture-lab}
 {{< include ../diagrams/_picture-lab.qmd >}}
@@ -250,7 +250,7 @@ Vermelho, o mais vermelho que existe. Os cinco bits da esquerda estão todos em 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Quantas vezes por segundo daria para pintar a tela inteira?
 
-Umas 16. O nosso chip precisa de 61 milissegundos para empurrar as cores de uma tela. Medimos isso sem tela nenhuma, então ninguém viu elas chegarem. Para um filme não basta, mas é raro você ter que mudar tudo. Se só um número muda, pinte só o número.
+Umas 16. O nosso chip precisa de 61 milissegundos para empurrar as cores de uma tela. Medimos isso sem tela nenhuma, então ninguém viu as cores chegarem. Para um filme não basta, mas é raro você ter que mudar tudo. Se só um número muda, pinte só o número.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -284,4 +284,4 @@ Este capítulo segue o capítulo 40 do guia original (páginas 497 a 558 do PDF)
 - Lá, são 14 controladores diferentes, e você escolhe o seu antes de compilar. O nosso programa pergunta à tela e usa os comandos que quase todos entendem.
 - O guia tem caracteres chineses e três tamanhos de letra. A gente tem uma fonte pequena que dá para aumentar.
 - Lá, letras e imagens viram números com três programas de Windows. Aqui dá para fazer na própria página.
-- Lá, a tela recebe um tempo que não cabe no campo dele, então quem vale é outro. Os nossos cabem.
+- Lá, um dos tempos passados ao FSMC não cabe no campo, então acaba valendo outro número. Os nossos cabem.

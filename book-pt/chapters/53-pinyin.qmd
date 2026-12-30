@@ -6,9 +6,9 @@ description: "Nove teclas e milhares de caracteres. Como é que isso cabe? Cente
 
 Dê uma olhada no seu teclado. São 26 letras, e com elas dá para escrever todos os livros da língua portuguesa (com uns acentos de brinde).
 
-Agora imagine que você está na China. Para ler um jornal, são uns três mil caracteres. Três mil teclas? Um teclado desses ia ficar do tamanho da mesa de jantar! E mesmo assim o pessoal de lá digita mensagem no celular tão depressa quanto você.
+Agora imagine que você está na China. Para ler um jornal, é preciso conhecer uns três mil caracteres. Três mil teclas? Um teclado desses ia ficar do tamanho da mesa de jantar! E mesmo assim o pessoal de lá digita mensagem no celular tão depressa quanto você.
 
-O original deste curso foi escrito em chinês, e este capítulo estava nele. A gente até pensou em deixar de fora. Mas ele é bonito demais! E quem sabe um dia você não queira mandar uma mensagem para o autor.
+O original deste curso foi escrito em chinês, e este capítulo estava nele. A gente até pensou em deixar de fora. Mas ele é bonito demais! E vai que um dia você quer mandar uma mensagem para o autor.
 
 ::: {.callout-note}
 ## A parte da tela só rodou no computador
@@ -21,7 +21,7 @@ O truque é de uma simplicidade linda. Você não digita a *cara* de um caracter
 
 Para isso existe um jeito de escrever chinês com as nossas letras, chamado **pinyin**. *你* é "ni", e *好* é "hao". Juntos dão *你好*, "olá", que você já viu no @sec-fonts.
 
-Só que muitos caracteres têm o mesmo som. Só para "yi", a nossa tabela tem 36! Então o computador mostra todos, com os mais comuns na frente, e você escolhe o que queria dizer.
+Só que muitos caracteres têm o mesmo som. Para "yi", sozinho, a nossa tabela tem 36! Então o computador mostra todos, com os mais comuns na frente, e você escolhe o que queria dizer.
 
 E se você só tiver nove teclas, como num celular antigo? Aí cada tecla leva três ou quatro letras. Antigamente, você apertava uma vez para a primeira letra, duas para a segunda, e assim por diante.
 
@@ -63,7 +63,7 @@ A tabela em si mora no `syllables.c`, e aqui vão algumas das 390 linhas:
 
 Não precisa digitar isso, claro! Pegue o [syllables.c](https://github.com/klaygomes/stm32-lessons/blob/main/examples/53-pinyin/syllables.c) nos nossos exemplos.
 
-E de onde foi que *a gente* tirou? Lembra do pessoal que deu um número para cada caractere? Eles também anotam como se pronuncia cada um e quantas vezes ele apareceu em textos de verdade. Então escrevemos um programinha em Python que pega essa lista e arruma tudo do jeito que a gente precisa. Ele está na mesma pasta e se chama `make_syllables.py`.
+E de onde foi que *a gente* tirou a tabela? Lembra do pessoal que deu um número para cada caractere? Eles também anotam como se pronuncia cada um e quantas vezes ele apareceu em textos de verdade. Então escrevemos um programinha em Python que pega essa lista e arruma tudo do jeito que a gente precisa. Ele está na mesma pasta e se chama `make_syllables.py`.
 
 ## Procure
 
@@ -145,7 +145,7 @@ Isto é o que ele precisa guardar na memória: as teclas até agora, o que a gen
 ```{.c include="../../examples/53-pinyin/main.c" snippet="names"}
 ```
 
-O que acontece quando você aperta uma tecla? A gente põe ela atrás das outras e olha na tabela. Se nada soa daquele jeito, você errou, e a gente tira a tecla de volta:
+O que acontece quando você aperta uma tecla? A gente põe ela atrás das outras e olha na tabela. Se nada soa daquele jeito, você errou, e a gente apaga essa tecla:
 
 ```{.c include="../../examples/53-pinyin/main.c" snippet="press"}
 ```
@@ -178,7 +178,7 @@ A calibração vem do @sec-touch-screen, quase sem mudança:
 ```{.c include="../../examples/53-pinyin/main.c" snippet="calibrate"}
 ```
 
-E isto é o que a gente faz com um dedo. Ele conta uma vez só, até você tirar da tela. Senão cada toque ia escrever vinte letras!
+E isto é o que a gente faz com um dedo. Ele conta uma vez só, até você tirar o dedo da tela. Senão cada toque ia escrever vinte letras!
 
 ```{.c include="../../examples/53-pinyin/main.c" snippet="finger"}
 ```
@@ -197,6 +197,8 @@ Se você tiver uma tela, aperte KEY2 e toque nas três cruzinhas. Aí é só esc
 
 "Olá, Chi..." Mais um toque, e está pronto.
 :::
+
+O programa fala inglês. Na tela, `Touch the crosses` quer dizer "toque nas cruzes". Na janela serial, logo que começa, ele explica como usar: `Type the keys, like 64, and then =1 to pick the first one` é "digite as teclas, como 64, e depois =1 para escolher o primeiro". Se a tela ainda não foi calibrada, ele também pede `press KEY2 to calibrate it`, "aperte KEY2 para calibrar". E `There are no letters in your flash chip` avisa que as letras não estão no chip de flash.
 
 E na janela serial fica assim. Isto saiu da nossa placa:
 
@@ -239,12 +241,12 @@ Um celular de verdade é ainda mais esperto. Quando você escreve *中*, ele chu
 ::: {.callout-tip collapse="true" icon="false"}
 ## `text` tem 46 bytes. Quantos caracteres chineses cabem?
 
-15. Cada um ocupa três bytes, o que dá 45, e um byte é para o fim. A `pick` mede a letra antes de pegar, então o 16º fica de fora. E na tela, 15 deles são exatamente uma linha.
+15\. Cada um ocupa três bytes, o que dá 45, e um byte é para o fim. A `pick` mede a letra antes de pegar, então o 16º fica de fora. E na tela, 15 deles são exatamente uma linha.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Alguém quis deixar a função mais rápida e parou assim que uma linha da tabela não bate. Agora não dá nem para digitar o 9 de "zhong". Por quê?
+Alguém quis deixar a função mais rápida e fez a busca parar na primeira linha que não bate. Agora não dá nem para digitar o 9 de "zhong". Por quê?
 
 ```c
 for (int i = 0; length > 0 && i < syllable_count && count < most; i++) {
@@ -265,7 +267,7 @@ O `break` sai do laço de uma vez. A primeira linha da tabela é "a", com a tecl
 
 1. Quando não houver mais nada para apagar, a tecla de apagar deve tirar o último caractere do texto. (O teclado desta página faz isso.)
 2. Para "yi", há mais caracteres do que cabem na tela. Acrescente um botão "mais".
-3. Transforme num T9 em português! Você vai precisar de uma lista de palavras, ordenada pelo quanto elas são usadas. E aí descubra, enfim, o que mais aparece quando você digita "casa".
+3. Transforme num T9 em português! Você vai precisar de uma lista de palavras, ordenada das mais usadas para as menos usadas. E aí descubra, enfim, o que mais aparece quando você digita "casa".
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

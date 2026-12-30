@@ -17,8 +17,9 @@ for page in [BOOK / "index.qmd", *sorted((BOOK / "chapters").glob("*.qmd"))]:
         continue
     prose = re.sub(r"^---\n.*?^---\n|^\s*```.*?^\s*```", "", text, flags=re.S | re.M)
     prose = re.sub(r"^:::: \{\.code-notes\}$.*?^::::$", lambda notes: re.sub(r"^\d+\. `[^`]+`", "", notes[0], flags=re.M), prose, flags=re.S | re.M)
+    problems += [f"{page.name}: write {number}\\\\. here, or it becomes a numbered list" for number in re.findall(r"^(\d{2,})\. ", prose, re.M)]
     names = set(re.findall(r"\b[A-Z][A-Z0-9_]*[A-Z0-9]\b", prose))
-    problems += [f"{page.name}: add {name} to terms.yml" for name in sorted(names - terms - constants - EVERYDAY)]
+    problems += [f"{page.name}: add {name} to terms.yml" for name in sorted(names - terms - constants - set(OUR_OWN_CODE.findall(text)) - EVERYDAY)]
 registers = set(re.findall(r"^  (\w+):$", (BOOK / "registers.yml").read_text(), re.M))
 for source in (BOOK.parent / "examples").glob("*/main.c"):
     if not any(f"examples/{source.parent.name}/" in page.read_text() for page in (BOOK / "chapters").glob("*.qmd")):

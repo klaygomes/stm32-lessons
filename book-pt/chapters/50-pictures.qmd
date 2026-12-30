@@ -1,5 +1,5 @@
 ---
-description: "Coloque um cartão com fotos na placa, encoste ela num livro, e está pronto um porta-retratos digital. No caminho, você descobre como o JPEG engana os seus olhos."
+description: "Coloque um cartão com fotos na placa, apoie num livro, e está pronto um porta-retratos digital. No caminho, você descobre como o JPEG engana os seus olhos."
 ---
 
 # Um porta-retratos digital de bolso {#sec-pictures}
@@ -12,7 +12,7 @@ Então agora a placa vai aprender a ler os mesmos arquivos que o seu computador.
 
 ::: {.callout-note}
 ## Não deu para testar tudo
-Continuamos sem tela e sem cartão. Então colocamos uma foto no disquinho do chip de flash, deixamos a placa de verdade desembrulhar e somamos todas as cores que ela mandou para a tela. Depois fizemos o mesmo num computador. As duas somas bateram exatamente, nos 153.600 pontos. A figura mais adiante é o que o computador viu.
+Continuamos sem tela e sem cartão. Então colocamos uma foto no disquinho do chip de flash, deixamos a placa de verdade desembrulhar a foto (um programador diria *descompactar*) e somamos todas as cores que ela mandou para a tela. Depois fizemos o mesmo num computador. As duas somas bateram exatamente, nos 153.600 pontos. A figura mais adiante é o que o computador viu.
 :::
 
 ## BMP, o honesto
@@ -26,18 +26,18 @@ Lembra do `packed` das fontes? O arquivo não tem vãos, então a nossa `struct`
 
 Ele só tem duas esquisitices. A primeira linha do arquivo é a de *baixo* da imagem. É como na matemática, onde para cima é para cima. (Se a altura vier negativa, a imagem está na ordem normal. A gente não acreditava que alguém fizesse isso, até o nosso Mac fazer.) E toda linha é completada até o tamanho dar para dividir por 4.
 
-É simples. Mas que tamanho isso alcança?
+É simples. Mas que tamanho isso pode ter?
 
 ::: {.pencil}
-Uma foto de celular tem 4000 pontos de largura e 3000 de altura. Quantos bytes dá em BMP?
+Uma foto de celular tem 4.000 pontos de largura e 3.000 de altura. Quantos bytes dá em BMP?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-4000 x 3000 x 3 dá 36 milhões, ou seja, 36 megabytes. Por uma foto!
+4.000 x 3.000 x 3 dá 36 milhões, ou seja, 36 megabytes. Por uma foto!
 ::::
 :::
 
-Se você já mandou uma foto para alguém, sabe que ela tem mais para uns 3. Cadê o resto? Alguém tem uma explicação, e outro alguém não gostou nada dela.
+Se você já mandou uma foto para alguém, sabe que ela está mais para uns 3 megabytes. Cadê o resto? Alguém tem uma explicação, e tem outro que não gostou nada dela.
 
 ::: {.talk}
 **BMP:** Todo ponto que me dão, eu devolvo. Igualzinho.
@@ -121,7 +121,7 @@ Então como é que ele desembrulha uma foto do cartão na sua tela? O que ele te
 ```{.c include="../../examples/50-pictures/picture.c" snippet="jpeg"}
 ```
 
-Ele também sabe deixar a imagem 2, 4 ou 8 vezes menor enquanto desembrulha. Em 8 vezes, isso até poupa um bocado de tempo. Ele só precisa do primeiro padrão de cada ladrilho, o do "tudo igual". Então a gente vê quantas vezes tem que dividir a imagem por dois até ela caber. A foto de um celular bom continua grande demais depois disso, e aí voltamos a pular pontos.
+Ele também sabe deixar a imagem 2, 4 ou 8 vezes menor enquanto desembrulha. Na redução de 8 vezes, ainda economiza um bocado de tempo, porque só precisa do primeiro padrão de cada ladrilho, o do "tudo igual". Então a gente vê quantas vezes tem que dividir a imagem por dois até ela caber. A foto de um celular bom continua grande demais depois disso, e aí voltamos a pular pontos.
 
 É por isso que a `take_tile` faz tanta divisão. Ela calcula quais pontos do ladrilho sobraram e para onde vão. Às vezes não sobra nenhum.
 
@@ -149,7 +149,7 @@ No `Makefile`, acrescente `lcd.c`, `draw.c`, `font.c`, `picture.c`, `tjpgd/tjpgd
 ::: {#fig-broccoli-frame}
 ![](../art/lcd-broccoli.png){fig-alt="Uma tela preta com uma foto no meio: um brócolis feliz de capacete amarelo, segurando uma chave inglesa." width="240"}
 
-O primeiro convidado do nosso porta-retratos. A placa levou um terço de segundo para desembrulhar.
+O primeiro convidado do nosso porta-retratos. A placa levou um terço de segundo para desembrulhar a foto.
 :::
 
 ::: {.mascot .broccoli}
@@ -179,7 +179,7 @@ Existe um terceiro famoso, o **GIF**. Ele só tem 256 cores, mas se mexe. O guia
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você abre um JPEG, salva, abre de novo, salva de novo, cem vezes. O que acontece?
 
-Pode piorar, porque cada salvamento arredonda as coisas outra vez. Se você só salva, sem mexer em nada, o estrago logo quase para de crescer. Mas se no meio do caminho você recorta ou clareia a foto, o estrago vai se acumulando. É por isso que fotógrafo guarda o original e só faz o JPEG bem no final.
+Pode piorar, porque toda vez que salva, ele arredonda as coisas outra vez. Se você só salva, sem mexer em nada, o estrago logo quase para de crescer. Mas se no meio do caminho você recorta ou clareia a foto, o estrago vai se acumulando. É por isso que fotógrafo guarda o original e só faz o JPEG bem no final.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

@@ -12,13 +12,13 @@ Você já tem tudo para montar um. Tem cartão, tem arquivo, tem botão. E no la
 :::: {.board-photo show="21"}
 ::::
 
-O tocador de música. Das duas tomadinhas amarelas, a de cima é a do fone de ouvido.
+O tocador de música. Dos dois conectores amarelos, o de cima é o do fone de ouvido.
 :::
 
 ::: {.danger}
 **Na primeira vez que for testar, não coloque o fone no ouvido.** Deixe o fone em cima da mesa e rode o programa. Se der para escutar alguma coisa dali, está alto demais. Aí diminua o `volume` no `main.c` antes de colocar o fone na cabeça.
 
-E, por favor, só ligue fones de ouvido nessa tomada. O anel de fora *não* é o terra da placa, então um cabo até o aparelho de som ou até o computador pode queimar o chip.
+E, por favor, só ligue fones de ouvido nesse conector. O anel de fora *não* é o terra da placa, então um cabo até o aparelho de som ou até o computador pode queimar o chip.
 :::
 
 ::: {.callout-note}
@@ -77,7 +77,7 @@ O chip tem uma mania engraçada. Na hora de entregar música, dá para ir bem de
 ```{.c include="../../examples/51-music/sound.c" snippet="spi"}
 ```
 
-A `SPI_StructInit` preenche a ficha com respostas sensatas, e a gente só muda o que quer diferente. Escreva isto acima dela:
+A `SPI_StructInit` preenche a ficha com respostas sensatas, e a gente só muda o que quiser. Escreva isto acima dela:
 
 ```c
 #define SLOW          SPI_BaudRatePrescaler_64
@@ -87,7 +87,7 @@ A `SPI_StructInit` preenche a ficha com respostas sensatas, e a gente só muda o
 #define VS1053        4
 ```
 
-O SPI1 mora no APB2. Então o `SLOW` dá uns 1,1 milhão de bits por segundo, e o `FAST`, 9 milhões.
+O SPI1 mora no APB2. Então o `SLOW` dá cerca de 1,1 milhão de bits por segundo, e o `FAST`, 9 milhões.
 
 Uma ordem para o escritório tem sempre quatro bytes. O primeiro diz "escrever" ou "ler". Depois vem o número do registrador, e por fim o valor, com a metade de cima na frente:
 
@@ -105,7 +105,7 @@ Agora dá para acordar o chip:
 
 E esse `FASTER_CLOCK`, faz o quê? O chip tem um cristal só dele, de 12,288 MHz, e isso é devagar demais para desempacotar um MP3. Ele tem um PLL, como o nosso. O `0x9800` manda ele rodar três vezes e meia mais rápido, e mais um pouco por um instante, quando a música é difícil de verdade.
 
-`SECONDS` é um reloginho que conta quanto de música já tocou. A gente zera, e zera duas vezes, porque é assim que o datasheet pede. (Pode ser que o próprio chip esteja escrevendo um valor novo ali bem nessa hora. Aí o primeiro zero se perde, mas o segundo fica.)
+`SECONDS` é um reloginho que conta quanto de música já tocou. A gente zera, e zera duas vezes, porque é assim que a folha de dados (*datasheet*) pede. (Pode ser que o próprio chip esteja escrevendo um valor novo ali bem nessa hora. Aí o primeiro zero se perde, mas o segundo fica.)
 
 No final, a gente pergunta o STATUS. Quatro bits dele dizem a versão do chip, e no VS1053 eles valem 4. Se voltar outra coisa, não tem ninguém em casa.
 
@@ -114,14 +114,14 @@ No final, a gente pergunta o STATUS. Quatro bits dele dizem a versão do chip, e
 ```{.c include="../../examples/51-music/sound.c" snippet="volume"}
 ```
 
-Ué, está de cabeça para baixo, né? O chip não quer saber o quão *alto* você quer o som. Ele quer saber quanto é para *tirar*. Com 0, é o máximo que dá, e cada degrau deixa o som meio decibel mais baixo. Ele guarda um número para cada orelha, os dois no mesmo registrador.
+Ué, está de cabeça para baixo, né? O chip não quer saber que *volume* você quer. Ele quer saber quanto é para *tirar*. Com 0, é o máximo que dá, e cada degrau deixa o som meio decibel mais baixo. Ele guarda um número para cada orelha, os dois no mesmo registrador.
 
 ::: {.pencil}
 A gente chama `Sound_SetVolume(60)`. Que número vai para cada orelha, e quantos decibéis são?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-100 menos 60 dá 40, e 40 vezes 3, dividido por 2, dá 60. Então a gente tira 60 degraus de meio decibel, ou seja, 30 decibéis. Em 0 por cento seriam 75, que é praticamente silêncio.
+100 menos 60 dá 40, e 40 vezes 3, dividido por 2, dá 60. Então a gente tira 60 degraus de meio decibel, ou seja, 30 decibéis. Em 0 por cento seriam 75 decibéis, que é praticamente silêncio.
 ::::
 :::
 
@@ -134,7 +134,7 @@ Os engenheiros da Finlândia deixaram um som de teste embutido. É um bipe compr
 
 Sabe o que é legal nesses números? O `0x53 0xEF 0x6E` é só uma batida secreta na porta. Já o `0x45 0x78 0x69 0x74` são letras. Procure numa tabela ASCII: está escrito "Exit", que é "sair" em inglês.
 
-O quarto número da primeira linha, o `0x24`, é a altura do bipe. Depois você pode brincar com ele.
+O quarto número da primeira linha, o `0x24`, é o que decide se o bipe é grave ou agudo. Depois você pode brincar com ele.
 
 ## O chip esfomeado
 
@@ -171,7 +171,7 @@ Ainda não tem música no cartão? Não faz mal. A gente fabrica uma! No `tune.c
 
 O primeiro número é quantas vezes o ar balança em um segundo. 440 é a nota que uma orquestra usa para afinar os instrumentos. O segundo número é quantos tempos a nota dura.
 
-Agora a gente precisa fingir que isso é um arquivo. Um arquivo **WAV** é tão sincero quanto um BMP: uma tabelinha e, depois, só números. Eles dizem onde o alto-falante deve estar, 16.000 vezes a cada segundo. Aqui a tabela tem sempre 44 bytes:
+Agora a gente precisa fingir que isso é um arquivo. Um arquivo **WAV** é tão honesto quanto um BMP: uma tabelinha e, depois, só números. Eles dizem onde o alto-falante deve estar, 16.000 vezes a cada segundo. Aqui a tabela tem sempre 44 bytes:
 
 ```{.c include="../../examples/51-music/tune.c" snippet="header"}
 ```
@@ -203,7 +203,7 @@ Depois dos primeiros bytes, o chip já sabe o que tem na mão. Ele anota, e a ge
 ```{.c include="../../examples/51-music/sound.c" snippet="kind"}
 ```
 
-Olha as letras aí de novo. O `0x4F67` é "Og", de Ogg. E o `0x7665` é "ve", o finzinho de "wave".
+Olhe as letras aí de novo. O `0x4F67` é "Og", de Ogg. E o `0x7665` é "ve", o finzinho de "wave".
 
 ## O tocador
 
@@ -237,7 +237,7 @@ E este é o coração de tudo:
 ```{.c include="../../examples/51-music/main.c" snippet="play"}
 ```
 
-1. `f_read(&song` Uma comprona de mercado: 4096 bytes do cartão de uma vez.
+1. `f_read(&song` Uma ida e tanto ao mercado: 4096 bytes do cartão de uma vez.
 2. `while (!Sound_is_hungry())` É o nosso tempo livre, e a gente gasta com os botões.
 3. `goto finished` Já ouviu que `goto` é proibido? Aqui a gente precisa sair de um `switch` e de três laços de uma vez, e depois arrumar a bagunça. É um dos poucos lugares em que ele deixa o código mais fácil de ler.
 4. `Sound_Seconds()` Só depois de 4096 inteiros é que a gente pergunta em que ponto está.
@@ -266,11 +266,11 @@ AAC 0:01
 A primeira linha está dizendo que há 3 músicas em `flash:/music`, a pasta no chip de flash. Os botões são assim: KEY0 pula para a próxima música e KEY2 volta para a anterior. KEY_UP aumenta o som, e KEY1 abaixa. E o DS0 muda a cada segundo de música.
 
 ::: {.mascot .broccoli}
-Silêncio total? Vá por partes. Dá para ouvir o bipe? Então o chip e o fone estão bem. Sem bipe, mas os segundos estão contando? Então veja se o fone está na tomada *de cima* e aperte KEY_UP algumas vezes. E se uma música é pulada na hora, talvez ela tenha proteção contra cópia. Essas o chip não consegue abrir.
+Silêncio total? Vá por partes. Dá para ouvir o bipe? Então o chip e o fone estão bem. Sem bipe, mas os segundos estão contando? Então veja se o fone está no conector *de cima* e aperte KEY_UP algumas vezes. E se uma música é pulada na hora, talvez ela tenha proteção contra cópia. Essas o chip não consegue abrir.
 :::
 
 ::: {.mascot .cauliflower}
-O chip sabe fazer mais. Ele tem botões de grave e de agudo, e consegue fingir que o som vem da sua frente, e não de dentro da cabeça. Toca até FLAC, mas para isso você precisa carregar um programinha nele toda vez que ele acorda. Está tudo no datasheet do VS1053.
+O chip sabe fazer mais. Ele tem botões de grave e de agudo, e consegue fingir que o som vem da sua frente, e não de dentro da cabeça. Toca até FLAC, mas para isso você precisa carregar um programinha nele toda vez que ele acorda. Está tudo na folha de dados do VS1053.
 :::
 
 ::: {.recap}
@@ -296,7 +296,7 @@ Nem isso. Ele não se contenta em tirar o máximo que dá: desliga de vez a part
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Alguém quis dar de comer mais depressa ao chip e economizou uma linha. O que sai são uns caquinhos de barulho e, em poucos segundos, a música já acabou.
+Alguém quis dar de comer mais depressa ao chip e economizou uma linha. O que sai são uns caquinhos de ruído e, em poucos segundos, a música já acabou.
 
 ```c
 while (at < size) {
@@ -308,13 +308,13 @@ while (at < size) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Ninguém olha a luzinha! A gente é muito mais rápido que a música, então num instante o estômago está cheio. Tudo o que chega depois não tem onde caber e se perde. Por isso some quase a música inteira. Antes de cada garfada, pergunte sempre com a `Sound_is_hungry()`.
+Ninguém olha a luzinha! A gente é muito mais rápido que a música, então num instante o estômago está cheio. Tudo o que chega depois não tem onde caber e se perde. Por isso some quase a música inteira. Antes de cada garfada, pergunte sempre à `Sound_is_hungry()`.
 :::
 
 ## Agora é com você {#your-turn}
 
 1. Troque a música do `tune.c`. Qual foi a primeira que você aprendeu num instrumento?
-2. Faça o bipe subir do grave para o agudo, mudando o quarto número dele. A subida não é por igual, porque o número tem duas partes. Quais são? Procure o teste de seno (*sine test*) no capítulo 10.12.1 do [datasheet do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf).
+2. Faça o bipe subir do grave para o agudo, mudando o quarto número dele. A subida não é por igual, porque o número tem duas partes. Quais são? Procure o teste de seno (*sine test*) na seção 10.12.1 da [folha de dados do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf).
 3. O chip sabe conferir a própria memória. Ligue o `TESTS`, mande `0x4D, 0xEA, 0x6D, 0x54` e quatro zeros para ele, espere 300 milissegundos e leia o registrador 8. Se estiver tudo em ordem, vem `0x83FF`. No nosso veio.
 4. Copie um arquivo MIDI pequenininho para o cartão e acrescente `.mid` na lista. Pode ser que ele seja cortado muito antes da última nota. Consegue ver por quê? (Quantos bytes ele tem?)
 
@@ -325,5 +325,5 @@ Este capítulo segue o capítulo 51 do guia original (páginas 769 a 784 do PDF)
 - Lá, o nome, o tempo e a taxa de bits aparecem na tela. A gente imprime o nome e o tempo na janela serial.
 - Ele toca FLAC, com um arquivo extra do fabricante do chip. A gente deixou de fora.
 - Ele explica mais registradores, para o grave, o agudo e o efeito surround.
-- Lá, a coisa para quando o arquivo termina. A gente alimenta o chip mais um pouco, para nada ficar cortado.
+- Ele para quando o arquivo termina. A gente alimenta o chip mais um pouco, para nada ficar cortado.
 - A música do `tune.c` é nova, para dar para ouvir alguma coisa sem cartão.

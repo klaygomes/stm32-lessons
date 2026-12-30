@@ -137,7 +137,7 @@ Many programs for small chips don't do any of this. In an airplane or a pacemake
 ::: {.callout-tip collapse="true" icon="false"}
 ## The blocks have 256 bytes. You ask for 3 bytes. How many are wasted?
 
-253. That's the price for a simple list. With smaller blocks, you waste less, but the list gets longer, and it takes more time to go through it.
+253\. That's the price for a simple list. With smaller blocks, you waste less, but the list gets longer, and it takes more time to go through it.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

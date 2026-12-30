@@ -126,3 +126,10 @@ Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma 
 | tile (JPEG) | ladrilho | |
 
 Os três vegetais não mudam de nome: romanesco, brócolis, couve-flor.
+
+## The Portuguese edition, technically
+
+- `../book/tools/localize.py` builds the diagrams, styles, filters, and `registers.yml` here from the English ones, with the dictionary in `strings/diagrams.json`. Never edit the copies.
+- A key is `place|text`. `null` means that the text is code, or something the board really prints, and stays as it is. Visible words that are also names in the code are written `visible('word')` in `scripts.html`, and their place starts with `visible:`.
+- `make check` stops when a text has no translation, when nothing uses a translation any more, or when a chapter's skeleton differs from the English one.
+- Change the English edition first, then this one.

@@ -1,0 +1,11 @@
+31-dac:
+  subject: "Produzir uma tensão a partir de um número com o DAC"
+  goals:
+    - goal: "Explicar como um número de 12 bits vira tensão"
+      where: "Somando metades"
+    - goal: "Configurar o canal 1 do DAC sem gatilho nem geração de onda"
+      where: "Prepare o terreno"
+    - goal: "Explicar o que o buffer de saída muda"
+      where: "O ajudante que não alcança o chão"
+    - goal: "Mudar a tensão com os botões, imprimir e medir com o ADC"
+      where: "Diga um número"

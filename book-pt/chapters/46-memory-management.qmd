@@ -12,7 +12,7 @@ Bem mais esperto é pedir quando precisar e devolver quando terminar. O C tem du
 
 ## Gerente de um hotelzinho
 
-Imagine que o gerente é você. Tem um corredor comprido com quartos, todos do mesmo tamanho. E na recepção, uma **lista** com uma linha para cada quarto.
+Imagine que é você quem toca o hotel. Tem um corredor comprido com quartos, todos do mesmo tamanho. E na recepção, uma **lista** com uma linha para cada quarto.
 
 Chega um grupo e diz: "A gente precisa de três quartos, um do lado do outro, por favor." Você percorre a lista desde o começo até achar três livres em fila. Aí escreve um **3** do lado de cada um e entrega a chave do primeiro.
 
@@ -42,7 +42,7 @@ No `pool.c`, inclua o `stddef.h` e o `pool.h`. De manhã, antes do primeiro hós
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="clear"}
 ```
 
-Agora alguém quer um quarto. Antes de ler o código, seja o gerente por um minuto.
+Agora alguém quer um quarto. Antes de ler o código, cuide da recepção por um minuto.
 
 ::: {.pencil}
 A sua lista está assim, `. # . . # . . .`, e um grupo quer três quartos em fila. Vá da esquerda para a direita e, depois de cada quarto, diga quantos livres em fila você tem. Quem fica com quais quartos?
@@ -123,7 +123,7 @@ O nome disso é *vazamento de memória* (*memory leak*). É um dos erros mais fa
 A regra é simples: **quem pega também tem que devolver.** Decida quem é antes de escrever a primeira linha.
 
 ::: {.mascot .cauliflower}
-Muito programa para chip pequeno não faz nada disso. Num avião ou num marca-passo, muitas vezes é até proibido! Lá tudo ganha um lugar fixo no começo, e ninguém nunca precisa pedir desculpas. Se você puder viver sem, vai dormir mais tranquilo.
+Muito programa para chip pequeno não faz nada disso. Num avião ou num marca-passo, muitas vezes é até proibido! Lá tudo ganha um lugar fixo no começo, e ninguém nunca precisa pedir desculpas. Se você puder viver sem, vai dormir em paz.
 :::
 
 ::: {.recap}
@@ -139,7 +139,7 @@ Muito programa para chip pequeno não faz nada disso. Num avião ou num marca-pa
 ::: {.callout-tip collapse="true" icon="false"}
 ## Os blocos têm 256 bytes. Você pede 3 bytes. Quantos são desperdiçados?
 
-253. É o preço de uma lista simples. Com blocos menores, você desperdiça menos, mas a lista fica mais comprida e demora mais para percorrer.
+253\. É o preço de uma lista simples. Com blocos menores, você desperdiça menos, mas a lista fica mais comprida e demora mais para percorrer.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -166,7 +166,7 @@ draw_picture(0, 0, 320, 480, picture);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-O hóspede já devolveu a chave e depois voltou para o quarto. Nesse meio tempo, outra pessoa se mudou para lá: `notes` ganhou exatamente o mesmo quarto, o primeiro livre, e apagou o começo da imagem.
+O hóspede já devolveu a chave e depois voltou para o quarto. Nesse meio-tempo, outra pessoa se mudou para lá: `notes` ganhou exatamente o mesmo quarto, o primeiro livre, e apagou o começo da imagem.
 
 Primeiro desenhe, depois devolva. E um bom hábito é escrever `picture = NULL;` logo em seguida, para ninguém usar a chave velha sem querer.
 :::
@@ -175,7 +175,7 @@ Primeiro desenhe, depois devolva. E um bom hábito é escrever `picture = NULL;`
 
 1. Faça o KEY2 devolver o *primeiro* pedaço, em vez do último. Agora dá para abrir buracos?
 2. Procure lugar para os pedaços grandes a partir da outra ponta do corredor, e para os pequenos a partir desta. Ajuda contra os buracos?
-3. O que acontece se alguém devolve a mesma chave duas vezes seguidas? E se outra pessoa se mudou para lá no meio tempo? Faça a `pool_give_back` perceber o que der, e descubra qual dos dois casos ela não consegue.
+3. O que acontece se alguém devolve a mesma chave duas vezes seguidas? E se outra pessoa se mudou para lá no meio-tempo? Faça a `pool_give_back` perceber o que der, e descubra qual dos dois casos ela não consegue perceber.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

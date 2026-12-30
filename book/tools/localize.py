@@ -102,6 +102,7 @@ def translate_markup(text, book, where):
         return f'{match[1]}="{book.say(match[2], where)}"'
 
     text = re.sub(r'data-parts="([^"]*)"', lambda match: translate_parts(match, book, where), text)
+    text = re.sub(r'(type="text"[^>]* value=)"([^"]*)"', lambda match: f'{match[1]}"{book.say(match[2], where)}"', text)
     text = re.sub(r"(?<![\w-])(" + "|".join(MARKED) + r')="([^"]*)"', attribute, text)
     return re.sub(r">([^<>]+)<", words, text)
 

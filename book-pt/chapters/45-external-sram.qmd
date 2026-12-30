@@ -18,7 +18,7 @@ Conversar com ela você já sabe, porque a gente já usou esse truque. No @sec-l
 
 Ela pede um monte de fios. São 19 para dizer de que lugar a gente está falando e 16 para levar os dados. Depois vêm o "estou lendo", o "estou escrevendo", o "é com você" e mais dois que dizem "só a metade da esquerda" ou "só a metade da direita", para quando queremos escrever um byte só. São 40 pinos para um chip. (Agora você sabe por que o nosso microcontrolador tem 144 perninhas.)
 
-E quem faz tudo isso por nós é o FSMC. A memória aparece, e pronto, no endereço **`0x68000000`**. Dali em diante, é um lugar como outro qualquer. Dá para apontar para ele, escrever nele e colocar variáveis lá.
+E quem faz tudo isso por nós é o FSMC. E a memória aparece direto no endereço **`0x68000000`**. Dali em diante, é um lugar como outro qualquer. Dá para apontar para ele, escrever nele e colocar variáveis lá.
 
 Faça uma cópia do seu projeto do @sec-printf e chame de `external-sram`. Os arquivos novos são `extra.h` e `extra.c`:
 
@@ -53,7 +53,7 @@ A gente quis saber o que acontece com quem tem pressa demais. Então testamos os
 São números de verdade, da nossa placa. Perca a paciência e veja o que acontece!
 :::
 
-Olhe o 2. Esse é o maldoso. Os primeiros 219 KB saem perfeitos, então todo teste pequeno diz que está tudo bem. Aí, semanas depois, um programa usa um pouco mais e começa a fazer coisas estranhas que ninguém explica.
+Olhe o 2. Esse é o traiçoeiro. Os primeiros 219 KB saem perfeitos, então todo teste pequeno diz que está tudo bem. Aí, semanas depois, um programa usa um pouco mais e começa a fazer coisas estranhas que ninguém explica.
 
 Por isso ninguém pega o menor valor que funciona. A gente pega um que a folha de dados garante, com uma folguinha. Aqui, é o 5.
 
@@ -131,14 +131,14 @@ No `main.c`, inclua o `extra.h`. No `Makefile`, acrescente o `extra.c` e o `stm3
 Below 1048576, there are 82025 primes.
 ```
 
-A primeira linha diz que os 1024 KB estão bons, e a segunda, que abaixo de 1.048.576 existem 82.025 primos. E está certo! Contamos também num computador grande. A nossa plaquinha levou 1,4 segundo, e passou a mão em cada um daqueles milhões de bytes várias vezes.
+A primeira linha diz que os 1024 KB estão bons, e a segunda, que abaixo de 1.048.576 existem 82.025 primos. E está certo! Contamos também num computador grande. A nossa plaquinha levou 1,4 segundo, e mexeu várias vezes em cada um daquele milhão de bytes.
 
 ::: {.mascot .broccoli}
 Só alguns KB funcionam, ou nenhum? Primeiro aumente o `FSMC_DataSetupTime`. Se não resolver, provavelmente está faltando um dos muitos pinos. Compare a lista de novo, porta por porta.
 :::
 
 ::: {.mascot .cauliflower}
-Tem uma coisa engraçada no circuito. Dois fios de endereço estão trocados! Faz diferença? Nenhuma. Cada número continua tendo o seu lugar, só que não é o lugar que você imaginava. É como uma rua em que duas casas trocaram de número: o carteiro continua entregando, desde que todo mundo use os mesmos.
+Tem uma coisa engraçada no circuito. Dois fios de endereço estão trocados! Faz diferença? Nenhuma. Cada número continua tendo o seu lugar, só que não é o lugar que você imaginava. É como uma rua em que duas casas trocaram de número: o carteiro continua entregando, desde que todo mundo use a mesma numeração.
 :::
 
 ::: {.recap}
@@ -159,7 +159,7 @@ Três, e ainda sobra um pouco. Cada uma ocupa 307.200 bytes, e a gente tem 1.048
 ::: {.callout-tip collapse="true" icon="false"}
 ## Dá para colocar o próprio programa lá?
 
-Dá! O chip consegue rodar programas dessa memória. Só que ela é mais lenta e amanhece vazia toda vez que liga. Então antes alguém precisa copiar o programa para lá.
+Dá! O chip consegue rodar programas dessa memória. Só que ela é mais lenta e acorda vazia toda vez que liga. Então antes alguém precisa copiar o programa para lá.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -187,7 +187,7 @@ E olha a armadilha. Um reset não esvazia essa memória, só desligar. Se você 
 
 ## Agora é com você {#your-turn}
 
-1. O crivo desperdiça um bocado de espaço. Use um *bit* para cada número, em vez de um byte. Até onde você chega agora?
+1. Esse jeito de achar primos, o *crivo de Eratóstenes*, desperdiça um bocado de espaço. Use um *bit* para cada número, em vez de um byte. Até onde você chega agora?
 2. Se você tem uma tela: pinte o seu desenho na despensa e depois mande tudo de uma vez. Ainda dá para ver a pintura acontecendo?
 3. Grave o sensor de luz 100 vezes por segundo. Quantas horas cabem ali?
 

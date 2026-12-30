@@ -1,0 +1,268 @@
+---
+description: "Ligue a placa no computador, e aparece um disco novo na área de trabalho. É o seu pendrive particular, provavelmente o maior e mais lento do mundo."
+---
+
+# Fingindo ser um pendrive {#sec-usb-storage}
+
+No capítulo passado, a gente disse ao computador que era uma porta serial, e ele acreditou. O que mais dá para dizer? Que tal: "Sou um pendrive"?
+
+Pense no nosso gravador. As músicas e as vozes estão num cartão ou no chip de flash. Para pegar, você tem que tirar o cartão e achar um adaptador. Não seria ótimo só ligar um cabo e arrastar os arquivos para a área de trabalho?
+
+E o melhor é que a parte difícil já está pronta.
+
+::: {.callout-note}
+## Um Mac de verdade já usou o disco, mas não pelo cabo
+O nosso segundo cabo ainda não apareceu. Então fizemos como no capítulo passado e ligamos o nosso código a um computador feito de software. Ele leu o disco inteiro, todos os 12 MB, e nós salvamos tudo num arquivo. Um Mac de verdade abriu sem reclamar: um disco com o nome `PRECHIN`. Copiamos um arquivo para ele e mandamos tudo o que tinha mudado de volta pelo nosso código. No fim, o chip de flash estava com exatamente o mesmo conteúdo do disco do Mac. O que falta é o fio. E cartão a gente nunca teve, então o segundo disco não foi testado. Se você tem os dois, conte para a gente!
+:::
+
+## Quem pensa é o computador
+
+::: {.think}
+Você arrasta uma foto para um pendrive. O que você acha que o próprio pendrive precisa saber sobre fotos, nomes e pastas?
+:::
+
+Absolutamente nada! Ele não faz ideia do que é uma pasta, um nome ou uma data. Só conhece setores de 512 bytes cada. O computador diz "me dê o setor 50", e recebe o setor 50. Todo o resto acontece dentro do computador.
+
+Ou seja, é o FatFs do avesso. No @sec-file-system, quem entendia de arquivos era a nossa *placa*, e ela pedia setores a outra pessoa. Agora quem entende de arquivos é o *computador*, e a outra pessoa somos nós.
+
+É por isso que hoje não precisamos do FatFs para nada.
+
+## Pedido, bytes, pronto
+
+A conversa tem sempre os mesmos três passos. Primeiro vem um pedido de 31 bytes. Depois os bytes vão para um lado ou para o outro. E no final a gente conta, em 13 bytes, se deu certo.
+
+Monte o seu próprio pedido:
+
+::: {#fig-order-lab}
+{{< include ../diagrams/_order-lab.qmd >}}
+
+Clique nos bytes. Consegue achar o lugar onde os números de repente vêm ao contrário?
+:::
+
+Os comandos lá de dentro são bem mais velhos que o USB. São de 1986 e se chamam **SCSI**. (Fala-se "iscâzi". Sério.) Naquela época, eles passavam por cabos da grossura de um polegar, até HDs do tamanho de uma caixa de sapato. Quando o USB chegou, ninguém quis inventar tudo de novo. Simplesmente colocaram os comandos antigos num envelope novo.
+
+É daí também que vem aquela mistura engraçada. No envelope, o byte mais baixo vem primeiro. Na carta que está dentro, vem o mais alto.
+
+## Dois discos atrás de uma porta
+
+Faça uma cópia do seu projeto do @sec-usb-serial e chame de `usb-storage`. O `usb.c` e o `usb.h` ficam. O `usb_serial.c` e o `usb_serial.h` podem ir embora. E do @sec-recorder, traga `card`, `storage` e `spi`, sempre o arquivo `.c` e o `.h`.
+
+Temos dois lugares para setores, o chip de flash e o cartão. Então vamos ser dois discos! Do chip de flash, a gente mostra só os primeiros 12 MB. Atrás deles estão as letras do @sec-fonts, e ninguém deve conseguir formatar aquilo sem querer.
+
+Este é o `disks.h`:
+
+```{.c include="../../examples/56-usb-storage/disks.h"}
+```
+
+O `disks.c` inclui `string.h`, `card.h`, `disks.h` e `storage.h`. E, sem cartão, o disco é um só:
+
+```c
+#define FLASH_DISK     0
+#define FLASH_SECTORS  (12 * 1024 * 2)
+#define PER_SHEET      (SECTOR_SIZE / DISK_SECTOR)
+#define NO_SHEET       0xFFFFFFFF
+```
+
+```{.c include="../../examples/56-usb-storage/disks.c" snippet="init"}
+```
+
+Lembra da folha de 4096 bytes que a gente deixa em cima da mesa? Olhe ela aqui de novo. Desta vez, usamos para ler também:
+
+```{.c include="../../examples/56-usb-storage/disks.c" snippet="sheet"}
+```
+
+```{.c include="../../examples/56-usb-storage/disks.c" snippet="use"}
+```
+
+Isso faz diferença? No nosso teste, copiar um arquivo mudou 31 setores. Para escrever tudo de volta, apagamos só 6 folhas. Sem a mesa, seriam 31.
+
+## "Sou um disco, juro"
+
+O `usb.c` precisa de mais uma função. Quando não temos nada para dar, a gente bloqueia a caixa, e o computador que abra de novo:
+
+```c
+void USB_Refuse(int number)
+{
+    __disable_irq();
+    change(number, SEND_STATUS, STALL);
+    __enable_irq();
+}
+```
+
+Escreva acima da `USB_Receive` e coloque também no `usb.h`. (Ela fecha a porta para a interrupção, igual às vizinhas.)
+
+A nossa carteira de identidade nova fica no `usb_drive.c`, com `string.h`, `disks.h`, `stm32f10x.h`, `usb.h` e `usb_drive.h`. É bem mais curta que a anterior:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="device"}
+```
+
+`8, 6, 0x50` é a palavra mágica. 8 é um disco, 6 são os comandos antigos, e `0x50` quer dizer que tudo passa pelas duas caixas de correio.
+
+Perguntas especiais, há só duas. Quantos discos você tem? (Ele quer saber qual é o *último*, então, com dois discos, a resposta é 1.) E: "Deu alguma coisa errada, comece de novo, por favor."
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="special"}
+```
+
+## Mandar e buscar
+
+O pedido e o relatório, com todos os campos no lugar certo:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="order"}
+```
+
+E agora dois trabalhadores. Um manda quantos bytes você quiser, pacote por pacote. O outro vai buscar:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="send"}
+```
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="fetch"}
+```
+
+Os dois esperam. Mas nunca esperam para sempre! Se alguém tira o cabo, ou o computador diz "comece de novo", eles desistem. É por isso também que a `give` fecha a porta um instante. Senão um "comece de novo" podia chegar bem entre olhar e enviar, e o computador ia receber um pacote velho no meio de uma conversa nova.
+
+E no `left`, a gente conta quantos bytes o computador ainda está esperando. É o número mais importante de todos. Se você mandar um a mais, ou um a menos, daí em diante vocês dois estão falando de coisas diferentes.
+
+## O que deu errado?
+
+Quando um comando falha, o computador só recebe um "não". Aí ele pergunta: "E qual foi o problema?" Então a gente precisa guardar isso:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="complain"}
+```
+
+Os dois primeiros dígitos são o tipo de problema, e os dois últimos, os detalhes. Existe um catálogo inteiro disso. A gente precisa de cinco.
+
+## Ler e escrever
+
+Nos comandos, os números vêm com o byte mais alto na frente, então a gente vira:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="big"}
+```
+
+Agora o serviço de verdade. O setor existe no disco? Então lá vai ele:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="sectors"}
+```
+
+Viu que beleza o computador ter que esperar por nós? Enquanto apagamos uma folha, ninguém vai buscar o próximo pacote, e a caixa simplesmente continua cheia. A gente não precisa fazer nada para isso.
+
+## Quem é você, e de que tamanho?
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="describe"}
+```
+
+`0x80` quer dizer que dá para tirar a gente, como um pendrive. E na `say_size` tem uma armadilha.
+
+::: {.pencil}
+O nosso disco de flash tem 12 vezes 1024 vezes 2 setores, e o primeiro é o número 0. No comando `0x25`, o computador não pergunta *quantos* são. Ele pergunta o número do *último*. O que a gente responde? E o que acontece se errar por um?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+24.575, um a menos que os 24.576 que a gente tem. É o `- 1`. Se você disser 24.576, o computador acredita que existe um setor a mais. Mais cedo ou mais tarde, ele pede esse setor e recebe um erro.
+::::
+:::
+
+E aqui tudo se junta:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="obey"}
+```
+
+No livro há mais de cem comandos. A gente conhece uma dúzia, e é o bastante. Para os outros, dizemos "sei lá", e o computador dá outro jeito.
+
+`0x1B`, `0x1E` e `0x35` são interessantes. O computador manda esses quando quer ter certeza de que está tudo salvo. Então é a hora de limpar a mesa! E com o `0x1B`, ele pode dizer "Ejetar". Aí a gente tem que se fingir de morto até o cabo ser ligado de novo. Senão o disco voltava na mesma hora.
+
+## Trabalho, trabalho, trabalho
+
+O `main` atende um pedido atrás do outro. Esta é a `Drive_Work`, do `usb_drive.c`:
+
+:::: {.code-notes}
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="work"}
+```
+
+1. `count != ORDER_SIZE` Um pedido tem 31 bytes. Qualquer outra coisa não é pedido.
+2. `!(now.direction` O computador quer mandar bytes para uma coisa que a gente não conseguiu fazer? Mesmo assim temos que receber todos, e jogar fora.
+3. `USB_Refuse` E se ele está esperando bytes que não vêm nunca, a gente recusa.
+4. `report done` Os 13 bytes do final: deu certo, e quanto ficou faltando?
+::::
+
+E a largada:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="start"}
+```
+
+O `usb_drive.h` só tem `void Drive_Start(void);` e `int Drive_Work(void);`. E este é o `main.c` inteiro, com `delay.h`, `disks.h`, `led.h` e `usb_drive.h`:
+
+```{.c include="../../examples/56-usb-storage/main.c" snippet="main"}
+```
+
+A `Drive_Work` conta se havia alguma coisa para fazer. Quando fica tudo quieto por meio segundo, a gente guarda a folha. Porque, sejamos sinceros, quem é que sempre clica em "Ejetar"?
+
+No `Makefile`, tire o `usb_serial.c`. Acrescente `usb_drive.c`, `disks.c`, `card.c`, `storage.c`, `spi.c`, `stm32f10x_sdio.c` e `stm32f10x_spi.c`. Depois, `make flash-usb` pela USB2, confira os jumpers do P9 e ligue o segundo cabo na USB1.
+
+Depois de alguns segundos, aparece um disco novo no computador. Se o conteúdo de fábrica ainda estiver lá dentro, ele se chama `PRECHIN` e tem 12 MB. Se houver um cartão na placa, aparece um segundo. O DS1 fica aceso sempre que o computador conversa com a gente, e ele faz isso mais do que você imagina.
+
+Agora arraste um arquivo para lá! E tenha paciência. O nosso USB faz no máximo um megabyte por segundo, e o chip de flash é bem mais lento que isso na hora de escrever.
+
+::: {.danger}
+**Não use o disco do chip de flash para coisas que mudam o tempo todo.** Cada folha lá dentro aguenta ser apagada umas 100.000 vezes. Parece muito, mas um programa que salva alguma coisa a cada segundo chega lá em pouco mais de um dia. Para o uso do dia a dia, pegue um cartão.
+:::
+
+::: {.mascot .broccoli}
+"O disco não pode ser lido, deseja inicializar?" Diga que não! Se for o chip de flash, provavelmente os primeiros setores dele foram sobrescritos por alguma experiência nossa. Dá para criar um disco novo e vazio com a `f_mkfs` do @sec-file-system. Se for o cartão, teste primeiro direto no computador. E se não aparece nada, volte ao @sec-usb-serial e veja se aquele funciona. O cabo e os jumpers são os mesmos.
+:::
+
+::: {.mascot .romanesco}
+Nunca deixe dois escreverem no mesmo disco. Se o computador está com ele aberto e a sua placa usa o FatFs nele ao mesmo tempo, cada um muda o índice sem avisar o outro. Depois de um minuto, vira uma bagunça. Câmera de verdade sabe disso, e quando você liga no computador, ela deixa de ser câmera.
+:::
+
+::: {.recap}
+- Quem entende de arquivos é o computador. A gente só conhece setores de 512 bytes.
+- Todo comando tem pedido, bytes e relatório, passando pelas duas caixas de correio.
+- Contamos direitinho quantos bytes o computador ainda espera.
+- A folha volta para a flash quando pedem, ou quando fica tudo quieto.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## O computador escreve na flash um setor igualzinho ao que já está lá. Quantas folhas apagamos?
+
+Nenhuma! A `Disk_Write` compara antes, com `memcmp`. Só quando alguma coisa é diferente a folha conta como mudada. É uma gentileza com um chip que não pode ser apagado tantas vezes assim.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você copia um arquivo e na mesma hora puxa o cabo, o único que alimenta a placa. É seguro?
+
+Talvez não! São duas mesas. O computador tem a dele e muitas vezes espera um pouco antes de escrever. E a nossa folha ainda precisa de mais meio segundo. É por isso que o computador reclama quando você não clica em "Ejetar".
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Um amigo montou a mesma coisa, e funciona. Só que o computador diz que ele tem um disco de 2.000 *gigabytes*.
+
+```c
+uint32_t size = Disk_Size(now.disk) - 1;
+memcpy(text, &size, 4);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+O número está certo, mas os bytes estão ao contrário. O nosso chip põe o byte mais baixo na frente, e os comandos antigos querem o mais alto primeiro. Então o computador lê `0x00005FFF` como `0xFF5F0000`. Precisamos da `put_big`.
+
+O seu amigo devia tentar vender isso antes que alguém copie um arquivo para lá.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Deixe o disco só para leitura. (Há um bit para isso na resposta do comando `0x1A`, é o `0x80` no terceiro byte. E não esqueça de recusar a escrita também.)
+2. Monte um gravador que vira pendrive quando você liga o cabo. A `USB_is_connected()` conta quando.
+3. Faça o DS0 acender só enquanto o computador está escrevendo. Qual função do `usb_drive.c` sabe disso?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 56 do guia original (páginas 849 a 856 do PDF), com algumas diferenças:
+
+- Ele usa a biblioteca USB da ST e o exemplo de disco da ST, e muda quatro funções ali. A gente escreveu essa parte.
+- Ele cita um segundo jeito, mais antigo, de mandar os pedidos. Ninguém mais usa.
+- Lá, o tamanho dos discos e o que está acontecendo aparecem na tela. A gente usa o DS1.
+- Ele escreve direto no chip de flash. A gente junta uma folha inteira primeiro.

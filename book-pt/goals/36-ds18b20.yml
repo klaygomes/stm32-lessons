@@ -10,4 +10,4 @@
     - goal: "Começar uma medição e ler o resultado"
       where: "Qual é a temperatura?"
     - goal: "Transformar os bytes em graus, inclusive abaixo de zero, e imprimir"
-      where: "Tá quente aí?"
+      where: "E aí, está quente?"

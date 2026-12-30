@@ -9,7 +9,7 @@ O nosso chip de música já sabe tocar. Mas você reparou na coisinha redonda lo
 Então hoje a gente monta um gravador de voz. Aperte um botão, e ele anota tudo o que ouve. Aperte outro, e ele toca para você. O arquivo que sai dali é um WAV absolutamente normal. Dá para colocar o cartão no computador, clicar duas vezes, e lá está você, com a voz esquisita, como todo mundo em gravação.
 
 ::: {.callout-note}
-## O nosso microfone só ouviu uma noite quieta
+## O nosso microfone só ouviu o silêncio da madrugada
 A gente testou tudo isso na placa, com o chip de flash no lugar do cartão. Os segundos bateram, a pausa funcionou, todos os botões fizeram o seu serviço, e o chip de música tocou os nossos arquivos. Só que era de madrugada, e não tinha fone. Então tudo o que a gente sabe é que o microfone escuta *alguma coisa*, e que ela cresce quando a gente pede mais. Dê um oi para o seu por nós!
 :::
 
@@ -28,23 +28,23 @@ Se a gente guardasse só os números, ninguém ia saber o que fazer com eles. En
 ::: {#fig-wav-lab}
 {{< include ../diagrams/_wav-lab.qmd >}}
 
-Clique nos bytes para ver o que querem dizer. Quando fizer a sua primeira gravação, abra ela aqui!
+Clique nos bytes para ver o que querem dizer. Quando fizer a sua primeira gravação, abra aqui!
 :::
 
-Experimentou a duração "acabou de começar"? Eis o nosso probleminha.
+Experimentou a duração "acabou de começar"? Olhe aí o nosso probleminha.
 
 ::: {.think}
-A etiqueta vem primeiro no arquivo, e precisa dizer o tamanho da gravação. Você acabou de apertar o botão. O que diabos você escreve ali?
+A etiqueta vem primeiro no arquivo, e precisa dizer o tamanho da gravação. Você acabou de apertar o botão. Que raios você escreve ali?
 :::
 
 A gente escreve 0 e, quando termina, volta ao começo do arquivo e escreve a etiqueta outra vez.
 
-Faça uma cópia do seu projeto do @sec-music e chame de `recorder`. O `tune.c` e o `tune.h` você não precisa mais. Depois crie o `wav.h`:
+Faça uma cópia do seu projeto do @sec-music e chame de `recorder`. Do `tune.c` e do `tune.h` você não precisa mais. Depois crie o `wav.h`:
 
 ```{.c include="../../examples/52-recorder/wav.h"}
 ```
 
-E o `wav.c`, com `stdint.h` e `wav.h`. Desta vez usamos uma `struct`, para dar para ler o que tem dentro:
+E o `wav.c`, com `stdint.h` e `wav.h`. Desta vez usamos uma `struct`, assim dá para ler o que tem dentro:
 
 ```{.c include="../../examples/52-recorder/wav.c" snippet="header"}
 ```
@@ -68,27 +68,27 @@ O `HOW_MANY` diz quantos números estão esperando por nós, e no `HEARD` a gent
 
 `RATE` é só quantos números a gente quer por segundo. `MONO_PCM` quer dizer um microfone e números puros, sem enfeite. Aí a gente liga o `RECORD` e reinicia o chip, porque ele só olha esses registradores quando acorda.
 
-E o **ganho** (*gain*)? Um microfone é uma criatura tímida, as tensões dele são minúsculas. Com 1024, o chip pega do jeito que vêm, e com 2048, dobra. O 0 é especial. Aí o chip decide sozinho: aumenta quando você cochicha e abaixa quando você grita. Isso se chama AGC, *automatic gain control*, controle automático de ganho.
+E o **ganho** (*gain*)? Um microfone é uma criatura tímida, as tensões dele são minúsculas. Com 1024, o chip pega as tensões do jeito que vêm, e com 2048, dobra. O 0 é especial. Aí o chip decide sozinho: aumenta quando você cochicha e abaixa quando você grita. Isso se chama AGC, *automatic gain control*, controle automático de ganho.
 
 ## Um chip com um errinho
 
-E esse tal de `repair`? Pois é, os engenheiros cometeram um erro. Quando você pede para o VS1053 gravar, ele escuta, mas nunca entrega número nenhum. A gente testou, e veio exatamente nada!
+E esse tal de `repair`? Pois é, os engenheiros cometeram um erro. Quando você pede para o VS1053 gravar, ele escuta, mas nunca entrega número nenhum. A gente testou, e não veio nadinha!
 
-Só que o chip tem um pouquinho de memória para programas pequenos. Então eles escreveram 30 números que você precisa colocar lá dentro, e aí funciona. Os números estão impressos no [datasheet do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf), na página 54. Coloque isto acima da `Sound_Listen`:
+Só que o chip tem um pouquinho de memória para programas pequenos. Então eles escreveram 30 números que você precisa colocar lá dentro, e aí funciona. Os números estão impressos na [folha de dados (*datasheet*) do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf), na página 54. Coloque isto acima da `Sound_Listen`:
 
 ```{.c include="../../examples/52-recorder/sound.c" snippet="repair"}
 ```
 
 Consegue ler? Nem eu. É um programa para o processador que mora dentro do chip de música. Só tome cuidado para não trocar número nenhum.
 
-Aliás, isso acontece mais do que se imagina. Um chip pronto não dá para mudar, então, quando tem um erro lá dentro, o fabricante ensina como dar a volta. A ST tem uma lista dessas para o nosso chip também. É a *errata sheet*, a folha de erratas.
+Aliás, isso acontece mais do que se imagina. Um chip pronto não dá para mudar, então, quando tem um erro lá dentro, o fabricante ensina como contornar. A ST também tem uma lista de erros assim para o nosso chip. É a *errata sheet*, a folha de erratas.
 
 ## Buscando os números
 
 ```{.c include="../../examples/52-recorder/sound.c" snippet="heard"}
 ```
 
-A gente sempre pega 256 de uma vez, o que dá 512 bytes. Lembre que um arquivo WAV quer o byte de baixo primeiro, então a gente vira os dois.
+A gente sempre pega 256 de uma vez, o que dá 512 bytes. Lembre que um arquivo WAV quer o byte de baixo primeiro, então a gente troca os dois de lugar.
 
 O chip consegue segurar até 1024 números para nós. E se tiver mais de 768? Aí estamos muito atrasados, e ele está prestes a jogar tudo fora. Se a gente ler bem nessa hora, leva uma salada de velho com novo. Então esperamos até ele ter recomeçado do zero.
 
@@ -119,7 +119,7 @@ No chip cabem 1024 números, e a cada segundo chegam 8.000 novos. Quanto tempo d
 
 E toda vez que a gente escrevia alguma coisa, o chip de flash ficava ocupado apagando. Cartão também faz isso. Quase sempre é rápido, até que um dia ele diz "um momentinho, por favor" e vai arrumar a casa. Nesse tempo ninguém escuta, e lá se vão as palavras.
 
-Você conhece isso de uma ligação, quando está procurando uma caneta. "Peraí, peraí, qual era mesmo o número?" A solução é uma secretária eletrônica! Alguém precisa *agarrar* o som, o tempo todo, não importa o que o resto do programa esteja fazendo.
+Sabe quando você está no telefone, procurando uma caneta? "Peraí, peraí, qual era mesmo o número?" A solução é uma secretária eletrônica! Alguém precisa *agarrar* o som, o tempo todo, não importa o que o resto do programa esteja fazendo.
 
 E a gente tem a coisa certinha para isso: um timer com a sua interrupção. Ela nunca espera pelo cartão. Só guarda o som numa sala de espera, e o `main` passa para buscar quando puder.
 
@@ -186,7 +186,7 @@ A `Card_Read` ganha a mesma coisa. Nela, feche a porta lá no topo, porque o car
 
 ## Um jeito mais gentil de tratar a flash
 
-Se você grava no chip de flash, tem mais um serviço. No @sec-file-system, a gente foi preguiçoso. O FatFs entregava 512 bytes, e nós apagávamos e reescrevíamos uma folha inteira de 4096. Para encher uma folha, fazíamos isso oito vezes!
+Se você grava no chip de flash, tem mais um serviço. No @sec-file-system, a gente foi preguiçoso. O FatFs entregava 512 bytes, e a gente apagava e reescrevia uma folha inteira de 4096. Para encher uma folha, a gente fazia isso oito vezes!
 
 É muito melhor deixar a folha em cima da mesa até ela ficar cheia, e só então guardar:
 
@@ -219,7 +219,7 @@ Quando você aperta o botão, a gente procura um nome que ainda esteja livre: `R
 
 A `f_stat` pergunta se um arquivo existe. E a primeira etiqueta diz "0 bytes", como o combinado.
 
-Cada vez que alguém sai da sala de espera, vai para o arquivo. Uma vez por segundo, a gente imprime o quanto foi alto:
+Cada vez que alguém sai da sala de espera, vai para o arquivo. Uma vez por segundo, a gente imprime o som mais alto:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="save"}
 ```
@@ -229,7 +229,7 @@ Quando você termina, pode ter ainda um pessoal na sala de espera. A gente deixa
 ```{.c include="../../examples/52-recorder/main.c" snippet="stop"}
 ```
 
-Tocar é quase igual ao capítulo anterior. Mas o chip não faz as duas coisas ao mesmo tempo, então primeiro ele precisa parar de escutar:
+Tocar é quase igual ao que a gente fez no capítulo anterior. Mas o chip não faz as duas coisas ao mesmo tempo, então primeiro ele precisa parar de escutar:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="listen"}
 ```
@@ -271,15 +271,15 @@ Ready
 O programa fala inglês. `Ready` é "pronto", `Recording` é "gravando", `loudest` é o valor mais alto daquele segundo, `Saved` é "salvo" e `Playing` é "tocando". Fale alguma coisa e veja os números pularem! O máximo que cabe é 32.767. Se chegar lá, está alto demais, e vai sair arranhado. Aí diminua o ganho.
 
 ::: {.mascot .romanesco}
-Enquanto ele escuta, você deve ouvir a própria voz no fone. É prático, mas deixe o fone longe do microfone. Se o microfone ouvir a própria voz, ela fica cada vez mais alta, até virar um apito.
+Enquanto ele escuta, dá para ouvir a própria voz no fone. É prático, mas deixe o fone longe do microfone. Se ele pegar o som que sai dali, o volume vai crescendo sozinho, até virar um apito.
 :::
 
 ::: {.mascot .broccoli}
-Todos os números saem bem pequenos, por mais alto que você fale? Confira de novo os 30 números do `repair`. E olhe o MODE! Se você ligar também o bit 14, o microfone perde o amplificador, e tudo fica umas dez vezes mais baixo. Esse bit serve para coisas que já chegam fortes, como um rádio ligado na tomada amarela de baixo.
+Todos os números saem bem pequenos, por mais alto que você fale? Confira de novo os 30 números do `repair`. E olhe o MODE! Se você ligar também o bit 14, o microfone perde o amplificador, e tudo fica umas dez vezes mais baixo. Esse bit serve para coisas que já chegam fortes, como um rádio ligado no conector amarelo de baixo.
 :::
 
 ::: {.mascot .cauliflower}
-O chip também sabe escrever um tipo menor de WAV, chamado IMA ADPCM. Ele não guarda o número em si, só o quanto ele mudou, e para isso bastam 4 bits. O arquivo fica com um quarto do tamanho. Só que precisa de uma etiqueta mais comprida, e os bytes vêm em outra ordem. O datasheet explica a partir da página 56.
+O chip também sabe escrever um tipo menor de WAV, chamado IMA ADPCM. Ele não guarda o número em si, só o quanto ele mudou, e para isso bastam 4 bits. O arquivo fica com um quarto do tamanho. Só que precisa de uma etiqueta mais comprida, e os bytes vêm em outra ordem. A folha de dados explica a partir da página 56.
 :::
 
 ::: {.recap}
@@ -294,7 +294,7 @@ O chip também sabe escrever um tipo menor de WAV, chamado IMA ADPCM. Ele não g
 ::: {.callout-tip collapse="true" icon="false"}
 ## Quanto tempo dá para gravar num cartão de 32 GB?
 
-Um segundo tem 16.000 bytes. Então são dois milhões de segundos, ou 23 dias sem parar! Só que um arquivo WAV não passa de 4 GB, porque há apenas 32 bits para o tamanho. Isso chega depois de três dias.
+Um segundo tem 16.000 bytes. Então são dois milhões de segundos, ou 23 dias sem parar! Só que um arquivo WAV não passa de 4 GB, porque há apenas 32 bits para o tamanho. Isso dá uns três dias.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -330,7 +330,7 @@ Não é só porque uma interrupção não deve esperar. O SysTick é um só, e a
 
 1. Grave com 16.000 números por segundo. O que precisa mudar? E quanto tempo a sala de espera aguenta nesse caso?
 2. Faça a gravação começar sozinha quando o barulho aumentar. Agora você descobre o que o seu gato faz o dia inteiro.
-3. Toque a gravação de trás para a frente! (Quem você precisa inverter são os números, não os bytes.)
+3. Toque a gravação de trás para a frente! (O que você precisa inverter são os números, não os bytes.)
 4. Faça a gravação sobreviver a um cabo puxado. A cada cinco segundos, escreva a etiqueta de novo, volte para o fim do arquivo com `f_lseek(&file, f_size(&file))` e chame a `f_sync`, que salva tudo e deixa o arquivo aberto. Depois puxe o cabo no meio de uma gravação. Ela está lá?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}

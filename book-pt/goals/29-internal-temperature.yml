@@ -1,0 +1,11 @@
+29-internal-temperature:
+  subject: "Ler a temperatura do chip no sensor interno"
+  goals:
+    - goal: "Transformar a tensão do sensor em graus com a fórmula"
+      where: "Um termômetro que fala em volts"
+    - goal: "Ligar o canal interno do ADC1"
+      where: "Acorde o termômetro"
+    - goal: "Ler e imprimir a temperatura de tempos em tempos"
+      where: "Hora de ler"
+    - goal: "Explicar por que o valor é a temperatura do chip e não a da sala"
+      where: "Por que está subindo?"

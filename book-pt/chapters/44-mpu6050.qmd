@@ -14,7 +14,7 @@ Lembra que tinha mais alguém na sala quando a gente conversou com o chip de mem
 
 Na verdade, são dois sensores ali dentro, e cada um sente uma coisa.
 
-**O primeiro sente um puxão.** O nome dele é *acelerômetro*. Imagine um pesinho pendurado em molas. Quando você inclina o chip, o pesinho cai para um lado, e é isso que ele mede. A Terra puxa o tempo todo, então esse sensor sempre sabe onde é *embaixo*. Um puxão forte como o da gravidade se chama **1 g**.
+**O primeiro sente um puxão.** O nome dele é *acelerômetro*. Imagine um pesinho pendurado em molas. Quando você inclina o chip, o pesinho cai para um lado, e é isso que ele mede. A Terra puxa o tempo todo, então esse sensor sempre sabe onde é *embaixo*. Um puxão do tamanho do da gravidade se chama **1 g**.
 
 **O segundo sente o giro.** Esse é o *giroscópio*. Ele não faz ideia de onde você está, só sabe quão depressa você está virando naquele momento, em graus por segundo.
 
@@ -110,7 +110,7 @@ E agora, em quem a gente confia? Vamos perguntar aos dois.
 
 **Giro:** No próximo décimo de segundo, não tem pra ninguém.
 
-**Puxão:** E na próxima hora, não tem pra ninguém.
+**Puxão:** Pois na próxima hora, não tem pra ninguém.
 :::
 
 Então a gente mistura! Acreditamos 98 por cento no giro, que é ótimo nas coisas rápidas. E com os outros 2 por cento, o puxão vai trazendo a gente de volta para a verdade, de pouquinho em pouquinho. É só isso:
@@ -167,7 +167,7 @@ E os ângulos? Ela não está bem no nível, né? Mas o yaw vai bem. Depois de 5
 
 ## Agora a parte divertida
 
-Feche a janela serial, porque só um programa pode usar a porta. Volte para a @fig-tilt-lab, aperte **Conectar minha placa**, escolha a porta e pegue a placa na mão. A da página faz o que a sua faz!
+Feche a janela serial, porque só um programa pode usar a porta. Volte para a @fig-tilt-lab, aperte **Conectar minha placa**, escolha a porta e pegue a placa na mão. A placa da página imita a sua!
 
 (Funciona no Chrome e no Edge, em Mac, Linux e Windows. O navegador conversa direto com a sua placa, e nada é enviado para lugar nenhum.)
 

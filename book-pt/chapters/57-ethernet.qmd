@@ -1,0 +1,400 @@
+---
+description: "Digite um endereço no navegador, e abre uma página. Ela não vem de um computador enorme lá longe. Vem da plaquinha azul em cima da sua mesa, e sabe quanto está fazendo de calor."
+---
+
+# Colocando a placa na rede {#sec-ethernet}
+
+Sobrou na sua placa uma entrada grandona que a gente nunca usou. Você conhece ela da parte de trás do roteador. É para cabo de rede.
+
+Até aqui, a placa só conversava com quem estivesse na outra ponta de um fio, ou bem na frente dela. Mas, depois de entrar na rede, *todo mundo* pode falar com ela. O seu celular, a televisão, a sua irmã no quarto ao lado. Dá para acender um LED lá do sofá!
+
+Este é o último capítulo. E a gente guardou uma coisa bem legal para ele.
+
+::: {#fig-ethernet-part}
+:::: {.board-photo show="5"}
+::::
+
+A entrada de rede e o chip que vem com ela.
+:::
+
+::: {.callout-note}
+## A nossa placa só visitou a si mesma
+Aqui não temos cabo de rede. Mas o chip de rede tem um espelho! Dá para mandar ele devolver tudo direto para si mesmo. Então deixamos a placa fazer os dois papéis: a página e a visita. Ela abriu a própria página 34 vezes, ligou para si mesma e mandou para si um cartão-postal de 1400 bytes. Saíram 218 pacotes, e os 218 voltaram. Já o pedido de endereço ao roteador, a gente testou com um roteador feito de software. O que ninguém fez ainda foi olhar a página de outro computador, ou chamar a placa com o `nc`. Você quer estrear?
+:::
+
+## Envelope dentro de envelope
+
+Como é que um "Olá!" sai da sua placa e chega num celular em outro cômodo? No caminho há alguns cabos, um roteador e um pouco de Wi-Fi. Nenhum deles sabe o caminho inteiro.
+
+O truque é usar envelopes, um dentro do outro. Cada um no caminho abre só o de fora, lê o que precisa e passa o resto adiante. Dê uma olhada lá dentro:
+
+::: {#fig-envelope-lab}
+{{< include ../diagrams/_envelope-lab.qmd >}}
+
+Escreva alguma coisa e clique nos envelopes. Os bytes são de verdade, até as somas de conferência (*checksums*).
+:::
+
+O de fora é o **Ethernet**. Ele vale só para este cabo. Toda placa de rede do mundo tem um número de seis bytes, o endereço **MAC**, e aqui está escrito quem deve pegar o envelope.
+
+Depois vem o **IP**, o *internet protocol*. Esse é o envelope para o mundo inteiro. `192.168.1.77` é um endereço desses. Os quatro números dizem a cada roteador do caminho para onde mandar. (Endereços que começam com `192.168`, porém, só valem dentro de casa. Quando alguma coisa sai para o mundo, o roteador põe o endereço dele.)
+
+E o de dentro? Aí você pode escolher entre dois, e um não vai muito com a cara do outro:
+
+::: {.talk}
+**UDP:** Sou um cartão-postal. Joga na caixa do correio e acabou.
+
+**TCP:** E chegou?
+
+**UDP:** Provavelmente.
+
+**TCP:** *Provavelmente!* Eu sou um telefonema. Primeiro a gente dá oi um pro outro, e depois eu conto cada byte. Se um some, eu escuto "desculpa, o quê?" e mando de novo.
+
+**UDP:** Quanto oi. Eu já tinha chegado antes de você terminar o seu.
+
+**TCP:** Em algum lugar, talvez.
+:::
+
+Os dois também têm um número para a *porta*. Uma casa tem um endereço só, mas pode ter muita gente lá dentro. A porta 80 é, em geral, a das páginas da web.
+
+## Alguém que sabe todas as regras
+
+Tem mais. Alguém precisa descobrir quem está por trás de um endereço (isso se chama ARP). Alguém precisa pedir um endereço ao roteador, para começo de conversa (DHCP). E só o TCP já é um livro grosso.
+
+Você sabe o que a gente faz num caso desses: procura quem já fez! O nome é **lwIP**, o "IP levinho" (*lightweight IP*), e um engenheiro sueco chamado Adam Dunkels escreveu exatamente para chips pequenos assim. É de graça e está em milhões de aparelhos. Ele gostaria de ter uns 20 KB de RAM e 50 KB de flash.
+
+É como o FatFs. Sabe tudo sobre redes e nada sobre o nosso chip.
+
+Faça uma cópia do seu projeto do @sec-internal-temperature e chame de `ethernet`. Traga o `usart.c` e o `usart.h` do @sec-fonts e o `timer.c` e o `timer.h` do @sec-recorder. Depois baixe o [lwIP 2.2.1](https://download.savannah.nongnu.org/releases/lwip/lwip-2.2.1.zip) e descompacte. Crie uma pasta `lwip` no seu projeto e copie para ela três coisas de dentro de `src`:
+
+- a pasta `core` inteira
+- a pasta `include` inteira
+- da pasta `netif`, só o `ethernet.c`, para uma pasta nova `lwip/netif`
+
+Ele tem centenas de chavinhas de liga e desliga, e a gente ajusta todas num arquivo chamado `lwipopts.h`:
+
+```{.c include="../../examples/57-ethernet/lwipopts.h"}
+```
+
+O `NO_SYS` avisa que somos só nós, sem sistema operacional. Abaixo dele, ligamos o que precisamos e desligamos o que não precisamos. E no final, dizemos quanta memória ele pode usar.
+
+Ele também quer saber como imprimir alguma coisa e onde arrumar um número aleatório. Para isso, crie uma pasta `arch` com um arquivo `cc.h` dentro:
+
+```{.c include="../../examples/57-ethernet/arch/cc.h"}
+```
+
+## O chip que entende de cabo
+
+Entre o nosso chip e a entrada fica um **DM9000**. Ele escuta o cabo e, quando chega um pacote para nós, confere e guarda na memória dele, até a gente ter tempo.
+
+Ele está ligado no FSMC, como a tela no @sec-lcd. São 16 fios para os dados e um que diz se estamos mandando um *número* ou um *valor*. Desta vez é o `A7`, então os dois endereços ficam a `0x100` de distância.
+
+Este é o `ethernet.h` inteiro:
+
+```{.c include="../../examples/57-ethernet/ethernet.h"}
+```
+
+O `ethernet.c` começa com `bits.h`, `delay.h` e `ethernet.h`. Depois, os nomes:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="names"}
+```
+
+```c
+#define CHIP_NAME    0x90000A46
+#define RESTART      0x01
+#define SENDING      0x01
+#define HAS_LINK     0x40
+#define GET_GOOD     0x31
+#define WRAP         0x80
+#define EVERYBODY    0x80
+#define ARRIVED      0x01
+#define IS_BROKEN    0xBF
+#define CHECKSUM     4
+```
+
+Para escrever num registrador, primeiro dizemos qual e depois o quê:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="registers"}
+```
+
+A próxima parte vai na `static void bus_init(void)`. É o FSMC outra vez, com os pinos e a segunda das quatro portas dele:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="pins"}
+```
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="bus"}
+```
+
+E então acordamos o chip. Perguntamos o nome dele, ligamos a parte do cabo e contamos o nosso endereço MAC:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="setup"}
+```
+
+Ele joga fora tudo o que não é para nós, e isso é bom. Mas também existem pacotes para *todo mundo*. "Oi, quem aqui tem o endereço 192.168.1.77?" Então pedimos para ele guardar esses também.
+
+::: {.mascot .romanesco}
+O reset deste chip está no `PD7`, que é também o pino que troca o RS485 entre falar e escutar, lá do @sec-rs485. Então não dá para usar os dois ao mesmo tempo.
+:::
+
+## Sai e entra
+
+Enviar é fácil. Colocamos o pacote na memória dele, de dois em dois bytes, dizemos o tamanho, e lá vai:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="send"}
+```
+
+Na chegada, há quatro bytes na frente de cada pacote: uma marca dizendo "tem um aqui", se ele está em bom estado e o tamanho.
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="receive"}
+```
+
+::: {.questions}
+Por que ler a marca duas vezes? A gente não confia nela?
+:   O chip sempre prepara o próximo valor com antecedência. Então, na primeira vez, vem um velho, e a gente joga fora.
+
+E por que perguntar primeiro ao `EVENTS`? Por que não ficar olhando a marca até aparecer alguma coisa?
+:   Essa custou um tempo para a gente! Na primeira versão, fazíamos exatamente isso. Funcionava, mas a nossa página às vezes levava três segundos. O pacote estava lá, e o chip continuava mostrando o velho "aqui não tem nada" de antes. Só quando chegava *outro* pacote é que ele acordava. Agora primeiro perguntamos se chegou alguma coisa e só então olhamos. Depois disso, a página passou a levar 33 milissegundos.
+:::
+
+## Junte os dois
+
+O `network.c` liga o lwIP ao nosso chip. Ele precisa de `string.h`, `ethernet.h`, `network.h`, `timer.h`, e depois `lwip/dhcp.h`, `lwip/etharp.h`, `lwip/init.h`, `lwip/netif.h` e `lwip/timeouts.h`.
+
+O lwIP precisa de um relógio, porque tem que perceber quando alguém não responde. Então o nosso timer conta os milissegundos:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="clock"}
+```
+
+Quando o lwIP quer enviar alguma coisa, chama esta aqui. Um pacote pode estar em vários pedaços na memória (eles se chamam *pbufs*), então primeiro a gente junta tudo:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="out"}
+```
+
+E no outro sentido, buscamos tudo o que há e entregamos:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="in"}
+```
+
+Agora descrevemos a nossa porta de rede:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="port"}
+```
+
+De onde vem o nosso endereço MAC? Normalmente, o fabricante compra. Mas os endereços que começam com `02` são livres para qualquer um. O nosso só precisa ser diferente de todos os outros da sua casa. Então montamos um a partir do número de série que a ST colocou em cada chip.
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="init"}
+```
+
+`dhcp_start` é a pergunta simpática: "Oi, acabei de chegar. Alguém tem um endereço para mim?" Na sua casa, quem responde é o roteador.
+
+E se não houver roteador? Você também pode ligar o cabo direto no computador. Aí o lwIP pergunta três vezes e, depois de uns 20 segundos, escolhe um endereço sozinho, que começa com `169.254`. O computador faz a mesma coisa. Assim os dois devem se achar, sem você mexer em configuração nenhuma.
+
+No `main`, precisamos chamar esta aqui o tempo todo:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="work"}
+```
+
+Ela busca os pacotes, deixa o lwIP olhar o relógio e confere se o cabo continua ligado. O `network.h` só tem as três funções: `int Network_Init(void);`, `void Network_Work(void);` e `const char *Network_Address(void);`.
+
+## A sua própria página na web
+
+Uma página da web é só texto! O navegador bate na porta 80 e diz `GET /`, e recebe de volta umas linhas. Primeiro vem "200 OK", depois uma linha em branco e então a página.
+
+Este é o `web.c`, com `stdio.h`, `string.h`, `led.h`, `temperature.h`, `web.h`, `lwip/sys.h` e `lwip/tcp.h`:
+
+```{.c include="../../examples/57-ethernet/web.c" snippet="page"}
+```
+
+A página tem dois links, `/0` e `/1`. Quando você clica em um, o navegador pede aquela página, e a gente liga ou desliga o LED. Depois mandamos a página de novo, com números fresquinhos:
+
+```{.c include="../../examples/57-ethernet/web.c" snippet="answer"}
+```
+
+O lwIP chama a gente sempre que acontece alguma coisa. Alguém chegou. Alguém falou. Alguém está calado há cinco segundos:
+
+```{.c include="../../examples/57-ethernet/web.c" snippet="visit"}
+```
+
+```{.c include="../../examples/57-ethernet/web.c" snippet="start"}
+```
+
+Depois da resposta, a gente encerra a ligação. Era assim no começo da web, e todo navegador ainda entende. E para que o `on_silence`? Navegadores adoram ligar antes da hora, para o caso de você clicar em alguma coisa. Eles iam ocupar as nossas oito linhas todas.
+
+O `web.h` só tem `int Web_Start(void);`.
+
+## Um telefone e uma caixa de correio
+
+Uma página é legal, mas às vezes a gente quer conversar. Então aqui vai um bate-papo pequeno, no `chat.c`, com `stdio.h`, `string.h`, `chat.h`, `lwip/tcp.h` e `lwip/udp.h`. Cabe um amigo de cada vez:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="friend"}
+```
+
+E se o notebook do seu amigo simplesmente dormir no meio da conversa? Aí ninguém se despede, e a gente ia esperar para sempre. É para isso que existe o `KEEPALIVE`. Quando fica tudo quieto por um tempo, perguntamos "você ainda está aí?" e, se ninguém responde, perguntamos de novo.
+
+::: {.pencil}
+Olhe os três números `keep_` em `become_friends`. Os dois primeiros são em milissegundos. Mais ou menos quanto tempo depois da última palavra a gente desiste de um notebook dormindo?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Uns 25 segundos. A primeira pergunta vai depois de 10 segundos de silêncio, e depois a cada 5. Quando três perguntas ficam 5 segundos cada sem resposta, desligamos: 10 mais 3 vezes 5.
+::::
+:::
+
+Quando alguém chama a gente na porta 8088, dizemos oi:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="server"}
+```
+
+A gente também pode chamar *o outro*. Aí alguém precisa estar esperando na porta 8087:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="client"}
+```
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="say"}
+```
+
+O `tcp_write` só põe o texto numa fila, e o `tcp_output` diz "agora, por favor". E com `MORE`, avisamos que a frase ainda não acabou.
+
+Cartão-postal é bem mais fácil. Não tem oi, e ninguém desliga. O que chegar na porta 8089, mostramos as primeiras 99 letras e devolvemos:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="postcard"}
+```
+
+E abrimos as duas portas:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="start"}
+```
+
+O `chat.h` tem `int Chat_Start(void);`, `void Chat_Call(const char *address);` e `void Chat_Say(const char *text);`.
+
+(No `chat.c`, a `Chat_Say` é usada antes de ser escrita. Tudo bem, porque ela está no `chat.h`.)
+
+## Ligue o cabo
+
+O `main.c` precisa de `stdio.h`, `string.h`, `chat.h`, `led.h`, `network.h`, `temperature.h`, `usart.h` e `web.h`:
+
+```{.c include="../../examples/57-ethernet/main.c" snippet="main"}
+```
+
+O `Makefile` ganha um bocado de nomes novos. Na primeira linha, acrescente `timer.c`, `ethernet.c`, `network.c`, `web.c` e `chat.c`. Da biblioteca da ST, precisamos de `stm32f10x_tim.c` e `stm32f10x_fsmc.c`. E então o lwIP, com uma linha só para todos os arquivos dele:
+
+```makefile
+SOURCES += $(wildcard lwip/core/*.c lwip/core/ipv4/*.c lwip/netif/*.c)
+```
+
+Em `FOLDERS`, ponha `-Ilwip/include` depois de `-I.`. Agora `make flash-usb`, abra a janela serial e ligue o cabo no roteador. Depois de alguns segundos, deve aparecer mais ou menos isto:
+
+```text
+Plug in the cable!
+My address is 192.168.1.77
+```
+
+A primeira linha é "ligue o cabo", e a segunda, "o meu endereço é". O seu vai ser outro. Digite no navegador, com `http://` na frente. E aí? *Hello from the board!*, um oi direto da placa! Pegue o celular e experimente lá da cozinha.
+
+Para conversar, você precisa de um programa que saiba bater numa porta. Ele se chama `nc` e já vem no Mac e no Linux:
+
+::: {.panel-tabset}
+## Mac e Linux
+```bash
+nc 192.168.1.77 8088
+```
+E para os cartões-postais:
+```bash
+nc -u 192.168.1.77 8089
+```
+Se quiser que a placa chame você, espere por ela com `nc -l 8087`.
+
+## Windows
+```powershell
+scoop install nmap
+ncat 192.168.1.77 8088
+```
+E para os cartões-postais:
+```powershell
+ncat -u 192.168.1.77 8089
+```
+Se quiser que a placa chame você, espere por ela com `ncat -l 8087`. O Windows vai perguntar se pode.
+:::
+
+O que você digita ali aparece na janela serial, e vice-versa. Para chamar o seu computador, digite na janela serial um `@` e o endereço dele, tipo `@192.168.1.20`.
+
+::: {.danger}
+**Deixe a placa dentro de casa.** Qualquer um que souber o endereço dela pode mexer nos seus LEDs, porque a gente nunca pergunta quem é. Em casa, é divertido. Mas nunca abra uma porta para ela no roteador, para o mundo inteiro poder chamar. Com um LED, não acontece nada. Com um aquecedor, a história é outra.
+:::
+
+::: {.mascot .broccoli}
+O roteador não deu endereço nenhum? Olhe as luzinhas na entrada de rede. Se estão apagadas, é o cabo, ou a outra ponta está desligada. Se estão acesas e o endereço começa com `169.254`, ninguém respondeu à nossa pergunta. Tem mesmo um roteador na outra ponta? E se você tem endereço, mas a página não abre, experimente `ping` e o endereço num terminal. Será que você está no Wi-Fi de visitantes? Muitos roteadores deixam esse separado.
+:::
+
+::: {.mascot .cauliflower}
+O lwIP faz muito mais. Ele sabe procurar nomes, dizer as horas e entrar em grupos. Na pasta `apps` dele há até um servidor web completo, com arquivos e formulários. E existe um jeito mais fácil de escrever programas para ele, com *sockets*, mas para isso você precisa de um sistema operacional.
+:::
+
+::: {.recap}
+- Uma mensagem viaja em envelopes: Ethernet para este cabo, IP para o mundo e depois UDP ou TCP.
+- O DM9000 cuida do cabo, e o lwIP conhece as regras das redes.
+- O DHCP pede um endereço ao roteador e, sem roteador, a placa escolhe o dela.
+- Uma página da web é só texto que devolvemos a quem bate na porta 80.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você manda uma letra por TCP. Quantos bytes passam pelo cabo?
+
+64! São 14 para o cabo, 20 para o mundo, 20 para o telefonema e uma letra. Dá 55. Só que um pacote Ethernet precisa ter pelo menos 60, e depois vêm 4 de conferência. Então o resto é completado com zeros. Se você tem muito a dizer, junte primeiro.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## A sua chamada de vídeo usa UDP, então pode perder imagem. Por que não usar TCP?
+
+Porque o TCP ia esperar a que se perdeu e mandar de novo. Mas ninguém quer ver uma imagem de dois segundos atrás! É melhor pular e seguir com a próxima. Numa página da web é o contrário. Ali é melhor esperar do que perder uma palavra.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Um amigo quer que a placa faça uma gracinha enquanto ninguém visita. Depois disso, a página fica lenta demais.
+
+```c
+while (1) {
+    Network_Work();
+    LED0 = !LED0;
+    delay_ms(1000);
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Durante um segundo inteiro, ninguém busca os pacotes. Tudo o que a visita manda fica parado no chip até a próxima `Network_Work`. Uma página precisa de várias idas e voltas de pergunta e resposta, então os segundos vão se somando.
+
+Num programa com rede, nunca durma. Olhe o relógio, como fazemos com o cabo: "Já passou um segundo? Então troque o LED."
+:::
+
+## Agora é com você {#your-turn}
+
+1. Toda vez que você recarrega a página depois de clicar no DS0, o LED muda de novo! Consegue ver por quê? Transforme em quatro links: DS0 liga, DS0 desliga, e o mesmo para o DS1.
+2. Feito isso, coloque na página o sensor de luz do @sec-light-sensor ou o ângulo do @sec-mpu6050. Se você escrever `<meta http-equiv=refresh content=2>` nela, a página é carregada de novo a cada dois segundos.
+3. Faça a placa manter um diário no cartão e mostre as últimas linhas dele na página. (Mantenha a resposta inteira abaixo de 2920 bytes. Esse é o nosso `TCP_SND_BUF`, e mais que isso não cabe num `tcp_write`. Se quiser mandar mais, procure `tcp_sent` no arquivo `doc/rawapi.txt` do lwIP.)
+
+## E agora?
+
+É isso. Você chegou ao fim!
+
+Lembra da primeira página? Tinha uma placa azul com peças até demais, e você não sabia para que servia nenhuma delas. De lá para cá, você fez um LED respirar, ensinou a placa a ler, ouvir, ver e lembrar, e ela já foi porta-retratos, caixinha de música, pendrive e página da web. E não foi só copiando. Você sabe por que funciona.
+
+Existem outras placas e outros chips. Os registradores deles têm outros nomes, mas você vai reconhecer tudo. Agora você sabe ler um manual, e isso é o que fica.
+
+Então escolha alguma coisa que irrita você em casa e construa uma solução. Vai ser mais difícil do que parece, você vai xingar, e uma noite qualquer, de repente, vai funcionar. Não existe sensação melhor.
+
+Obrigado pela companhia. Os vegetais também mandam um tchau!
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 57 do guia original (páginas 857 a 877 do PDF), com algumas diferenças:
+
+- Ele usa o lwIP 1.4.1 e exemplos prontos para a página e os três testes. A gente usa a versão 2.2.1 e escreve os nossos.
+- Sem roteador, ele usa um endereço fixo, e você tem que mudar as configurações do computador. O nosso arruma um sozinho.
+- Lá, você escolhe os testes com os botões, e eles aparecem na tela. O nosso roda tudo ao mesmo tempo e usa a janela serial.
+- Para os testes, ele tem um programa de Windows no disco. A gente usa o `nc`.
+- Ele descreve o DM9000 com mais detalhe, incluindo os outros modelos dele e o jeito de economizar energia.
+- As últimas palavras são nossas. O original termina junto com o capítulo.

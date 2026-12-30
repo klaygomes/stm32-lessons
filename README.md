@@ -4,6 +4,8 @@ A friendly course for programming a real microcontroller, for people who have ne
 
 **Take the course: [www.estacouveflor.com/stm32-lessons](https://www.estacouveflor.com/stm32-lessons/)**
 
+**Em português do Brasil: [www.estacouveflor.com/stm32-lessons/pt](https://www.estacouveflor.com/stm32-lessons/pt/)**
+
 It's an English adaptation of the Chinese guide *普中 STM32F1xx 开发攻略* (V2.0) by PRECHIN. All 57 chapters are there. Some programs need a part that we didn't have (a screen, a card, a network cable), and then the chapter says what we could try and what we couldn't.
 
 ## What makes it different
@@ -19,6 +21,8 @@ It's an English adaptation of the Chinese guide *普中 STM32F1xx 开发攻略* 
 | `book/chapters` | The text of the course |
 | `book/diagrams` | The interactive diagrams |
 | `book/coverage` | Every point of the original: kept, moved, or dropped |
+| `book/goals.yml` | What each chapter is about, and the section that delivers each goal |
+| `book-pt` | The Brazilian Portuguese edition. Its diagrams are built from the English ones |
 | `examples` | The programs, one folder for each chapter |
 
 ## Build the book
@@ -30,6 +34,8 @@ cd book
 make check
 make preview
 ```
+
+For the Portuguese edition, do the same in `book-pt`.
 
 `make check` runs every check and builds the pages. `make preview` shows them at `http://localhost:4322`.
 

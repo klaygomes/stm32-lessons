@@ -1,0 +1,232 @@
+---
+description: "Tire da tomada, saia de férias, volte, e a sua placa ainda sabe que horas são. Veja como ela faz isso."
+---
+
+# O RTC, para não perder a hora {#sec-rtc}
+
+Todo micro-ondas tem um relógio, e depois de cada queda de energia ele fica piscando 00:00. O celular nunca faz isso. Mesmo depois de a bateria zerar, ele sabe as horas assim que é ligado. Como?
+
+É que lá dentro tem um reloginho que nunca para. O seu chip também tem um! Ele se chama **RTC**, de *real-time clock*, o relógio de tempo real. E, ao lado dele na placa, está tudo o que ele precisa para atravessar uma noite bem comprida.
+
+## Uma ilhazinha com bateria própria
+
+Imagine uma ilhazinha dentro do chip. Quando você puxa o cabo USB, todo o resto apaga: o processador, a memória, todos os timers. Mas a ilha tem energia própria, que vem da **bateria de moeda** da placa.
+
+Não tem muita coisa nessa ilha. O RTC mora lá, junto com 42 caixinhas para recados, os *registradores de backup*. (É ali que dá para contar as vítimas do watchdog, se você lembra do quebra-cabeça no @sec-watchdog.) Enquanto vier energia de um lado ou do outro, nada na ilha se perde.
+
+Ela também tem um cristal só dela, de **32.768** batidas por segundo. Que número estranho! Mas divida por dois, e de novo, e de novo, quinze vezes, e você cai em 1 cravado. É por isso que o mesmo cristal está em quase todo relógio de pulso.
+
+Daria para usar o clock lento que já vem dentro do chip, ou um pedaço do cristal rápido. Só que o primeiro não é preciso, e os dois param quando o cabo sai.
+
+## Ele só sabe contar
+
+E o que o RTC entende de terça-feira, ou de fevereiro? Nada! Ele é um contador de 32 bits. A cada segundo, soma um. E só.
+
+Então a gente precisa combinar uma coisa: o que quer dizer 0? A maioria dos computadores do mundo diz que é o primeiro de janeiro de 1970, à meia-noite. A gente segue a mesma regra. Aí todo momento é só um número de segundos, e o resto é conta.
+
+::: {.pencil}
+O contador diz 90.000. Que dia é, e que horas são?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Dia 2 de janeiro de 1970, à uma da manhã. Um dia inteiro tem 86.400 segundos, e os 3600 que sobram dão uma hora.
+::::
+:::
+
+::: {#fig-calendar-lab}
+{{< include ../diagrams/_calendar-lab.qmd >}}
+
+Gire a roda grande para os dias, e a pequena para a hora do dia. Consegue achar o seu aniversário?
+:::
+
+E até quando isso vai? Com 32 bits dá para 136 anos, ou seja, até 2106. Deve bastar.
+
+::: {.questions}
+Por que não guardar ano, mês e dia em variáveis e ir somando?
+:   Alguém teria que fazer a contagem. Puxe o cabo, e o seu programa para, com variáveis e tudo. O contador da ilha continua contando sozinho.
+:::
+
+## De segundos a uma data
+
+Copie o seu projeto do @sec-printf e chame de `rtc`. Primeiro vem a matemática, num arquivo só dela. Este é o `calendar.h`:
+
+```{.c include="../../examples/34-rtc/calendar.h"}
+```
+
+O `calendar.c` inclui o `calendar.h` e precisa saber que um dia tem 86.400 segundos (`#define SECONDS_PER_DAY 86400`). Depois vem aquela velha regra dos meses, a que a gente conta nos nós dos dedos:
+
+```{.c include="../../examples/34-rtc/calendar.c" snippet="leap"}
+```
+
+A cada quatro anos, fevereiro tem 29 dias. Mas não a cada cem anos. Fora a cada quatrocentos. É sério! É por isso que 2000 foi bissexto e 2100 não vai ser.
+
+De segundos para data é como na figura. Quantos dias inteiros? O que sobra é a hora do dia. Depois a gente tira anos inteiros, enquanto der, e então meses inteiros:
+
+```{.c include="../../examples/34-rtc/calendar.c" snippet="from"}
+```
+
+E o dia da semana? O primeiro de janeiro de 1970 foi uma quinta-feira, que é o número 4 quando domingo é 0. Daí em diante, são sempre os mesmos sete.
+
+O caminho contrário é mais fácil ainda. É só somar tudo:
+
+```{.c include="../../examples/34-rtc/calendar.c" snippet="to"}
+```
+
+Data é cheia de armadilha, então não confiamos no nosso taco. Comparamos os nossos resultados com os de um computador grande, dia por dia, de 1970 a 2106. Todos os 49.710 bateram.
+
+## Acorde a ilha
+
+Agora o relógio em si. O `rtc.h` traz três respostas possíveis na hora da partida, uma flag para "passou um segundo" e um jeito de acertar a hora:
+
+```{.c include="../../examples/34-rtc/rtc.h"}
+```
+
+Quando o seu programa começa, o relógio pode já estar andando, há semanas! Zerar o coitado toda vez seria um desastre.
+
+::: {.think}
+Como o seu programa descobriria se é a primeira partida de todas ou a centésima? Lembre do que sobrevive dentro do chip.
+:::
+
+No `rtc.c`, inclua o `delay.h` e o `rtc.h`. Logo abaixo, a gente precisa de duas coisas: a flag e um número para o recado.
+
+```c
+#define NOTE 0xA0A0
+
+volatile int second_has_passed;
+```
+
+Na primeira vez, a gente deixa esse recado na ilha. Quando o programa começa de novo e encontra o recado lá, não mexe em nada.
+
+O cristal é lerdo para começar a oscilar. Pode levar um segundo ou mais, então a gente dá até cinco:
+
+```{.c include="../../examples/34-rtc/rtc.c" snippet="crystal"}
+```
+
+E esta é a partida inteira:
+
+```{.c include="../../examples/34-rtc/rtc.c" snippet="start"}
+```
+
+Dá para ler como uma historinha:
+
+- A ilha fica trancada, para um programa maluco não estragar nada lá. A gente precisa de um clock para a porta (`PWR` e `BKP`), e então destranca.
+- O nosso recado está lá? Então o relógio continua andando, e a gente não configura de novo.
+- Se não está, a gente faz a faxina, liga o cristal e conecta ele no RTC. O *prescaler* divide as 32.768 batidas até virar uma. (A gente escreve um a menos, como sempre.) Depois deixa o recado.
+- No final, pede uma interrupção a cada segundo.
+
+E por que tanta linha com `WaitFor`? A ilha tem um ritmo próprio, lento. Se o processador, que é rápido, grita alguma coisa para o outro lado, precisa esperar chegar lá. O `WaitForLastTask` quer dizer "entendeu o que eu falei?". E o `WaitForSynchro` espera até dar para confiar no que a gente lê, depois de cada reset.
+
+Acertar a hora é curtinho, e a interrupção também:
+
+```{.c include="../../examples/34-rtc/rtc.c" snippet="set"}
+```
+
+```{.c include="../../examples/34-rtc/rtc.c" snippet="bell"}
+```
+
+## Conte para ele que horas são
+
+Como é que se acerta um relógio que não tem botão para isso? A gente tem uma janela serial onde dá para digitar. No `main.c`, inclua o `calendar.h` e o `rtc.h`, e aí vêm dois ajudantes. Um deles mostra a hora:
+
+```{.c include="../../examples/34-rtc/main.c" snippet="show"}
+```
+
+E o outro lê o que você digitou. A `sscanf` é o contrário do `printf`: ela percorre um texto, pesca os números e conta quantos achou.
+
+```{.c include="../../examples/34-rtc/main.c" snippet="read"}
+```
+
+O resto espera uma de duas coisas, um segundo ou uma linha digitada:
+
+```{.c include="../../examples/34-rtc/main.c" snippet="main"}
+```
+
+No `Makefile`, acrescente o `rtc.c` e o `calendar.c`, e três arquivos da biblioteca: `stm32f10x_rtc.c`, `stm32f10x_pwr.c` e `stm32f10x_bkp.c`.
+
+Agora `make flash-usb` e abra a janela serial. A placa pergunta que horas são (`What time is it? Tell me!`) e começa a contar lá de 1970. Digite a data e a hora do mesmo jeito que aparecem, só sem o nome do dia, e aperte Enter. (Os dias saem abreviados em inglês: `Thu` é quinta, `Sun` é domingo, `Mon` é segunda.)
+
+```text
+What time is it? Tell me!
+Thu 1970-01-01 00:00:01
+Thu 1970-01-01 00:00:02
+Sun 2028-12-31 23:59:57
+Sun 2028-12-31 23:59:58
+Sun 2028-12-31 23:59:59
+Mon 2029-01-01 00:00:00
+```
+
+(Sim, a gente não resistiu e pulou direto para o Réveillon.)
+
+E agora aperte o botão de reset! A placa começa de novo e diz `I never stopped counting.`, ou seja, "eu nunca parei de contar". O seu programa sumiu por um instante, mas o relógio não perdeu um segundo.
+
+::: {.callout-note}
+## A melhor parte é com você
+Acerte a hora, desligue a placa, conte até vinte e ligue de novo. A hora certa ainda deve estar lá. A gente testou o reset, mas não tinha ninguém na nossa placa para puxar o cabo. Se aparecer 1970 outra vez, olhe primeiro a bateria de moeda.
+:::
+
+::: {.mascot .romanesco}
+Bateria de moeda dura anos, mas não para sempre. Se a sua placa passou muito tempo na gaveta, ela pode estar vazia. O relógio continua funcionando, desde que o cabo esteja ligado.
+:::
+
+::: {.recap}
+- O RTC fica numa ilhazinha que roda com a bateria de moeda quando o cabo sai.
+- Ele só conta segundos. Datas e dias da semana são contas do seu programa, a partir de 1970.
+- Um recado num registrador de backup diz que o relógio já está configurado.
+- A ilha é trancada e lenta, então destranque primeiro e espere depois de escrever.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Por que a interrupção só levanta uma flag, em vez de imprimir a hora?
+
+Porque imprimir uma linha leva uns dois milissegundos, e interrupção tem que ser rápida. Ela toca a campainha, e o `main` faz o serviço assim que der.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Um cristal erra 20 batidas em um milhão. Quanto isso dá num mês?
+
+Uns 52 segundos. Um mês tem 2,6 milhões de segundos, e 20 milionésimos disso são 52. É bem normal para um cristal. (Se o seu adiantar, o chip consegue até frear um pouquinho.)
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Este relógio funciona perfeitamente, por anos. Mas no último dia de 2028 ele diz que é 2029, num mês que não existe. Por que só nesse dia?
+
+```c
+while (days >= 365) {
+    if (is_leap(year)) {
+        if (days >= 366) days -= 366;
+        else {
+            year++;
+            break;
+        }
+    } else {
+        days -= 365;
+    }
+    year++;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+No último dia de um ano bissexto, `days` vale exatamente 365. Isso basta para entrar no laço, mas não basta para um ano bissexto inteiro. Aí ele cai no `else`, e ali alguém escreveu um `year++` por engano. O ano acaba um dia antes, e os 365 dias continuam esperando para virar meses. Os doze meses de 2029 engolem esses 365 dias, e o laço dos meses nem assim para. Ele passa do fim da lista e lê o que vier em seguida na memória. O mês que sai depende do que estiver por lá. Na nossa placa, saiu 15.
+
+Isso não é invenção. Está no programa original, e só acontece uma vez a cada quatro anos. É por isso que testamos o nosso dia por dia!
+:::
+
+## Agora é com você {#your-turn}
+
+1. Monte um despertador: na hora certa, o buzzer apita. (O RTC tem até um registrador para isso, com `RTC_SetAlarm`. Ele também consegue acordar o chip do standby.)
+2. Anote num segundo registrador de backup quantas vezes a placa já foi ligada, e imprima.
+3. Se alguém digitar 31 de fevereiro, o que acontece? Teste, e depois dê um jeito nisso.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 34 do guia original (páginas 384 a 400 do PDF), com algumas diferenças:
+
+- Lá, a hora vem escrita dentro do programa. Aqui, dá para digitar.
+- Ele imprime de dentro da interrupção. A gente faz isso no `main`.
+- Escrevemos o nosso próprio calendário, por causa do 31 de dezembro.
+- A dica dele sobre como mudar a hora é de outra biblioteca. Com a nossa, ela não é necessária.

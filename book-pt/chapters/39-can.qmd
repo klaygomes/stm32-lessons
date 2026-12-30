@@ -4,7 +4,7 @@ description: "Um carro tem dezenas de computadorzinhos, todos pendurados nos mes
 
 # CAN, o jeito que os carros conversam {#sec-can}
 
-Quando você mete o pé no freio, muita coisa precisa acontecer junta. As rodas não podem travar, o motor tem que diminuir, as luzes de trás acendem e, quem sabe, o rádio abaixa um pouco. Para cada uma dessas coisas existe um computadorzinho. E eles precisam avisar uns aos outros *agora mesmo*.
+Quando você mete o pé no freio, muita coisa precisa acontecer ao mesmo tempo. As rodas não podem travar, o motor tem que diminuir, as luzes de trás acendem e, quem sabe, o rádio abaixa um pouco. Para cada uma dessas coisas existe um computadorzinho. E eles precisam avisar uns aos outros *agora mesmo*.
 
 No começo, era um fio para cada coisa, e os carros viviam entupidos de quilômetros de cobre. Então, em 1986, a empresa alemã Bosch inventou o **CAN**, de *controller area network* (uma rede de controladores). Dois fios atravessam o carro inteiro, e todo mundo se liga neles. Hoje ele não está só em carro: tem em navio, trator, elevador e cama de hospital.
 
@@ -28,10 +28,10 @@ Então uma mensagem tem um número que diz de que assunto ela é, o **ID**, e de
 No CAN não existe chefe. Quem tem algo a dizer espera o silêncio e começa. Mas um dia, dois vão começar no mesmo instante!
 
 ::: {.think}
-Dois estão falando juntos. A invenção agora é sua. Quem deveria dar a vez, e o que acontece com a mensagem que já saiu pela metade?
+Dois estão falando juntos. Agora quem inventa é você. Quem deveria dar a vez, e o que acontece com a mensagem que já saiu pela metade?
 :::
 
-No CAN, dois falando ao mesmo tempo não é acidente. É assim que foi feito para ser. Os dois fios têm dois estados. Quando alguém diz **0**, afasta os fios para valer. Quando diz **1**, só solta. Então, se um diz 0 e o outro diz 1, o que se ouve é o 0. (É o I2C outra vez, em que puxar para baixo é mais forte que soltar.)
+No CAN, dois falando ao mesmo tempo não é acidente. É de propósito. Os dois fios têm dois estados. Quando alguém diz **0**, afasta os fios para valer. Quando diz **1**, só solta. Então, se um diz 0 e o outro diz 1, o que se ouve é o 0. (É o I2C outra vez, em que puxar para baixo é mais forte que soltar.)
 
 E todo mundo *escuta enquanto fala*. Se você diz 1 e ouve um 0, é porque outra pessoa está falando, e a mensagem dela é mais importante. Aí você para na hora, sem ficar de mal, e tenta de novo depois.
 
@@ -52,9 +52,9 @@ E se não tiver ninguém escutando?
 :   Aí quem mandou tenta de novo, por conta própria, uma vez atrás da outra.
 
 E se a mensagem chegar quebrada?
-:   Toda mensagem leva um checksum. Quem encontra um erro interrompe na mesma hora, para todo mundo jogar a mensagem fora.
+:   Toda mensagem leva uma conferência (*checksum*). Quem encontra um erro interrompe na hora, e aí todo mundo joga a mensagem fora.
 
-E se o estragado for um dos computadores?
+E se o defeito for num dos computadores?
 :   Se alguém vive errando, precisa sair da sala por um tempo. O CAN é muito rígido com isso, e é por isso que confiam nele até para cuidar do freio.
 :::
 
@@ -87,7 +87,7 @@ Nesta aqui não existe um campo de "baud rate", a conta é sua. O CAN corta cada
 - Cada bit ganha 1 + 13 + 4 = 18 fatias. Aquele 1 está sempre lá. Isso dá 500.000 bits por segundo, uma velocidade muito comum em carro.
 - Depois das primeiras 14 fatias, o chip *olha* o fio. É já no finalzinho do bit, quando tudo se acalmou, mesmo num fio comprido.
 
-O `SJW` diz quanto o chip pode mexer nesse momento para não perder o passo com os outros. E o `ABOM` deixa ele voltar sozinho, caso um dia tenha que sair da sala.
+O `SJW` diz o quanto o chip pode adiantar ou atrasar esse instante para não perder o passo com os outros. E o `ABOM` deixa ele voltar sozinho, caso um dia tenha que sair da sala.
 
 ## Quem pode entrar?
 
@@ -116,23 +116,23 @@ Todas as dezesseis de `0x120` a `0x12F`, e a nossa velocidade está no meio. A m
 ::::
 :::
 
-Quem entra fica esperando numa de duas salas de espera, chamadas *FIFO*. Cabem três mensagens em cada uma. *First in, first out*: quem chega primeiro sai primeiro, como fila de padaria.
+Quem entra fica esperando numa das duas salas de espera, chamadas *FIFO*. Cabem três mensagens em cada uma. *First in, first out*: quem chega primeiro sai primeiro, como fila de padaria.
 
 ## Diga alguma coisa
 
 ```{.c include="../../examples/39-can/can.c" snippet="say"}
 ```
 
-A `CAN_Transmit` coloca a nossa mensagem numa de três caixas de correio, e o chip cuida do resto. Depois a gente espera até alguém ouvir. Se isso não acontecer em 10 milissegundos, desistimos.
+A `CAN_Transmit` coloca a nossa mensagem numa das três caixas de correio, e o chip cuida do resto. Depois a gente espera até alguém ouvir. Se isso não acontecer em 10 milissegundos, desistimos.
 
 Escutar também é fácil. Tem alguém na sala de espera? Então a gente manda entrar:
 
 ```{.c include="../../examples/39-can/can.c" snippet="hear"}
 ```
 
-## Primeiro, fale sozinho
+## Primeiro, um monólogo
 
-Tem um jeito muito bom de experimentar tudo isso com *uma* placa só. Chama *loopback*: o chip ouve tudo o que ele mesmo diz e não precisa de resposta de ninguém. Então o nosso programa começa falando sozinho e, com o KEY_UP, passa a escutar o resto do mundo.
+Tem um jeito muito bom de experimentar tudo isso com *uma* placa só. O nome é *loopback*: o chip ouve tudo o que ele mesmo diz e não precisa de resposta de ninguém. Então o nosso programa começa falando sozinho e, com o KEY_UP, passa a escutar o resto do mundo.
 
 No `main.c`, inclua `can.h` e `key.h` e coloque os dois nomes lá de cima logo abaixo. Depois vem uma ajudante pequena, que manda alguma coisa:
 
@@ -160,9 +160,9 @@ Nobody has heard me.
 
 Em português, o programa diz primeiro "estou falando sozinho". `I said` é "eu disse", e `I heard`, "eu ouvi". Aí vem um "olá, pessoal!" e, logo depois, "ninguém me ouviu". Tadinho! Saiu para o mundo, e não tem ninguém lá.
 
-## Arranje um amigo
+## Chame um amigo
 
-Para uma conversa de verdade, são duas placas com este programa. Em cada uma, primeiro tem que mudar uma coisa de lugar. O PA11 e o PA12 são divididos com o conector USB1, e os jumpers do **P9** escolhem quem fica com eles. Desligue a placa e coloque as duas pecinhas no lado do CAN, de modo que o `PA11` vá para o `CRX`, e o `PA12`, para o `CTX`.
+Para uma conversa de verdade, você precisa de duas placas com este programa. Em cada uma, primeiro tem que mudar uma coisa de lugar. O PA11 e o PA12 são divididos com o conector USB1, e os jumpers do **P9** escolhem quem fica com eles. Desligue a placa e coloque as duas pecinhas no lado do CAN, de modo que o `PA11` vá para o `CRX`, e o `PA12`, para o `CTX`.
 
 ::: {#fig-can-parts}
 :::: {.board-photo show="7 9"}

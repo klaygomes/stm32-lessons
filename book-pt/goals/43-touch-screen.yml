@@ -1,0 +1,11 @@
+43-touch-screen:
+  subject: "Um programa de desenho numa tela de toque resistiva"
+  goals:
+    - goal: "Explicar como uma tela de toque resistiva mede a posição"
+      where: "Um sanduíche que dá para apertar"
+    - goal: "Ler e filtrar os valores crus do controlador de toque"
+      where: "Pergunte ao vidro"
+    - goal: "Calibrar os valores crus para coordenadas da tela"
+      where: "Toque na cruz, por favor"
+    - goal: "Desenhar na tela com o dedo"
+      where: "Pintar!"

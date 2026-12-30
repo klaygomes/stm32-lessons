@@ -1,0 +1,9 @@
+30-light-sensor:
+  subject: "Medir a luz com o sensor da própria placa"
+  goals:
+    - goal: "Explicar como o fotodiodo transforma luz em tensão"
+      where: "Um botão que a luz aperta"
+    - goal: "Ler o sensor com o ADC3"
+      where: "Por que precisamos de outro ADC"
+    - goal: "Transformar a leitura num nível de luz de 0 a 100 e imprimir"
+      where: "Desvirando o número"

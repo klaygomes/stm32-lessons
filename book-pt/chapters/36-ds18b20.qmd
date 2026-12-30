@@ -12,7 +12,7 @@ E olha o que ele tem de especial. A memória I2C precisava de dois fios. Este aq
 
 ::: {.callout-note}
 ## Neste capítulo tem peça para comprar
-O sensor não vem na placa. A gente também não tem um aqui. Então o nosso programa roda e avisa, muito corretamente, que não está ouvindo ninguém. As contas a gente conferiu com os exemplos do datasheet do sensor. Mas ninguém viu este programa medir uma temperatura ainda. Se você conseguir, conte para a gente!
+O sensor não vem na placa. A gente também não tem um aqui. Então o nosso programa roda e avisa, muito corretamente, que não está ouvindo ninguém. As contas a gente conferiu com os exemplos da folha de dados (*datasheet*) do sensor. Mas ninguém viu este programa medir uma temperatura ainda. Se você conseguir, conte para a gente!
 :::
 
 ## Encaixe, mas do lado certo
@@ -30,7 +30,7 @@ O soquete fica do lado do sensor de movimento.
 O sensor tem um lado chato e um lado redondo. Na placa, em volta do soquete, tem um desenho arredondado. O lado redondo do sensor precisa apontar para o mesmo lado que o desenho, ou seja, para a beirada da placa. Se você encaixar ao contrário, ele esquenta demais e pode nunca mais funcionar. E cuidado para não queimar os dedos na hora de tirar!
 :::
 
-Segure o sensor com o lado chato virado para você e as pernas para baixo. Da esquerda para a direita, elas são o terra, o dado e o 3,3 V. O fio de dado vai no **PG11**, e o R36 puxa ele para cima. É um bom sinal: dá para usar open-drain de novo, como no @sec-i2c-eeprom. Todo mundo pode puxar o fio para baixo, e ninguém empurra para cima.
+Segure o sensor com o lado chato virado para você e as pernas para baixo. Da esquerda para a direita, elas são o terra, o dado e o 3,3 V. O fio de dado vai no **PG11**, e o R36 puxa ele para cima. Boa notícia: dá para usar open-drain de novo, como no @sec-i2c-eeprom. Todo mundo pode puxar o fio para baixo, e ninguém empurra para cima.
 
 ## Tem alguém aí?
 
@@ -85,7 +85,7 @@ Olhe o fio em momentos diferentes. Quando a resposta sai certa, e quando sai err
 ```
 
 ::: {.pencil}
-O `__disable_irq` fecha a porta para todas as interrupções, e o `__enable_irq` abre de novo. Por que tanta grosseria? Imagine que a gente está escrevendo um 1. Acabamos de puxar o fio para baixo, e uma interrupção nos segura por 50 microssegundos. O que o sensor vai ouvir?
+O `__disable_irq` fecha a porta para todas as interrupções, e o `__enable_irq` abre de novo. Por que tanta grosseria? Imagine a gente escrevendo um 1. Acabamos de puxar o fio para baixo, e uma interrupção nos segura por 50 microssegundos. O que o sensor vai ouvir?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
@@ -118,12 +118,12 @@ Quando ele termina, a gente diz `TELL_ME` ("me conta"), e ele responde com nove 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
 ```
 
-O último dos nove bytes é um *checksum* (soma de verificação). O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. A conta parece meio mágica, e você não precisa entender:
+O último dos nove bytes é a *conferência* (o *checksum*). O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. A conta parece meio mágica, e você não precisa entender:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="crc"}
 ```
 
-## Tá quente aí?
+## E aí, está quente?
 
 ```{.c include="../../examples/36-ds18b20/main.c" snippet="main"}
 ```
@@ -131,7 +131,7 @@ O último dos nove bytes é um *checksum* (soma de verificação). O sensor calc
 No `main.c`, inclua o `ds18b20.h`, e no `Makefile`, acrescente o `ds18b20.c`. Rode `make flash-usb`, abra a janela serial e depois segure o sensor entre dois dedos. O número deve subir bem depressa. (Na tela, `degrees` é "graus".)
 
 ::: {.mascot .broccoli}
-Apareceu "I can't hear the sensor" (não estou ouvindo o sensor)? Desligue a placa e confira o soquete: os três furos da esquerda, e o lado redondo virado para a beirada. Se sai sempre 85 graus cravados, é que ninguém pediu para ele medir ainda. Esse é o número com que ele começa.
+Apareceu "I can't hear the sensor" (não estou ouvindo o sensor)? Desligue a placa e confira o soquete: os três furos da esquerda, e o lado redondo virado para a beirada. Se aparece sempre 85 graus cravados, é que ninguém pediu para ele medir ainda. Esse é o número com que ele começa.
 :::
 
 ::: {.recap}
@@ -182,5 +182,5 @@ Este capítulo segue o capítulo 36 do guia original (páginas 422 a 436 do PDF)
 
 - Lá, o resultado é pedido logo depois da ordem de medir, então o que chega é sempre a medida da vez anterior. A gente espera.
 - Lá aparecem dois sinais de menos quando faz frio. O `%.2f` já cuida disso sozinho.
-- A gente confere o checksum e não deixa as interrupções bagunçarem os tempos.
+- A gente faz a conferência e não deixa as interrupções bagunçarem os tempos.
 - O guia mostra como a memória do sensor é organizada. A gente só usa o que precisa.

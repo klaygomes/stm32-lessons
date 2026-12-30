@@ -1,0 +1,236 @@
+---
+description: "Conte um segredo para a placa, tire da tomada e pergunte de novo amanhã. Ela vai lembrar, graças a um chip pequenino e dois fios."
+---
+
+# I2C, para a placa não esquecer {#sec-i2c-eeprom}
+
+A sua placa tem uma memória péssima. Tudo o que ela aprende enquanto está rodando some assim que você desliga. Para um LED piscando, tudo bem. Mas o seu despertador deveria continuar sabendo a hora de acordar você, e ninguém quer digitar a senha do Wi-Fi toda manhã.
+
+Por isso tem um chipzinho na placa que nunca esquece. Ele se chama **EEPROM**, e cabem 256 bytes nele. Não é muito, um pouco menos que duas mensagens de texto de celular. Mas o que entra fica lá por muitos anos, sem energia nenhuma.
+
+Ele não mora dentro do nosso microcontrolador. É um vizinho, e a gente precisa conversar com ele. E como dois chips conversam?
+
+## Dois fios para todo mundo
+
+Você já conhece a porta serial, com um fio para cada sentido. Para dois, é ótimo. Mas, para conversar com dez chips, seriam dez portas seriais!
+
+O **I2C** funciona de outro jeito. (Fala-se "I dois C", vem de *inter-integrated circuit*, e quem inventou foi a Philips.) Ele tem só dois fios, e *todo mundo* fica ligado nos mesmos dois. É como uma sala cheia de gente com um microfone só:
+
+- O **SCL** é a batida, o *clock*. O nosso chip marca, e todo mundo acompanha.
+- O **SDA** são os *dados*, um bit por batida.
+
+Com tanta gente na sala, é preciso dizer com quem você está falando. Então cada um tem um número, um *endereço*. Você começa com "Número 80, por favor!", e só o número 80 responde. O resto volta a dormir.
+
+Quem marca a batida e chama os nomes é o *mestre* (*master*), que somos nós. Os outros são os *escravos* (*slaves*), que só falam quando alguém pergunta. (É assim que as folhas de dados chamam. Nas mais novas você também vai encontrar *controller* e *target*, controlador e alvo.)
+
+## Ninguém pode empurrar
+
+E se dois falarem ao mesmo tempo? Dois tipos de saída têm opinião sobre isso.
+
+::: {.talk}
+**Push-pull:** Quando eu digo 1, eu empurro o fio pra 3,3 V, com força. Sem deixar dúvida.
+
+**Open-drain:** E se outro disser 0 na mesma hora?
+
+**Push-pull:** Aí o outro puxa pra baixo, e eu... continuo empurrando.
+
+**Open-drain:** Direto em cima dele. Isso é um curto-circuito.
+
+**Push-pull:** Tá bom. E como é que *você* diz 1, então?
+
+**Open-drain:** Não digo. Eu solto, e um resistor levanta o fio pra mim.
+:::
+
+Por isso, no I2C, ninguém nunca empurra uma linha para cima. Dois resistores pequenos, de 4,7K cada, puxam as duas linhas para 3,3 V quando ninguém está mexendo nelas. Então 1 quer dizer "soltei", e 0 quer dizer "estou puxando". Se vários chips puxarem juntos, não acontece nada de ruim.
+
+Esse é o *open-drain* do @sec-first-led, e é aqui que ele brilha!
+
+## Um byte, passo a passo
+
+São poucas regras:
+
+1. **Começo.** O mestre puxa o SDA para baixo com o SCL ainda em nível alto. É o sinal de "Atenção!"
+2. **Oito bits**, o maior primeiro. O SDA só pode mudar com o SCL em nível baixo. Com o SCL em nível alto, o bit vale.
+3. **Uma resposta.** Na nona batida, o mestre solta o SDA. Se o outro entendeu, puxa a linha para baixo. Isso se chama *ACK*. Se ninguém puxa, a linha continua em nível alto, e isso é um *NACK*.
+4. Depois de quantos bytes você quiser, **o fim**: o SDA sobe com o SCL em nível alto.
+
+::: {#fig-wire-lab}
+{{< include ../diagrams/_wire-lab.qmd >}}
+
+Vá passo a passo. Depois tire o chip de memória e repare na resposta.
+:::
+
+E o endereço, onde entra? No primeiro byte, sempre. Ele tem 7 bits, e o oitavo diz o que você quer: 0 para "quero escrever" e 1 para "quero ler". O nosso chip de memória tem o endereço `0x50`, ou seja, 80. (Os quatro primeiros bits são fixos, e os outros três vêm de pinos que na nossa placa estão ligados no terra. Então caberiam oito chips desses nos mesmos dois fios.) Com o oitavo bit, fica `0xA0` para escrever e `0xA1` para ler.
+
+::: {.pencil}
+Outro chip tem o endereço `0x3C`. Que primeiro byte você manda para escrever nele, e qual para ler?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+`0x78` e `0x79`. Os sete bits do endereço andam uma casa para a esquerda, o que dobra o número, e o bit novo no final diz escrever ou ler.
+::::
+:::
+
+## Tudo na unha
+
+O nosso microcontrolador tem dois blocos de I2C lá dentro que sabem fazer tudo isso sem ajuda. Só que eles têm fama de temperamentais, e o autor do guia original não usa. A gente também não. Preferimos mexer os dois pinos na unha, porque é um ótimo jeito de entender de verdade. E funciona em qualquer pino, de qualquer chip.
+
+Copie o seu projeto do @sec-printf e chame de `i2c-eeprom`. No `i2c.h`, a gente dá nome para as duas linhas:
+
+```{.c include="../../examples/35-i2c-eeprom/i2c.h"}
+```
+
+No desenho do circuito, o SCL está no PB6 e o SDA no PB7. O `i2c.c` inclui o `delay.h` e o `i2c.h`, e começa pelos pinos:
+
+```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="pins"}
+```
+
+`Out_OD` é o open-drain. Reparou que a gente solta as duas linhas *antes* de configurar os pinos como saída? Senão sairia um pulsinho bobo, e alguém podia levar a sério.
+
+Depois, o sinal de atenção e o fim, do jeitinho da lista:
+
+```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="begin"}
+```
+
+E agora um truque que encurta tudo. Mandar um bit e receber um bit é quase a mesma coisa! Então uma função só faz as duas:
+
+:::: {.code-notes}
+```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bit"}
+```
+
+1. `SDA = bit` Ponha o seu bit na linha. Quer escutar? Então mande um 1, que só quer dizer "soltei".
+2. `SCL = 1` A batida sobe, e agora o bit vale.
+3. `SDA_IN` Olhe o que está de verdade na linha. Alguém pode estar puxando.
+4. `SCL = 0` A batida desce, e o SDA pode mudar de novo.
+::::
+
+Com isso, um byte sai rapidinho, nos dois sentidos:
+
+```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bytes"}
+```
+
+Quando a gente escreve, o nono bit é a resposta que chega para nós. Quando a gente lê, é a resposta que nós damos. `ACK` quer dizer "pode continuar", e `NACK` quer dizer "valeu, já chega".
+
+## Converse com a memória
+
+Agora que a gente fala a língua, o que dizer? Este é o `eeprom.h`:
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.h"}
+```
+
+O `eeprom.c` inclui o `eeprom.h` e o `i2c.h`, e tem três números no topo:
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="names"}
+```
+
+A primeira pergunta é sempre: tem alguém aí? A gente chama o endereço e vê se vem resposta.
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="there"}
+```
+
+Para escrever, a gente cumprimenta, depois diz *onde* na memória, e então manda os bytes. O chip passa sozinho para o lugar seguinte:
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="write"}
+```
+
+Duas coisas ali podem surpreender.
+
+**Ele grava em pequenas levas.** O chip junta os bytes numa salinha de espera antes de gravar de verdade. Se você mandar demais, ele volta para o começo da salinha e escreve por cima do que acabou de chegar! A gente testou: mandamos o alfabeto de A a T de uma vez, e voltou `MNOPQRSTEFGHIJKL`. (Tínhamos começado no quinto lugar de uma salinha, e lemos a partir do primeiro. De M a T deram a volta e caíram por cima do começo, inclusive dos nossos A a D.) Em alguns desses chips, a salinha só comporta 8 bytes; na do nosso cabem 16. Com 8, você fica em segurança com todos eles.
+
+**Ele precisa de um tempo.** Gravar demora um pouco, e enquanto está ocupado, o chip não responde nada. Isso até ajuda. A gente fica perguntando "você está aí?" até ele dizer que sim. O nosso precisou de 1,4 milissegundo. (O guia original sempre espera 10, para garantir.)
+
+Ler é meio como um telefonema em que você muda de ideia. Primeiro a gente diz que quer escrever, mas manda só o lugar. Depois começa *de novo*, sem um fim no meio, e desta vez diz que quer ler:
+
+```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="read"}
+```
+
+A cada byte a gente responde `ACK`, "manda mais!", e no último, `NACK`.
+
+## Conte um segredo
+
+No `main.c`, inclua o `eeprom.h` e o `i2c.h`, e também o `string.h`. Quando a placa liga, ela olha se já tem um segredo guardado. Um lugar novinho na memória vale sempre `0xFF`, e é assim que a gente sabe que não tem nada ali.
+
+```{.c include="../../examples/35-i2c-eeprom/main.c" snippet="main"}
+```
+
+No `Makefile`, acrescente o `i2c.c` e o `eeprom.c`. `make flash-usb`, abra a janela serial, digite alguma coisa e aperte Enter. Depois aperte o botão de reset:
+
+```text
+Tell me a secret!
+I'll never forget it.
+I still know your secret: I like cauliflower
+```
+
+A placa pede um segredo, promete nunca esquecer e, depois do reset, mostra que ainda lembra. (O nosso segredo foi "eu gosto de couve-flor", em inglês.) E se você desligar e voltar na semana que vem? Ela ainda vai saber. (Cuidado com o que você conta para ela!)
+
+::: {.mascot .broccoli}
+Apareceu `The memory chip doesn't answer`, ou seja, o chip de memória não responde? Então o `SCL` está travado, ou o `SCL` e o `SDA` estão trocados. Um `Out_OD` esquecido também é um bom suspeito. (Um `SDA` travado é mais traiçoeiro: parece um sim para tudo.)
+:::
+
+::: {.callout-note}
+## Não saia escrevendo em qualquer lugar
+A gente só usa o começo da memória. Quando olhamos dentro do nosso chip, achamos uns bytes perto do fim que alguém já tinha escrito. Devem ser da tela de toque, que anota ali como foi ajustada. Então deixe tudo do byte 200 em diante em paz.
+:::
+
+## Quem mais está na sala?
+
+Se você chamar todos os endereços de 0 a 127 e anotar quem responde, ganha uma lista de todos os chips que estão nos dois fios. É a primeira coisa a fazer quando algo não funciona. Na nossa placa, dois disseram oi: o `0x50`, que é a nossa memória, e o `0x68`. (Esse é o sensor de movimento.)
+
+::: {.recap}
+- O I2C são dois fios divididos, um de clock e um de dados, e cada chip neles tem um endereço.
+- Ninguém empurra. Ou você puxa a linha para baixo, ou solta, e os resistores fazem o resto.
+- Cada byte leva nove batidas: oito bits e a resposta.
+- O primeiro byte leva o endereço e diz se você quer escrever ou ler.
+- A nossa memória guarda 256 bytes sem energia. A gente escreve no máximo 8 bytes por vez.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Quanto tempo leva para mandar um byte?
+
+Mais ou menos um décimo de milissegundo. A gente espera 10 microssegundos por bit, e são nove contando a resposta. Ler a memória inteira levou 29 milissegundos para nós. O I2C consegue ir quatro vezes mais rápido, e alguns chips mais ainda, mas para meia dúzia de bytes, quem liga?
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Daria para gravar um contador na EEPROM a cada segundo. É uma boa ideia?
+
+Melhor não. Cada lugar aguenta mais ou menos um milhão de gravações, e depois está gasto. Parece muito, mas um milhão de segundos passa em doze dias. Grave só quando alguma coisa mudou de verdade.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Você quer gravar 8 letras, uma atrás da outra. Mas só chegam a primeira e a sexta. Cadê as outras?
+
+```c
+for (int i = 0; i < 8; i++) {
+    I2C_Begin();
+    I2C_WriteByte(TO_WRITE);
+    I2C_WriteByte(i);
+    I2C_WriteByte(letters[i]);
+    I2C_End();
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Depois da primeira letra, o chip fica ocupado gravando. Ele nem ouve as seguintes, e ninguém olha as respostas. Quando chega a sexta, ele já está livre de novo. Pega essa e se ocupa outra vez, então a sétima e a oitava se perdem também. Foi exatamente o que aconteceu quando a gente testou: `a....f..`
+
+Sempre olhe a resposta, ou espere o chip voltar.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Conte quantas vezes a sua placa foi ligada e guarde o número na EEPROM.
+2. Escreva um programa que chama todos os endereços e mostra quem está lá.
+3. Faça o KEY_UP esquecer o segredo. O que você precisa escrever?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 35 do guia original (páginas 401 a 421 do PDF), com algumas diferenças:
+
+- Ele grava um número quando você aperta um botão e lê com outro. Mandar texto era a lição de casa. A gente foi direto para ela.
+- Ele fica trocando o SDA entre entrada e saída o tempo todo. Com open-drain, não precisa.
+- Ele grava byte por byte e espera 10 ms a cada vez. A gente grava em levas e pergunta ao chip quando ele está pronto.
+- Ele também atende chips de memória maiores da mesma família. O nosso foi feito só para o chip da sua placa.

@@ -1,0 +1,176 @@
+---
+description: "A sua placa tem um olho. Não enxerga grande coisa, mas sabe quando alguém apaga a luz."
+---
+
+# Um olho para a sua placa {#sec-light-sensor}
+
+A tela do celular escurece sozinha à noite. A lâmpada da rua acende quando o sol vai embora. Como é que eles sabem?
+
+Eles têm um olho. É um olho bem simplesinho, que não vê rosto, nem cor, nem a bagunça da sua mesa. Só sabe *o quanto está claro*, e muitas vezes é só disso que se precisa.
+
+A sua placa também tem um. E como você já sabe medir tensão, boa parte do serviço está feita.
+
+## Cadê o olho?
+
+::: {#fig-light-part}
+:::: {.board-photo show="2"}
+::::
+
+O sensor de luz fica na borda de cima, com `Light` escrito do lado.
+:::
+
+O nome do sensor é LS1. Olhe bem o seu. Tem um risquinho em cima dele, que vai e volta feito uma cobrinha? Então é um *fotorresistor*, um resistor que diminui quando bate luz nele. É o que aparece na nossa foto. Já o desenho do circuito mostra um *fotodiodo*, que parece mais um LED transparente.
+
+Qual é a diferença? Por dentro, bastante. Para nós, nenhuma! Nos dois, a luz solta eletricidade. No escuro não passa quase nada, e quanto mais claro, mais eles deixam passar. Então não importa qual caiu na sua placa.
+
+(Aliás, existe um monte de outros sensores de luz. A célula solar é um, e a câmera do celular é feita de milhões deles. Alguns enxergam até luz que a gente não vê, como o infravermelho do controle remoto. E dá para usar a luz para medir outras coisas: ponha um dedo entre uma lâmpada e um sensor, e dá para contar os batimentos do coração.)
+
+## Um botão que a luz aperta
+
+O ADC não sabe medir "passa mais". Ele precisa de uma tensão. Então falta uma peça, e você conhece essa peça desde o @sec-buttons: um pull-up.
+
+O R27 puxa a linha de leve para os 3,3 V. O sensor fica entre essa linha e o terra, puxando para baixo. É igualzinho a um botão, só que um botão que dá para apertar um pouquinho, um pouco mais, ou até o fundo.
+
+::: {.pencil}
+Você aponta uma lanterna bem na cara do sensor. A tensão na linha sobe ou desce? E o número do ADC?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Os dois descem. Com mais luz, passa mais, e o sensor puxa com mais força para o terra. No escuro, ninguém aperta, e o R27 segura a tensão lá em cima.
+::::
+:::
+
+::: {#fig-light-lab}
+{{< include ../diagrams/_light-lab.qmd >}}
+
+Agora experimente: aumente a luz e fique de olho na linha. (Sensor de verdade varia muito de um para outro, então leve os números como exemplo.)
+:::
+
+Reparou que é de ponta-cabeça? **Mais luz, número menor.** Guarde essa, porque mais à frente a gente vai ter que desvirar.
+
+::: {.questions}
+Tem um segundo resistor nessa linha, o R26. Para que ele serve?
+:   Ele fica entre o sensor e o pino, por segurança. Um pino analógico quase não puxa corrente, então o seu número nem percebe que ele está ali.
+:::
+
+## Por que precisamos de outro ADC
+
+A linha termina no PF8. O PF8 está na nossa lista dos 16 pinos? Não! O primeiro ADC não chega lá. Só o terceiro chega, e para ele o PF8 é o canal 6.
+
+Copie o seu projeto `adc` e chame de `light-sensor`. Desta vez o `adc.c` e o `adc.h` não vão servir, então pode jogar fora. No lugar deles vai um `light.h`:
+
+```{.c include="../../examples/30-light-sensor/light.h"}
+```
+
+E agora o `light.c`, que inclui o `delay.h` e o `light.h`. Compare com calma com a `ADC1_Init` do @sec-adc. O que mudou?
+
+```{.c include="../../examples/30-light-sensor/light.c" snippet="init"}
+```
+
+Quase nada, né? Um 1 virou 3, e o pino agora é da porta F. O clock dividido por 6, a ficha, a calibração, todo o resto é igual. Essa é a parte boa desses periféricos: quem aprende um, conhece os irmãos.
+
+No final, já deixamos dito que queremos o canal 6. Nunca vamos pedir outro, então uma vez basta.
+
+## Lâmpada é um bicho nervoso
+
+:::: {.code-notes}
+```{.c include="../../examples/30-light-sensor/light.c" snippet="measure"}
+```
+
+1. `i < 20` Vinte medições desta vez, e no botão giratório foram 16.
+2. `delay_ms(1)` E isto é novidade. Por que alguém ia atrasar uma medição de propósito?
+::::
+
+Porque muita lâmpada treme! A eletricidade da tomada vai e volta 60 vezes por segundo (ou 50, dependendo do país), e a lâmpada pode ficar mais forte e mais fraca duas vezes em cada ida e volta. Você não vê, porque o olho é lento demais. Só que o ADC precisa de apenas 21 microssegundos. Se medir uma vez só, ele pode pegar a lâmpada num momento escuro, e na vez seguinte num momento claro.
+
+Então a gente espalha as 20 medições, uma a cada milissegundo. Isso cobre umas duas tremidas inteiras, com os momentos escuros e os claros, e a média fica quietinha.
+
+## Desvirando o número
+
+Ninguém quer ler "a luz está em 2703". Já uma escala de 0 (um breu) a 100 (claridade de sobra), isso sim dá para entender. Então a gente transforma em porcentagem, e tira de 100, porque a tensão vinha de ponta-cabeça:
+
+```{.c include="../../examples/30-light-sensor/light.c" snippet="level"}
+```
+
+No `Makefile`, troque o `adc.c` pelo `light.c`. O `$(DRIVER)/src/stm32f10x_adc.c` tem que ficar, porque a gente continua usando a biblioteca. Depois, o `main`:
+
+```{.c include="../../examples/30-light-sensor/main.c" snippet="main"}
+```
+
+`make flash-usb` e abra a janela serial. A palavra `light` é "luz". Agora tampe o sensor com a mão. Depois aponte a lanterna do celular bem para ele!
+
+::: {.callout-note}
+## A gente só foi de 0 a 1
+No meio da madrugada, a nossa placa dizia `light: 0`, sem parar. Certíssimo, porque a sala estava um breu e todo mundo dormia. Perguntamos mais uma vez às nove e quinze de uma manhã de inverno, e ela disse `light: 1`. Já é um começo! Também conferimos que a linha do sensor chega mesmo no PF8. Mas não tinha ninguém ali para segurar uma lâmpada em cima, então ainda não vimos um número grande. Uma imagem do guia original mostra números entre 16 e 34.
+:::
+
+::: {.mascot .broccoli}
+Não imprime nada, dá sempre 100, ou o número ignora a sua mão? Confira se está `ADC3` em todos os lugares do `light.c`. Um `ADC1` esquecido, e você está perguntando para alguém que continua desligado.
+:::
+
+::: {.recap}
+- O sensor deixa passar mais corrente quando recebe mais luz. Com o R27 puxando para cima, isso vira tensão.
+- O PF8 é do ADC3, canal 6. Configurar é o mesmo serviço do ADC1.
+- Lâmpada treme, então a gente mede por um tempo e tira a média.
+- A `Light_Level` transforma o número em uma escala que vai de 0 (escuro) a 100 (claro).
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Alguém montou uma placa ao contrário, com o sensor indo para os 3,3 V e o R27 para o terra. O que precisa mudar no seu programa?
+
+Só a `Light_Level`. Agora a luz puxa a linha para *cima*, então uma sala clara já dá um número grande. É só tirar o `100 -` da frente.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## 50 quer dizer metade da claridade de 100?
+
+Não. Só quer dizer que a tensão está no meio. Numa sala escura, uma vela muda muito o número, mas no sol forte cem velas quase não fariam diferença. (Os seus olhos são bem assim.) Para comparar "mais claro" e "mais escuro", serve muito bem.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Você quer que o DS0 acenda quando escurecer. Mas, com a mão na altura certa em cima do sensor, o DS0 não se decide. Acende, apaga, acende, apaga. Por quê? (Este trecho entrou no lugar da linha `LED0 = !LED0;`.)
+
+```c
+if (Light_Level() < 20) {
+    LED0 = 0;
+} else {
+    LED0 = 1;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Quando a luz está bem na divisa, o nível pula entre 19 e 20, e o LED vai atrás toda vez. (E vai ver o sensor ainda enxerga o LED!)
+
+O truque é ter duas divisas, uma para acender e outra para apagar. Acenda abaixo de 20, mas só apague acima de 30:
+
+```c
+int level = Light_Level();
+if (level < 20) {
+    LED0 = 0;
+} else if (level > 30) {
+    LED0 = 1;
+}
+```
+
+No meio das duas, deixe como está.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça o DS0 piscar mais rápido quanto mais escuro ficar.
+2. Com o PWM do @sec-pwm, faça o DS0 brilhar mais forte quanto mais escura estiver a sala.
+3. Tire a pausa de 1 ms e meça debaixo de uma lâmpada. Os números ficam nervosos?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 30 do guia original (páginas 333 a 340 do PDF), com algumas diferenças:
+
+- Ele chama o sensor de fotodiodo, e uma vez de fotorresistor. A gente mostra como descobrir o que tem na sua placa.
+- Neste programa, ele não reduz o clock do ADC, então o ADC dele roda a 36 MHz. A ST permite 14.
+- Ele corta tudo acima de 4000. A gente usa a faixa inteira.
+- A gente explica por que as medições são espalhadas no tempo.

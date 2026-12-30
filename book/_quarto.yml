@@ -19,6 +19,8 @@ book:
     background: "#480f7b"
     foreground: "#fad30b"
     right:
+      - text: "Português"
+        href: https://www.estacouveflor.com/stm32-lessons/pt/
       - text: "Esta couve flor"
         href: https://www.estacouveflor.com/
       - text: "Low-level articles"
