@@ -166,3 +166,9 @@
 | 399 | The tip on changing the time quotes `HAL_RTCEx_BKUPRead` | That belongs to the HAL library; this program uses `BKP_ReadBackupRegister` | Page 392 |
 | 405 | The answer and the end can be left out | Every byte needs its ninth beat, and the master has to end the transfer or begin a new one | I2C specification, UM10204 |
 | 420 | `if(k>255) k=255;` with a `u8 k` | Never true: after 255 comes 0 | The range of `u8` |
+| 426 | -25.0625 degrees is FE6E | FE6F | -401 in two's complement |
+| 428 | PB12 makes the signals for the DS18B20 | PG11 | The schematic on the same page |
+| 432 | The result is read right after the start | The sensor needs up to 750 ms, so this is the result from the time before | Page 425, table of conversion times |
+| 434 | A minus sign is printed before a negative number | `%.2f` prints one, too, so there are two | The listing |
+| 440 | The repeat code has 2.5 ms of high level | 2.25 ms | NEC protocol |
+| 443-444 | The bits of the remote are shifted to the left | The lowest bit comes first, so every byte is backwards: key 0x19 becomes 0x98 | Page 440 and the screenshot on page 447 |

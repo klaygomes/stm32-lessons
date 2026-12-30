@@ -732,3 +732,24 @@ NACK:
 PB7:
   kind: chip
   tip: "Pin 7 of port B. On the Z500 it's the data line of I2C."
+DS18B20:
+  kind: board
+  tip: "A thermometer with three legs that talks over a single wire. It isn't on the board, but there's a socket for it."
+J6:
+  kind: board
+  tip: "The socket with four holes at the bottom edge, for a temperature sensor."
+PG11:
+  kind: chip
+  tip: "Pin 11 of port G. On the Z500 it goes to the socket for the temperature sensor."
+R36:
+  kind: board
+  tip: "A resistor of 10K that pulls the wire of the temperature sensor up."
+DHT11:
+  kind: board
+  tip: "A sensor for temperature and humidity. It fits into the same socket as the DS18B20."
+PB9:
+  kind: chip
+  tip: "Pin 9 of port B. On the Z500 it listens to the infrared receiver."
+NEC:
+  kind: idea
+  tip: "A very common alphabet for remote controls, invented by the company NEC."

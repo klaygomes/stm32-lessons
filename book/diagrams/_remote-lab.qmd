@@ -1,0 +1,12 @@
+```{=html}
+<remote-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Key <output data-shown="key"></output></span><input type="range" data-choice="key" min="0" max="255" value="25"></label>
+    <fieldset><legend>Put the bits together from</legend><label><input type="radio" name="end" value="right" checked> the right end</label><label><input type="radio" name="end" value="wrong"> the wrong end</label></fieldset>
+  </form>
+  <svg viewBox="0 0 640 130" role="img" aria-label="Eight bits of a remote control. Every bit begins with a short pulse. After a 1, there is a longer break than after a 0.">
+    <path class="line" data-line /><g data-labels></g>
+  </svg>
+  <dl class="line-states"><div><dt>From one pulse to the next</dt><dd data-shown="times"></dd></div><div><dt>We read</dt><dd data-shown="read"></dd></div><div><dt>The control byte would be</dt><dd data-shown="opposite"></dd></div></dl>
+</remote-lab>
+```

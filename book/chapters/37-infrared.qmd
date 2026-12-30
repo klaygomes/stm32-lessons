@@ -1,6 +1,163 @@
-# Borrowing a remote control {#sec-infrared}
+---
+description: "Zap! Your board can understand a remote control. All you need is a good ear for long and short breaks."
+---
+
+# Understanding a remote control {#sec-infrared}
+
+You press a button on the sofa, and on the other side of the room, the television changes the channel. There's no cable, and you can't see or hear anything. What's going on in between?
+
+Light! It's just a color that your eyes can't see, a bit beyond red. That's why it's called *infrared*. If you want to see it, look at the front end of your remote control through the camera of your phone, and press a button. (With some phones, it only works with the selfie camera.) Do you see it blinking?
+
+At the bottom of your board, between the two LEDs and the white button, there's a small part that can see this light. It's waiting for you to press something.
+
+::: {#fig-infrared-part}
+:::: {.board-photo show="31"}
+::::
+
+The infrared receiver.
+:::
+
+## How do you talk in a room full of light?
+
+There's a problem, though. The sun is full of infrared light, too, and so is every warm lamp. How can the receiver tell your remote control from the sun?
+
+The remote doesn't just switch its light on. While it's "on", it flickers 38,000 times per second. The sun doesn't flicker like that. So the receiver listens only to that rhythm, and ignores everything else. It also takes the flicker away for us, and what comes out at the pin is very clean: **high** when there's nothing, and **low** while the remote is sending.
+
+## Short break, long break
+
+Now we need an alphabet. There are several, and one of the most common ones is from a company called *NEC*. It works like this:
+
+- It starts with a long "Attention!": 9 milliseconds of light, and 4.5 of darkness.
+- Then there are 32 bits. Every bit begins with the same short flash. What counts is the *break* after it. A short break is a **0**, and a long break is a **1**.
+- The 32 bits are four bytes: the number of the remote, its opposite, the number of the key, and its opposite again.
+
+The opposite? Every 0 becomes a 1, and every 1 becomes a 0. That way, you notice when something was lost on the way.
+
+And if you keep the button pressed, the remote doesn't say it all again. Every tenth of a second or so, it just sends a short "I'm still here".
+
+::: {#fig-remote-lab}
+{{< include ../diagrams/_remote-lab.qmd >}}
+
+Eight bits of a key. Down means light. The smallest bit comes first, so be careful which end you begin from!
+:::
+
+## A bell and a stopwatch
+
+How do we measure all these breaks? We could stand at the door and count, but we know better now. Each flash starts when the line goes *down*. So we ask for an interrupt on a falling edge, like in @sec-external-interrupts, and look at a stopwatch each time it rings.
+
+From one bell to the next, there are only four possible times:
+
+```text
+13500 µs   Attention!
+11250 µs   I'm still here
+ 2250 µs   a 1
+ 1125 µs   a 0
+```
+
+That's the whole trick. The flash is always the same length, so we don't even have to look at the break by itself.
+
+Copy your project from @sec-printf and call it `infrared`. This is `remote.h`:
+
+```{.c include="../../examples/37-infrared/remote.h"}
+```
+
+The receiver is on **PB9**. In `remote.c`, ask for `remote.h`. We need the two flags from there, and a place to collect the 32 bits:
+
+```c
+volatile int key_has_come;
+volatile int key_is_held;
+
+static volatile uint32_t code;
+```
+
+The setup has nothing new for you. A pin with a pull-up, TIM4 as a stopwatch that counts microseconds, and a bell on line 9:
+
+```{.c include="../../examples/37-infrared/remote.c" snippet="init"}
+```
+
+(Lines 5 to 9 share one bell. That's why it's called `EXTI9_5`.)
+
+And here's the ear. It's quite short, isn't it?
+
+```{.c include="../../examples/37-infrared/remote.c" snippet="bell"}
+```
+
+Remote controls are cheap, and their clocks aren't very exact. So we never ask "is it 2250?", but "is it *about* 2250?", an eighth more or less. If a time doesn't fit at all, it was something else, and we wait for the next "Attention!"
+
+The new bit comes in from the left, and all the others move over by one. After 32 of them, the first one has arrived at the right end, exactly where it belongs.
+
+Then somebody has to check the result, and take it apart:
+
+```{.c include="../../examples/37-infrared/remote.c" snippet="key"}
+```
+
+`^` compares two numbers bit by bit, and gives you a 1 wherever they're different. A number and its opposite are different *everywhere*, so the result has to be `0xFF`.
+
+## Zap!
+
+```{.c include="../../examples/37-infrared/main.c" snippet="main"}
+```
+
+In `main.c`, ask for `remote.h`. In the `Makefile`, add `remote.c`, and `stm32f10x_exti.c` and `stm32f10x_tim.c` from the library. `make flash-usb`, open the serial window, take the remote control that came with your board, and press a few buttons. You should see something like this:
+
+```text
+remote 0, key 25
+remote 0, key 69
+still holding it
+```
+
+Write down which number belongs to which button, and you've got your own little dictionary. All the buttons have the same remote number, only the key changes.
 
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 37 of the original guide (PDF pages 437 to 447).
+## We played the remote control ourselves
+There was nobody here to press a button. So we let the chip play the signals on its own pin, exactly like a receiver would do it: normal ones, slow ones, quick ones, one with a mistake in it, and just noise. The program understood all the good ones, and none of the bad ones. But a real remote control still has to prove it. What does yours say?
 :::
+
+::: {.mascot .broccoli}
+Nothing happens? First, use your phone's camera to see if the remote is blinking at all. There may be a small plastic strip in its battery box that you have to pull out. And if you try the remote of your television, it may speak a different alphabet. Only NEC works here.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## How long does it take to send one key?
+
+About 68 milliseconds. 13.5 for the "Attention!", and then the 32 bits. And that's always the same, for every key! For each long bit, there's a short one in the opposite byte. So half of the 32 are always long.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Your neighbor has the same board. Can your remote control theirs?
+
+If they're standing in the same room, yes. Light doesn't go through walls, so usually nobody cares. That's why all these remotes can use the same numbers.
+:::
+
+## Can you spot the bug?
+
+This one collects the bits, too. But for key 25, it says 152. Is the remote broken?
+
+```c
+code = code << 1 | bit;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The remote is fine. The first bit that arrives is the smallest one. But here, every new bit comes in from the right and pushes the older ones to the left. So the first one ends up as the *biggest*, and the byte is backwards. Choose "the wrong end" in @fig-remote-lab, and you'll see it.
+
+The original program does it like that. You can still tell the keys apart, but the numbers aren't the ones that the remote has sent.
+:::
+
+## Your turn
+
+1. Switch DS0 and DS1 with two different keys, and let the buzzer beep with a third one.
+2. Make an LED brighter and darker, as long as somebody's holding a key.
+3. Which numbers do your other remote controls send? Do they send anything at all that our program understands?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 37 of the original guide (PDF pages 437 to 447), with a few differences:
+
+- It stays inside the interrupt for the whole signal, almost 70 ms, and counts. We only look at the stopwatch for a moment.
+- It ignores the "I'm still here".
+- It checks nothing. We compare the key with its opposite.
+- It has a lot more to say about infrared light and how remotes are made.

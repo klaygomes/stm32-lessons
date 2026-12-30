@@ -1851,4 +1851,74 @@
   }
   customElements.define('wire-lab', WireLab);
 })();
+(() => {
+  const LEFT = 60;
+  const PER_MICROSECOND = 9;
+  const HIGH = 42;
+  const LOW = 112;
+  const WE_LET_GO = 2;
+  const SENSOR_LETS_GO = 30;
+  const SAFE_UNTIL = 15;
+  const x = (time) => LEFT + time * PER_MICROSECOND;
+
+  class SlotLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const bit = Number(this.querySelector('[name=bit]:checked').value);
+      const when = Number(this.querySelector('[data-choice=when]').value);
+      const rises = bit ? WE_LET_GO : SENSOR_LETS_GO;
+      const level = when > rises ? 1 : 0;
+      this.querySelector('[data-line]').setAttribute('d', `M30 ${HIGH}H${x(0)}V${LOW}H${x(rises)}L${x(rises + 1)} ${HIGH}H${x(62)}`);
+      this.querySelector('[data-look]').setAttribute('d', `M${x(when)} 32V126`);
+      this.querySelector('[data-look-text]').setAttribute('x', x(when));
+      const verdict = level === bit ? (when <= SAFE_UNTIL ? 'Yes!' : 'Yes, but only by luck. After 15, nothing is promised.') : when <= WE_LET_GO ? "No! That's still our own pulse." : "No! We're too late, the sensor has already let go.";
+      const show = { when: `${when} µs`, level: level ? 'high' : 'low', read: `${level}`, verdict };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('slot-lab', SlotLab);
+})();
+(() => {
+  const REST = 35;
+  const PULSE = 85;
+  const LEFT = 20;
+  const UNIT = 0.0335;
+  const PULSE_TIME = 560;
+  const TIMES = [1125, 2250];
+
+  class RemoteLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const key = Number(this.querySelector('[data-choice=key]').value);
+      const isRightEnd = this.querySelector('[name=end]:checked').value === 'right';
+      const bits = Array.from({ length: 8 }, (_, i) => (key >> i) & 1);
+      let x = LEFT;
+      let line = `M0 ${REST}H${x}`;
+      let labels = '';
+      for (const bit of bits) {
+        const width = TIMES[bit] * UNIT;
+        line += `V${PULSE}H${x + PULSE_TIME * UNIT}V${REST}H${x + width}`;
+        labels += `<text x="${x + width / 2}" y="112" text-anchor="middle">${bit}</text>`;
+        x += width;
+      }
+      this.querySelector('[data-line]').setAttribute('d', `${line}V${PULSE}H${x + PULSE_TIME * UNIT}V${REST}H640`);
+      this.querySelector('[data-labels]').innerHTML = labels;
+      const read = bits.reduce((sum, bit, i) => sum + bit * 2 ** (isRightEnd ? i : 7 - i), 0);
+      const show = {
+        key: `${key}`,
+        times: '1125 µs for a 0, 2250 µs for a 1',
+        read: `${read}, that's 0x${read.toString(16).toUpperCase().padStart(2, '0')}`,
+        opposite: `${255 - key}, every bit turned around`,
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('remote-lab', RemoteLab);
+})();
 </script>

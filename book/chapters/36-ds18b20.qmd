@@ -1,6 +1,160 @@
+---
+description: "A real thermometer for your room, with one single wire for everything it has to say. All it asks for is good timing."
+---
+
 # A thermometer on a single wire {#sec-ds18b20}
 
+In @sec-internal-temperature, we asked the chip how warm it is. It answered nicely, but it only knows its own temperature, and even that could be wrong by 20 degrees.
+
+If you'd like to know how warm your *room* is, you need a real thermometer. There's a famous one, it's called **DS18B20**. It looks like a transistor: a small black thing with three legs. It costs very little, and it's right to half a degree.
+
+And here's what makes it special. The I2C memory needed two wires. This one needs only *one*, for both directions, and without any beat. How is that supposed to work?
+
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 36 of the original guide (PDF pages 422 to 436).
+## You need an extra part for this chapter
+The sensor isn't on the board, you have to buy it. We don't have one here, either. So our program runs, and it correctly says that it can't hear anybody. We've checked the arithmetic with examples from the sensor's datasheet. But nobody has seen it measure a temperature yet. If you do, tell us!
 :::
+
+## Plug it in, but the right way round
+
+At the bottom edge of your board, there's a socket called **J6**, with four holes. The sensor goes into the *three on the left*. (With all four, you can use a DHT11, which measures how humid the air is, too.)
+
+::: {#fig-ds18b20-socket}
+:::: {.board-photo show="28"}
+::::
+
+The socket is next to the motion sensor.
+:::
+
+::: {.danger}
+The sensor has a flat side and a round side. On the board, there's a round shape printed around the socket. The round side of the sensor has to point the same way as that shape, towards the edge of the board. If you put it in the wrong way round, it gets very hot, and it may never work again. Don't burn your fingers when you pull it out!
+:::
+
+The three legs are ground, data, and 3.3 V. The data line goes to **PG11**, and R36 pulls it up. That's a good sign: we can use open-drain again, like in @sec-i2c-eeprom. Everybody may pull the line down, and nobody pushes.
+
+## Is anybody there?
+
+There's no beat, so both sides have to agree on *times*. Everything begins with a long pull. We hold the line down for 500 microseconds. That's an eternity on this wire, and it means: "Wake up, everybody!"
+
+Then we let go. If there's a sensor, it waits for a moment, and then it pulls the line down itself: "I'm here!" So we look after 70 microseconds. If the line is low, somebody has answered.
+
+Copy your project from @sec-printf and call it `ds18b20`. This is `ds18b20.h`:
+
+```{.c include="../../examples/36-ds18b20/ds18b20.h"}
+```
+
+In `ds18b20.c`, ask for `bits.h`, `delay.h` and `ds18b20.h`. Then we give the line a name, and we also need a few numbers later:
+
+```c
+#define WIRE     PGout(11)
+#define WIRE_IN  PGin(11)
+
+#define TO_ANYONE     0xCC
+#define MEASURE       0x44
+#define TELL_ME       0xBE
+#define ANSWER_SIZE   9
+```
+
+```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="init"}
+```
+
+```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="there"}
+```
+
+## Long and short pulls
+
+Now for the bits. If we want to send a **1**, we pull the line down only very briefly. For a **0**, we hold it down for the whole time, about 60 microseconds. The sensor looks somewhere in the middle, and knows what we meant.
+
+Reading is the clever part. The sensor never starts by itself, so *we* have to pull briefly, and that means "next bit, please". If the sensor wants to say 0, it holds the line down for a while longer. If it wants to say 1, it does nothing. So we have to look quickly, before it lets go again!
+
+::: {#fig-slot-lab}
+{{< include ../diagrams/_slot-lab.qmd >}}
+
+Look at the wire at different times. When is the answer right, and when is it wrong?
+:::
+
+15 microseconds, that's all the sensor promises. In our program, we look after about 10:
+
+```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bits"}
+```
+
+What do `__disable_irq` and `__enable_irq` do? They close the door for all interrupts. Imagine the serial port rings just after we've pulled the line down. When we come back, we're too late, and a 1 has turned into a 0. So for these few microseconds, nobody may disturb us.
+
+And eight bits are a byte again. Watch out, this time the *smallest* bit comes first:
+
+```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bytes"}
+```
+
+## Ask for the temperature
+
+What do we say to the sensor? Every sensor has its own number, burned in at the factory, and no two in the world are the same. So you could connect ten of them to the same wire and call them by name. We've only got one, so we simply say `TO_ANYONE`, and then `MEASURE`:
+
+```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="start"}
+```
+
+And now we have to be patient. The sensor needs up to 750 milliseconds! That's because it measures very finely, in steps of a sixteenth of a degree. (You can ask it to be less exact, and then it's quicker.)
+
+When it's done, we say `TELL_ME`, and it answers with nine bytes. The first two are the temperature, in sixteenths of a degree. So you just divide by 16. And if it's freezing? Then the number is negative, in the same way as every negative `int16_t` in C, so we don't have to do anything special.
+
+```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
+```
+
+The last of the nine bytes is a *checksum*. The sensor calculates it from the other eight, and we do the same. If we don't get the same result, something went wrong on the way, and we throw everything away. The calculation looks a bit like magic, and you don't have to understand it:
+
+```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="crc"}
+```
+
+## How warm is it?
+
+```{.c include="../../examples/36-ds18b20/main.c" snippet="main"}
+```
+
+In `main.c`, ask for `ds18b20.h`, and in the `Makefile`, add `ds18b20.c`. `make flash-usb`, open the serial window, and then hold the sensor between two fingers. The number should climb quite quickly.
+
+::: {.mascot .broccoli}
+"I can't hear the sensor"? Switch off the board and check the socket: the three holes on the left, and the round side towards the edge. If you always get exactly 85 degrees, then nobody has asked it to measure yet. That's the number it starts with.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## The first two bytes are `0x91` and `0x01`. How warm is it?
+
+The first one is the lower half, so together it's `0x0191`, and that's 401. Divided by 16, that makes 25.06 degrees. What a nice day!
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why does the program wait 800 ms, when the sensor needs 750?
+
+Just to be on the safe side. 750 is the longest time that the datasheet promises. If you've got something better to do in the meantime, do it, and come back later. The sensor doesn't mind.
+:::
+
+## Can you spot the bug?
+
+In summer, this works perfectly. In winter, when it's 10 degrees below zero, it says 4086. What's wrong?
+
+```c
+uint16_t sixteenths = answer[1] << 8 | answer[0];
+*degrees = sixteenths / 16.0f;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+It's that little `u` again, like in @sec-dac. A `uint16_t` knows nothing about minus. -160 goes around and becomes 65,376, and divided by 16, that's 4086. With `int16_t`, the same sixteen bits mean -160, and you get -10.
+:::
+
+## Your turn
+
+1. Let DS1 warn you when it's more than 28 degrees, and use the trick with the two borders from @sec-light-sensor.
+2. Print the chip's own temperature next to it. How much warmer is the chip than the room?
+3. Put the sensor in your fridge for a while (with long wires, or with the whole board), and draw a line with one `*` for each degree.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 36 of the original guide (PDF pages 422 to 436), with a few differences:
+
+- It asks for the result right after the start, so it always gets the one from the time before. We wait.
+- It prints two minus signs when it's cold. `%.2f` already takes care of that.
+- We look at the checksum, and don't let interrupts disturb the timing.
+- It shows how the sensor's memory is organized. We only use what we need.

@@ -1,0 +1,13 @@
+```{=html}
+<slot-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <fieldset><legend>The sensor says</legend><label><input type="radio" name="bit" value="0" checked> 0</label><label><input type="radio" name="bit" value="1"> 1</label></fieldset>
+    <label><span>We look after <output data-shown="when"></output></span><input type="range" data-choice="when" min="1" max="60" value="10"></label>
+  </form>
+  <svg viewBox="0 0 640 170" role="img" aria-label="One bit on the wire. We pull it down briefly, and the sensor keeps it down if it wants to say 0.">
+    <path class="line" data-line /><path class="ours" d="M60 42V112H78" /><path class="look" data-look /><text data-look-text y="24" text-anchor="middle">we look</text>
+    <text x="0" y="48">3.3 V</text><text x="0" y="118">0 V</text><text x="60" y="152" text-anchor="middle">0</text><text x="195" y="152" text-anchor="middle">15</text><text x="330" y="152" text-anchor="middle">30</text><text x="600" y="152" text-anchor="middle">60 µs</text>
+  </svg>
+  <dl class="line-states"><div><dt>The wire is</dt><dd data-shown="level"></dd></div><div><dt>We read</dt><dd data-shown="read"></dd></div><div><dt>Is that right?</dt><dd data-shown="verdict"></dd></div></dl>
+</slot-lab>
+```

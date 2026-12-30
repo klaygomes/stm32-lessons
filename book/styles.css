@@ -529,3 +529,7 @@ wire-lab svg { max-width: 40rem; margin: 1rem auto 0; }
 wire-lab .now { fill: #fdf3bf; }
 wire-lab .line { fill: none; stroke: var(--accent); stroke-width: 3; }
 wire-lab .theirs { stroke: var(--lab-compare); }
+slot-lab svg, remote-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+slot-lab .line, slot-lab .ours, remote-lab .line { fill: none; stroke: var(--accent); stroke-width: 3; }
+slot-lab .ours { stroke: var(--yellow); stroke-width: 7; }
+slot-lab .look { fill: none; stroke: var(--lab-compare); stroke-width: 3; stroke-dasharray: 6 4; }
