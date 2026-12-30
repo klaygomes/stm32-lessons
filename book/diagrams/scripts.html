@@ -1195,4 +1195,51 @@
   }
   customElements.define('bell-wire', BellWire);
 })();
+(() => {
+  const TIMER_MHZ = 72;
+  const LEFT = 80;
+  const TOP = 30;
+  const BOTTOM = 165;
+  const ROUND = 170;
+  const ROUNDS = [0, 1, 2];
+  const SHAPES = {
+    up: (x) => `L${x} ${BOTTOM}L${x + ROUND} ${TOP}`,
+    down: (x) => `L${x} ${TOP}L${x + ROUND} ${BOTTOM}`,
+    both: (x, i) => `L${x + ROUND} ${i % 2 ? BOTTOM : TOP}`,
+  };
+
+  function inWords(microseconds) {
+    const [value, unit] = microseconds >= 1e6 ? [microseconds / 1e6, 'seconds'] : microseconds >= 1000 ? [microseconds / 1000, 'ms'] : [microseconds, 'microseconds'];
+    return `${Number(value.toPrecision(4))} ${unit}`;
+  }
+
+  class TimerLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const [divide, ticks] = ['divide', 'ticks'].map((name) => Number(this.querySelector(`[data-choice=${name}]`).value));
+      const way = this.querySelector('[data-choice=way]').value;
+      const reload = ticks - 1;
+      const ticksPerRing = way === 'both' ? reload : ticks;
+      const show = {
+        top: reload,
+        psc: divide - 1,
+        arr: reload,
+        time: inWords((ticksPerRing * divide) / TIMER_MHZ),
+        each: `each slope: ${ticksPerRing} ticks`,
+        call: `TIM4_Init(${divide}, ${ticks});`,
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-${name}]`).textContent = text;
+      const start = `M${LEFT} ${way === 'down' ? TOP : BOTTOM}`;
+      this.querySelector('[data-count]').setAttribute('d', start + ROUNDS.map((i) => SHAPES[way](LEFT + i * ROUND, i)).join(''));
+      this.querySelector('[data-rings]').innerHTML = ROUNDS.map((i) => {
+        const atTop = way === 'up' || (way === 'both' && i % 2 === 0);
+        return `<circle cx="${LEFT + (i + 1) * ROUND}" cy="${atTop ? TOP : BOTTOM}" r="8" />`;
+      }).join('');
+    }
+  }
+  customElements.define('timer-lab', TimerLab);
+})();
 </script>

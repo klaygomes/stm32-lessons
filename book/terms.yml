@@ -551,3 +551,19 @@ PC0:
 PC4:
   kind: chip
   tip: "Pin 4 of port C."
+PSC:
+  kind: chip
+  tip: "Prescaler: lets only every so-many-th beat through to the counter. It always divides by one more than its number."
+  manual: "15.4.11"
+CNT:
+  kind: chip
+  tip: "The counter itself. It goes up by one with every tick."
+  manual: "15.4.10"
+TIM2:
+  kind: chip
+  tip: "A general-purpose timer with four channels, just like TIM3."
+  manual: "15.1"
+TIM5:
+  kind: chip
+  tip: "A general-purpose timer with four channels, just like TIM3."
+  manual: "15.1"

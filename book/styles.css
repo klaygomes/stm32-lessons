@@ -442,3 +442,7 @@ bell-fight path { fill: none; stroke: var(--lab-compare); stroke-width: 3; }
 bell-wire svg { max-width: 38rem; margin: 1rem auto 0; }
 bell-wire .wave { fill: none; stroke: var(--purple-900); stroke-width: 3; }
 bell-wire circle { fill: var(--lab-compare); }
+timer-lab svg { max-width: 38rem; margin: 1rem auto 0; }
+timer-lab .axis { fill: none; stroke: var(--lab-line); stroke-width: 2; }
+timer-lab .count { fill: none; stroke: var(--purple-900); stroke-width: 3; }
+timer-lab circle { fill: var(--lab-compare); }

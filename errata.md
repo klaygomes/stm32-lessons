@@ -97,3 +97,8 @@
 | 187 | The clock of EXTI has to be switched on | EXTI has no switch. It is AFIO that needs its clock | RM0008 section 10.2.5, and page 188 of the original |
 | 193 | One press causes one interrupt | It can cause several, because the button bounces | Page 168 of the original |
 | 194 | `delay_ms` can be used in the handler against bouncing | It stops the SysTick that the main program is waiting for, and with our delay the program hangs | Tried on the board |
+| 197 | The prescaler divides by 1 to 65535 | By 1 to 65536 | Page 200 of the original, RM0008 section 15.2 |
+| 201-202 | Input capture can react to both edges at once | On this chip to one or the other | `stm32f10x_tim.h`, RM0008 `TIMx_CCER` |
+| 206 | The main program lets DS1 blink | DS0 | Pages 196 and 210 |
+| 207 | The heading says TIM3 | The code is for TIM4 | Same page |
+| 209-210 | A reload value of 1000 gives 1000 ticks, so 500 ms | 1001 ticks, 500.5 ms. The formula needs `per + 1` | RM0008 section 15.3.2 |
