@@ -896,4 +896,47 @@
   }
   customElements.define('pin-form', PinForm);
 })();
+(() => {
+  const CRYSTAL = 8;
+  const BUILT_IN = 8;
+  const PLL_INPUT = { HSE_Div1: CRYSTAL, HSE_Div2: CRYSTAL / 2, HSI_Div2: BUILT_IN / 2 };
+  const SLOWEST_PLL = 16;
+  const LIMIT = { pll: 72, sys: 72, ahb: 72, apb2: 72, apb1: 36, timers: 72 };
+
+  class ClockTree extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const [source, input, times, slow] = ['source', 'input', 'times', 'slow'].map((name) => this.querySelector(`[data-choice=${name}]`).value);
+      const usesPll = source === 'PLLCLK';
+      const pll = PLL_INPUT[input] * times;
+      const sys = { PLLCLK: pll, HSE: CRYSTAL, HSI: BUILT_IN }[source];
+      const apb1 = sys / slow;
+      const speeds = { pll, sys, ahb: sys, apb2: sys, apb1, timers: slow === '1' ? apb1 : apb1 * 2 };
+      const isWrong = (name) => speeds[name] > LIMIT[name] || (name === 'pll' && usesPll && pll < SLOWEST_PLL);
+      const roads = usesPll ? [`${input.slice(0, 3)}-pll`, 'pll-sys', 'out'] : [`${source}-sys`, 'out'];
+      const stops = ['sys', 'ahb', 'apb2', 'apb1', 'timers', ...(usesPll ? ['pll', input.slice(0, 3)] : [source])];
+      this.querySelector('[data-times]').textContent = times;
+      this.querySelector('[data-choice=input]').disabled = !usesPll;
+      this.querySelector('[data-choice=times]').disabled = !usesPll;
+      this.querySelectorAll('[data-road]').forEach((road) => road.classList.toggle('used', roads.includes(road.dataset.road)));
+      this.querySelectorAll('[data-stop]').forEach((stop) => {
+        const used = stops.includes(stop.dataset.stop);
+        stop.classList.toggle('used', used);
+        stop.classList.toggle('too-fast', used && isWrong(stop.dataset.stop));
+      });
+      for (const [name, speed] of Object.entries(speeds)) {
+        this.querySelector(`[data-speed=${name}]`).textContent = name === 'pll' && !usesPll ? 'off' : `${speed} MHz${isWrong(name) ? '!' : ''}`;
+      }
+      this.querySelector('[data-clock-code]').textContent = [
+        ...(usesPll ? [`RCC_PLLConfig(RCC_PLLSource_${input}, RCC_PLLMul_${times});`] : []),
+        `RCC_SYSCLKConfig(RCC_SYSCLKSource_${source});`,
+        `RCC_PCLK1Config(RCC_HCLK_Div${slow});`,
+      ].join('\n');
+    }
+  }
+  customElements.define('clock-tree', ClockTree);
+})();
 </script>

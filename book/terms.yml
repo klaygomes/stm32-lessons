@@ -430,3 +430,45 @@ assembly:
 GPIOD:
   kind: chip
   tip: "Port D: the block that controls pins PD0 to PD15."
+HSI:
+  kind: chip
+  tip: "The fast clock inside the chip, 8 MHz. The chip always starts with this one."
+  manual: "7.2.2"
+HSE:
+  kind: chip
+  tip: "The clock from the fast crystal on the board, Y1, 8 MHz."
+  manual: "7.2.1"
+LSI:
+  kind: chip
+  tip: "The slow clock inside the chip, about 40 kHz."
+  manual: "7.2.5"
+LSE:
+  kind: chip
+  tip: "The clock from the slow crystal on the board, Y2, 32.768 kHz."
+  manual: "7.2.4"
+SYSCLK:
+  kind: chip
+  tip: "The system clock. Nearly everything in the chip gets its beat from here."
+  manual: "7.2.6"
+HCLK:
+  kind: chip
+  tip: "The beat on the AHB road, and of the processor itself."
+PCLK1:
+  kind: chip
+  tip: "The beat on APB1, the slow side road. 36 MHz at most."
+PCLK2:
+  kind: chip
+  tip: "The beat on APB2, the fast side road. 72 MHz at most."
+MCO:
+  kind: chip
+  tip: "Lets the chip send one of its clocks out through pin PA8."
+  manual: "7.2.10"
+RTC:
+  kind: chip
+  tip: "The real-time clock: a calendar that keeps going while the rest sleeps."
+PA8:
+  kind: chip
+  tip: "Pin 8 of port A. The chip can send out one of its clocks here."
+USART2:
+  kind: chip
+  tip: "One of the chip's serial ports. It lives on APB1."

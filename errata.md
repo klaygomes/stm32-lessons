@@ -68,3 +68,10 @@
 | 128-129 | The pictures show an STM32F4 project | The board has an STM32F103 | `GPIO_PuPd` does not exist in this library |
 | 129 | `DSIABLE` | `DISABLE` | `stm32f10x.h` |
 | 131 | The LED is switched on inside the loop | The code does it before the loop | Listing on the same page |
+| 136 | The PLL can take HSI | Only half of HSI, so at most 64 MHz | RM0008 figure 8, and page 135 of the original |
+| 136 | SysTick runs on an eighth of HCLK | On HCLK or on an eighth of it | RM0008 section 7.2 |
+| 137 | The APB1 output feeds "Timer 1, 2" | Timers 2 to 7. Timers 1 and 8 are on APB2 | RM0008 figure 8 |
+| 137 | SDIO gets half of HCLK | Its clock is HCLK. Only its bus interface gets half | RM0008 figure 8 |
+| 139 | The two bits that choose the system clock are in `RCC->CR` | They are in `RCC->CFGR` | RM0008 section 7.3.2 |
+| 139 | `SystemInit` changes to HSE, and then calls `SetSysClock` | `SetSysClock` starts HSE and changes to the PLL | `system_stm32f10x.c` |
+| 143 | The comments call PCLK1 and PCLK2 AHB clocks | APB clocks | The function names on the same page |

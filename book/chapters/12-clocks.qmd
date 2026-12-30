@@ -1,6 +1,176 @@
+---
+description: "Who beats the drum in there, how it gets to 72 million beats per second, and how to change it."
+---
+
 # The clock, the heart of the chip {#sec-clocks}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 12 of the original guide (PDF pages 133 to 144).
+In @sec-library-project we called one little function, `SystemInit`, and the chip suddenly ran nine times faster. We just took it and were happy. But didn't you wonder where those 72 MHz come from? The crystal on your board only does 8!
+
+The clock is the heart of the chip. If it stops, everything stops, and if it beats too fast, things go wrong in very strange ways. So today we follow the beat, from the crystal all the way to a single pin. And at the end we'll turn it down ourselves, and watch the LED slow down with it.
+
+## Five clocks in one chip
+
+Why does a chip need more than one? Well, your own heart doesn't always beat at the same speed either. It races when you run, and it's slow when you sleep. The processor is the runner, it wants a fast beat. But the part that keeps the time only needs a slow one, which uses almost no power and never stops.
+
+You've met most of them already, in @sec-the-chip and on the board in @sec-minimal-system. Here's the whole family, with the names ST gave them:
+
+| Name | Which one is it? | How fast? | What's it for? |
+|---|---|---|---|
+| HSI | The fast one inside the chip | 8 MHz | The chip starts with it. No parts needed, but not very precise |
+| HSE | The fast crystal, Y1 | 8 MHz here (4 to 16 are allowed) | A precise start for everything fast |
+| LSI | The slow one inside the chip | About 40 kHz | The independent watchdog, and the calendar if you like |
+| LSE | The slow crystal, Y2 | 32.768 kHz | The calendar |
+| PLL | A multiplier | Up to 72 MHz | Makes a fast clock out of a slower one |
+
+The names are easier than they look. H is for *high* speed and L for *low* speed. I is *internal*, inside the chip, and E is *external*, out on the board.
+
+The PLL is the odd one in the family, because it can't make a beat on its own. You give it one, and it plays it back faster, anything from 2 to 16 times. It's like a drummer who hears you clap once and answers with nine quick beats. And there's our 72: the crystal does 8, and the PLL makes 9 beats out of each one. (It can take the crystal, half of the crystal, or half of HSI. All of HSI isn't possible, for some reason.)
+
+## Follow the beat
+
+From there, the beat travels on through the chip. ST draws this as a big *clock tree*, and it fills [a whole page of the manual]{manual="7.2"}. This is the part you'll need nearly every time. Change something on top, and see where it ends up:
+
+::: {#fig-clock-tree}
+{{< include ../diagrams/_clock-tree.qmd >}}
+
+From the crystal to the timers. A box turns red when its part of the chip can't go that fast (or, for the PLL, that slow).
 :::
+
+SYSCLK, the *system clock*, is the heart itself. It can come from three places: straight from HSI, straight from the crystal, or from the PLL. Everything else is made from it.
+
+Then it goes out to the three roads from @sec-the-chip. Two of them get the full speed, but APB1 only goes up to 36 MHz, so it gets half. (Which one was the slow one again? Here's a little trick: 2 is more than 1, so APB2 is faster than APB1.)
+
+Did you see what the timers on the slow road do? They still get 72 MHz. That's not a mistake. When a side road is slowed down, its timers get double the speed of the road. It's a gift from ST, and it confuses everybody at least once.
+
+## Who else is listening?
+
+A few parts of the chip have special wishes. You don't have to remember any of this now. Just remember that the list is here:
+
+| Who | What it gets |
+|---|---|
+| SysTick, the processor's own little timer | HCLK, or an eighth of it |
+| The ADC, for measuring voltages | The clock of APB2, divided by 2, 4, 6, or 8. It can't go faster than 14 MHz |
+| The parts for SD cards and for extra memory | HCLK, just like the processor |
+| USB | Exactly 48 MHz, and only from the PLL. So the PLL has to run at 48 or at 72 |
+| The calendar (RTC) | LSE, LSI, or the fast crystal divided by 128 |
+| The independent watchdog, one of the two | Always LSI, so it keeps going even when everything else fails |
+| Pin PA8 | If you like, the chip sends one of its clocks out here, for another chip or for your curiosity. This is called MCO |
+
+(HCLK is the name of the beat on the AHB road. In the same way, the one on APB1 is called PCLK1, and the one on APB2 is PCLK2. You'll see these names in the library.)
+
+Nearly every one of these branches has a switch of its own, like the one we flipped for our LEDs. There's one function for each road: `RCC_AHBPeriphClockCmd`, `RCC_APB1PeriphClockCmd`, and `RCC_APB2PeriphClockCmd`.
+
+::: {.mascot .cauliflower}
+How do you find out which road a part lives on? Open `stm32f10x_rcc.h` and search for its name. If you find `RCC_APB1Periph_USART2`, then you know: USART2 is on APB1. No need to learn the list.
+:::
+
+## What does SystemInit do all day?
+
+You could open `system_stm32f10x.c` now and read it. It's long, because it's written for every chip of the family, but for ours it comes down to this:
+
+1. It goes back to HSI and puts all the clock settings back to the start. That way it always begins from the same place.
+2. It wakes up the crystal and waits. A crystal needs a moment until it swings nicely.
+3. It tells the flash to take its time. (More about that in a minute.)
+4. It sets up the three roads, and tells the PLL what to multiply.
+5. It starts the PLL and waits again.
+6. Only then does it switch the whole chip over to the PLL.
+
+You can change a wheel on a car, but please not while you're driving. That's why there's so much waiting in there: we may only step over to a new clock when it's running nicely.
+
+And the flash? It's quite a bit slower than the processor. At 72 MHz, the processor would like the next instruction long before the flash has found it. So `SystemInit` tells the processor to wait two beats each time. It's one line, and if you forget it, the chip reads nonsense and crashes. This is also why the blinking program from @sec-first-led gets only about seven times faster in a library project, and not nine.
+
+At the end you have SYSCLK, AHB, and APB2 at 72 MHz, and APB1 at 36. These are the numbers to keep in your head, because from now on, nearly everything starts there.
+
+If you'd like a different speed, there's a list near the top of the file, with lines like `SYSCLK_FREQ_36MHz`. You could swap the comments around. But all of your projects share this file, and they'd all change at once! So let's write our own function instead.
+
+## Turn it down yourself
+
+Copy your project from @sec-library-led and call it `clocks`. In `main.c`, put this function above `main`:
+
+```{.c include="../../examples/12-clocks/main.c" snippet="clock"}
+```
+
+It looks long, but you know this story by now. `RCC_DeInit` goes back to HSI and clears the settings. We start the crystal and wait for it. If it doesn't come, we give up, and the chip simply stays at 8 MHz. Then come the three roads, then the PLL, with some more waiting. Then we switch over, and that `0x08` is just the chip's way of saying "yes, I'm on the PLL now".
+
+The last line is for the others. ST keeps the current speed in a variable called `SystemCoreClock`, and some functions look at it. `SystemCoreClockUpdate` puts the new number in there. (If we gave up early because of the crystal, it still says 72 million. In a real product, you'd want to take care of that.)
+
+(And the flash? `SystemInit` has set that up for 72 MHz already. For anything slower, it's more patient than it has to be, but that does no harm.)
+
+Now call it at the beginning of `main`:
+
+```{.c include="../../examples/12-clocks/main.c" snippet="main" dedent=4}
+```
+
+What comes out of that? Half of the crystal is 4 MHz, and 9 times 4 is 36. That's half of what we had. The `delay` still counts to three million, but each step takes twice as long now.
+
+Type `make flash-usb` and look at DS0. You can really see it! We measured a few, and it's just as slow as you'd expect:
+
+| Call | SYSCLK | DS0 changes every |
+|---|---|---|
+| `run_from_crystal(RCC_PLLSource_HSE_Div1, RCC_PLLMul_9)` | 72 MHz | 0.38 s |
+| `run_from_crystal(RCC_PLLSource_HSE_Div2, RCC_PLLMul_9)` | 36 MHz | 0.75 s |
+| `run_from_crystal(RCC_PLLSource_HSE_Div1, RCC_PLLMul_3)` | 24 MHz | 1.13 s |
+
+::: {.danger}
+Nobody stops you from writing `RCC_PLLMul_16`. That would be 128 MHz, and the library won't say a word. Please don't. Above 72 MHz, ST doesn't promise anything: the chip may crash, or it may do something wrong and not tell you.
+:::
+
+Why would you ever want to be slower? Mostly to save power. A slower heart eats less, and a small device with a battery is often happy with 24 MHz, or even 8.
+
+## What's in the clock drawer?
+
+There are more than thirty functions in `stm32f10x_rcc.c`. It looks like a lot, but nearly all of them are one of five kinds:
+
+| Kind | Looks like | What it does |
+|---|---|---|
+| Switches for the parts | `RCC_APB2PeriphClockCmd` | Gives a part of the chip its clock, or takes it away |
+| Switches for the clocks | `RCC_HSICmd`, `RCC_LSICmd`, `RCC_PLLCmd`, `RCC_RTCCLKCmd` | Turns a clock itself on or off, with `ENABLE` or `DISABLE` |
+| Choices | `RCC_SYSCLKConfig`, `RCC_PCLK1Config`, `RCC_PLLConfig` | Which clock to take, and what to multiply or divide it by |
+| Questions | `RCC_GetSYSCLKSource`, `RCC_GetFlagStatus` | Which clock are we on? Is it ready yet? |
+| Fresh starts | `RCC_APB1PeriphResetCmd`, `RCC_APB2PeriphResetCmd` | Puts one part of the chip back to how it was after a reset |
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You leave the crystal off your own board to save money. How fast can the chip go?
+
+64 MHz. The PLL only takes *half* of HSI, so that's 4 MHz, and 16 is the most it can multiply by. Try it in @fig-clock-tree.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## The chip runs at 36 MHz, and APB1 gets all of it. How fast are its timers?
+
+36 MHz. The gift only comes when the road is slowed down. If APB1 gets everything, then the timers get the same as the road, and nothing on top.
+:::
+
+## Can you spot the bug?
+
+Somebody wants the full 72 MHz. On their desk it works, most of the time. But now and then, something on the APB1 road goes crazy. Why?
+
+```c
+RCC_HCLKConfig(RCC_SYSCLK_Div1);
+RCC_PCLK1Config(RCC_HCLK_Div1);
+RCC_PCLK2Config(RCC_HCLK_Div1);
+RCC_PLLConfig(RCC_PLLSource_HSE_Div1, RCC_PLLMul_9);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+APB1 runs at 72 MHz, and it's only made for 36. It should be `RCC_HCLK_Div2`. It's a nasty one, because it often works anyway, until the room gets warm, or you use a different board. Always look at the slow road first.
+:::
+
+## Your turn
+
+1. Let DS0 blink at 48 MHz. Which two numbers do you need? How long should each blink take? Work it out first, then check.
+2. Make a version of the function that doesn't need the crystal, with `RCC_PLLSource_HSI_Div2`. Which lines can go?
+3. Blink five times at 72 MHz, then five times at 24, and start over. Can you see your chip shift gears?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 12 of the original guide (PDF pages 133 to 144), with a few differences:
+
+- It prints all of `SystemInit`. We tell its story in six steps, and explain why the flash has to wait.
+- Its homework asks you to run the chip faster than 72 MHz to see what happens. We'd rather not.
+- Our function also updates `SystemCoreClock`, so the rest of the library knows the new speed.
+- We measured the three speeds on the board.

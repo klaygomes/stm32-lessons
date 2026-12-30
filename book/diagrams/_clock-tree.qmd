@@ -1,0 +1,22 @@
+```{=html}
+<clock-tree class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>The chip runs on</span><select data-choice="source"><option value="PLLCLK">the PLL</option><option value="HSE">the crystal (HSE)</option><option value="HSI">the built-in clock (HSI)</option></select></label>
+    <label><span>The PLL gets</span><select data-choice="input"><option value="HSE_Div1">the crystal</option><option value="HSE_Div2">half of the crystal</option><option value="HSI_Div2">half of the built-in clock</option></select></label>
+    <label><span>and multiplies it by <output data-times></output></span><input type="range" data-choice="times" min="2" max="16" value="9"></label>
+    <label><span>APB1 gets</span><select data-choice="slow"><option value="1">all of it</option><option value="2" selected>half</option><option value="4">a quarter</option></select></label>
+  </form>
+  <svg viewBox="0 0 600 330" role="img" aria-label="The road of the clock: from the two sources through the PLL to the system clock, and from there to the three buses and the timers">
+    <path data-road="HSI-sys" d="M120 40H400V85" /><path data-road="HSE-sys" d="M120 215H400V145" /><path data-road="HSI-pll" d="M120 50H150V105H180" /><path data-road="HSE-pll" d="M120 205H150V125H180" /><path data-road="pll-sys" d="M295 115H345" /><path data-road="out" d="M455 115H475V45H490M455 115H490M455 115H475V205H490M542 230V265" />
+    <g data-stop="HSI"><rect x="10" y="20" width="110" height="50" rx="8" /><text x="65" y="42" text-anchor="middle">HSI</text><text x="65" y="62" text-anchor="middle">8 MHz</text></g>
+    <g data-stop="HSE"><rect x="10" y="185" width="110" height="50" rx="8" /><text x="65" y="207" text-anchor="middle">HSE</text><text x="65" y="227" text-anchor="middle">8 MHz</text></g>
+    <g data-stop="pll"><rect x="180" y="85" width="115" height="60" rx="8" /><text x="237" y="110" text-anchor="middle">PLL</text><text x="237" y="133" text-anchor="middle" data-speed="pll"></text></g>
+    <g data-stop="sys"><rect x="345" y="85" width="110" height="60" rx="8" /><text x="400" y="110" text-anchor="middle">SYSCLK</text><text x="400" y="133" text-anchor="middle" data-speed="sys"></text></g>
+    <g data-stop="ahb"><rect x="490" y="20" width="105" height="50" rx="8" /><text x="542" y="42" text-anchor="middle">AHB</text><text x="542" y="62" text-anchor="middle" data-speed="ahb"></text></g>
+    <g data-stop="apb2"><rect x="490" y="90" width="105" height="50" rx="8" /><text x="542" y="112" text-anchor="middle">APB2</text><text x="542" y="132" text-anchor="middle" data-speed="apb2"></text></g>
+    <g data-stop="apb1"><rect x="490" y="180" width="105" height="50" rx="8" /><text x="542" y="202" text-anchor="middle">APB1</text><text x="542" y="222" text-anchor="middle" data-speed="apb1"></text></g>
+    <g data-stop="timers"><rect x="490" y="265" width="105" height="50" rx="8" /><text x="542" y="287" text-anchor="middle">its timers</text><text x="542" y="307" text-anchor="middle" data-speed="timers"></text></g>
+  </svg>
+  <div class="code stacked"><figure><figcaption>Your choices, in code</figcaption><pre tabindex="0"><code data-clock-code></code></pre></figure></div>
+</clock-tree>
+```
