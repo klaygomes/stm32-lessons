@@ -603,3 +603,5 @@ utf-lab .letters div { display: grid; justify-items: center; gap: 0.2rem; paddin
 utf-lab .letters b { font-size: 2rem; font-weight: 500; }
 utf-lab .letters span { font-size: 0.9rem; color: var(--muted); }
 utf-lab .letters i { padding: 0 0.1rem; background: var(--yellow); font-style: normal; }
+jpeg-lab .pictures { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; margin: 1rem 0; }
+jpeg-lab canvas { width: 16rem; max-width: 100%; image-rendering: pixelated; border-radius: 0.5rem; }

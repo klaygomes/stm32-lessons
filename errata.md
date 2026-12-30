@@ -212,3 +212,4 @@
 | 719-720 | `u16` variables are passed to `f_read` and `f_write` | Both write a `UINT` with 32 bits, so the neighbor on the stack is overwritten | `ff.h` |
 | 728 | DS0 changes every 200 ms | Every 100 ms | The listing |
 | 738-740 | Four fonts are copied into the last 4 MB of the flash chip | With 24 and 32 dots, all four need about 6 MB, so the last one doesn't fit. On our board, only 12 and 16 are there | The sizes, and the index in our chip |
+| 752 | BMP files are never compressed | Some are (RLE), as the table on page 753 says | Page 753 |

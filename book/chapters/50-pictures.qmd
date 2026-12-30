@@ -1,6 +1,174 @@
+---
+description: "Put a card with photos into your board, lean it against a book, and you've got a digital photo frame. On the way, you'll find out how JPEG cheats your eyes."
+---
+
 # A tiny digital photo frame {#sec-pictures}
 
+You've got a screen, and you've got files. So what's missing? Pictures, of course!
+
+We've painted one before, in @sec-lcd. But we had to turn it into a long list of numbers first, and it became part of the program. That's not how you treat your holiday photos. You want to copy them onto a card, put the card into the board, and lean back.
+
+So now our board learns to read the same files as your computer.
+
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 50 of the original guide (PDF pages 751 to 768).
+## Half on the board, half on a computer
+We still have no screen and no card. So we put a photo on the little disk in the flash chip, let the real board unpack it, and added up all the colors that it sent out for the screen. Then we did the same on a computer. The two sums were exactly the same, for all of the 153,600 dots. The picture further down is what the computer saw.
 :::
+
+## BMP, the honest one
+
+The simplest kind of picture file is called **BMP**. It hides nothing. At the front, there's a small table: how wide, how high, how many bits for each dot. Then come the dots, one after the other, three bytes for each. Blue, green, red.
+
+```{.c include="../../examples/50-pictures/picture.c" snippet="header"}
+```
+
+You remember `packed` from the fonts, don't you? The file has no gaps, so our `struct` mustn't have any, either.
+
+There are only two funny things about it. The first line in the file is the one at the *bottom* of the picture. Somebody at IBM thought in the eighties that this was a good idea, because it's how you do it in math. (If the height is a negative number, it's the right way up. We didn't believe that anybody does that, until our Mac did.) And every line is filled up, until its length can be divided by 4.
+
+It's simple, but it's huge. A photo from your phone would have 36 megabytes. If you've ever sent one to somebody, you know that it's more like 3. So where's the rest?
+
+## JPEG, the clever cheater
+
+The rest was thrown away! And you've never noticed. That's the genius of **JPEG**. It knows exactly what your eyes can't see.
+
+It cuts the picture into little tiles, 8 dots wide and 8 dots high. And then it asks: "Which *patterns* do I need to paint this tile?" There are 64 of them, from "all the same" to a wild checkerboard. Every tile in the world can be made by mixing those 64, a bit of this one, a bit more of that one.
+
+But in most tiles, only a handful of them matter. A piece of sky is nearly one color. So you keep the few patterns that matter, and forget about the others:
+
+::: {#fig-jpeg-lab}
+{{< include ../diagrams/_jpeg-lab.qmd >}}
+
+On the right, you see the 64 patterns. How many of them do you need until you like the picture?
+:::
+
+This is no trick, by the way. The page really takes the picture apart and puts it back together, each time you move the slider.
+
+That's also why JPEG is great for photos, and terrible for writing. Look for the small, dirty clouds around letters in a bad screenshot! Those come from the missing patterns. (JPEG does a few other things as well. It keeps the colors less exact than the brightness, for example, because your eyes don't mind.)
+
+## Let somebody else unpack it
+
+Could we write that ourselves? You've just seen the idea, but the details would keep us busy for weeks. So we ask an old friend. ChaN, who wrote FatFs, has also written a small JPEG reader, **TJpgDec**. It needs less than 4 KB of memory.
+
+Copy your project from @sec-file-system and call it `pictures`. From @sec-lcd or @sec-touch-screen, bring `lcd.c`, `draw.c`, `font.c`, and their `.h` files. Then download TJpgDec from [its home page](https://elm-chan.org/fsw/tjpgd/), and put `tjpgd.c`, `tjpgd.h`, and `tjpgdcnf.h` into a folder `tjpgd`. In `tjpgdcnf.h`, change two lines:
+
+```c
+#define JD_FORMAT      1
+#define JD_FASTDECODE  1
+```
+
+The first one says that we want colors with 16 bits, the way our screen likes them. The second one makes it quicker on a chip like ours.
+
+## Is it a picture at all?
+
+The new files are `picture.h` and `picture.c`. The first one promises only two things:
+
+```{.c include="../../examples/50-pictures/picture.h"}
+```
+
+For `picture.c`, you need `stdint.h`, `stdlib.h`, `string.h`, `strings.h`, `fatfs/ff.h`, `tjpgd/tjpgd.h`, `draw.h`, `lcd.h`, and `picture.h`. To find out what kind of file it is, we look at the end of its name:
+
+```{.c include="../../examples/50-pictures/picture.c" snippet="kind"}
+```
+
+`strcasecmp` doesn't care about big and small letters. Cameras love to write `.JPG`.
+
+Most pictures are bigger than our screen. So we only take every second dot, or every third, until it fits:
+
+```{.c include="../../examples/50-pictures/picture.c" snippet="fit"}
+```
+
+And here's how we show a BMP. We read the table, check that it's a kind that we understand, and then go through it line by line. (Write `#define WIDEST 2048` above it. That's the widest picture that we accept.)
+
+```{.c include="../../examples/50-pictures/picture.c" snippet="bmp"}
+```
+
+## Give and take
+
+TJpgDec knows nothing about files, and nothing about screens. Does that remind you of something? It's the same idea as with FatFs. We give it two functions. With one of them, it *asks us for bytes*. With the other one, it *hands us a tile* that's ready:
+
+```{.c include="../../examples/50-pictures/picture.c" snippet="jpeg"}
+```
+
+It can also make a picture 2, 4 or 8 times smaller while it's unpacking. That even saves time, because it can skip most of the patterns. So we check how often we have to halve the picture until it fits.
+
+The longest part of `take_tile` only makes sure that nothing is painted outside of the screen.
+
+Now both kinds go through the same door:
+
+```{.c include="../../examples/50-pictures/picture.c" snippet="show"}
+```
+
+## The show begins
+
+All the pictures are in a folder called `pictures`. On the card if there is one, and otherwise on the flash chip. This function counts them, and on the way, it remembers the name of the one that we want:
+
+```{.c include="../../examples/50-pictures/main.c" snippet="find"}
+```
+
+And then the frame. Every five seconds or so, there's a new picture. KEY_UP goes on, KEY1 goes back, and KEY0 stops, when you want to look at one a bit longer:
+
+```{.c include="../../examples/50-pictures/main.c" snippet="main"}
+```
+
+(`PAUSE_LOOPS` is 500. Each `KEY_Scan` takes 10 milliseconds, so that's five seconds.)
+
+In the `Makefile`, add `lcd.c`, `draw.c`, `font.c`, `picture.c`, `tjpgd/tjpgd.c`, and `stm32f10x_fsmc.c`. Take a card, make a folder `pictures` on it, and copy a few photos into it. Then `make flash-usb`, and enjoy the show!
+
+::: {#fig-broccoli-frame}
+![](../art/lcd-broccoli.png){fig-alt="A black screen with a photo in the middle: a happy broccoli with a yellow helmet and a wrench." width="240"}
+
+The first guest in our frame. The board needed a third of a second to unpack it.
+:::
+
+::: {.mascot .broccoli}
+"I can't read this one"? Open the photo on your computer and save it again as a normal JPEG. Some cameras and web pages use a kind called *progressive*, which comes in several rounds, first blurry and then sharp. TJpgDec doesn't know that one. And photos from an iPhone are often not JPEGs at all, but `.heic`.
+:::
+
+::: {.mascot .cauliflower}
+There's a third famous one, the **GIF**. It can only have 256 colors, but it can move. The original guide can show them, too. We've left that out, because the code is long, and it wouldn't teach you anything new. If you love dancing cats, have a look at it!
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## A picture has 101 dots in each line, with three bytes for each. How long is a line in a BMP file?
+
+304 bytes. 101 times 3 is 303, and that can't be divided by 4. So there's one empty byte at the end of each line. If you forget it, your picture looks like it's falling over.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You open a JPEG, save it, open it again, save it again, a hundred times. What happens?
+
+It gets a bit worse each time. Every time you save, some patterns are thrown away again. That's why photographers keep the original, and only make a JPEG at the very end.
+:::
+
+## Can you spot the bug?
+
+The picture is there, and it's sharp. But all the people are blue! Why?
+
+```c
+const uint8_t *dot = &line[x * 3];
+LCD_Color(RGB(dot[0], dot[1], dot[2]));
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+In a BMP file, blue comes first. So red and blue have changed places. Faces are mostly red, and that's why everybody looks like a Smurf. The trees are fine, because green is in the middle either way.
+:::
+
+## Your turn
+
+1. Show the name of the file at the bottom of the screen.
+2. Put your board next to your bed: a photo at night, and the time from @sec-rtc in big letters on top of it.
+3. If you have the touch screen, wipe from right to left to see the next picture.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 50 of the original guide (PDF pages 751 to 768), with a few differences:
+
+- It can also show GIFs, and older kinds of BMPs with fewer colors.
+- It describes every field in the BMP table. We use the ones that we need.
+- To jump to a picture, it changes FatFs. We go through the folder again, so FatFs stays as it is.
+- It also needs the fonts in the flash chip to write the names. We print them into the serial window.

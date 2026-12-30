@@ -2583,4 +2583,94 @@
   }
   customElements.define('utf-lab', UtfLab);
 })();
+(() => {
+  const SIDE = 128;
+  const TILE = 8;
+  const ALL = TILE * TILE;
+  const CHANNELS = 3;
+  const wave = Array.from({ length: TILE }, (_, u) => Array.from({ length: TILE }, (_, x) => (u === 0 ? Math.SQRT1_2 : 1) * 0.5 * Math.cos(((2 * x + 1) * u * Math.PI) / (2 * TILE))));
+  const order = Array.from({ length: ALL }, (_, i) => [i % TILE, Math.floor(i / TILE)]).sort(([u, v], [a, b]) => u + v - (a + b) || ((u + v) % 2 ? v - b : u - a));
+  const both = (tile, along) => {
+    const middle = Array.from({ length: ALL }, (_, i) => {
+      let sum = 0;
+      for (let k = 0; k < TILE; k++) sum += tile[Math.floor(i / TILE) * TILE + k] * along(i % TILE, k);
+      return sum;
+    });
+    return Array.from({ length: ALL }, (_, i) => {
+      let sum = 0;
+      for (let k = 0; k < TILE; k++) sum += middle[k * TILE + (i % TILE)] * along(Math.floor(i / TILE), k);
+      return sum;
+    });
+  };
+  const story = (kept) => (kept === 1 ? 'One color for each tile.' : kept < 6 ? "It's blurred, but you know who it is!" : kept < 16 ? 'Not bad at all. Look at the edges.' : kept < 64 ? 'Can you still see a difference?' : 'Everything. The perfect picture.');
+
+  class JpegLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      const picture = new Image();
+      picture.onload = () => {
+        this.takeApart(picture);
+        this.draw();
+      };
+      picture.src = this.dataset.picture;
+    }
+    takeApart(picture) {
+      const canvas = document.createElement('canvas');
+      canvas.width = SIDE;
+      canvas.height = SIDE;
+      const context = canvas.getContext('2d');
+      context.drawImage(picture, 0, 0, SIDE, SIDE);
+      const { data } = context.getImageData(0, 0, SIDE, SIDE);
+      this.tiles = [];
+      for (let top = 0; top < SIDE; top += TILE) {
+        for (let left = 0; left < SIDE; left += TILE) {
+          for (let channel = 0; channel < CHANNELS; channel++) {
+            const tile = Array.from({ length: ALL }, (_, i) => data[((top + Math.floor(i / TILE)) * SIDE + left + (i % TILE)) * 4 + channel]);
+            this.tiles.push({ left, top, channel, amounts: both(tile, (u, x) => wave[u][x]) });
+          }
+        }
+      }
+    }
+    draw() {
+      if (!this.tiles) return;
+      const kept = Number(this.querySelector('[data-choice=kept]').value);
+      const isKept = new Set(order.slice(0, kept).map(([u, v]) => v * TILE + u));
+      const context = this.querySelector('[data-result]').getContext('2d');
+      const image = context.createImageData(SIDE, SIDE);
+      image.data.fill(255);
+      for (const { left, top, channel, amounts } of this.tiles) {
+        const tile = both(amounts.map((amount, i) => (isKept.has(i) ? amount : 0)), (x, u) => wave[u][x]);
+        tile.forEach((value, i) => (image.data[((top + Math.floor(i / TILE)) * SIDE + left + (i % TILE)) * 4 + channel] = value));
+      }
+      context.putImageData(image, 0, 0);
+      this.drawPatterns(isKept);
+      const numbers = this.tiles.length * kept;
+      const show = {
+        kept: `${kept} of ${ALL}`,
+        numbers: numbers.toLocaleString('en-US'),
+        share: `${Math.max(1, Math.round((100 * kept) / ALL))} % of the original`,
+        story: story(kept),
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+    drawPatterns(isKept) {
+      const context = this.querySelector('[data-patterns]').getContext('2d');
+      const image = context.createImageData(SIDE, SIDE);
+      const room = SIDE / TILE;
+      for (let y = 0; y < SIDE; y++) {
+        for (let x = 0; x < SIDE; x++) {
+          const u = Math.floor(x / room);
+          const v = Math.floor(y / room);
+          const isGap = x % room === room - 1 || y % room === room - 1;
+          const strength = wave[u][Math.floor((x % room) / 2)] * wave[v][Math.floor((y % room) / 2)];
+          const value = isGap ? 255 : 128 + strength * 500;
+          const at = (y * SIDE + x) * 4;
+          image.data.set([value, value, value, isKept.has(v * TILE + u) ? 255 : 60], at);
+        }
+      }
+      context.putImageData(image, 0, 0);
+    }
+  }
+  customElements.define('jpeg-lab', JpegLab);
+})();
 </script>

@@ -1,0 +1,9 @@
+```{=html}
+<jpeg-lab class="lab" data-picture="data:image/webp;base64,">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Patterns we keep for each tile <output data-shown="kept"></output></span><input type="range" data-choice="kept" min="1" max="64" value="6"></label>
+  </form>
+  <div class="pictures"><canvas data-result width="128" height="128" aria-label="The cauliflower, put together from only a few patterns"></canvas><canvas data-patterns width="128" height="128" aria-label="The sixty-four patterns. The ones we keep are bright."></canvas></div>
+  <dl class="line-states"><div><dt>Numbers to save</dt><dd data-shown="numbers"></dd></div><div><dt>That's</dt><dd data-shown="share"></dd></div><div><dt>What do you see?</dt><dd data-shown="story"></dd></div></dl>
+</jpeg-lab>
+```
