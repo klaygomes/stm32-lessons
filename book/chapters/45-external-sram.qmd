@@ -1,6 +1,170 @@
-# When we run out of RAM {#sec-external-sram}
+---
+description: "64 KB of memory are plenty, until they aren't. Your board has a whole megabyte in reserve. Let's hunt for prime numbers in it."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 45 of the original guide (PDF pages 647 to 659).
+# When 64 KB of RAM aren't enough {#sec-external-sram}
+
+Have you ever tried to cook for twenty people in a tiny kitchen? You know what to do, and you've got everything you need. There's just no place to put anything down.
+
+Our chip has 64 KB of memory for its variables. That's a nice little kitchen, and most of our programs didn't even use a tenth of it. But a picture for the whole screen needs 300 KB. A few seconds of music need even more. And then you stand there, with a hot pot in your hands.
+
+So somebody has built a pantry next to the kitchen. Do you see the long black chip near the top of your board? That's an **IS62WV51216**, and it holds another *megabyte*. That's 16 times as much as we've got inside.
+
+It's the same kind of memory as the one in our chip, *SRAM*. You can write into it as often as you like, there's nothing to erase, and when the power is gone, it's empty.
+
+## It just gets an address
+
+You already know how to talk to it, because we've cheated with it before. In @sec-lcd, we told the FSMC that there's a memory outside, and connected a screen. Now there really is a memory!
+
+It needs a lot of wires. 19 of them say which place we mean, and 16 carry the data. Then there's "I'm reading", "I'm writing", "I mean you", and two more to say "only the left half" or "only the right half", if we want to write a single byte. That's 40 pins for one chip. (Now you know why our microcontroller has 144 legs.)
+
+And the FSMC does all of that for us. The memory simply appears at the address **`0x68000000`**. From there on, it's a place like any other. You can point at it, write into it, and put variables there.
+
+Copy your project from @sec-printf and call it `external-sram`. The new files are `extra.h` and `extra.c`:
+
+```{.c include="../../examples/45-external-sram/extra.h"}
+```
+
+We'll come back to that strange line in the middle. In `extra.c`, ask for `extra.h` and `stm32f10x.h`. First, there's a very long list of pins, in a function called `pins_init`:
+
+```{.c include="../../examples/45-external-sram/extra.c" snippet="pins" dedent=4}
+```
+
+And then we tell the FSMC what's out there:
+
+```{.c include="../../examples/45-external-sram/extra.c" snippet="init"}
+```
+
+It's a bit shorter than for the screen, because reading and writing are equally quick here. And it's number 3 of the four memories, not number 4, because it's connected to a different "I mean you".
+
+## How long do you have to wait?
+
+`FSMC_DataSetupTime` is the interesting one. Our chip says "I'd like to have number 4711", and then it has to give the memory some time to find it. How much? The datasheet of the memory says 55 billionths of a second.
+
+We wanted to know what happens if you're too impatient. So we tried all the values, wrote into the whole megabyte, and read it back:
+
+::: {#fig-patience-lab}
+{{< include ../diagrams/_patience-lab.qmd >}}
+
+These are real numbers from our board. Be impatient, and see what happens!
 :::
+
+Look at the 2. That's the really nasty one. The first 219 KB are perfect, so every small test says that everything's fine. And then, weeks later, some program uses a bit more, and does strange things that nobody can explain.
+
+So you don't take the smallest value that works. You take one that the datasheet promises, with a bit of air. For us, that's 5.
+
+And did you see how much slower it is than the memory inside? More than three times. So keep the small things that you need all the time in the kitchen, and only put the big ones into the pantry.
+
+## Put a variable in the pantry
+
+You could work with the address by hand. But it's much nicer if the compiler does it for us. That's what the strange line in `extra.h` is for. If you write `IN_EXTRA_MEMORY` in front of a variable, it gets a label with the word `.extra`.
+
+And the one who sorts things by their labels is the linker. So we tell it two things in `linker.ld`. There's one more memory:
+
+```text
+RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
+EXTRA (rw)  : ORIGIN = 0x68000000, LENGTH = 1024K
+```
+
+And this is what belongs in there. Put it at the very end, in front of the last `}`:
+
+```text
+.extra (NOLOAD) : {
+    *(.extra*)
+} > EXTRA
+```
+
+`NOLOAD` means that there's nothing to load into it at the start. That also means that nobody cleans it up! Normal variables are 0 when your program begins, because `startup.c` takes care of that. These here contain whatever was left over. So always fill them yourself before you use them.
+
+## A megabyte full of prime numbers
+
+What do you do with a megabyte? We'll do something that's more than 2000 years old. A Greek called Eratosthenes had a beautiful idea for finding prime numbers. Write down all the numbers. Take the first one, 2, and cross out all of its multiples. Then the next one that isn't crossed out, that's 3, and cross out all of *its* multiples. And so on. What's left in the end can't be divided by anything. Those are the primes.
+
+He used wax, or maybe sand. We use one byte for each number:
+
+```{.c include="../../examples/45-external-sram/main.c" snippet="array"}
+```
+
+That's one single array with a million places. Try that without the pantry, and the linker will laugh at you.
+
+```{.c include="../../examples/45-external-sram/main.c" snippet="sieve"}
+```
+
+But first, we check that all of the memory is really there. Would you believe that many people do this wrong? They write a number into each place, and read it back at once. Then it could be the same place every time, and you'd never notice! So we fill *everything* first, with a different number in each place, and only then look at it again:
+
+```{.c include="../../examples/45-external-sram/main.c" snippet="test"}
+```
+
+(The big number only makes sure that the values look nicely mixed up.)
+
+```{.c include="../../examples/45-external-sram/main.c" snippet="main"}
+```
+
+In `main.c`, ask for `extra.h`. In the `Makefile`, add `extra.c`, and `stm32f10x_fsmc.c` from the library. `make flash-usb`, open the serial window, and wait for two seconds:
+
+```text
+1024 KB are fine.
+Below 1048576, there are 82025 primes.
+```
+
+And that's right! We've counted them on a big computer, too. Our little board needed 1.4 seconds for it, and it's had every single one of those million bytes in its hands, several times.
+
+::: {.mascot .broccoli}
+Only a few KB are fine, or none at all? Then make `FSMC_DataSetupTime` bigger first. If that doesn't help, one of the many pins is probably missing. Compare the list again, port by port.
+:::
+
+::: {.mascot .cauliflower}
+There's something funny in the circuit. Two of the address wires are swapped! Does that matter? Not at all. Every number still has its own place, it's just a different one than you'd think. It's like a street where two houses have swapped their numbers: the mail still arrives, as long as everybody uses the same ones.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## A picture for the whole screen has 320 x 480 pixels with two bytes each. How many of them fit?
+
+Three. One of them takes 307,200 bytes, and we have 1,048,576. That's enough for a trick that every game uses: you paint the next picture in the pantry, where nobody's looking, and only show it when it's finished.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Could you put your program in there, too?
+
+You could! The chip can run programs from this memory. But it's slower, and it's empty after every start. So first, somebody has to copy the program into it.
+:::
+
+## Can you spot the bug?
+
+This program crashes at once, before it has printed anything. What's wrong?
+
+```c
+static IN_EXTRA_MEMORY char greeting[100];
+
+int main(void)
+{
+    strcpy(greeting, "Hello from the pantry!");
+    USART1_Init(115200);
+    Extra_Init();
+    printf("%s\r\n", greeting);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+It wants to put something into the pantry before the door is open. Without `Extra_Init`, there's nothing at `0x68000000`. The chip writes into nowhere, and that's a hard fault.
+
+You have to be careful about that with every variable that lives there. Call `Extra_Init` first, before anything else.
+:::
+
+## Your turn
+
+1. The sieve wastes a lot of room. Use one *bit* for each number instead of a byte. How far do you get now?
+2. If you have a screen: paint your picture in the pantry, and then send it all at once. Does it look calmer?
+3. Record the light sensor 100 times per second. How many hours fit in there?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 45 of the original guide (PDF pages 647 to 659), with a few differences:
+
+- It writes a text into the memory with one button, and reads it with another. We look for prime numbers.
+- Its test writes and reads each place at once, and only one byte in every KB. We test all of it.
+- It works with addresses. We let the linker put our variables there.
+- It says that the data wires must never be swapped. In fact, that wouldn't matter either, as long as each half stays together.

@@ -201,3 +201,6 @@
 | 630 | The driver is ported to the STM32F7 | To the STM32F1 | The project |
 | 631-632 | `mpu_dmp_init` returns 0 when the sensor doesn't answer | 0 means success, so main goes on | The listing |
 | 642-644 | The temperature is shown with `temp%10` behind the point | `(temp%100)/10`, because it is the temperature times 100 | Page 636 |
+| 651 | The data wires must not be swapped | They can be, inside each byte: what you write comes back the same way | The same reason as for the address wires on this page |
+| 656 | The test finds 1024 KB, so the memory is good | It writes and reads each place at once, so a smaller chip would pass, too, and the last place at 1 MB is the first one again | The listing |
+| 659 | The external SDRAM | SRAM | Page 648 |

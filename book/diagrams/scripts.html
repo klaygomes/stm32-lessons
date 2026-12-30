@@ -2349,4 +2349,31 @@
   }
   customElements.define('tilt-lab', TiltLab);
 })();
+(() => {
+  const ALL = 1024;
+  const INSIDE = 36877;
+  const MEASURED = { 1: [0, 94223], 2: [219, 102415], 3: [ALL, 110607], 4: [ALL, 118799], 5: [ALL, 126991], 6: [ALL, 135183], 7: [ALL, 143375], 8: [ALL, 151567] };
+  const NANOSECONDS_PER_STEP = 1000 / 72;
+  const story = (wait) => (wait === 1 ? 'Nothing but garbage.' : wait === 2 ? 'The most dangerous one. It works at first!' : wait <= 4 ? 'It works here and today. But on a hot day?' : wait === 5 ? 'This is what we take.' : 'Safe, but slower than it has to be.');
+
+  class PatienceLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const wait = Number(this.querySelector('[data-choice=wait]').value);
+      const [good, cycles] = MEASURED[wait];
+      this.querySelector('[data-good]').setAttribute('width', (600 * good) / ALL);
+      const show = {
+        wait: `${wait}, about ${Math.round((wait + 1) * NANOSECONDS_PER_STEP)} ns`,
+        good: `${good} KB`,
+        slower: `${(cycles / INSIDE).toFixed(1)} times`,
+        story: story(wait),
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('patience-lab', PatienceLab);
+})();
 </script>

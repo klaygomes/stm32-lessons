@@ -905,3 +905,9 @@ MPU6050:
 DMP:
   kind: idea
   tip: "Digital motion processor: a little computer inside the motion sensor."
+IS62WV51216:
+  kind: board
+  tip: "The extra memory on the board, one megabyte."
+SRAM:
+  kind: idea
+  tip: "The normal kind of memory for variables: quick, and empty after you switch it off."
