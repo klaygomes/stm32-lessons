@@ -1,6 +1,189 @@
+---
+description: "Your chip has a porter who carries data while the processor does something better. All it wants is a good delivery note."
+---
+
 # DMA, or letting someone else carry the data {#sec-dma}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 33 of the original guide (PDF pages 367 to 383).
+Let's send a long letter from the board to your computer, 5000 characters. With `send_text`, that's one line of code. But have you ever thought about what the processor is doing in the meantime?
+
+It takes the first character, carries it to the serial port, and waits at the door. Then it takes the second one, carries it over, and waits again. 5000 times. We measured it: 434 milliseconds. For a processor that can do 72 million steps per second, that's an eternity, and it spends all of it standing at a door!
+
+There's a better way. The chip has a porter. Its name is **DMA**, *direct memory access*, and carrying things from A to B is all it does. You hand it a note, and it starts to walk. And the processor? It's free, and can do what it's good at.
+
+## The delivery note
+
+What would you write on a note for a porter?
+
+- **Where to pick it up.** That's the address of our letter in memory.
+- **Where to bring it.** To the serial port, more precisely to its data register, `USART1->DR`. That's the same place where `send_char` puts its letters.
+- **How many.** 5000. You can have up to 65,535 on one note.
+- **How big one piece is.** One byte. It could also be two or four.
+
+And then there are two questions that you wouldn't ask a human porter, because it's obvious to us. After the first letter, should you take the *next* one? And when everything's delivered, are you done, or do you start again from the beginning?
+
+::: {#fig-porter-lab}
+{{< include ../diagrams/_porter-lab.qmd >}}
+
+Let the DMA carry a few letters. Then change its instructions, and see what arrives.
 :::
+
+"Move on" is right for the memory, where the letters lie side by side. But at the other end, the serial port has only one door, and there the DMA must always go to the same place.
+
+## Who calls the porter?
+
+How does the DMA know when to bring the next letter? It must not just throw 5000 of them at the serial port. That one needs a moment for each.
+
+So the serial port *asks*. Each time it has room, it sends a little request, the DMA brings one letter, and then waits for the next request. Nearly everybody in the chip can ask like that: the serial ports, the timers, the ADC, the DACs.
+
+There are two DMA controllers. The first one has 7 channels, and the second one has 5, so up to twelve deliveries can be on their way at the same time. But you can't pick just any channel. The wires inside the chip are fixed, and ST has [a table]{manual="13.3.7"} that tells you who's connected to which channel. When USART1 wants to send, it's always **channel 4 of DMA1**.
+
+And if two channels want to go through the door at the same moment? Then the more important one goes first. You can choose between four levels, and if both are equal, the lower number wins.
+
+## Write the note
+
+Copy your project from @sec-printf, call it `dma`, and bring `key.c` and `key.h` from @sec-buttons. This is `dma.h`:
+
+```{.c include="../../examples/33-dma/dma.h"}
+```
+
+`dma.c` asks for `dma.h`. The form is long, but you've already met every question on it:
+
+```{.c include="../../examples/33-dma/dma.c" snippet="init"}
+```
+
+*Peripheral* is always the side of the serial port, and *memory* is our side. `DIR_PeripheralDST` means that the peripheral is the *destination*. We leave the memory address and the number empty for now, because we'll fill them in for each letter. `M2M` would be for copying from memory to memory, without anybody asking.
+
+The last line is easy to forget. It tells the serial port that it's allowed to call the porter.
+
+Now we can send something:
+
+```{.c include="../../examples/33-dma/dma.c" snippet="send"}
+```
+
+You can only change the note while the channel is switched off. So we switch it off, fill in the address and the number, and switch it on again. At that moment, the porter starts walking, and our function is already finished.
+
+Is it still on the way? The DMA counts down with each letter, so we just look at how many are left.
+
+## Do something else in the meantime
+
+For our letter, we don't want to type 5000 characters. So we let the program write 100 lines full of digits:
+
+```{.c include="../../examples/33-dma/main.c" snippet="letter"}
+```
+
+Put this in `main.c`, below the includes. You need `dma.h` and `key.h` there, too. And here's the rest. When you press KEY_UP, the DMA starts to carry, and we let DS1 blink until it's done:
+
+```{.c include="../../examples/33-dma/main.c" snippet="main"}
+```
+
+In the `Makefile`, add `dma.c`, `key.c` and `$(DRIVER)/src/stm32f10x_dma.c`. `make flash-usb`, open the serial window, and press KEY_UP. A hundred lines rush past, DS1 flickers, and then there's this:
+
+```text
+Meanwhile, I switched DS1 9 times.
+```
+
+It may not sound like much. But the processor could have done anything in that time. We wanted to know how much it really gets done, so we let it count as fast as it could. In 0.4 seconds, it got to 1,371,428. And while the DMA was sending? 1,371,204. It hardly noticed that somebody else was working!
+
+::: {.mascot .broccoli}
+Nothing arrives? The three classics are: the clock for DMA1 (it's on the AHB bus, not on APB2), the wrong channel, or the line with `USART_DMACmd` is missing.
+:::
+
+## Variables that fill themselves
+
+And now for our favorite. In @sec-adc, we asked for one measurement at a time, and waited for it. What if you want to watch three voltages, all the time?
+
+The ADC can go through a whole list of channels by itself. But it has only one register for the result. If you don't pick up the first number quickly, the second one is written over it. That's a job for somebody quick who never sleeps, isn't it?
+
+So copy the `adc` project once more, call it `adc-dma`, and throw out `adc.c` and `adc.h`. The new files are `adc_dma.h` and `adc_dma.c`. The first one promises an array with three readings:
+
+```{.c include="../../examples/33-dma-adc/adc_dma.h"}
+```
+
+They're `volatile`, because they change behind the compiler's back.
+
+In `adc_dma.c`, the clocks and the pin are the same as before, plus the one for DMA1. The note says something different now. We carry from the ADC to our array, two bytes at a time, and when the three are delivered, we start again:
+
+```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="dma" dedent=4}
+```
+
+In the form of the ADC, `Scan` and `Continuous` are switched on this time. The list has three entries: the pin on J8, the thermometer and the reference voltage. And the ADC is allowed to call the porter:
+
+```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="adc" dedent=4}
+```
+
+Then come the calibration that you know, and one single start:
+
+```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="go" dedent=4}
+```
+
+(The whole file is [with our examples](https://github.com/klaygomes/stm32-lessons/tree/main/examples/33-dma-adc).)
+
+And now look at `main`. It never asks for a measurement. It never waits for one. It just reads three variables, and they're always fresh:
+
+```{.c include="../../examples/33-dma-adc/main.c" snippet="main"}
+```
+
+This is what our board said. (The first number isn't really a knob, because our cap was still on the touch key.)
+
+```text
+knob 3675  thermometer 1823  reference 1554
+knob 3671  thermometer 1823  reference 1553
+```
+
+The ADC measures, the DMA carries, more than 15,000 times per second. And the processor doesn't have to do anything for it. That's a little bit of magic, isn't it?
+
+::: {.mascot .cauliflower}
+The DMA can also ring a bell: when half of the load is delivered, when all of it is, or when something went wrong. With the bell for "half", you can already fill the first half with new data while it's still carrying the second one. That's how music players never run out of notes.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Which channel do you need to *receive* with USART1?
+
+Channel 5 of DMA1. You can't guess that, you have to look it up in [ST's table]{manual="13.3.7"}. And then you'd use `USART_DMAReq_Rx`, and turn the direction around.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Would it be a good idea to send "Hello" with the DMA?
+
+It works, but filling in the note takes longer than carrying five letters to the door. A porter pays off when there's a lot to carry, or when it never ends.
+:::
+
+## Can you spot the bug?
+
+This looks so harmless. But your computer receives an `H`, and then garbage. We tried it, it's really awful. What happened?
+
+```c
+static void say_hello(void)
+{
+    char text[] = "Hello, this is a letter from your board!\r\n";
+    DMA_Send(text, sizeof(text) - 1);
+}
+
+say_hello();
+printf("%d\r\n", 12345);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+`say_hello` is done long before the porter is. And `text` lives on the stack (remember @sec-library-project?), so when the function ends, its place is free again. `printf` comes along and uses it for its own things. The DMA doesn't know that. It still goes there, and carries whatever it finds.
+
+So what you give to the DMA has to stay where it is until it's delivered. Write `static char text[]`, and everything's fine.
+:::
+
+## Your turn
+
+1. Let the letter go around forever, with `DMA_Mode_Circular`. How do you stop it?
+2. Turn the three readings into volts and degrees. You know all the formulas.
+3. Press KEY_UP twice, quickly. What happens to the first letter? How could you prevent that?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 33 of the original guide (PDF pages 367 to 383), with a few differences:
+
+- It goes through the inside of the DMA and all of its registers. We write a delivery note.
+- It says that both sides must have the same width. They don't have to, the DMA can convert.
+- It blinks every 300 ms, so you'd only see DS1 change twice. Ours is quicker.
+- Using the DMA with the ADC is homework there. We did it together, because it's so useful.

@@ -52,7 +52,7 @@ Every point in the original, and where it went.
 | 345 | On a rising edge of the selected timer TRGO or EXTI line 9, the last value in DHRx moves to DORx; DORx updates three APB1 cycles after the trigger | dropped | A detail of the registers, the library takes care of it |
 | 345 | With software trigger, setting SWTRIG starts the conversion; DHRx reaches DORx in one APB1 cycle and hardware then clears SWTRIG | dropped | A detail of the registers, the library takes care of it |
 | 345 | Block 4, output: DAC1_OUT is PA4 and DAC2_OUT is PA5 | kept | Adding up halves |
-| 345 | Set ENx in DAC_CR to switch a channel on; it is really enabled after the startup time tWAKEUP | kept | Set it up |
+| 345 | Set ENx in DAC_CR to switch a channel on; it is really enabled after the startup time tWAKEUP | dropped | Too short to notice in our program |
 | 345 | Once channel x is enabled, its pin (PA4 or PA5) is connected to the converter automatically | kept | Set it up |
 | 345 | To avoid parasitic current, first configure PA4 or PA5 as analogue input (AIN) | kept | Set it up |
 | 345 | The output is linear from 0 to VREF+ | kept | Adding up halves |
@@ -66,7 +66,7 @@ Every point in the original, and where it went.
 | 346 | WAVEx[1:0] = 10 selects a triangle wave, with amplitude set by MAMPx[3:0] | kept | sleepy cauliflower, without the registers |
 | 346 | Three APB1 cycles after each trigger a counter steps; its value is added to DHRx without overflow and stored in DORx | kept | sleepy cauliflower, without the registers |
 | 346 | The counter counts up to the amplitude set in MAMPx, then down to 0, and repeats; clearing WAVEx[1:0] stops it | kept | sleepy cauliflower, without the registers |
-| 346 | Triangle waves need TENx = 1; MAMPx must be set before the DAC is enabled or it cannot be changed | kept | sleepy cauliflower, without the registers |
+| 346 | Triangle waves need TENx = 1; MAMPx must be set before the DAC is enabled or it cannot be changed | dropped | We only tell that the triangle exists |
 | 346 | This chapter uses neither wave, so those bits can be cleared | kept | Set it up |
 | 346 | The DAC registers are not described for lack of space; see section 12.5 of the reference manual, and skip it for now if unclear since the library is used | kept | Linked from the tip of DAC |
 | 347 | Configuration with library functions; the DAC functions are in stm32f10x_dac.c and stm32f10x_dac.h | kept | Set it up |

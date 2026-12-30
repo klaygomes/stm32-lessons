@@ -1731,4 +1731,39 @@
   }
   customElements.define('filter-lab', FilterLab);
 })();
+(() => {
+  const TEXT = 'HELLO!';
+  const BOX = 46;
+  const LEFT = 30;
+
+  class PorterLab extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('[data-letters]').innerHTML = [...TEXT]
+        .map((letter, i) => `<rect class="box" data-box="${i}" x="${LEFT + i * BOX}" y="42" width="${BOX}" height="50" /><text class="letter" x="${LEFT + (i + 0.5) * BOX}" y="74" text-anchor="middle">${letter}</text>`)
+        .join('');
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const asked = Number(this.querySelector('[data-choice=carried]').value);
+      const isMoving = this.querySelector('[name=moves]:checked').value === 'Enable';
+      const isCircular = this.querySelector('[name=mode]:checked').value === 'Circular';
+      const carried = isCircular ? asked : Math.min(asked, TEXT.length);
+      const isDone = !isCircular && carried === TEXT.length;
+      const next = isMoving ? carried % TEXT.length : 0;
+      const left = isDone ? 0 : TEXT.length - (carried % TEXT.length);
+      const x = LEFT + (next + 0.5) * BOX;
+      this.querySelector('[data-hand]').setAttribute('d', isDone ? '' : `M${x} 138V102M${x - 9} 113L${x} 101L${x + 9} 113`);
+      this.querySelectorAll('[data-box]').forEach((box) => box.classList.toggle('next', !isDone && Number(box.dataset.box) === next));
+      const show = {
+        carried: `${carried}`,
+        left: isDone ? '0, the job is done' : `${left}`,
+        next: isDone ? 'nowhere' : `letter[${next}]`,
+        window: Array.from({ length: carried }, (_, i) => TEXT[isMoving ? i % TEXT.length : 0]).join('') || 'nothing yet',
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('porter-lab', PorterLab);
+})();
 </script>

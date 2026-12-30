@@ -156,3 +156,7 @@
 | 358 | N is ARR - 1 | ARR + 1 | RM0008, 14.3.2 |
 | 359 | TIM1 is on APB1 | On APB2 | RM0008, 7.3.7 |
 | 360 | The result is right to half a step | With the parts in the schematic, the wobble at half power is about 0.06 V, more than 4 steps; the screenshot on page 365 is about 12 steps off | Simulation of R39, C49, R40, C50 at 281.25 kHz |
+| 373 | Channels DMA1_Channel_0 to 7 and DMA2_Channel_0 to 5 | DMA1_Channel1 to 7 and DMA2_Channel1 to 5 | `stm32f10x.h` |
+| 373 | The clock is switched on in AHB1ENR | In RCC_AHBENR | RM0008, 7.3.6 |
+| 372 | Both sides must have the same width | They can differ, the DMA converts | RM0008, 13.3.4 |
+| 374 | `DMA_Memory0BaseAddr`, `DMA_DIR_MemoryToPeripheral`, DIR[1:0] | `DMA_MemoryBaseAddr`, `DMA_DIR_PeripheralDST`, one bit | `stm32f10x_dma.h`, RM0008, 13.4.3 |

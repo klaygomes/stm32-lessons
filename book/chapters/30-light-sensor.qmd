@@ -23,7 +23,7 @@ The sensor is called LS1. Have a close look at yours. Is there a thin line on it
 
 What's the difference? Inside, quite a lot. For us, none at all! In both of them, light sets electricity free. In the dark, nearly nothing gets through, and the brighter it is, the more they let pass. So you don't have to worry about which one you've got.
 
-(There are many more kinds of light sensors, by the way. A solar cell is one, and the camera in your phone is made of millions of them. And you can use light to measure other things: hold a finger between a lamp and a sensor, and you can count a heartbeat.)
+(There are many more kinds of light sensors, by the way. A solar cell is one, and the camera in your phone is made of millions of them. Some even see light that you can't see, like the infrared of a remote control. And you can use light to measure other things: hold a finger between a lamp and a sensor, and you can count a heartbeat.)
 
 ## A button that light can press
 
@@ -122,7 +122,7 @@ if (Light_Level() < 20) {
 
 When the light is right at the border, the level jumps between 19 and 20, and the LED follows each time. (And maybe the sensor even sees the LED!)
 
-Do you remember the touch key? It had two borders, one for "touched" and one for "let go". The same trick helps here. Switch on below 20, but switch off only above 30:
+The trick is to have two borders, one for switching on and another one for switching off. Switch on below 20, but switch off only above 30:
 
 ```c
 int level = Light_Level();

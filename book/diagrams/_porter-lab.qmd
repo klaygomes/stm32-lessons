@@ -1,0 +1,15 @@
+```{=html}
+<porter-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Letters carried <output data-shown="carried"></output></span><input type="range" data-choice="carried" min="0" max="14" value="2"></label>
+    <fieldset><legend>MemoryInc</legend><label><input type="radio" name="moves" value="Enable" checked> move on to the next letter</label><label><input type="radio" name="moves" value="Disable"> stay where you are</label></fieldset>
+    <fieldset><legend>Mode</legend><label><input type="radio" name="mode" value="Normal" checked> once</label><label><input type="radio" name="mode" value="Circular"> again and again</label></fieldset>
+  </form>
+  <svg viewBox="0 0 600 170" role="img" aria-label="Six letters in memory. An arrow shows which one the DMA carries to the serial port next.">
+    <text x="30" y="26">in memory</text><g data-letters></g><path class="hand" data-hand />
+    <rect data-port x="450" y="42" width="130" height="50" rx="8" /><text class="on-port" x="515" y="73" text-anchor="middle">USART1</text>
+    <path class="way" d="M340 67H440M428 58L441 67L428 76" />
+  </svg>
+  <dl class="line-states"><div><dt>Still to carry</dt><dd data-shown="left"></dd></div><div><dt>Where it reads next</dt><dd data-shown="next"></dd></div><div><dt>In your serial window</dt><dd data-shown="window"></dd></div></dl>
+</porter-lab>
+```

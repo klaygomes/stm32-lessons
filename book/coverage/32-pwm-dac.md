@@ -22,7 +22,7 @@ Every point in the original, and where it went.
 | 359 | Resolution = log2(N), with n changing by at least 1; N = 256 gives 8 bits | kept | Fast or exact, pick one, corrected: the number of steps is ARR + 1 |
 | 359 | STM32F1 timers are 16 bit, so more resolution is easy, but higher resolution means a slower output; this design uses 8 bits | kept | Fast or exact, pick one, corrected: the number of steps is ARR + 1 |
 | 359 | Ripple budget: the first harmonic should disturb the output by less than one step, 3.3/256 = 0.01289 V | kept | Fast or exact, pick one, as volts |
-| 359 | With VH = 3.3 V and VL = 0 V the first harmonic peaks at 2 x 3.3 / pi = 2.1 V, so the filter must give at least 44 dB of attenuation (written as -44 dB) | kept | Fast or exact, pick one, as volts |
+| 359 | With VH = 3.3 V and VL = 0 V the first harmonic peaks at 2 x 3.3 / pi = 2.1 V, so the filter must give at least 44 dB of attenuation (written as -44 dB) | dropped | The diagram shows the wobble directly |
 | 359 | Recall: the timer clock equals the APB clock if the APB prescaler is 1, otherwise twice it; the original says the prescaler is usually not 1 | moved | 19: timers and their clocks |
 | 359 | TIM1 runs at 72 MHz (the original says it sits on APB1); 72 MHz is the fastest count rate | kept | An advanced timer, and its extra switch, corrected: TIM1 is on APB2 |
 | 359 | At 72 MHz and 8 bits the PWM frequency is 72M/256 = 281.25 kHz | kept | Fast or exact, pick one |

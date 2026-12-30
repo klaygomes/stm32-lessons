@@ -695,3 +695,14 @@ C49:
 C50:
   kind: board
   tip: "A capacitor of 100 pF, the second bucket of the PWM filter."
+DMA1:
+  kind: chip
+  tip: "The first of the two DMA controllers. It has 7 channels."
+  manual: "13.3.7"
+DR:
+  kind: chip
+  tip: "Data register: the door through which data goes in and out of a peripheral."
+M2M:
+  kind: chip
+  tip: "Memory to memory: the DMA copies as fast as it can, without waiting for a request."
+  manual: "13.3.3"

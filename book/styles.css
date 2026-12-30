@@ -516,3 +516,11 @@ filter-lab .grid { stroke: #e2dcea; }
 filter-lab .average { stroke: var(--muted); stroke-dasharray: 5 5; }
 filter-lab .pwm { stroke: #c9bfd4; }
 filter-lab .pwm.chosen, filter-lab .smooth { stroke: var(--lab-compare); stroke-width: 4; }
+porter-lab svg { max-width: 38rem; margin: 1rem auto 0; }
+porter-lab .box { fill: #ffffff; stroke: #b9aec4; stroke-width: 2; }
+porter-lab .box.next { fill: var(--yellow); }
+porter-lab .letter { font-weight: 600; font-size: 22px; }
+porter-lab [data-port] { fill: var(--accent); }
+porter-lab .on-port { fill: #ffffff; }
+porter-lab .way { fill: none; stroke: #b9aec4; stroke-width: 4; }
+porter-lab .hand { fill: none; stroke: var(--lab-compare); stroke-width: 4; }
