@@ -640,3 +640,7 @@ RAD:
 PA1:
   kind: chip
   tip: "Pin 1 of port A. On the Z500 it goes to the two pins on J8 that are called ADC."
+PWR:
+  kind: chip
+  tip: "The part of the chip that looks after the power. It also sends the chip to sleep."
+  manual: "5.1"

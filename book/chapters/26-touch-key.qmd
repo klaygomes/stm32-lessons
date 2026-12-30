@@ -28,8 +28,12 @@ Between the pad and 3.3 V, there's a resistor on your board, R25, with one milli
 
 First, the pad has to get to the chip. It isn't connected by default. Next to the small blue knob, there's a row of five yellow pins called **J8**, and you need a jumper cap there.
 
+::: {#fig-touch-parts}
 :::: {.board-photo show="16 33"}
 ::::
+
+J8 is next to the blue knob. The touch key is in the corner.
+:::
 
 From top to bottom, they say `DAC`, `P_T`, `ADC`, `ADC`, and `RAD`. Switch your board off, and put the cap on the second and the third pin, so that it connects **`P_T` and `ADC`**. (`P_T` is the pad. `ADC` leads to PA1, and PA1 is channel 2 of our friend TIM5.) Count twice! It's easy to end up one pin too high. We know, because it happened to us.
 

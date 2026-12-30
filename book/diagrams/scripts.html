@@ -1490,4 +1490,31 @@
   }
   customElements.define('touch-lab', TouchLab);
 })();
+(() => {
+  const MODES = {
+    run: { on: ['processor', 'parts', 'memory', 'night'], alarm: "Nobody has to, it's awake", morning: 'It just keeps going' },
+    sleep: { on: ['parts', 'memory', 'night'], alarm: 'Any interrupt', morning: 'It goes on with the next line' },
+    stop: { on: ['memory', 'night'], alarm: 'A pin, or the alarm of the calendar', morning: 'It goes on with the next line, but at 8 MHz' },
+    standby: { on: ['night'], alarm: 'KEY_UP, the reset button, the calendar, or the watchdog', morning: 'It starts from the very beginning' },
+  };
+
+  class SleepLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const mode = MODES[this.querySelector('[name=mode]:checked').value];
+      this.querySelectorAll('[data-room]').forEach((room) => {
+        const isOn = mode.on.includes(room.dataset.room);
+        const isForgotten = room.dataset.room === 'memory' && !isOn;
+        room.classList.toggle('on', isOn);
+        room.querySelector('span').textContent = isOn ? 'on' : isForgotten ? 'forgotten' : 'off';
+      });
+      this.querySelector('[data-shown=alarm]').textContent = mode.alarm;
+      this.querySelector('[data-shown=morning]').textContent = mode.morning;
+    }
+  }
+  customElements.define('sleep-lab', SleepLab);
+})();
 </script>

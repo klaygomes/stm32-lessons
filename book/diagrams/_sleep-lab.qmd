@@ -1,0 +1,14 @@
+```{=html}
+<sleep-lab class="lab">
+  <form class="controls" onsubmit="return false"><fieldset><legend>How deep does it sleep?</legend>
+    <label><input type="radio" name="mode" value="run"> awake</label><label><input type="radio" name="mode" value="sleep"> sleep</label><label><input type="radio" name="mode" value="stop"> stop</label><label><input type="radio" name="mode" value="standby" checked> standby</label>
+  </fieldset></form>
+  <div class="rooms" role="group" aria-label="Which parts of the chip still have the light on">
+    <div data-room="processor"><b>the processor</b><span></span></div>
+    <div data-room="parts"><b>timers, serial ports, and the rest</b><span></span></div>
+    <div data-room="memory"><b>your variables in RAM</b><span></span></div>
+    <div data-room="night"><b>the calendar and the watchdog</b><span></span></div>
+  </div>
+  <dl class="line-states"><div><dt>Who can wake it?</dt><dd data-shown="alarm"></dd></div><div><dt>And then?</dt><dd data-shown="morning"></dd></div></dl>
+</sleep-lab>
+```

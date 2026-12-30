@@ -130,3 +130,8 @@
 | 293 | The swap in the sorting is `buf[j]=buf[j]` | `buf[i]=buf[j]` | Otherwise a number is overwritten |
 | 296 | A prescaler of 6 gives 12 MHz | It divides by 7, so 10.3 MHz | RM0008 section 15.4.11 |
 | 297 | Every touch prints the measured value | That line is commented out in the listing | Page 295 |
+| 300 | In stop mode, all peripherals stop | The independent watchdog and the calendar keep running | RM0008 section 5.3.4 |
+| 301 | The interrupts `ALRAIE`, `ALRBIE`, `WUTIE`, and `TSIE` have to be switched off | They do not exist on this chip | RM0008 chapter 18 |
+| 301 | The chip waits for the interrupt of the wake-up pin | Waking up from standby is a reset, not an interrupt | RM0008 section 5.3.5 |
+| 305 | In the picture, the last message has no line break, although it is in the program | The chip falls asleep before the last letter is out | Waiting for `TC` solves it, tried on the board |
+| 305 | The debugger cannot load a program because the clocks of the peripherals are off | Because the processor has no clock | RM0008 section 5.3.5 |
