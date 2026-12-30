@@ -1,0 +1,12 @@
+```{=html}
+<format-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>How should it look?</span><select data-choice="format"><option value="%d">%d, a whole number</option><option value="%6d">%6d, at least 6 wide</option><option value="%X">%X, in hex</option><option value="%o">%o, in octal</option><option value="%f">%f, with decimals</option><option value="%.2f" selected>%.2f, with 2 decimals</option><option value="%8.2f">%8.2f, 2 decimals, at least 8 wide</option><option value="%c">%c, one letter</option><option value="%s">%s, a text</option></select></label>
+    <label><span>The value</span><input type="range" data-choice="value" min="0" max="2000" value="1234"></label>
+  </form>
+  <div class="code stacked">
+    <figure><figcaption>You write</figcaption><pre tabindex="0"><code data-you-write></code></pre></figure>
+    <figure><figcaption>The board says</figcaption><pre tabindex="0"><code data-board-says></code></pre></figure>
+  </div>
+</format-lab>
+```

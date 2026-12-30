@@ -599,3 +599,7 @@ TC:
 RS232:
   kind: board
   tip: "The two old connectors with nine pins. They're serial ports with much higher voltages."
+CFGR:
+  kind: chip
+  tip: "The register with the clock settings: which clock we run on, and what gets multiplied or divided."
+  manual: "7.3.2"

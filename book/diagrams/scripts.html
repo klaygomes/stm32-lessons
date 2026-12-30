@@ -1277,4 +1277,42 @@
   }
   customElements.define('letter-lab', LetterLab);
 })();
+(() => {
+  const NAMES = ['cauliflower', 'romanesco', 'broccoli'];
+  const FIRST_LETTER = 65;
+  const LETTERS = 26;
+  const asDecimal = (value) => value / 100;
+  const FORMATS = {
+    '%d': (value) => [value, `${value}`],
+    '%6d': (value) => [value, `${value}`.padStart(6)],
+    '%X': (value) => [value, value.toString(16).toUpperCase()],
+    '%o': (value) => [value, value.toString(8)],
+    '%f': (value) => [asDecimal(value), asDecimal(value).toFixed(6)],
+    '%.2f': (value) => [asDecimal(value), asDecimal(value).toFixed(2)],
+    '%8.2f': (value) => [asDecimal(value), asDecimal(value).toFixed(2).padStart(8)],
+    '%c': (value) => {
+      const letter = String.fromCharCode(FIRST_LETTER + (value % LETTERS));
+      return [`'${letter}'`, letter];
+    },
+    '%s': (value) => {
+      const name = NAMES[value % NAMES.length];
+      return [`"${name}"`, name];
+    },
+  };
+
+  class FormatLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const format = this.querySelector('[data-choice=format]').value;
+      const [argument, output] = FORMATS[format](Number(this.querySelector('[data-choice=value]').value));
+      const shown = format.endsWith('f') ? argument.toFixed(2) : argument;
+      this.querySelector('[data-you-write]').textContent = `printf("[${format}]\\r\\n", ${shown});`;
+      this.querySelector('[data-board-says]').textContent = `[${output}]`;
+    }
+  }
+  customElements.define('format-lab', FormatLab);
+})();
 </script>

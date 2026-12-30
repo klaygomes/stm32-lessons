@@ -1,6 +1,145 @@
-# Getting printf to work {#sec-printf}
+---
+description: "One of the first things you learned in C, and now it comes out of a cable."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 22 of the original guide (PDF pages 248 to 253).
+# printf, the oldest debugger in the world {#sec-printf}
+
+`printf("Hello World!")`. Do you remember? It was probably the very first line of C you ever wrote, and the words appeared on your screen as if by magic.
+
+Our board can say things now, but only whole texts. If you want to know what's in a variable, you're stuck. `send_text(voltage)` doesn't work, because a number isn't a text. You could write a function that turns numbers into letters. But somebody did that fifty years ago, and did it very well. So let's get `printf` onto the board.
+
+## A screen that isn't there
+
+What does `printf` do, really? It takes your sentence, puts the numbers in the right places, and turns everything into letters. That's the hard part. And then it hands the finished letters to somebody else and says: "show this".
+
+On your computer, that somebody is the operating system, and it paints them into a window. On our chip, there's nobody at the counter. So we stand there ourselves! The function that `printf` calls has a fixed name, `_write`, and all we have to do is write it:
+
+```{.c include="../../examples/22-printf/printf.c" snippet="write"}
+```
+
+It gets an address and a length, and sends one letter after the other, with the `send_char` from @sec-usart. That's what people call *redirecting* `printf`. If you'd rather have it on another serial port or on a display one day, this is the only place you have to change. (`(void)file;` just tells the compiler that we don't need that one, so it doesn't complain.)
+
+## The library we left out
+
+Wait, though. Where does `printf` come from? It isn't part of the language C itself. It's in the *standard library*, a big box full of useful functions, and in @sec-project-files we told the linker very clearly that we don't want it: `-nostdlib`. Now we do.
+
+Copy your project from @sec-usart, call it `printf`, and look for the line with `LDFLAGS` in its `Makefile`. Change it to this:
+
+```{.makefile include="../../examples/22-printf/Makefile" start-line=17 end-line=17}
+```
+
+- `-nostartfiles` is what's left of our old wish. We'd like the library, but please keep your hands off our `startup.c`.
+- `--specs=nano.specs` takes the small edition of the library. The big one was made for computers, and it's much too fat for us.
+- `-u _printf_float` brings the part that can print numbers with decimals. It's so big that you have to ask for it.
+
+Then make a new file, `printf.c`. It starts with `#include <sys/stat.h>` and `#include "usart.h"`, then comes `_write` from above. And `printf.c` has to go on the list with your own files.
+
+## A few silly questions
+
+We're not quite done. The library believes that it's running on a real computer, with files, a keyboard, and other programs around. So it has a few more questions, and it won't build until somebody answers them.
+
+The only interesting one is about memory. `printf` needs some room to put its sentences together, and it asks for it with `malloc`. In @sec-library-project we said that our projects have no heap. Well, now they get one:
+
+```{.c include="../../examples/22-printf/printf.c" snippet="memory"}
+```
+
+It's really just a pointer. The heap begins where your variables end, and each time somebody asks for more, the pointer moves up a bit. We stop 4096 bytes before the end of RAM, so there's always something left for the stack that comes from the other side. And `(void *)-1` is the library's way of hearing "sorry, there's nothing left".
+
+The other questions are a bit silly on a board like ours. "Is this a screen?" Yes, why not. "Could you read something from it?" No. "What's the number of this program?" Well... one?
+
+```{.c include="../../examples/22-printf/printf.c" snippet="questions"}
+```
+
+The first one is worth remembering. Because we say yes to `_isatty` ("is it a screen?"), the library sends a line as soon as it's finished. If we said no, it would collect a thousand letters before it sends anything, and you'd be sitting there wondering why your board is silent.
+
+::: {.mascot .cauliflower}
+You'll never have to touch these lines again. Copy `printf.c` into any project that wants to talk, and forget about them.
 :::
+
+## Filling in the blanks
+
+So how do you tell `printf` what to print? You write your sentence, and leave a blank wherever a value should go. A blank starts with `%`, and the letter after it says what kind of thing goes in there. Then come the values, one for each blank, in the same order.
+
+::: {#fig-format-lab}
+{{< include ../diagrams/_format-lab.qmd >}}
+
+The brackets are only there so you can see the spaces.
+:::
+
+You'll use `%d` for whole numbers all the time, and `%.2f` for things like a voltage. `%X` is great for registers. And if you put a number in front, like in `%6d`, it always takes up at least that much room. That way, the numbers in a table stand neatly below each other.
+
+## Try it out
+
+In `main.c`, ask for `<stdio.h>` on top. That's the menu that `printf` is on. (The pointed brackets mean that this file belongs to the compiler, not to you.) Below your other includes, throw out the old `main` and write this one:
+
+```{.c include="../../examples/22-printf/main.c" snippet="main"}
+```
+
+`make flash-usb`, then open your serial window as in @sec-usart, and watch:
+
+```text
+number  = 1234
+in hex  = 4D2
+in octal = 2322
+voltage = 12.34
+name    = cauliflower
+```
+
+Twice a second, forever, until you close the window. From today on, you never have to guess again. Is that function being called at all? Print something. What's in this register? Print it. It's not elegant, and there are much cleverer ways to look inside a chip. But every programmer in the world does it, and most of them won't admit it.
+
+## What does it cost?
+
+Did you see the size when you built it? About 22 KB! The project before had only 4.
+
+More than half of that is the part for the decimals. Take out `-u _printf_float`, and you're down to about 10. With 512 KB of flash we really don't mind, but on a tiny chip you'd think twice.
+
+And it costs time. Each letter takes 87 microseconds, so a line with 40 letters keeps your program busy for more than 3 milliseconds. In the main loop that's fine. In an interrupt handler, please don't.
+
+::: {.mascot .broccoli}
+Your text doesn't show up, or only much later? Then the `\n` at the end is missing. The library waits for the end of the line before it sends anything. And if the numbers with decimals are simply not there, look for `-u _printf_float` in your `Makefile`.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## What does `printf("%d%%\r\n", 42)` print?
+
+`42%`. A single `%` starts a blank, so if you want a real percent sign, you have to write it twice.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You print `0.1f + 0.2f` with `%.2f`, and then with `%.9f`. Do you get 0.3 both times?
+
+With `%.2f` you get 0.30. With `%.9f` you'll see something like 0.300000012. The chip can't store 0.1 exactly, just like you can't write down one third with a few decimals. It's always a tiny bit off, and `%.2f` politely rounds it away.
+:::
+
+## Can you spot the bug?
+
+The voltage is 12.34, that's for sure. But the board insists that it's 0. Why?
+
+```c
+float voltage = 12.34f;
+printf("voltage = %d\r\n", voltage);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+`%d` is a blank for a whole number, and `voltage` isn't one. `printf` can't see what you give it. It believes what the sentence says, takes some bytes, and reads them as a whole number. On our board that came out as 0, and it could have been anything.
+
+The compiler does warn you about this one. That's what `-Wall` in our `Makefile` is for.
+:::
+
+## Your turn
+
+1. Print the multiplication table from 1 to 9. Can you get all the numbers to stand in straight columns?
+2. Print Pascal's triangle, the one where each number is the sum of the two above it. Eight rows are enough.
+3. Print the value of `RCC->CFGR` in hex, with `%08lX`. (The `l` is there because ST's 32-bit numbers are called *long*.) Can you find the settings from @sec-clocks in it?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 22 of the original guide (PDF pages 248 to 253), with a few differences:
+
+- In Keil, you tick a box called *MicroLIB*, and write a function called `fputc`. With our compiler, it's a line in the `Makefile`, and the function is called `_write`.
+- We answer the library's other questions ourselves, so you can see that there's nothing mysterious in there.
+- We measured how big it is.

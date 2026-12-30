@@ -109,3 +109,5 @@
 | 241 | The USB port is connected through P5 | P4 | Schematic on page 240 |
 | 245 | The interrupt function sends each letter back | It only collects them; `main` sends them back | Listings on pages 244 and 246 |
 | 247 | To use the second port, change USART1 to USART2 | The clock (APB1), the pins (PA2, PA3), and the interrupt have to change too | Pages 233 and 235 |
+| 250 | The picture shows the settings for an STM32F407 | The board has an STM32F103 | The name of the chip in the window |
+| 252 | The light changes every 200 ms | Every 500 ms, plus the time for printing | `i%50` and `delay_ms(10)` in the listing |
