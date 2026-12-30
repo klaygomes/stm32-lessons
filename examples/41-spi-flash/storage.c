@@ -4,6 +4,7 @@
 
 // start snippet names
 #define TALK_TO_IT  PBout(12)
+#define RADIO       PGout(7)
 
 #define NAME        0x9F
 #define READ        0x03
@@ -19,13 +20,18 @@
 void Storage_Init(void)
 {
     SPI2_Init();
+    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOG, ENABLE);
     TALK_TO_IT = 1;
+    RADIO = 1;
 
     GPIO_InitTypeDef pin;
     pin.GPIO_Pin   = GPIO_Pin_12;
     pin.GPIO_Mode  = GPIO_Mode_Out_PP;
     pin.GPIO_Speed = GPIO_Speed_50MHz;
     GPIO_Init(GPIOB, &pin);
+
+    pin.GPIO_Pin   = GPIO_Pin_7;
+    GPIO_Init(GPIOG, &pin);
 }
 // end snippet init
 

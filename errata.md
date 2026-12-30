@@ -190,3 +190,6 @@
 | 570 | The flash chip is selected with PG13 | With PB12 | The schematic on page 569 |
 | 572 | 16 MB are 128 blocks | 256 blocks of 64 KB | Page 569 |
 | 574 | `C8` is Eon, and the chip on the board is an EN25Q128 | On our board, `9F` answers `684018`: a BoyaMicro with 16 MB | Read from the chip |
+| 584 | Up to 168 MHz, wait states 0 to 7, a 16 MHz clock after the reset, LATENCY 3 for 72 MHz | Numbers of the F4. Ours starts with 8 MHz, and needs 2 wait states at 72 MHz | RM0008, 3.3.3, and `SystemInit` |
+| 592 | `WriteAddr += secremain` | `secremain` counts pieces of two bytes, so it has to be doubled | The comments in the listing |
+| 594 | `STM32_FLASH_Read(..., TEXTLEN)` with an array of TEXTLEN bytes | It reads twice as many bytes and overwrites what comes behind the array | The listings on pages 590 and 594 |

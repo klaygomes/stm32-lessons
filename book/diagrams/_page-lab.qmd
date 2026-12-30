@@ -1,0 +1,7 @@
+```{=html}
+<page-lab class="lab">
+  <div class="buttons"><button type="button" data-do="press">Press KEY_UP</button><button type="button" data-do="reset">Switch off and on</button></div>
+  <svg viewBox="0 0 640 150" role="img" aria-label="A page with eight places. Every new setting is written into the next empty place. When the page is full, it is erased."><g data-places></g></svg>
+  <dl class="line-states"><div><dt>DS0 changes every</dt><dd data-shown="pause"></dd></div><div><dt>Pages erased so far</dt><dd data-shown="erased"></dd></div><div><dt>What happened</dt><dd data-shown="story"></dd></div></dl>
+</page-lab>
+```

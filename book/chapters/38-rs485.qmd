@@ -76,7 +76,7 @@ Below it, make the two variables, just like you did for `line` in @sec-usart. Th
 
 USART2 lives on APB1, not on APB2 like its big brother. And we let go of the button before we do anything else.
 
-The rest of `RS485_Init` is a copy of `USART1_Init`. Just turn every 1 into a 2: `USART2`, and `USART2_IRQn`. (If you'd like to compare, the whole file is [with our examples](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
+The rest of `RS485_Init` is a copy of `USART1_Init`. Wherever it says `USART1`, write `USART2`, and `USART2_IRQn` for the bell. (If you'd like to compare, the whole file is [with our examples](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
 
 Now for the most important part:
 

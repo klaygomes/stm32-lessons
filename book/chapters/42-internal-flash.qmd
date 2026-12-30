@@ -1,6 +1,148 @@
-# Saving data inside the chip itself {#sec-internal-flash}
+---
+description: "Your chip has half a megabyte for programs, and yours only needs a tiny corner of it. So why not keep something there?"
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 42 of the original guide (PDF pages 582 to 596).
+# Saving things right next to your program {#sec-internal-flash}
+
+You switch on the radio in your kitchen, and it plays the same station as yesterday, just as loud. Nobody makes a big thing out of that. But you know by now that somebody must have written it down, somewhere.
+
+We've got two chips on our board that could do it. But many boards have neither of them. And do you know what? They don't need to. There's memory inside the microcontroller itself that never forgets, and we've been using it since the very first program: the place where the *program* is.
+
+It's 512 KB of flash, and our programs have needed about 5 to 50 of them. The rest is empty paper.
+
+## Same paper, bigger sheets
+
+It's the same kind of memory as in the last chapter, so you know the rules. Empty means that all the bits are 1. Writing turns them into 0. And if you want your ones back, you have to throw away a whole sheet.
+
+Two things are different:
+
+- A sheet is **2048 bytes** here, and it's called a *page*. There are 256 of them. (The smaller chips of the family have pages with 1024.)
+- You always write **two bytes** at a time. Not one, not three, and always at an even address.
+
+And reading? That's the best part. There's no command, no beat, no wire. The flash is simply there, from address `0x08000000` on, like any other memory. So you can read it with a pointer.
+
+## Don't saw off the branch you're sitting on
+
+Our program lives in the same flash. If we erase the wrong page, we erase *ourselves*, while we're running. That's as bad as it sounds.
+
+The program starts at the front, and grows towards the back. So the safest place for our things is the very last page. It begins at `0x0807F800`.
+
+But what if our program gets really big one day, and reaches that page? We'd never notice! Luckily, there's somebody who watches over the memory, the linker. Open `linker.ld`, and take the last page away from it:
+
+```text
+FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 510K
+```
+
+From now on, it complains if the program doesn't fit.
+
+## Don't wear out the paper
+
+Let's build something that you can see without any window. DS0 blinks. When you press KEY_UP, it blinks twice as fast, and after a few times, it starts again from slow. And the board remembers it.
+
+The simple way would be: erase the page, write the new number. But you know that paper wears out. This one can be erased about **10,000 times**. For a radio in the kitchen, that's a lot. But if you write something down every minute, it's over after a week!
+
+There's room for 1024 numbers on our page. So we do it like in a notebook: a new number goes *behind* the old ones, and the last one counts. We only take a new sheet when the page is full.
+
+::: {#fig-page-lab}
+{{< include ../diagrams/_page-lab.qmd >}}
+
+Press KEY_UP a few times, and then switch it off and on. (This page has only 8 places, so that you'll see it fill up.)
 :::
+
+Now we can change our setting ten million times. That should be enough, even for very impatient people.
+
+## Write it down
+
+Copy your project from @sec-buttons and call it `internal-flash`. You don't need the buzzer this time. This is `settings.h`:
+
+```{.c include="../../examples/42-internal-flash/settings.h"}
+```
+
+`settings.c` asks for `settings.h`, and then we say where our notebook is. `places` is a pointer, but you can use it just like an array with 1024 numbers:
+
+```{.c include="../../examples/42-internal-flash/settings.c" snippet="place"}
+```
+
+To read, we look for the first empty place. The number that we want is the one before. And if there isn't any, we take whatever `main` has suggested:
+
+```{.c include="../../examples/42-internal-flash/settings.c" snippet="read"}
+```
+
+And here's the writing:
+
+```{.c include="../../examples/42-internal-flash/settings.c" snippet="write"}
+```
+
+`FLASH_Unlock` opens the lock. The flash is locked after every start, so that a crazy program doesn't destroy itself. To open it, the library has to send two secret numbers, `0x45670123` and `0xCDEF89AB`. Nobody hits these two by accident! And when we're done, we lock up again.
+
+Each of these functions waits until the work is done. Writing a number took our chip 57 microseconds, and that includes the search for the empty place. Erasing took 22 milliseconds.
+
+::: {.mascot .cauliflower}
+While the chip is erasing or writing, it can't read its own program. So it just stands still, and even interrupts have to wait. For 22 milliseconds, nobody's home. For a blinking LED, that doesn't matter. For music, it would.
+:::
+
+## The LED with a memory
+
+```{.c include="../../examples/42-internal-flash/main.c" snippet="main"}
+```
+
+(`KEY_Scan` already takes 10 milliseconds, so we just count how often we've been there.)
+
+In `main.c`, ask for `delay.h`, `key.h`, `led.h`, and `settings.h`. In the `Makefile`, take out `beep.c`, and add `settings.c` and `$(DRIVER)/src/stm32f10x_flash.c`. Then `make flash-usb`, and press KEY_UP until you like the speed.
+
+And now pull the plug. Wait a bit. Plug it in again. It's still blinking at *your* speed!
+
+It gets even better. Change something in the program, and load it again. The setting is still there. When you load a program, only the pages that it needs are erased, and ours isn't one of them. We tried it with the USB cable and with the debugger.
+
+::: {.mascot .broccoli}
+Does the chip stop working after a wrong experiment? Don't panic. You can always load a new program over USB, even if the old one has destroyed itself. The part that talks to `stm32flash` lives in a different corner, and you can't erase that one.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why can't you save the number 65,535 with our functions?
+
+In hex, that's `0xFFFF`, and it looks exactly like an empty place. So the program would never find it again. You could agree on a different meaning for it, or save a second number that says "this place is taken".
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You press the button, and in that very moment, somebody pulls the plug. What happens?
+
+Usually, nothing bad. Either the new number is already there, or the old one still counts. That's another nice thing about the notebook! With "erase first, then write", you could lose both. (Only when the page is full, there's a short moment when it's empty.)
+:::
+
+## Can you spot the bug?
+
+This function should save a text. It works. But strangely enough, some other variable changes when you read it back. Why?
+
+```c
+char text[16] = "www.example.com";
+char copy[16];
+
+write_flash(PAGE, (uint16_t *)text, sizeof(text));
+read_flash(PAGE, (uint16_t *)copy, sizeof(copy));
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+`sizeof` counts *bytes*, and that's 16. But the functions count in pieces of *two* bytes. So they write and read 32 bytes. `copy` only has room for half of that, and the rest lands on whatever comes after it in memory.
+
+You need `sizeof(text) / 2`. The original program has the same mistake, by the way.
+:::
+
+## Your turn
+
+1. Fix the counter from @sec-spi-flash: how often has this board been started? This time, it can't go wrong.
+2. Remember two settings, the speed and which LED blinks. How do you put both of them into one number with 16 bits?
+3. What does your program look like from the inside? Read the first 32 bytes at `0x08000000` with a pointer, and print them. Do you recognize something from @sec-interrupts?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 42 of the original guide (PDF pages 582 to 596), with a few differences:
+
+- It writes a fixed text with one button, and reads it with another. Ours is a setting that you can see.
+- It reads a whole page into memory, erases it and writes it back for every change. We write behind the last number, and hardly ever erase.
+- It mentions the option bytes, which can lock the chip. We leave our hands off them.
+- We keep the last page away from the linker.

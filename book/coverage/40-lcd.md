@@ -114,13 +114,13 @@ Every point in the original, and where it went.
 | 540-541 | Code: LCD_DrawRectangle and LCD_Draw_Circle (Bresenham) | kept | Boxes, lines and circles |
 | 541-542 | Code: LCD_ShowChar(x, y, num, size 12/16/24, mode overlay or not) | kept | How do you draw a letter? |
 | 542-543 | Code: LCD_Pow, LCD_ShowNum (leading zeros blank), LCD_ShowxNum (fill and overlay flags) | dropped | printf into a text does the same, see Can you spot the bug? |
-| 543 | Code: LCD_ShowString (wraps inside a given area) | kept | How do you draw a letter? |
+| 543 | Code: LCD_ShowString (wraps inside a given area) | dropped | Our text is one line with a color behind it |
 | 544-545 | Code: LCD_ShowFontHZ: looks up 32x29 glyphs by their two code bytes in CnChar32x29 and draws them | dropped | Chinese characters are not needed in an English course |
 | 545 | Code: LCD_ShowPicture (pairs of bytes, low first) | kept | And now a real picture |
 | 545-546 | List of the driver's API functions with comments, including LCD_ReadPoint | kept | Boxes, lines and circles |
 | 546 | Most functions are built on drawing points; LCD_ShowChar is the worked example | kept | Boxes, lines and circles |
 | 546-547 | Code: LCD_ShowChar again (calls LCD_DrawPoint_Color) | kept | How do you draw a letter? |
-| 547 | Parameters explained: position, character, size 12/16/24, mode 0 plain or 1 overlay (over pictures); three font arrays asc2_1206, 1608, 2412 | kept | How do you draw a letter? |
+| 547 | Parameters explained: position, character, size 12/16/24, mode 0 plain or 1 overlay (over pictures); three font arrays asc2_1206, 1608, 2412 | dropped | Our text is one line with a color behind it |
 | 547 | To show characters you need dot-matrix data; the ASCII set has 95 characters from space, listed | kept | How do you draw a letter? |
 | 547 | PCtoLCD2002 (on the disc) extracts glyphs for any character, font and size, in several orders, and has a drawing mode for icons | kept | How do you draw a letter?, with our own tool on the page |
 | 548 | Figure: PCtoLCD2002 window, choosing character mode | kept | How do you draw a letter?, with our own tool on the page |

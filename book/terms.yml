@@ -893,3 +893,6 @@ SPI2:
   kind: chip
   tip: "The second of the chip's three SPIs. On the Z500 it talks to the flash chip."
   manual: "25.1"
+PG7:
+  kind: chip
+  tip: "Pin 7 of port G. On the Z500 it's the chip select of the radio socket."

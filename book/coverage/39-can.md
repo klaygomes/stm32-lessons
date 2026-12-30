@@ -15,7 +15,7 @@ Every point in the original, and where it went.
 | 461 | Two wires, CAN_H and CAN_L; the voltage difference gives the bus level, dominant or recessive, always one of the two; the sender sends by changing the level | kept | What if two talk at once? |
 | 461 | Feature: multi-master; any unit may send when the bus is idle; simultaneous senders are ranked by the identifier, which is a priority and not a destination address; bit by bit arbitration, the loser stops and receives | kept | What if two talk at once? |
 | 461 | Feature: flexible; units have no address, so adding one needs no change to the others' hardware, software or application layer | kept | Nobody has an address |
-| 461-462 | Feature: fast and far; up to 1 Mbps below 40 m, up to 10 km below 5 kbps | kept | 500,000 bits, cut into slices, the speed; the longest distances are left out |
+| 461-462 | Feature: fast and far; up to 1 Mbps below 40 m, up to 10 km below 5 kbps | dropped | We use one speed |
 | 462 | Feature: error detection, error notification and recovery; a sender that detects an error aborts and keeps resending until it succeeds | kept | Did anybody hear me? |
 | 462 | Feature: fault confinement; CAN tells temporary errors (noise) from lasting ones (broken unit, driver, wire) and isolates a unit causing lasting errors | kept | Did anybody hear me? |
 | 462 | Feature: many nodes; no theoretical limit, but delay and electrical load limit it; slower speed allows more units | dropped | Praise and limits that a beginner does not meet |
@@ -50,7 +50,7 @@ Every point in the original, and where it went.
 | 468 | End of frame: 7 recessive bits, same in both formats; figure | dropped | The chip builds the message; the reader never sees these bits |
 | 468 | Other frame types: see the CAN tutorial on the disc | dropped | The chip builds the message; the reader never sees these bits |
 | 468 | Bit rate is the number of bits per second sent without resynchronisation | kept | 500,000 bits, cut into slices |
-| 468 | A bit has four segments: synchronisation (SS), propagation (PTS), phase buffer 1 (PBS1), phase buffer 2 (PBS2) | kept | 500,000 bits, cut into slices |
+| 468 | A bit has four segments: synchronisation (SS), propagation (PTS), phase buffer 1 (PBS1), phase buffer 2 (PBS2) | dropped | The slices are enough, without their names |
 | 468 | Segments are built from time quanta (Tq); the number per bit and per segment can be chosen, so units can sample together and the sample point can be set | kept | 500,000 bits, cut into slices |
 | 469 | Figure (table): role of each segment and its Tq count (SS 1, PTS 1 to 8, PBS1 1 to 8, PBS2 2 to 8, total 8 to 25) and the resynchronisation jump width SJW (1 to 4 Tq) | dropped | We explain the one splitting that we use |
 | 469 | Figure: example of a 10 Tq bit with three splits showing how the sample point moves | dropped | We explain the one splitting that we use |
@@ -59,7 +59,7 @@ Every point in the original, and where it went.
 | 470 | Figure: arbitration of unit 1 and unit 2 with the bus level | kept | What if two talk at once?, in the diagram |
 | 470 | In the example unit 1 sends recessive where unit 2 sends dominant; unit 1 loses, switches to receiving, unit 2 keeps the bus | kept | What if two talk at once?, in the diagram |
 | 470 | STM32F1 has bxCAN (Basic Extended CAN), CAN 2.0A and B, built to handle many messages with little CPU load, priorities for sending, and time-triggered support for safety-critical use | kept | 500,000 bits, cut into slices and Say something |
-| 471 | bxCAN features: 2.0A and B active, up to 1 Mbps, time-triggered communication, 3 transmit mailboxes, 2 receive FIFOs 3 deep | kept | 500,000 bits, cut into slices and Say something |
+| 471 | bxCAN features: 2.0A and B active, up to 1 Mbps, time-triggered communication, 3 transmit mailboxes, 2 receive FIFOs 3 deep | dropped | We tell what our program uses |
 | 471 | Filter banks: 28 shared by CAN1 and CAN2 on connectivity line chips, 14 on other STM32F103 | kept | Who's allowed in?, one doorman is enough |
 | 471 | The STM32F103ZET6 has one CAN controller; STM32F105/107 have two | dropped | About other chips |
 | 471 | Figure: dual bxCAN block diagram with numbered regions 1 to 5 | dropped | A detail of the registers, the library takes care of it |
@@ -104,7 +104,7 @@ Every point in the original, and where it went.
 | 481 | Step 2: CAN_Init(CANx, struct) sets mode and baud rate | kept | 500,000 bits, cut into slices |
 | 481 | Code: CAN_InitTypeDef with its eleven members | kept | 500,000 bits, cut into slices |
 | 481-482 | Members CAN_Prescaler (text: 1 is added before writing BRP), CAN_Mode (normal, loop back, silent, silent loop back; only the first two used), CAN_SJW (1 to 4 tq), CAN_BS1 (1 to 16), CAN_BS2 (1 to 8) | kept | 500,000 bits, cut into slices |
-| 482 | Members CAN_TTCM (time triggered), CAN_ABOM (automatic bus-off recovery), CAN_AWUM (automatic wake up on bus activity) | kept | 500,000 bits, cut into slices, only ABOM |
+| 482 | Members CAN_TTCM (time triggered), CAN_ABOM (automatic bus-off recovery), CAN_AWUM (automatic wake up on bus activity) | dropped | We only need the coming back after mistakes |
 | 482 | Members CAN_NART (text: automatic retransmission until success), CAN_RFLM (locked FIFO drops new data, otherwise overwrite), CAN_TXFP (send in request order, otherwise by ID priority) | kept | What we changed, corrected |
 | 482 | Formula: baud = Fpclk1 / ((BS1 + BS2 + 1) x Prescaler) | kept | 500,000 bits, cut into slices |
 | 482-483 | Code: example setup for normal mode, stated as 500 kbps: all options disabled except NART, SJW 1tq, BS1 7tq, BS2 6tq, prescaler 6 | kept | 500,000 bits, cut into slices |

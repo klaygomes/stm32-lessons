@@ -92,8 +92,8 @@ static uint32_t read_name(uint16_t command)
 
 uint32_t LCD_ReadName(void)
 {
-    uint32_t name = read_name(0xD3) >> 8;
-    return (name & 0xFFFF) != 0 ? name & 0xFFFF : read_name(0xBF) & 0xFFFF;
+    uint32_t name = read_name(0xBF) & 0xFFFF;
+    return name == 0x9481 ? name : (read_name(0xD3) >> 8) & 0xFFFF;
 }
 // end snippet name
 

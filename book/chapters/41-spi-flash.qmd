@@ -30,7 +30,7 @@ SPI has a very funny habit. Look at what happens inside. Each side has a little 
 ::: {#fig-swap-lab}
 {{< include ../diagrams/_swap-lab.qmd >}}
 
-Give it eight beats, and see what happens to the two bytes.
+Give it eight beats, and see what happens to the two bytes. (We've drawn our own row the other way round, with the first bit on the right. That way, you can see the ring.)
 :::
 
 They *swap*. You can't send without getting something back, and you can't get anything without sending. If you only want to talk, you throw away what comes back. And if you only want to listen, you send something that doesn't matter, usually `0xFF`.
@@ -74,7 +74,7 @@ Now for the flash chip. This is what we'd like to do with it, in `storage.h`:
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="names"}
 ```
 
-`TALK_TO_IT` is our CS, on PB12. It has to be up from the very beginning:
+`TALK_TO_IT` is our CS, on PB12. It has to be up from the very beginning. And we do the same for the radio on PG7, in case there's one in the socket. It should keep quiet:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="init"}
 ```
@@ -158,7 +158,7 @@ It was fun.
 ```
 
 ::: {.mascot .broccoli}
-Is the name `000000` or `FFFFFF`? Then nobody's answering. The first suspect is always CS: is it PB12, and does it go down? If you've got a radio in the socket next to it, take it out for now.
+Is the name `000000` or `FFFFFF`? Then nobody's answering. The first suspect is always CS: is it PB12, and does it go down?
 :::
 
 ## Before you go on, take a guess
@@ -211,4 +211,4 @@ This chapter follows chapter 41 of the original guide (PDF pages 559 to 581), wi
 - It writes with KEY_UP, reads with KEY1, and shows everything on the screen. We've got a diary, and you don't need a screen.
 - It only goes on if the chip has exactly the right name. Ours works with any of them.
 - Its write function erases by itself when it has to. We do it by hand, so that you can see what's going on.
-- It begins with the slowest speed. The chip can take the fastest one without any trouble.
+- It starts SPI with the slowest speed, and switches to the fastest one a moment later. We take the fastest one right away.

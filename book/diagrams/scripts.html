@@ -2143,7 +2143,7 @@
         theirs.push(out);
       }
       const row = (cells, y) => cells.map(({ bit, look }, i) => `<rect class="${look}" x="${LEFT + i * CELL}" y="${y}" width="${CELL - 5}" height="42" rx="5" /><text class="${look}" x="${LEFT + i * CELL + CELL / 2 - 2}" y="${y + 27}" text-anchor="middle">${bit}</text>`).join('');
-      this.querySelector('[data-cells]').innerHTML = row(ours, ROWS.ours) + row(theirs, ROWS.theirs);
+      this.querySelector('[data-cells]').innerHTML = row([...ours].reverse(), ROWS.ours) + row(theirs, ROWS.theirs);
       const value = (cells) => hex(cells.reduce((sum, { bit }) => sum * 2 + bit, 0));
       const show = { beats: `${beats}`, ours: value(ours), theirs: value(theirs), story: beats === 0 ? 'Nothing has moved yet.' : beats === 8 ? "They've swapped their bytes, without losing a bit." : `${beats} ${beats === 1 ? 'bit has' : 'bits have'} changed places.` };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
@@ -2190,5 +2190,51 @@
     }
   }
   customElements.define('ink-lab', InkLab);
+})();
+(() => {
+  const PLACES = 8;
+  const START = 500;
+  const next = (pause) => (pause > 50 ? Math.floor(pause / 2) : 1000);
+
+  class PageLab extends HTMLElement {
+    connectedCallback() {
+      this.places = [];
+      this.pause = START;
+      this.erased = 0;
+      this.story = 'The page is empty, so the program takes 500.';
+      this.addEventListener('click', (event) => {
+        const what = event.target.dataset.do;
+        if (what === 'press') this.press();
+        if (what === 'reset') this.reset();
+      });
+      this.draw();
+    }
+    press() {
+      this.pause = next(this.pause);
+      const isFull = this.places.length === PLACES;
+      if (isFull) {
+        this.places = [];
+        this.erased++;
+      }
+      this.places.push(this.pause);
+      this.story = isFull ? 'No place was left. The page was erased, and we begin at the front.' : 'The new number went into the next empty place.';
+      this.draw();
+    }
+    reset() {
+      this.pause = this.places.at(-1) ?? START;
+      this.story = this.places.length ? 'The program looks for the last number, and goes on with it.' : 'The page is empty, so the program takes 500.';
+      this.draw();
+    }
+    draw() {
+      this.querySelector('[data-places]').innerHTML = Array.from({ length: PLACES }, (_, i) => {
+        const value = this.places[i];
+        const look = value === undefined ? 'empty' : i === this.places.length - 1 ? 'latest' : 'old';
+        return `<rect class="${look}" x="${10 + i * 78}" y="30" width="70" height="60" rx="6" /><text class="${look}" x="${45 + i * 78}" y="67" text-anchor="middle">${value ?? 'FFFF'}</text><text x="${45 + i * 78}" y="116" text-anchor="middle">${i}</text>`;
+      }).join('');
+      const show = { pause: `${this.pause} ms`, erased: `${this.erased}`, story: this.story };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('page-lab', PageLab);
 })();
 </script>

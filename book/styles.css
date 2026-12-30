@@ -563,4 +563,9 @@ ink-lab svg { max-width: 30rem; margin: 1rem auto 0; }
 ink-lab rect.paper { fill: #ffffff; stroke: #b9aec4; stroke-width: 2; }
 ink-lab rect.ink { fill: #4a4352; }
 ink-lab text.ink { fill: #ffffff; }
-ink-lab .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+ink-lab .buttons, page-lab .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+page-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+page-lab rect.empty { fill: #ffffff; stroke: #b9aec4; stroke-width: 2; stroke-dasharray: 5 4; }
+page-lab rect.old { fill: #e9e2f0; }
+page-lab rect.latest { fill: var(--yellow); }
+page-lab text.empty { fill: #8a8194; }

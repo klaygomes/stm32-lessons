@@ -110,7 +110,7 @@ Listening is easy, too. Is anybody in the waiting room? Then we ask them in:
 
 ## Talk to yourself first
 
-There's a very nice way to try all of this with only *one* board. It's called **loopback**, and it means that the chip hears everything that it says itself, and doesn't need an answer from anybody. So our program starts by talking to itself, and with KEY_UP, you send it out into the world.
+There's a very nice way to try all of this with only *one* board. It's called **loopback**, and it means that the chip hears everything that it says itself, and doesn't need an answer from anybody. So our program starts by talking to itself, and with KEY_UP, it begins to listen to the rest of the world.
 
 In `main.c`, ask for `can.h` and `key.h`, and put the two names from above below them. Then there's a little helper that sends something:
 
@@ -178,7 +178,7 @@ The easiest way is to divide by 8 instead of 4. The slices are twice as long the
 
 ## Can you spot the bug?
 
-You want to send three things. The first two boards understand everything. But when you give the brakes this ID, the driver complains that the radio is always quicker. Why?
+You want to send three things, and in your workshop, everything arrives. But out on the road, the driver complains that the radio is always quicker than the brakes. Why?
 
 ```c
 #define RADIO   0x050
@@ -198,7 +198,7 @@ So the numbers aren't just names. Before you give them away, think about who may
 
 1. Send the voltage of the blue knob as a message with two bytes. How do you put a number like 3000 into bytes, and get it back?
 2. Let the doorman only let in the alarms.
-3. Let the chip ring a bell when a message comes in, instead of asking all the time. (The bell's name is `USB_LP_CAN1_RX0_IRQn`. What a name!)
+3. Let the chip ring a bell when a message comes in, instead of asking all the time. (You switch it on with `CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE)`, and its name is `USB_LP_CAN1_RX0_IRQn`. What a name!)
 
 ## What we changed from the original {.unnumbered}
 

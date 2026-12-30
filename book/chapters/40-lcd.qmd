@@ -36,7 +36,7 @@ You could wiggle all of these by hand, like in @sec-i2c-eeprom. For every single
 
 Our chip can do better. It has a part called **FSMC**. It was made to connect extra memory, and memory needs the same kind of wires: data, "I'm writing", "I'd like to read". The only thing that a memory doesn't have is RS. But it has *address* wires! And here comes the trick, and it's a beautiful one: we connect RS to one of the address wires, and tell the FSMC that there's a memory outside.
 
-On your board, it's address wire number 10. So if we write to an address where bit 10 is 0, the screen thinks "a command!". And if bit 10 is 1, it thinks "data!".
+On your board, it's address wire number 10. So if we write to an address where this wire is 0, the screen thinks "a command!". And if the wire is 1, it thinks "data!".
 
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="address"}
 ```
@@ -80,7 +80,7 @@ And `bus_init` tells the FSMC what kind of memory it's supposed to be:
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="bus" dedent=4}
 ```
 
-The screen is slow when we read, and quick when we write. So there are two sets of times, and that's what `ExtendedMode` is for. The numbers are steps of the 72 MHz clock. When you write, WR stays down for six of them, that's 83 billionths of a second. If your picture has strange dots in it, make these numbers bigger, and give the screen more time.
+The screen is slow when we read, and quick when we write. So there are two sets of times, and that's what `ExtendedMode` is for. The numbers are steps of the 72 MHz clock. When you write, WR stays down for five of them, that's 69 billionths of a second. If your picture has strange dots in it, make these numbers bigger, and give the screen more time.
 
 ::: {.mascot .romanesco}
 Did you notice the order? The two pointers get their values *before* `FSMC_NORSRAMStructInit`. That function writes through them. We had it the other way round at first, and our chip crashed on the spot.
@@ -93,7 +93,7 @@ There are many different controllers, and each one has its own little habits. Th
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="name"}
 ```
 
-Most of them answer to command `0xD3`, and some to `0xBF`. They send some other bytes first, and then their name.
+The ILI9481 answers to command `0xBF`, and many others to `0xD3`. They send some other bytes first, and then their name.
 
 Now we wake the screen up. It's a bit like a morning with a teenager: call, wait, call again, wait.
 
@@ -115,7 +115,7 @@ That's all we need from the screen. *Everything* else is built on top of these t
 
 ## Boxes, lines and circles
 
-The next file is `draw.c`, and it doesn't even know which screen it's painting on. In `draw.h`, below the colors, there's a list of what it can do:
+The next file is `draw.c`, and it doesn't even know which screen it's painting on. It asks for `stdlib.h`, `draw.h`, `font.h`, and `lcd.h`. In `draw.h`, we need `stdint.h`, then the colors from above, and then there's a list of what it can do:
 
 ```c
 void draw_box(int x, int y, int width, int height, uint16_t color);
@@ -160,7 +160,7 @@ There are 95 letters and signs, from the space to the `~`, in the same order as 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="text"}
 ```
 
-`font.h` has only one line: `extern const uint8_t font[95][5];`. Please don't type `font.c` yourself. [Take ours](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/font.c).
+`font.h` asks for `stdint.h`, and then it only says `extern const uint8_t font[95][5];`. Please don't type `font.c` yourself. [Take ours](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/font.c).
 
 ## And now a real picture
 
@@ -174,7 +174,7 @@ But where does that list come from? The original guide uses an old Windows progr
 ::: {#fig-picture-lab}
 {{< include ../diagrams/_picture-lab.qmd >}}
 
-Turn your own picture into `picture.c` and `picture.h`.
+Turn your own picture into `picture.c` and `picture.h`. For our poster, it shouldn't be higher than 130 dots.
 :::
 
 Keep an eye on the memory. Every pixel takes two bytes. A picture for the whole screen would need 300 KB, that's more than half of everything you've got.

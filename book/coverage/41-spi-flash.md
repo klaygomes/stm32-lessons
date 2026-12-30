@@ -56,7 +56,7 @@ Every point in the original, and where it went.
 | 568 | Step 5: SPI_I2S_GetFlagStatus with TXE and RXNE; example checks TXE on SPI1; then ready to talk to the EN25Q128 | kept | You can't get something for nothing |
 | 568 | 41.3 hardware used: DS0, KEY_UP and KEY1, serial port 1, TFTLCD, SPI, external flash EN25Q128 | kept | Dear diary |
 | 569 | EN25Q128 is a 128 Mbit (16 MB) SPI flash; also EN25Q08/16/32/64; fully compatible with Winbond W25Q128, which is used for the description | kept | What's your name? |
-| 569 | 16 MB in 256 blocks of 64 KB, each 16 sectors of 4 KB | kept | Paper and ink |
+| 569 | 16 MB in 256 blocks of 64 KB, each 16 sectors of 4 KB | dropped | Sectors are enough for our program |
 | 569 | The smallest erase is a 4 KB sector, so a 4 KB buffer is needed: the chip needs more than 4 KB of SRAM | kept | Paper and ink |
 | 569 | 100,000 erase/write cycles, 20 years retention, 2.7 to 3.6 V | kept | Can you spot the bug?, 100,000 times |
 | 569 | Standard, dual and quad SPI, clock up to 80 MHz (160 dual, 320 quad equivalent); datasheet on the disc | dropped | We use the plain way with four wires |
