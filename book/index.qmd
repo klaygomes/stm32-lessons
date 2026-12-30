@@ -23,4 +23,4 @@ You don't have to buy any software. When we need a tool, we'll install it togeth
 All 57 chapters are written. We tried every program on a real board, as far as we could. But some of them need a part that we don't have yet, like the screen or a network cable. Then the chapter tells you what we've tried, and what we haven't. If something doesn't work for you, [please tell us](https://github.com/klaygomes/stm32-lessons/issues).
 :::
 
-Got everything? Then plug nothing in yet, and start with @sec-using-this-course.
+Got everything? Then plug nothing in yet, and start with [the first chapter](chapters/01-using-this-course.qmd).
