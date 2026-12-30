@@ -494,3 +494,13 @@ warm-lab .glass { fill: #f1eef4; }
 warm-lab .mercury { fill: var(--yellow); }
 warm-lab .really { fill: none; stroke: var(--ink); stroke-width: 4; }
 warm-lab .printed { fill: none; stroke: var(--lab-compare); stroke-width: 4; }
+.lab .form-fields output { white-space: nowrap; }
+light-lab svg { max-width: 36rem; margin: 1rem auto 0; }
+light-lab path, light-lab .part { fill: none; stroke: #b9aec4; stroke-width: 3; }
+light-lab [data-flow] { stroke: var(--lab-compare); }
+light-lab [data-pin] { fill: var(--accent); }
+light-lab .on-pin { fill: #ffffff; }
+light-lab .sensor { fill: #ffffff; stroke: #4a4352; stroke-width: 3; }
+light-lab .zigzag { stroke: #4a4352; }
+light-lab [data-sun] circle { fill: var(--yellow); }
+light-lab [data-sun] path { stroke: var(--yellow); stroke-width: 5; stroke-linecap: round; }

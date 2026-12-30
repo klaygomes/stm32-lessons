@@ -654,3 +654,23 @@ TSVREFE:
   kind: chip
   tip: "The bit that wakes up channel 16 (the thermometer) and channel 17 (the reference voltage)."
   manual: "11.12.3"
+LS1:
+  kind: board
+  tip: "The light sensor at the upper edge of the board. More light means a lower voltage."
+R26:
+  kind: board
+  tip: "A resistor of 1K between the light sensor and PF8."
+R27:
+  kind: board
+  tip: "A resistor of 47K that pulls the light sensor's line up to 3.3 V."
+PF8:
+  kind: chip
+  tip: "Pin 8 of port F. On the Z500 it's wired to the light sensor. For ADC3, it's channel 6."
+ADC3:
+  kind: chip
+  tip: "The third ADC. It can reach pins of port F that the other two can't."
+  manual: "11.1"
+ADC1:
+  kind: chip
+  tip: "The first of the chip's three ADCs. It has 16 channels with a pin, and two inside the chip."
+  manual: "11.1"

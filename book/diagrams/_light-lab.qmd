@@ -1,0 +1,17 @@
+```{=html}
+<light-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>How much light <output data-shown="room"></output></span><input type="range" data-choice="light" min="0" max="100" value="45"></label>
+  </form>
+  <svg viewBox="0 0 560 270" role="img" aria-label="R27 pulls the line to PF8 up to 3.3 volts. The light sensor pulls it down to ground, more strongly when there is more light.">
+    <path data-flow d="M250 28V50M250 100V160M250 220V245" /><path class="wire" d="M250 130H330M390 130H430" />
+    <rect class="part" x="235" y="50" width="30" height="50" /><text x="222" y="81" text-anchor="end">R27, 47K</text>
+    <rect class="part" x="330" y="115" width="60" height="30" /><text x="360" y="105" text-anchor="middle">R26, 1K</text>
+    <circle class="sensor" cx="250" cy="190" r="30" /><path class="zigzag" d="M250 160V170H238V178H262V186H238V194H262V202H238V210H250V220" /><text x="292" y="208">LS1</text>
+    <rect data-pin x="430" y="100" width="120" height="60" rx="8" /><text class="on-pin" x="490" y="126" text-anchor="middle">PF8</text><text class="on-pin" x="490" y="148" text-anchor="middle" data-volts></text>
+    <g data-sun><circle cx="90" cy="190" r="26" /><path d="M90 150V138M90 230V242M50 190H38M130 190H142M62 162L53 153M118 218L127 227M62 218L53 227M118 162L127 153" /></g>
+    <text x="262" y="28">3.3 V</text><text x="262" y="256">GND</text>
+  </svg>
+  <dl class="line-states"><div><dt>The sensor is like</dt><dd data-shown="resistance"></dd></div><div><dt>The ADC says</dt><dd data-shown="number"></dd></div><div><dt>The program prints</dt><dd data-shown="level"></dd></div></dl>
+</light-lab>
+```

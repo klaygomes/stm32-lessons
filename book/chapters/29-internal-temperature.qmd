@@ -12,7 +12,7 @@ So let's ask! And then let's find out how far we can trust the answer, because t
 
 ## A thermometer that speaks in volts
 
-What does a thermometer look like, when it has to fit inside a chip? There's no glass and no red liquid. It's a little circuit whose voltage changes with the temperature. When the chip gets warmer, the voltage goes *down*, by 4.3 thousandths of a volt for every degree. And at 25 degrees, it gives 1.43 V.
+What does a thermometer look like, when it has to fit inside a chip? There's no glass and no red liquid. It's a little circuit whose voltage changes with the temperature. When the chip gets warmer, the voltage goes *down*, by 4.3 thousandths of a volt for every degree. And at 25 degrees, it gives 1.43 V. (We mean Celsius, like ST does. If you think in Fahrenheit, that's 77.)
 
 With these two numbers you can work out everything else. Let's say you measure 1.387 V. That's 0.043 V less than 1.43, and 0.043 is ten times 0.0043. So it's ten degrees warmer than 25. The chip is at 35 degrees!
 

@@ -2,13 +2,13 @@
 <warm-lab class="lab">
   <form class="controls form-fields" onsubmit="return false">
     <label><span>How warm the chip really is <output data-shown="real"></output></span><input type="range" data-choice="real" min="-40" max="125" value="30"></label>
-    <label><span>What this chip gives at 25 degrees <output data-shown="start"></output></span><input type="range" data-choice="start" min="134" max="152" value="143"></label>
+    <label><span>What this chip gives at 25 °C <output data-shown="start"></output></span><input type="range" data-choice="start" min="134" max="152" value="143"></label>
   </form>
   <svg viewBox="0 0 600 170" role="img" aria-label="A thermometer from minus 40 to 125 degrees. One mark shows how warm the chip is, the other one what the program prints.">
     <rect class="glass" x="30" y="66" width="540" height="24" rx="12" /><rect class="mercury" data-mercury x="30" y="66" height="24" rx="12" />
     <path class="really" data-real-line /><text data-real-text y="34" text-anchor="middle">really</text>
     <path class="printed" data-printed-line /><text data-printed-text y="136" text-anchor="middle">printed</text>
-    <text x="30" y="164">-40</text><text x="243" y="164" text-anchor="middle">25</text><text x="570" y="164" text-anchor="end">125 degrees</text>
+    <text x="30" y="164">-40</text><text x="243" y="164" text-anchor="middle">25</text><text x="570" y="164" text-anchor="end">125 °C</text>
   </svg>
   <dl class="line-states"><div><dt>Voltage of the thermometer</dt><dd data-shown="voltage"></dd></div><div><dt>The program prints</dt><dd data-shown="printed"></dd></div><div><dt>That's wrong by</dt><dd data-shown="wrong"></dd></div></dl>
 </warm-lab>

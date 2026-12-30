@@ -147,3 +147,6 @@
 | 325 | T = (Vsense - V25) / slope + 25 | T = (V25 - Vsense) / slope + 25 | RM0008, 11.10, and the program on page 329 |
 | 325 | The internal sensor is accurate to about 1.5 degrees | V25 can be 1.34 to 1.52 V, which is about 21 degrees in both directions | ST datasheet DS5319, temperature sensor characteristics |
 | 328 | A conversion is started during setup and never read | The first average contains a value of another channel | RM0008, 11.12.1 (EOC) |
+| 334 | The light sensor is a photodiode (photoresistor in brackets) | The part in the photos of the Z500 is a photoresistor; only the schematic draws a photodiode | Board photo, LS1 |
+| 335 | The sensor is on ADC3_IN16 | ADC3_IN6 | Page 337, and the schematic |
+| 336 | The ADC clock is never divided in this program | It then runs at 36 MHz, and 14 MHz is the maximum | RM0008, 11.3.2, and `SystemInit` |

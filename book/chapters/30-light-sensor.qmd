@@ -1,6 +1,152 @@
-# Letting the board see the light {#sec-light-sensor}
+---
+description: "Your board has an eye. It can't see much, but it knows when somebody turns off the light."
+---
+
+# Give your board an eye {#sec-light-sensor}
+
+Your phone gets darker at night, all by itself. The lamp in the street comes on when the sun goes down. How do they know?
+
+They have an eye. It's a very simple one that can't see faces, or colors, or your messy desk. It only knows *how bright* it is, and very often that's all you need.
+
+Your board has one, too. And because you know how to measure a voltage, you've already done most of the work.
+
+## Find the eye
+
+::: {#fig-light-part}
+:::: {.board-photo show="2"}
+::::
+
+The light sensor is at the upper edge, and `Light` is written next to it.
+:::
+
+The sensor is called LS1. Have a close look at yours. Is there a thin line on it that goes back and forth like a little snake? Then it's a *photoresistor*, a resistor that gets smaller when light falls on it. That's what you see in our photo. The drawing of the circuit shows a *photodiode* instead, and that one looks more like a clear LED.
+
+What's the difference? Inside, quite a lot. For us, none at all! In both of them, light sets electricity free. In the dark, nearly nothing gets through, and the brighter it is, the more they let pass. So you don't have to worry about which one you've got.
+
+(There are many more kinds of light sensors, by the way. A solar cell is one, and the camera in your phone is made of millions of them. And you can use light to measure other things: hold a finger between a lamp and a sensor, and you can count a heartbeat.)
+
+## A button that light can press
+
+The ADC can't measure "more gets through". It needs a voltage. So we need one more part, and it's one that you know from @sec-buttons: a pull-up.
+
+R27 gently pulls the line up to 3.3 V. The sensor sits between that line and ground, and pulls it down. It's just like a button, but one that you can press a little, or a bit more, or all the way. In the dark, nobody presses, so the voltage stays high. In bright light, the voltage goes down.
+
+::: {#fig-light-lab}
+{{< include ../diagrams/_light-lab.qmd >}}
+
+Make it brighter, and watch the voltage go down. (Real sensors differ a lot, so take the numbers as an example.)
+:::
+
+Did you notice that it's upside down? **More light, smaller number.** Keep that in mind, we'll have to turn it around later.
+
+## Why we need another ADC
+
+The line ends at PF8. Is PF8 on our list of the 16 pins? No! The first ADC can't get there. Only the third one can, and for it, PF8 is channel 6.
+
+Copy your `adc` project and call it `light-sensor`. This time we don't need `adc.c` and `adc.h`, so throw them out. Instead, we make a `light.h`:
+
+```{.c include="../../examples/30-light-sensor/light.h"}
+```
+
+And now `light.c`, which asks for `delay.h` and `light.h`. Take your time and compare it with `ADC1_Init` from @sec-adc. What's different?
+
+```{.c include="../../examples/30-light-sensor/light.c" snippet="init"}
+```
+
+Not much, right? A 1 has become a 3, and the pin is now on port F. The clock divided by 6, the form, the calibration, everything else is the same. That's the nice thing about these peripherals: learn one, and you know its brothers.
+
+At the end, we already say that we want channel 6. We'll never ask for another one, so once is enough.
+
+## Lamps are nervous
+
+```{.c include="../../examples/30-light-sensor/light.c" snippet="measure"}
+```
+
+We take the average again, but there's something new. Why do we wait a millisecond between two measurements?
+
+Because many lamps flicker! The electricity in your wall goes back and forth 50 times per second (or 60, depending on where you live), and a lamp may get brighter and darker twice each time. You don't see it, because your eyes are too slow. But the ADC only needs 21 microseconds. If you measure once, you may catch the lamp in a dark moment, and the next time in a bright one.
+
+So we take 20 measurements, one every millisecond. That covers about two whole flickers, the dark moments and the bright ones, and the average stays calm.
+
+## Turn it around
+
+Nobody wants to read "the light is 2703". From 0 for pitch dark to 100 for very bright, that's something you can understand. So we make a percentage out of it, and take it away from 100, because the voltage was upside down:
+
+```{.c include="../../examples/30-light-sensor/light.c" snippet="level"}
+```
+
+In the `Makefile`, replace `adc.c` with `light.c`. `$(DRIVER)/src/stm32f10x_adc.c` has to stay, because we still use the library. Then the `main`:
+
+```{.c include="../../examples/30-light-sensor/main.c" snippet="main"}
+```
+
+`make flash-usb`, and open the serial window. Then put your hand over the sensor. And now take the light of your phone, and hold it right above!
 
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 30 of the original guide (PDF pages 333 to 340).
+## We tried it in the middle of the night
+Our board said `light: 0`, again and again. That's correct, because the room was pitch dark and everybody else was asleep. We also made sure that the sensor's line really arrives at PF8. But we haven't seen the number go up yet. Under a lamp, the author of the original guide got 34, and 16 with less light.
 :::
+
+::: {.mascot .broccoli}
+Always 0, even under a lamp? Check that it's `ADC3` everywhere in `light.c`. One forgotten `ADC1`, and you're asking the wrong one.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## The ADC says 1024. Is it bright or dark?
+
+Quite bright. A low number means a low voltage, and that means that the sensor pulls hard. `Light_Level` makes 75 out of it.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Does 50 mean that it's half as bright as 100?
+
+No. It only means that the voltage is in the middle. In a dark room, a candle changes the number a lot, but in bright sunlight, a hundred candles would hardly make a difference. (Your own eyes are just like that.) To compare "brighter" and "darker", it's good enough.
+:::
+
+## Can you spot the bug?
+
+You'd like DS0 to come on when it's dark. But when you put your hand over the sensor at just the right height, DS0 starts to flicker like crazy. Why?
+
+```c
+if (Light_Level() < 20) {
+    LED0 = 0;
+} else {
+    LED0 = 1;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+When the light is right at the border, the level jumps between 19 and 20, and the LED follows each time. (And maybe the sensor even sees the LED!)
+
+Do you remember the touch key? It had two borders, one for "touched" and one for "let go". The same trick helps here. Switch on below 20, but switch off only above 30:
+
+```c
+int level = Light_Level();
+if (level < 20) {
+    LED0 = 0;
+} else if (level > 30) {
+    LED0 = 1;
+}
+```
+
+And in between, just leave it as it is.
+:::
+
+## Your turn
+
+1. Build a night light: DS0 comes on when it gets dark.
+2. Make DS0 as bright as the room is dark, with PWM from @sec-pwm.
+3. Take the 1 ms pause out and measure under a lamp. Do the numbers get nervous?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 30 of the original guide (PDF pages 333 to 340), with a few differences:
+
+- It calls the sensor a photodiode, and once a photoresistor. We show you how to find out what's on your board.
+- It never slows down the ADC's clock in this program, so its ADC runs at 36 MHz. ST allows 14.
+- It cuts off everything above 4000. We use the whole range.
+- We explain why the measurements are spread out over some time.

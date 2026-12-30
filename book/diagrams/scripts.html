@@ -1589,15 +1589,47 @@
       this.querySelector('[data-real-text]').setAttribute('x', clamp(x(real), 55, 545));
       this.querySelector('[data-printed-text]').setAttribute('x', clamp(x(printed), 55, 545));
       const show = {
-        real: `${real} degrees`,
+        real: `${real} °C`,
         start: `${start.toFixed(2)} V`,
         voltage: `${voltage.toFixed(3)} V`,
-        printed: `${printed.toFixed(1)} degrees`,
+        printed: `${printed.toFixed(1)} °C`,
         wrong: wrong === 0 ? 'nothing' : `${Math.abs(wrong)} degrees`,
       };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
   }
   customElements.define('warm-lab', WarmLab);
+})();
+(() => {
+  const SUPPLY = 3.3;
+  const LARGEST = 4095;
+  const PULL_UP = 47;
+  const DARK = 5000;
+  const BRIGHT = 1;
+  const ROOMS = [[10, 'a dark night'], [30, 'one candle'], [55, 'a normal room'], [80, 'next to the window'], [100, 'a torch, very close']];
+
+  class LightLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const light = Number(this.querySelector('[data-choice=light]').value);
+      const resistance = DARK * (BRIGHT / DARK) ** (light / 100);
+      const share = resistance / (resistance + PULL_UP);
+      const number = Math.round(share * LARGEST);
+      this.querySelector('[data-volts]').textContent = `${(share * SUPPLY).toFixed(2)} V`;
+      this.querySelector('[data-flow]').style.strokeWidth = 2 + 10 * (1 - share);
+      this.querySelector('[data-sun]').style.opacity = 0.12 + (0.88 * light) / 100;
+      const show = {
+        room: ROOMS.find(([limit]) => light <= limit)[1],
+        resistance: resistance >= 1000 ? `${(resistance / 1000).toFixed(1)} million ohms` : `${Math.round(resistance)}K`,
+        number: `${number}`,
+        level: `light: ${100 - Math.floor((number * 100) / LARGEST)}`,
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('light-lab', LightLab);
 })();
 </script>
