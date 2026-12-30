@@ -1,5 +1,5 @@
 <script type="module">
-const words = (text) => text;
+const visible = (text) => text;
 const decimal = (value, digits) => value.toLocaleString(document.documentElement.lang, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
 (() => {
   const PERIOD = 500;
@@ -831,7 +831,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       const cells = Array.from({ length: ROOM }, (_, i) => {
         if (i < this.calls) return ['stack', i === 0 ? 'the stack' : '', `${CALLS[i]}()`];
         const block = ROOM - i;
-        return block <= this.blocks ? ['heap', block === 1 ? 'the heap' : '', `block ${block}`] : ['free', '', words('free')];
+        return block <= this.blocks ? ['heap', block === 1 ? 'the heap' : '', `block ${block}`] : ['free', '', visible('free')];
       });
       this.querySelector('[data-cells]').replaceChildren(...[...cells, ['variables', 'your variables', '']].map(([kind, name, value]) => {
         const cell = document.createElement('div');
@@ -1486,7 +1486,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       const label = this.querySelector('[data-ticks-text]');
       label.setAttribute('x', x(ticks));
       label.textContent = `${ticks} ticks`;
-      const show = { finger: finger === 0 ? words('none') : `${finger} %`, limit: `${Math.round(border)}`, ticks: `${ticks} ticks`, verdict: isTouched ? 'touched!' : 'nobody there' };
+      const show = { finger: finger === 0 ? visible('none') : `${finger} %`, limit: `${Math.round(border)}`, ticks: `${ticks} ticks`, verdict: isTouched ? 'touched!' : 'nobody there' };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
   }
@@ -1511,7 +1511,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
         const isOn = mode.on.includes(room.dataset.room);
         const isForgotten = room.dataset.room === 'memory' && !isOn;
         room.classList.toggle('on', isOn);
-        room.querySelector('span').textContent = isOn ? words('on') : isForgotten ? words('forgotten') : words('off');
+        room.querySelector('span').textContent = isOn ? visible('on') : isForgotten ? visible('forgotten') : visible('off');
       });
       this.querySelector('[data-shown=alarm]').textContent = mode.alarm;
       this.querySelector('[data-shown=morning]').textContent = mode.morning;
@@ -2470,7 +2470,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       const step = STEPS[number - 1];
       const show = {
         step: `${number} of ${STEPS.length}`,
-        command: hasGivenUp ? words('none') : step.command,
+        command: hasGivenUp ? visible('none') : step.command,
         us: hasGivenUp ? '(We stopped asking. There is nobody.)' : step.us,
         them: card === 'none' ? '(Silence.)' : step[card],
         wires: number === STEPS.length && card !== 'none' ? '4' : '1',
@@ -2779,7 +2779,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
         rate: `${kinds[this.choice('rate')].name} kbit/s`,
         away: `${this.away} ms`,
         lasts: `${Math.round(lasts)} ms`,
-        silence: gap ? `${Math.ceil(gap)} ms, again and again` : words('none'),
+        silence: gap ? `${Math.ceil(gap)} ms, again and again` : visible('none'),
         verdict: gap ? 'A stuttering robot. We must come back sooner!' : 'Music!',
       };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
@@ -2933,7 +2933,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       set('full-text', 'y', y(room) - 10);
       set('nap', 'x', x(NAP_STARTS));
       set('nap', 'width', x(nap) - x(0));
-      this.querySelector('[data-full-text]').textContent = words('full');
+      this.querySelector('[data-full-text]').textContent = visible('full');
 
       const first = steps.findIndex(({ isLost }) => isLost);
       const lost = steps.filter(({ isLost }) => isLost).length * STEP;
@@ -3076,8 +3076,8 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
         block.classList.toggle('full', Boolean(program));
         block.classList.toggle('running', this.running === place);
         const label = block.querySelector('[data-name]');
-        if (label) label.textContent = program ? names[program] : place === 'ram' ? 'the mailbox' : words('free');
-        block.querySelector('[data-table]').textContent = this.running === place ? words('running') : '';
+        if (label) label.textContent = program ? names[program] : place === 'ram' ? 'the mailbox' : visible('free');
+        block.querySelector('[data-table]').textContent = this.running === place ? visible('running') : '';
       }
       const show = { running: names[this.running], vtor: tables[this.running], message: this.message };
       for (const [name, words] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = words;

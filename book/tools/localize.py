@@ -34,7 +34,7 @@ class Book:
             if key in self.dictionary:
                 self.used.add(key)
                 return text if self.dictionary[key] is None else text.replace(core, self.dictionary[key])
-        if is_prose(core) or where.startswith("words:"):
+        if is_prose(core) or where.startswith("visible:"):
             self.missing.setdefault(where, []).append(core)
         return text
 
@@ -120,8 +120,8 @@ def translate_script(source, book, page):
         if char in "'\"":
             end = re.compile(r"(['\"])((?:\\.|(?!\1).)*)\1", re.S).match(source, i)
             body = end[2]
-            if source.endswith("words(", 0, i):
-                out.append(char + book.say(body, f"words:{where}") + char)
+            if source.endswith("visible(", 0, i):
+                out.append(char + book.say(body, f"visible:{where}") + char)
                 i = end.end(); last = char; continue
             out.append(char + (translate_markup(body, book, where) if re.search(r"<\w", body) else book.say(body, where)) + char)
             i = end.end(); last = char; continue
