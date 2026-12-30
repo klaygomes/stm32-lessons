@@ -1,0 +1,6 @@
+# Saving data inside the chip itself {#sec-internal-flash}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 42 of the original guide (PDF pages 582 to 596).
+:::

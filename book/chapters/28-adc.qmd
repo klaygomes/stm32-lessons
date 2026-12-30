@@ -1,0 +1,6 @@
+# Reading the real world with the ADC {#sec-adc}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 28 of the original guide (PDF pages 306 to 323).
+:::

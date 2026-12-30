@@ -1,0 +1,6 @@
+# A tiny digital photo frame {#sec-pictures}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 50 of the original guide (PDF pages 751 to 768).
+:::

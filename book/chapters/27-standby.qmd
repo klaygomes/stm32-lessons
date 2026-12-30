@@ -1,0 +1,6 @@
+# Putting the chip to sleep, and waking it up {#sec-standby}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 27 of the original guide (PDF pages 298 to 305).
+:::

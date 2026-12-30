@@ -1,0 +1,899 @@
+<script type="module">
+(() => {
+  const PERIOD = 500;
+  const LEFT = 80;
+  const CYCLE = 180;
+  const CLOCK_HZ = 8_000_000;
+
+  const TIMELINE = 2 * PERIOD;
+  const SLOW_HZ = 10;
+  const RESUME_AFTER_MS = 1500;
+
+  class PwmLab extends HTMLElement {
+    frame = 0;
+    resumeTimer = 0;
+
+    connectedCallback() {
+      this.addEventListener('input', (event) => {
+        const control = event.target;
+        this.highlight('speed', control.type === 'radio');
+        this.highlight('ccr', control.matches('[data-ccr]'));
+        if (control.matches('[data-time]')) this.pause();
+        else this.sweep();
+        this.draw();
+      });
+      this.part('time').addEventListener('change', () => {
+        clearTimeout(this.resumeTimer);
+        this.resumeTimer = setTimeout(() => this.sweep(), RESUME_AFTER_MS);
+      });
+      this.draw();
+    }
+    disconnectedCallback() { this.pause(); }
+
+    part(name) { return this.querySelector(`[data-${name}]`); }
+    get hertz() { return Number(this.querySelector('input[type=radio]:checked').value); }
+
+    highlight(line, active) {
+      this.querySelector(`[data-line="${line}"]`).classList.toggle('active', active);
+    }
+
+    pause() {
+      cancelAnimationFrame(this.frame);
+      clearTimeout(this.resumeTimer);
+      this.frame = 0;
+    }
+
+    sweep() {
+      this.pause();
+      if (this.hertz >= SLOW_HZ || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const slider = this.part('time');
+      let time = Number(slider.value);
+      let previous = performance.now();
+      const tick = (now) => {
+        time = (time + ((now - previous) / 1000) * this.hertz * PERIOD) % TIMELINE;
+        previous = now;
+        slider.value = String(Math.floor(time));
+        this.draw();
+        this.frame = requestAnimationFrame(tick);
+      };
+      this.frame = requestAnimationFrame(tick);
+    }
+
+    draw() {
+      const ccr = Number(this.part('ccr').value);
+      const time = Number(this.part('time').value);
+      const hertz = this.hertz;
+      const count = time % PERIOD;
+      const on = count < ccr;
+      const width = (CYCLE * ccr) / PERIOD;
+      const compareY = 150 - (120 * ccr) / PERIOD;
+      const cycles = [LEFT, LEFT + CYCLE];
+      const pulses = cycles.map((x) => `L${x} 215H${x + width}V172H${x + CYCLE}`).join('V215');
+      const cursor = LEFT + (time * CYCLE) / PERIOD;
+
+      this.part('compare').setAttribute('y1', compareY);
+      this.part('compare').setAttribute('y2', compareY);
+      this.part('compare-label').setAttribute('y', compareY + 5);
+      this.part('pin').setAttribute('d', ccr === 0 ? 'M80 172H440' : ccr === PERIOD ? 'M80 215H440' : `M80 215${pulses}`);
+      this.part('on').innerHTML = cycles.map((x) => `<rect x="${x}" y="250" width="${width}" height="26" rx="4"/>`).join('');
+      this.part('cursor').setAttribute('x1', cursor);
+      this.part('cursor').setAttribute('x2', cursor);
+      this.part('led').style.opacity = hertz < SLOW_HZ ? Number(on) : (ccr / PERIOD) ** (1 / 2.2);
+
+      this.part('duty').textContent = `${ccr} = ${Math.round((ccr / PERIOD) * 100)}% on`;
+      this.part('count').textContent = `counter = ${count}`;
+      this.part('prescaler').textContent = CLOCK_HZ / PERIOD / hertz;
+      this.part('ccr-value').textContent = ccr;
+      this.highlight('on', on);
+      this.highlight('off', !on);
+      this.part('time').setAttribute('aria-valuetext', `counter ${count}, LED ${on ? 'on' : 'off'}`);
+    }
+  }
+  customElements.define('pwm-lab', PwmLab);
+})();
+(() => {
+  class PinRoute extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('change', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const choice = this.querySelector ('input:checked');
+      const reachesLed = choice.value === 'PB5';
+      this.querySelectorAll('[data-pin]').forEach((pin) => pin.classList.toggle('active', pin.getAttribute('data-pin') === choice.value));
+      this.querySelector ('[data-led]').style.opacity = reachesLed ? '1' : '0';
+      this.querySelector('[data-value]').textContent = choice.dataset.code;
+      this.querySelector('[data-result]').textContent = `// ${choice.value}: ${reachesLed ? 'DS0 is here' : 'DS0 is not here'}`;
+    }
+  }
+  customElements.define('pin-route', PinRoute);
+})();
+(() => {
+  const STEPS = 250;
+  const PERIOD = 500;
+  const DELAY_PER_BREATH_SECOND = 2250;
+
+  const stepAt = (position) => Math.round((position < 0.5 ? position * 2 : (1 - position) * 2) * STEPS);
+  const ccrAt = (step, squared) =>
+    Math.floor(squared ? (step * step * PERIOD) / (STEPS * STEPS) : (step * 300) / STEPS);
+  const onTime = (position, squared) => ccrAt(stepAt(position), squared) / PERIOD;
+  const point = (position, squared) => [60 + position * 300, 180 - onTime(position, squared) * 156];
+
+  class BreathLab extends HTMLElement {
+    frame = 0;
+    previous = 0;
+
+    connectedCallback() {
+      this.addEventListener('input', (event) => {
+        const control = event.target;
+        if (control.matches('[data-position]')) this.stop();
+        this.highlight(control.type === 'radio' ? 'curve' : control.matches('[data-speed]') ? 'delay' : 'step');
+        this.draw();
+      });
+      this.part('play').addEventListener('click', () => (this.frame ? this.stop() : this.start()));
+      this.draw();
+    }
+    disconnectedCallback() { cancelAnimationFrame(this.frame); }
+
+    part (name) { return this.querySelector (`[data-${name}]`); }
+    get position() { return this.part ('position'); }
+    get seconds() { return Number(this.part ('speed').value); }
+
+    highlight(name) {
+      this.querySelectorAll('.line').forEach((line) => line.classList.toggle('active', line.getAttribute('data-line') === name));
+    }
+
+    start() {
+      this.highlight('step');
+      this.part('play').textContent = 'Pause';
+      this.previous = performance.now();
+      let progress = Number(this.position.value) / 100;
+      const tick = (now) => {
+        progress = (progress + (now - this.previous) / 1000 / this.seconds) % 1;
+        this.previous = now;
+        this.position.value = String(progress * 100);
+        this.draw(progress);
+        this.frame = requestAnimationFrame(tick);
+      };
+      this.frame = requestAnimationFrame(tick);
+    }
+    stop() {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      this.part('play').textContent = 'Play';
+    }
+    draw(progress = Number(this.position.value) / 100) {
+      const squared = this.querySelector ('input[type=radio]:checked').value === 'squared';
+      const path = Array.from({ length: 101 }, (_, i) => point(i / 100, squared).join(' ')).join('L');
+      const [x, y] = point(progress, squared);
+      const duty = onTime(progress, squared);
+      this.part('curve').setAttribute('d', `M${path}`);
+      this.part('dot').setAttribute('cx', String(x));
+      this.part('dot').setAttribute('cy', String(y));
+      this.part ('led').style.opacity = String(duty ** (1 / 2.2));
+      const step = stepAt(progress);
+      this.part('step').textContent = String(step);
+      this.part('formula').textContent = squared ? 'step * step * 500 / (250 * 250)' : 'step * 300 / 250';
+      this.part('ccr').textContent = String(ccrAt(step, squared));
+      this.part('delay').textContent = String(this.seconds * DELAY_PER_BREATH_SECOND);
+      this.part('seconds').textContent = `${this.seconds} s`;
+      this.part('on-time').textContent = `${Math.round(duty * 100)}% on`;
+    }
+  }
+  customElements.define('breath-lab', BreathLab);
+})();
+(() => {
+  class LedCircuit extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('change', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const low = this.querySelector('input:checked').value === 'low';
+      this.classList.toggle('flowing', low);
+      this.querySelector('[data-led]').style.opacity = low ? 1 : 0;
+      this.querySelector('[data-flow]').style.opacity = low ? 1 : 0;
+      this.querySelector('[data-level]').textContent = low ? '0 V' : '3.3 V';
+      this.querySelector('[data-value]').textContent = low ? '1u << (16 + 5)' : '1u << 5';
+      this.querySelector('[data-result]').textContent = low ? '// PB5 low: LED on' : '// PB5 high: LED off';
+    }
+  }
+  customElements.define('led-circuit', LedCircuit);
+})();
+(() => {
+  const DRIVEN = { 1: ['pmos', 'PB5 is pushed up to 3.3 V'], 0: ['nmos', 'PB5 is pulled down to 0 V'] };
+  const MODES = {
+    pushpull: (bit) => ({ nibble: '0x3u', parts: ['odr', 'chooser', DRIVEN[bit][0]], result: DRIVEN[bit][1] }),
+    opendrain: (bit) => ({
+      nibble: '0x7u',
+      parts: ['odr', 'chooser', ...(bit ? [] : ['nmos'])],
+      result: bit ? 'nobody drives PB5: it needs an outside resistor' : DRIVEN[0][1],
+    }),
+    timer: (bit) => ({ nibble: '0xBu', parts: ['peripheral', 'chooser', DRIVEN[bit][0]], result: `${DRIVEN[bit][1]}, by the timer` }),
+    pullup: () => ({ nibble: '0x8u', parts: ['input', 'pullup'], result: 'with ODR bit 5 at 1: reads 1 when nothing is connected' }),
+    pulldown: () => ({ nibble: '0x8u', parts: ['input', 'pulldown'], result: 'with ODR bit 5 at 0: reads 0 when nothing is connected' }),
+    floating: () => ({ nibble: '0x4u', parts: ['input'], result: 'nothing connected? it could read anything' }),
+    analog: () => ({ nibble: '0x0u', parts: ['analog'], result: 'the real voltage goes straight through' }),
+  };
+
+  class PinInside extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const mode = this.querySelector('[data-mode]').value;
+      const bit = Number(this.querySelector('input:checked').value);
+      const { nibble, parts, result } = MODES[mode](bit);
+      const used = new Set([...parts, 'pin']);
+      const isOutput = ['pushpull', 'opendrain', 'timer'].includes(mode);
+      this.querySelectorAll('[data-part]').forEach((part) => {
+        part.classList.toggle('used', used.has(part.dataset.part));
+        part.classList.toggle('listening', isOutput && part.dataset.part === 'input');
+      });
+      this.querySelectorAll('.used').forEach((part) => part.parentNode.append(part));
+      this.querySelector('[data-signal]').disabled = !isOutput;
+      this.querySelector('[data-value]').textContent = nibble;
+      this.querySelector('[data-result]').textContent = `// ${result}`;
+    }
+  }
+  customElements.define('pin-inside', PinInside);
+})();
+(() => {
+  const BLOCK_SIZE = 0x20000000;
+  const spaced = (number) => `0x${number.toString(16).toUpperCase().padStart(8, '0').replace(/(.{4})/, '$1 ')}`;
+  const BLOCKS = [
+    { name: 'Code (flash)', parts: [
+      [0x00000000, 0x0007ffff, 'A mirror of flash or the bootloader, depending on the BOOT pins'],
+      [0x08000000, 0x0807ffff, 'Flash, 512 KB. Our program lives here'],
+      [0x1ffff000, 0x1ffff7ff, "ST's bootloader. It receives our program over the serial port"],
+      [0x1ffff800, 0x1ffff80f, 'Option bytes: read and write protection, and how the watchdog, stop, and standby behave'],
+    ] },
+    { name: 'RAM', parts: [[0x20000000, 0x2000ffff, 'RAM, 64 KB. Our variables live here']] },
+    { name: 'Peripherals', parts: [
+      [0x40000000, 0x400077ff, 'APB1: the slower peripherals, such as TIM3 and TIM4'],
+      [0x40010000, 0x40013fff, 'APB2: the faster ones, such as the GPIO ports'],
+      [0x40018000, 0x400183ff, 'AHB: SDIO, for SD cards'],
+      [0x40020000, 0x400233ff, 'AHB: DMA, RCC, and the flash controller'],
+    ] },
+    { name: 'External memory', parts: [[0x60000000, 0x7fffffff, 'Extra memory outside the chip, through the FSMC']] },
+    { name: 'External memory', parts: [[0x80000000, 0x9fffffff, 'More extra memory, through the FSMC']] },
+    { name: 'FSMC registers', parts: [[0xa0000000, 0xa0000fff, 'The settings of the FSMC itself']] },
+    { name: 'Not used', parts: [] },
+    { name: 'Cortex-M3', parts: [[0xe0000000, 0xe00fffff, "The processor's own parts, such as SysTick"]] },
+  ];
+
+  class MemoryMap extends HTMLElement {
+    connectedCallback() {
+      const holder = this.querySelector('[data-blocks]');
+      holder.replaceChildren(...BLOCKS.map((block, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.block = index;
+        button.innerHTML = `<b>${block.name}</b><small>${spaced(index * BLOCK_SIZE)}</small>`;
+        button.addEventListener('click', () => this.go(block.parts.at(index === 0 ? 1 : 0)?.[0] ?? index * BLOCK_SIZE));
+        return button;
+      }));
+      this.field.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    get field() { return this.querySelector('[data-address]'); }
+
+    go(address) {
+      this.field.value = spaced(address).replace(' ', '');
+      this.draw();
+    }
+
+    draw() {
+      const text = this.field.value.replace(/[\s_]/g, '');
+      const valid = /^(0x[\da-f]{1,8}|\d{1,10})$/i.test(text) && Number(text) < 2 ** 32;
+      this.field.setAttribute('aria-invalid', String(!valid));
+      const inside = this.querySelector('[data-inside]');
+      if (!valid) {
+        inside.textContent = 'That is not an address. Try something like 0x08000000.';
+        return;
+      }
+      const address = Number(text);
+      const index = Math.floor(address / BLOCK_SIZE);
+      this.querySelectorAll('[data-block]').forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.block) === index)));
+      const list = document.createElement('ul');
+      let found = false;
+      for (const [from, to, what] of BLOCKS[index].parts) {
+        const item = document.createElement('li');
+        const here = address >= from && address <= to;
+        found ||= here;
+        item.classList.toggle('here', here);
+        item.innerHTML = `<small>${spaced(from)} to ${spaced(to)}</small>${what}`;
+        list.append(item);
+      }
+      if (!found) {
+        const item = document.createElement('li');
+        item.className = 'here';
+        item.innerHTML = `<small>${spaced(address)}</small>Reserved: nobody lives here`;
+        list.append(item);
+      }
+      inside.replaceChildren(list);
+    }
+  }
+  customElements.define('memory-map', MemoryMap);
+})();
+(() => {
+  const APB2 = 0x40010000;
+  const FIRST_PORT = 0x0800;
+  const PORT_SIZE = 0x0400;
+  const hex = (number, digits) => `0x${number.toString(16).toUpperCase().padStart(digits, '0')}`;
+
+  class AddressBuilder extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const [port, register] = ['port', 'register'].map((name) => this.querySelector(`[data-${name}]`).selectedOptions[0]);
+      const portOffset = FIRST_PORT + Number(port.value) * PORT_SIZE;
+      const registerOffset = Number(register.value);
+      const show = (name, text) => { this.querySelector(`[data-${name}]`).textContent = text; };
+      show('port-name', port.text);
+      show('register-name', register.text);
+      show('port-offset', `+ ${hex(portOffset, 4)}`);
+      show('register-offset', `+ ${hex(registerOffset, 2)}`);
+      show('total', hex(APB2 + portOffset + registerOffset, 8));
+      show('flat', `${port.text}_${register.text}`);
+      show('arrow', `${port.text}->${register.text}`);
+    }
+  }
+  customElements.define('address-builder', AddressBuilder);
+})();
+(() => {
+  const EXPLAIN = {
+    name: 'The x stands for the port. There is one of these in every port, from GPIOA_BSRR to GPIOG_BSRR.',
+    offset: 'How far it is from the start of the port. GPIOB starts at 0x40010C00, so GPIOB_BSRR is at 0x40010C10. The next line on the real page is the reset value: what it holds when the chip wakes up.',
+    bits: 'A register has 32 bits, drawn in two rows. Count from the right, starting at 0. BR5 is bit 21, and BS5 is bit 5.',
+    access: 'w means you can only write it, r only read it, and rw both. Reading this one tells you nothing useful. Bits you can only read usually report how the hardware is doing.',
+    meaning: 'The part you will read most. The y stands for the pin, so BR5 makes pin 5 low and BS5 makes it high. Write both at once, and BS5 wins.',
+  };
+
+  class RegisterPage extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('change', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const chosen = this.querySelector('input:checked').value;
+      this.querySelectorAll('[data-part-of-page]').forEach((part) => part.classList.toggle('chosen', part.dataset.partOfPage === chosen));
+      this.querySelector('[data-explain]').textContent = EXPLAIN[chosen];
+    }
+  }
+  customElements.define('register-page', RegisterPage);
+})();
+(() => {
+  const SVG = 'http://www.w3.org/2000/svg';
+  const FRAME = { x: -12, y: -12, width: 1291, height: 1018 };
+  let maps = 0;
+
+  const shape = (name, attributes) => {
+    const node = document.createElementNS(SVG, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  };
+  const grown = (boxes, by, attributes) => {
+    const layer = shape('g', attributes);
+    layer.append(...boxes.map((box) => {
+      const [x, y, width, height] = ['x', 'y', 'width', 'height'].map((key) => Number(box.getAttribute(key)));
+      return shape('rect', { x: x - by, y: y - by, width: width + 2 * by, height: height + 2 * by, rx: by });
+    }));
+    return layer;
+  };
+  const outline = (id, boxes, { pad, ring, color = '#fad30b', halo = 0, under = [] }) => {
+    const mask = shape('mask', { id, maskUnits: 'userSpaceOnUse', ...FRAME });
+    mask.append(shape('rect', { ...FRAME, fill: '#fff' }), grown(boxes, pad, { fill: '#000' }));
+    const around = shape('g', { mask: `url(#${id})` });
+    around.append(...under);
+    if (halo) around.append(grown(boxes, pad + ring + halo, { fill: '#fff' }));
+    around.append(grown(boxes, pad + ring, { fill: color }));
+    return [mask, around];
+  };
+
+  class BoardMap extends HTMLElement {
+    parts = JSON.parse(this.dataset.parts);
+    wanted = null;
+
+    connectedCallback() {
+      this.spots = [...this.querySelectorAll('[data-spot]')];
+      this.layers();
+      for (const spot of this.spots) {
+        const point = () => (this.wanted ? this.light(spot.dataset.spot) : this.show(spot.dataset.spot));
+        const leave = () => { if (this.wanted) this.light(null); };
+        spot.addEventListener('mouseenter', point);
+        spot.addEventListener('focus', point);
+        spot.addEventListener('mouseleave', leave);
+        spot.addEventListener('blur', leave);
+        spot.addEventListener('click', () => this.choose(spot.dataset.spot));
+        spot.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          this.choose(spot.dataset.spot);
+        });
+      }
+      this.querySelector('[data-filter]').addEventListener('change', (event) => this.filter(event.target.value));
+      this.querySelector('[data-quiz]').addEventListener('click', () => (this.wanted ? this.stop() : this.ask()));
+      this.show('15');
+    }
+
+    say(name, text) {
+      this.querySelector('[data-name]').textContent = name;
+      this.querySelector('[data-text]').textContent = text;
+    }
+
+    layers() {
+      const svg = this.querySelector('svg');
+      svg.setAttribute('viewBox', Object.values(FRAME).join(' '));
+      this.id = `board-map-${++maps}`;
+      this.groupLayer = shape('g', { class: 'outline' });
+      this.partLayer = shape('g', { class: 'outline' });
+      svg.querySelector('image').after(this.groupLayer, this.partLayer);
+    }
+
+    boxes(matches) {
+      return this.spots.filter(matches).flatMap((spot) => [...spot.querySelectorAll('rect')]);
+    }
+
+    light(number) {
+      const boxes = this.boxes((spot) => spot.dataset.spot === number);
+      if (!boxes.length) return this.partLayer.replaceChildren();
+      const tint = grown(boxes, 14, { fill: '#fad30b', opacity: 0.3 });
+      this.partLayer.replaceChildren(tint, ...outline(`${this.id}-part`, boxes, { pad: 14, ring: 9, color: '#c63f75', halo: 5 }));
+    }
+
+    show(number) {
+      this.light(number);
+      this.say(this.parts[number].name, this.parts[number].text);
+    }
+
+    filter(group) {
+      const boxes = this.boxes((spot) => spot.dataset.group === group);
+      const shade = shape('rect', { ...FRAME, fill: '#12031f', opacity: 0.68 });
+      this.groupLayer.replaceChildren(...(boxes.length ? outline(`${this.id}-group`, boxes, { pad: 14, ring: 8, under: [shade] }) : []));
+      const first = this.spots.find((spot) => spot.dataset.group === group);
+      if (first) this.show(first.dataset.spot);
+    }
+
+    ask() {
+      const numbers = Object.keys(this.parts).filter((number) => number !== this.last);
+      this.wanted = numbers[Math.floor(Math.random() * numbers.length)];
+      this.last = this.wanted;
+      this.querySelector('[data-filter]').value = 'all';
+      this.filter('all');
+      this.light(null);
+      this.classList.add('asking');
+      this.querySelector('[data-filter]').disabled = true;
+      this.querySelector('[data-quiz]').textContent = 'Stop';
+      this.say(`Find this one: ${this.parts[this.wanted].name}`, 'Click it on the photo.');
+    }
+
+    stop() {
+      const answer = this.wanted;
+      this.wanted = null;
+      this.classList.remove('asking');
+      this.querySelector('[data-filter]').disabled = false;
+      this.querySelector('[data-quiz]').textContent = 'Can you find it?';
+      this.show(answer);
+    }
+
+    choose(number) {
+      if (!this.wanted) return this.show(number);
+      if (number !== this.wanted) return this.say(`Find this one: ${this.parts[this.wanted].name}`, `Not quite, that's: ${this.parts[number].name}. Try again!`);
+      this.stop();
+      this.say(`Yes! ${this.parts[number].name}`, this.parts[number].text);
+      this.querySelector('[data-quiz]').textContent = 'Another one?';
+    }
+  }
+  customElements.define('board-map', BoardMap);
+})();
+(() => {
+  class ChipName extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', (event) => this.draw(event.target.dataset.pick));
+      this.draw('pins');
+    }
+    draw(changed) {
+      for (const pick of this.querySelectorAll('[data-pick]')) {
+        const part = this.querySelector(`[data-part-of-name="${pick.dataset.pick}"]`);
+        part.textContent = pick.value;
+        part.classList.toggle('chosen', pick.dataset.pick === changed);
+      }
+    }
+  }
+  customElements.define('chip-name', ChipName);
+})();
+(() => {
+  const TRIPS = {
+    instruction: ['cpu', 'icode', 'flash'],
+    constant: ['cpu', 'dcode', 'matrix', 'toflash', 'flash'],
+    variable: ['cpu', 'system', 'matrix', 'toram', 'ram'],
+    pin: ['cpu', 'system', 'matrix', 'ahb', 'toapb2', 'apb2'],
+    timer: ['cpu', 'system', 'matrix', 'ahb', 'toapb1', 'apb1'],
+    dma: ['dmabox', 'dma', 'matrix', 'ahb', 'toapb2', 'apb2', 'toram', 'ram'],
+  };
+
+  class ChipRoads extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const used = new Set(TRIPS[this.querySelector('[data-trip]').value]);
+      this.querySelectorAll('[data-road]').forEach((road) => road.classList.toggle('used', used.has(road.dataset.road)));
+    }
+  }
+  customElements.define('chip-roads', ChipRoads);
+})();
+(() => {
+  const SUPPLY = 3.3;
+  const AWAKE_ABOVE = 2;
+  const RC_MS = 1;
+
+  class ResetLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const part = (name) => this.querySelector(`[data-${name}]`);
+      const held = this.querySelector('input:checked').value === 'held';
+      const volts = (ms) => (held ? 0 : SUPPLY * (1 - Math.exp(-ms / RC_MS)));
+      const at = (ms) => [300 + ms * 56, 200 - (volts(ms) / SUPPLY) * 163];
+      const ms = Number(part('time').value) / 10;
+      const [x, y] = at(ms);
+      part('switch').setAttribute('d', held ? 'M200 150V186' : 'M200 186L184 154');
+      part('switch').setAttribute('stroke', held ? 'var(--lab-compare)' : 'var(--lab-line)');
+      part('curve').setAttribute('d', `M${Array.from({ length: 51 }, (_, i) => at(i / 10).join(' ')).join('L')}`);
+      part('dot').setAttribute('cx', x);
+      part('dot').setAttribute('cy', y);
+      part('ms').textContent = `${ms.toFixed(1)} ms`;
+      part('state').textContent = volts(ms) >= AWAKE_ABOVE ? 'free to start from the beginning.' : 'held in reset.';
+    }
+  }
+  customElements.define('reset-lab', ResetLab);
+})();
+(() => {
+  class PowerLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('change', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const source = this.querySelector('[name=source]:checked').value;
+      const plugged = source !== 'Nothing';
+      const running = plugged && this.querySelector('[name=power-switch]:checked').value === 'on';
+      const live = { in: plugged, usb: plugged, five: running, three: running, source: plugged, switch: running, usbchip: plugged, regulator: running, chip: running, light: running };
+      this.querySelectorAll('[data-wire-part]').forEach((wire) => wire.classList.toggle('live', live[wire.dataset.wirePart]));
+      this.querySelectorAll('[data-block]').forEach((block) => block.classList.toggle('live', live[block.dataset.block]));
+      this.querySelector('[data-source-name]').textContent = source;
+      const volts = { in: plugged ? '5 V' : '0 V', five: running ? '5 V' : '0 V', three: running ? '3.3 V' : '0 V' };
+      this.querySelectorAll('[data-volts]').forEach((label) => { label.textContent = volts[label.dataset.volts]; });
+    }
+  }
+  customElements.define('power-lab', PowerLab);
+})();
+(() => {
+  class BootLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('change', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const high = (name) => this.querySelector(`[name=${name}]:checked`).value === '1';
+      const start = !high('boot0') ? 'flash' : high('boot1') ? 'ram' : 'bootloader';
+      this.querySelectorAll('[data-start]').forEach((box) => box.classList.toggle('live', ['reset', start].includes(box.dataset.start)));
+      this.querySelectorAll('[data-way]').forEach((way) => {
+        way.classList.toggle('live', way.dataset.way === start);
+        if (way.dataset.way !== start) way.parentNode.prepend(way);
+      });
+    }
+  }
+  customElements.define('boot-lab', BootLab);
+})();
+(() => {
+  const COMMAND = ['-rts&-dtr', ',,', 'rts', ',', 'dtr', ',', '-dtr', ',,', ':', '-rts', ',', 'dtr', ',', '-dtr'];
+  const STEPS = [
+    { mark: [0], text: 'Let go of both lines, so we always start from the same place.', boot0: 0, reset: 1, chip: 'runs whatever is in flash' },
+    { mark: [2], text: 'rts pulls BOOT0 up. The chip does not notice yet, because it only looks when it starts.', boot0: 1, reset: 1, chip: 'still runs whatever is in flash' },
+    { mark: [4], text: 'dtr pulls the reset line down, just like the RST button.', boot0: 1, reset: 0, chip: 'held in reset' },
+    { mark: [6], text: '-dtr lets go of reset. The chip starts, sees BOOT0 high, and goes to the bootloader.', boot0: 1, reset: 1, chip: 'in the bootloader' },
+    { mark: [8], text: 'The colon means: now do the real work. The new program is written to flash.', boot0: 1, reset: 1, chip: 'receives your program' },
+    { mark: [9], text: '-rts lets BOOT0 go back down.', boot0: 0, reset: 1, chip: 'still in the bootloader' },
+    { mark: [11], text: 'One more reset.', boot0: 0, reset: 0, chip: 'held in reset' },
+    { mark: [13], text: 'And off it goes. BOOT0 is low this time, so the chip starts your new program.', boot0: 0, reset: 1, chip: 'runs your program' },
+  ];
+
+  class AutoLoad extends HTMLElement {
+    index = 0;
+    connectedCallback() {
+      this.querySelector('[data-back]').addEventListener('click', () => this.move(-1));
+      this.querySelector('[data-next]').addEventListener('click', () => this.move(1));
+      this.move(0);
+    }
+    move(amount) {
+      this.index = Math.max(0, Math.min(STEPS.length - 1, this.index + amount));
+      const step = STEPS[this.index];
+      this.querySelector('[data-code]').replaceChildren(...COMMAND.map((text, i) => {
+        const piece = document.createElement(step.mark.includes(i) ? 'mark' : 'span');
+        piece.textContent = text;
+        return piece;
+      }));
+      this.querySelector('[data-text]').textContent = step.text;
+      const states = { boot0: step.boot0 ? 'high' : 'low', reset: step.reset ? 'high' : 'low', chip: step.chip };
+      this.querySelectorAll('[data-line-state]').forEach((line) => {
+        line.querySelector('dd').textContent = states[line.dataset.lineState];
+      });
+      this.querySelector('[data-back]').disabled = this.index === 0;
+      this.querySelector('[data-next]').disabled = this.index === STEPS.length - 1;
+      this.querySelector('[data-position]').textContent = `${this.index + 1} of ${STEPS.length}`;
+    }
+  }
+  customElements.define('auto-load', AutoLoad);
+})();
+(() => {
+  class BoardPhoto extends HTMLElement {
+    connectedCallback() {
+      for (const item of this.querySelectorAll('[data-number]')) {
+        item.addEventListener('mouseenter', () => this.light(item.dataset.number));
+        item.addEventListener('mouseleave', () => this.light(null));
+      }
+    }
+    light(number) {
+      this.querySelectorAll('[data-number]').forEach((item) => item.classList.toggle('lit', item.dataset.number === number));
+    }
+  }
+  customElements.define('board-photo', BoardPhoto);
+})();
+(() => {
+  const TOOLS = {
+    editor: 'The editor is where you write. A program is just text, so any plain text editor works. We suggest Visual Studio Code, because it colors your code and has a terminal built in.',
+    compiler: 'The compiler turns your text into numbers, the only thing the chip understands. Ours is called arm-none-eabi-gcc.',
+    loader: 'You know this one. stm32flash sends the numbers to the chip over USB.',
+    make: 'The commands for the other two get long. make remembers them for you, so you only type one short word.',
+  };
+
+  class ToolRoad extends HTMLElement {
+    connectedCallback() {
+      this.querySelectorAll('[data-tool]').forEach((button) => button.addEventListener('click', () => this.show(button.dataset.tool)));
+      this.show('editor');
+    }
+    show(tool) {
+      this.querySelectorAll('[data-tool]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.tool === tool)));
+      this.querySelector('[data-tool-text]').textContent = TOOLS[tool];
+    }
+  }
+  customElements.define('tool-road', ToolRoad);
+})();
+(() => {
+  class PickList extends HTMLElement {
+    connectedCallback() {
+      this.buttons = [...this.querySelectorAll('[data-text]')];
+      this.buttons.forEach((button) => button.addEventListener('click', () => this.pick(button)));
+      this.pick(this.buttons[0]);
+    }
+    pick(chosen) {
+      this.buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === chosen)));
+      this.querySelector('[data-picked]').textContent = chosen.dataset.text;
+    }
+  }
+  customElements.define('pick-list', PickList);
+})();
+(() => {
+  class LibraryFiles extends HTMLElement {
+    connectedCallback() {
+      this.nodes = [...this.querySelectorAll('[data-node]')];
+      for (const node of this.nodes) {
+        node.addEventListener('mouseenter', () => this.pick(node));
+        node.addEventListener('focus', () => this.pick(node));
+        node.addEventListener('click', () => this.pick(node));
+      }
+      this.pick(this.nodes[0]);
+    }
+    pick(chosen) {
+      const name = chosen.dataset.node;
+      this.nodes.forEach((node) => node.classList.toggle('chosen', node === chosen));
+      this.querySelectorAll('[data-edge]').forEach((edge) => edge.classList.toggle('used', edge.dataset.edge.split(' ').includes(name)));
+      this.querySelector('[data-picked]').textContent = chosen.dataset.text;
+      this.querySelector('[data-where-shown]').textContent = chosen.dataset.where;
+    }
+  }
+  customElements.define('library-files', LibraryFiles);
+})();
+(() => {
+  const JOBS = {
+    low: ['GPIOB_BSRR = 1u << (16 + 5);', 'GPIO_ResetBits(GPIOB, GPIO_Pin_5);', 'GPIOx->BRR = GPIO_Pin;'],
+    high: ['GPIOB_BSRR = 1u << 5;', 'GPIO_SetBits(GPIOB, GPIO_Pin_5);', 'GPIOx->BSRR = GPIO_Pin;'],
+    clock: ['RCC_APB2ENR |= 1u << 3;', 'RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);', 'RCC->APB2ENR |= RCC_APB2Periph;'],
+    output: [
+      'GPIOB_CRL = (GPIOB_CRL & ~(0xFu << 20))\n    | (0x3u << 20);',
+      'GPIO_InitTypeDef pin;\npin.GPIO_Pin   = GPIO_Pin_5;\npin.GPIO_Mode  = GPIO_Mode_Out_PP;\npin.GPIO_Speed = GPIO_Speed_50MHz;\nGPIO_Init(GPIOB, &pin);',
+      '// finds the four bits of each pin you chose,\n// and writes them to CRL or CRH',
+    ],
+  };
+
+  class SameJob extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const job = JOBS[this.querySelector('[data-job]').value];
+      ['[data-registers]', '[data-library]', '[data-inside-function]'].forEach((place, i) => {
+        this.querySelector(place).replaceChildren(...job[i].split('\n').map((text) => {
+          const line = document.createElement('span');
+          line.className = 'line';
+          line.textContent = text;
+          return line;
+        }));
+      });
+    }
+  }
+  customElements.define('same-job', SameJob);
+})();
+(() => {
+  const STEPS = [
+    { cells: ['stack-top', 'stack'], text: 'The chip reads the first number in flash. It says where the stack begins: at the very end of RAM.', lives: '?', score: '?' },
+    { cells: ['reset', 'code'], text: 'It reads the second number, the address of Reset_Handler, and jumps there. Our code is running!', lives: '?', score: '?' },
+    { cells: ['values', 'lives'], text: 'RAM is full of random leftovers. So Reset_Handler copies the starting values over from flash. Now lives is 3.', lives: '3', score: '?' },
+    { cells: ['score'], text: 'C promises that all other global variables start at 0. Somebody has to keep that promise, so Reset_Handler does.', lives: '3', score: '0' },
+    { cells: ['code', 'lives', 'score', 'stack'], text: 'Everything is in its place. Reset_Handler calls main, and the stage is yours.', lives: '3', score: '0' },
+  ];
+
+  class WakeUp extends HTMLElement {
+    index = 0;
+    connectedCallback() {
+      this.querySelector('[data-back]').addEventListener('click', () => this.move(-1));
+      this.querySelector('[data-next]').addEventListener('click', () => this.move(1));
+      this.move(0);
+    }
+    move(amount) {
+      this.index = Math.max(0, Math.min(STEPS.length - 1, this.index + amount));
+      const step = STEPS[this.index];
+      this.querySelectorAll('[data-cell]').forEach((cell) => cell.classList.toggle('live', step.cells.includes(cell.dataset.cell)));
+      this.querySelector('[data-cell-value=lives]').textContent = step.lives;
+      this.querySelector('[data-cell-value=score]').textContent = step.score;
+      this.querySelector('[data-wake-text]').textContent = step.text;
+      this.querySelector('[data-back]').disabled = this.index === 0;
+      this.querySelector('[data-next]').disabled = this.index === STEPS.length - 1;
+      this.querySelector('[data-position]').textContent = `${this.index + 1} of ${STEPS.length}`;
+    }
+  }
+  customElements.define('wake-up', WakeUp);
+})();
+(() => {
+  const NO_CHIP = 'stm32f10x.h:96: error: #error "Please select first the target\nSTM32F10x device used in your application"';
+  const NO_LIBRARY = "stm32f10x_gpio.c:111: error: implicit declaration of function\n'assert_param'";
+
+  class TwoWords extends HTMLElement {
+    connectedCallback() {
+      this.boxes = [...this.querySelectorAll('[data-word]')];
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const [chip, library] = this.boxes.map((box) => box.checked);
+      const words = this.boxes.filter((box) => box.checked).map((box) => ` -D${box.dataset.word}`);
+      const complaints = [!chip && NO_CHIP, !library && NO_LIBRARY].filter(Boolean);
+      this.querySelector('[data-defines]').textContent = `DEFINES  =${words.join('')}`;
+      this.querySelector('[data-answer]').textContent = complaints.join('\n') || '   text    data     bss\n   2284       4       0';
+    }
+  }
+  customElements.define('two-words', TwoWords);
+})();
+(() => {
+  const PAIRS = {
+    begin: 'Here begins a function called Reset_Handler. PROC is short for procedure, an older word for the same thing.',
+    share: 'EXPORT lets other files use the name. In C, that happens by itself. And WEAK is a polite word: "if anybody else has a function with this name, take theirs".',
+    names: 'Two functions that live in other files. The linker will find them.',
+    clock: "LDR puts the address of SystemInit into R0, a little pocket inside the processor for a number it's working with. BLX goes there, and comes back when the function is done.",
+    main: "Careful, this is __main, not main! It comes with Keil. It does what our two loops do, gets the C library ready, and then calls your main. BX goes there and doesn't plan to come back.",
+    end: 'And that was all of it.',
+  };
+
+  class ResetTwins extends HTMLElement {
+    connectedCallback() {
+      this.lines = [...this.querySelectorAll('[data-pair]')];
+      for (const line of this.lines) {
+        for (const event of ['mouseenter', 'focus', 'click']) line.addEventListener(event, () => this.pick(line.dataset.pair));
+      }
+      this.pick('clock');
+    }
+    pick(pair) {
+      this.lines.forEach((line) => line.setAttribute('aria-pressed', line.dataset.pair === pair));
+      this.querySelector('[data-picked]').textContent = PAIRS[pair];
+    }
+  }
+  customElements.define('reset-twins', ResetTwins);
+})();
+(() => {
+  const ROOM = 7;
+  const CALLS = ['main', 'play_song', 'play_note', 'wait', 'count', 'check', 'one_more'];
+
+  class StackHeap extends HTMLElement {
+    calls = 1;
+    blocks = 0;
+    connectedCallback() {
+      const moves = { call: () => this.calls++, return: () => this.calls--, ask: () => this.blocks++, give: () => this.blocks-- };
+      this.querySelectorAll('[data-do]').forEach((button) => button.addEventListener('click', () => {
+        moves[button.dataset.do]();
+        this.draw();
+      }));
+      this.draw();
+    }
+    draw() {
+      const full = this.calls + this.blocks === ROOM;
+      const cells = Array.from({ length: ROOM }, (_, i) => {
+        if (i < this.calls) return ['stack', i === 0 ? 'the stack' : '', `${CALLS[i]}()`];
+        const block = ROOM - i;
+        return block <= this.blocks ? ['heap', block === 1 ? 'the heap' : '', `block ${block}`] : ['free', '', 'free'];
+      });
+      this.querySelector('[data-cells]').replaceChildren(...[...cells, ['variables', 'your variables', '']].map(([kind, name, value]) => {
+        const cell = document.createElement('div');
+        cell.dataset.kind = kind;
+        cell.append(...[name, value].map((text) => Object.assign(document.createElement('span'), { textContent: text })));
+        return cell;
+      }));
+      this.querySelector('[data-do=call]').disabled = full;
+      this.querySelector('[data-do=ask]').disabled = full;
+      this.querySelector('[data-do=return]').disabled = this.calls === 1;
+      this.querySelector('[data-do=give]').disabled = this.blocks === 0;
+      this.querySelector('[data-ram-text]').textContent = full ? "No room left. One more, and they write over each other. Nobody warns you: the program just starts to do very strange things." : '';
+    }
+  }
+  customElements.define('stack-heap', StackHeap);
+})();
+(() => {
+  const PINS = {
+    'GPIO_Pin_5': [5],
+    'GPIO_Pin_5 | GPIO_Pin_6': [5, 6],
+    'GPIO_Pin_13': [13],
+    'GPIO_Pin_All': Array.from({ length: 16 }, (_, pin) => pin),
+  };
+  const SPEEDS = { GPIO_Speed_10MHz: 1, GPIO_Speed_2MHz: 2, GPIO_Speed_50MHz: 3 };
+  const MODES = {
+    GPIO_Mode_Out_PP: (speed) => speed,
+    GPIO_Mode_Out_OD: (speed) => 4 + speed,
+    GPIO_Mode_IN_FLOATING: () => 4,
+    GPIO_Mode_IPU: () => 8,
+    GPIO_Mode_IPD: () => 8,
+    GPIO_Mode_AIN: () => 0,
+  };
+  const AFTER_RESET = 4;
+
+  class PinForm extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const [pin, mode, speed] = ['pin', 'mode', 'speed'].map((field) => this.querySelector(`[data-field=${field}]`).value);
+      const isOutput = mode.includes('_Out_');
+      this.querySelector('[data-field=speed]').disabled = !isOutput;
+      this.querySelector('[data-form-code]').textContent = [
+        'GPIO_InitTypeDef pin;',
+        `pin.GPIO_Pin   = ${pin};`,
+        `pin.GPIO_Mode  = ${mode};`,
+        ...(isOutput ? [`pin.GPIO_Speed = ${speed};`] : []),
+        'GPIO_Init(GPIOB, &pin);',
+      ].join('\n');
+      const setting = MODES[mode](SPEEDS[speed]);
+      this.querySelectorAll('[data-register]').forEach((register) => {
+        const first = Number(register.dataset.register);
+        register.replaceChildren(...Array.from({ length: 8 }, (_, i) => {
+          const number = first + 7 - i;
+          const chosen = PINS[pin].includes(number);
+          const cell = document.createElement('div');
+          cell.classList.toggle('chosen', chosen);
+          cell.append(...[number, (chosen ? setting : AFTER_RESET).toString(2).padStart(4, '0')].map((text) => Object.assign(document.createElement('span'), { textContent: text })));
+          return cell;
+        }));
+      });
+    }
+  }
+  customElements.define('pin-form', PinForm);
+})();
+</script>

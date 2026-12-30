@@ -1,0 +1,11 @@
+```{=html}
+<stack-heap class="lab">
+  <form class="controls step-buttons" onsubmit="return false"><button type="button" data-do="call">Call a function</button><button type="button" data-do="return">Return</button><button type="button" data-do="ask">Ask for memory</button><button type="button" data-do="give">Give it back</button></form>
+  <div class="ram">
+    <p class="ram-end">end of RAM</p>
+    <div class="ram-cells" data-cells></div>
+    <p class="ram-end">start of RAM</p>
+  </div>
+  <p class="lab-state" aria-live="polite" data-ram-text></p>
+</stack-heap>
+```

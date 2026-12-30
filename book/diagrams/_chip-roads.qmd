@@ -1,0 +1,38 @@
+```{=html}
+<chip-roads class="lab">
+  <svg viewBox="0 0 640 410" role="img" aria-label="Inside the chip. On the left the Cortex-M3 processor and the DMA. In the middle the bus matrix. On the right flash, RAM, extra memory, and the AHB bus, with APB1 and APB2 below. The roads in use are highlighted.">
+    <g data-road="icode"><path d="M170 42H470" /></g>
+    <g data-road="dcode"><path d="M170 85H255" /></g>
+    <g data-road="system"><path d="M170 120H255" /></g>
+    <g data-road="dma"><path d="M170 255H255" /></g>
+    <g data-road="toflash"><path d="M305 85H440V56H470" /></g>
+    <g data-road="toram"><path d="M305 122H470" /></g>
+    <g data-road="tofsmc"><path d="M305 184H470" /></g>
+    <g data-road="ahb"><path d="M305 242H390" /></g>
+    <g data-road="torcc"><path d="M390 242H470" /></g>
+    <g data-road="toapb2"><path d="M390 242V345" /></g>
+    <g data-road="toapb1"><path d="M390 242V300H560V345" /></g>
+    <g data-road="cpu"><rect x="20" y="20" width="150" height="125" rx="8" /><text x="95" y="78.5" text-anchor="middle">Cortex-M3</text><text x="95" y="97.5" text-anchor="middle" class="small">designed by ARM</text></g>
+    <g data-road="dmabox"><rect x="20" y="225" width="150" height="60" rx="8" /><text x="95" y="251" text-anchor="middle">DMA</text><text x="95" y="270" text-anchor="middle" class="small">moves data</text></g>
+    <g data-road="matrix"><rect x="255" y="62" width="50" height="215" rx="8" /><text x="280" y="174.5" text-anchor="middle"></text></g>
+    <g data-road="flash"><rect x="470" y="20" width="150" height="46" rx="8" /><text x="545" y="48" text-anchor="middle">Flash</text></g>
+    <g data-road="ram"><rect x="470" y="100" width="150" height="46" rx="8" /><text x="545" y="128" text-anchor="middle">RAM</text></g>
+    <g data-road="fsmc"><rect x="470" y="162" width="150" height="46" rx="8" /><text x="545" y="190" text-anchor="middle">Extra memory</text></g>
+    <g data-road="rcc"><rect x="470" y="222" width="150" height="46" rx="8" /><text x="545" y="250" text-anchor="middle">SD cards, clocks</text></g>
+    <g data-road="apb2"><rect x="315" y="345" width="150" height="58" rx="8" /><text x="390" y="370" text-anchor="middle">APB2</text><text x="390" y="389" text-anchor="middle" class="small">the pins, the ADC</text></g>
+    <g data-road="apb1"><rect x="485" y="345" width="150" height="58" rx="8" /><text x="560" y="370" text-anchor="middle">APB1</text><text x="560" y="389" text-anchor="middle" class="small">timers, I2C, serial</text></g>
+    <text x="280" y="170" text-anchor="middle" transform="rotate(-90 280 170)">bus matrix</text>
+    <text x="376" y="232" text-anchor="end" class="small">AHB</text>
+  </svg>
+  <form class="controls" onsubmit="return false">
+    <label><span>What is the chip doing?</span><select data-trip>
+      <option value="instruction">Reading the next instruction of our program</option>
+      <option value="constant">Reading a fixed number from flash</option>
+      <option value="variable">Changing a variable</option>
+      <option value="pin">Switching a pin</option>
+      <option value="timer">Setting up TIM3, one of the timers</option>
+      <option value="dma">Copying measurements to RAM, without the processor</option>
+    </select></label>
+  </form>
+</chip-roads>
+```

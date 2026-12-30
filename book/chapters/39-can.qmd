@@ -1,0 +1,6 @@
+# CAN, the way cars talk {#sec-can}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 39 of the original guide (PDF pages 460 to 496).
+:::

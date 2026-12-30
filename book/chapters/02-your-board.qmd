@@ -1,0 +1,131 @@
+---
+description: "Take a good look around, plug it in, and make it do something."
+---
+
+# Getting to know your board {#sec-your-board}
+
+From above, your board looks a bit like a small city. There's a big square in the middle, two long avenues, and lots of little houses that all look the same. So before we do anything clever, let's go for a walk. And afterwards we'll plug it in and make something blink, without writing a single line of code.
+
+## What's on it?
+
+Put your board on the table, with the big black chip in the middle and the two blue-green connectors on the right. Then have a look at @fig-board-map and find the same parts on the real thing.
+
+::: {#fig-board-map}
+{{< include ../diagrams/_board-map.qmd >}}
+
+The Z500. Point at a part to see what it is, or play a round of "Can you find it?".
+:::
+
+Quite a crowd, isn't it? Don't try to remember them all. You'll meet them one by one, and today you only need three:
+
+- **The microcontroller** in the middle. It's a whole little computer in one chip, with a processor, memory, and *pins*: the metal legs all around it, which connect it to everything else. The rest of the board is there to work with it.
+- **USB2** at the bottom left. If a board can have a front door, this is it.
+- **The power switch** right below it.
+
+::: {.mascot .romanesco}
+There are two micro-USB ports on the left side, and they look exactly the same! The one you want is USB2, the lower one, right above the power switch.
+:::
+
+## Plug it in
+
+Take your micro-USB cable, connect USB2 to your computer, and flip the power switch. Did a small light come on next to it? Then your board is alive! From now on, this one cable does everything: it feeds the board, it brings your programs over, and later it carries messages back to you.
+
+There's just one little problem. Your computer talks USB on this cable, and the microcontroller expects something much simpler, called *serial*. So the board has an interpreter sitting in between, a chip called CH340. Your computer never notices. It thinks it's talking to a serial port.
+
+Let's see if the two have found each other:
+
+| Your computer | How to look | What you should see |
+|---|---|---|
+| Mac | Open the Terminal app and type `ls /dev/cu.*` | something like `/dev/cu.usbserial-120` |
+| Linux | Open a terminal and type `ls /dev/ttyUSB*` | something like `/dev/ttyUSB0` |
+| Windows | Right-click the Start button, choose Device Manager, and open "Ports" | something like `USB-SERIAL CH340 (COM3)` |
+
+(A *terminal* is a window where you type commands instead of clicking. We'll use it a lot, so it's good to know where yours is.)
+
+If there's more than one, unplug the board, look again, and see which one is gone. That's yours.
+
+Your number at the end will probably be a different one. Write it down, we'll need it in a minute.
+
+::: {.mascot .broccoli}
+Nothing there? Try another cable first. Many USB cables can only charge, and they look just like the good ones. Then check the switch, and that you're in USB2. If your computer asks whether to allow the new device, say yes. On Windows you may need a driver: look for "CH341SER" on the site of its maker, [WCH](https://www.wch-ic.com), and install it with the board plugged in.
+:::
+
+## Check the little yellow caps
+
+Before we load a program, look for two groups of pins with small yellow caps on them, called P4 and BOOT. P4 is at the left, a little above USB2. BOOT is at the lower end of the long row of pins on the right. (Both are in @fig-board-map, under "Jumpers".) These caps are called *jumpers*. A jumper simply connects the two pins it sits on, like a tiny switch that you move by hand.
+
+::: {#fig-jumpers}
+{{< include ../diagrams/_jumpers.qmd >}}
+
+This is how the two groups of jumpers should look.
+:::
+
+**P4** connects the translator to the microcontroller. **BOOT** decides what the microcontroller does when it starts, and with both caps on GND, it runs your program. The board comes from the factory like this, so usually there's nothing to do. But if somebody else has played with your board, compare it with @fig-jumpers.
+
+## Load a program
+
+Time to put something on it! People call this *flashing*, because the program goes into a kind of memory called flash, and there it stays, even when you pull the plug.
+
+The tool that does it is called `stm32flash`, and you only have to install it once:
+
+- **Mac:** `brew install stm32flash` (you need [Homebrew](https://brew.sh) for that)
+- **Linux:** `sudo apt install stm32flash` on Ubuntu and Debian. You also need permission to use the port: type `sudo usermod -aG dialout $USER`, then log out and in again.
+- **Windows:** download the Windows version from [its home page](https://sourceforge.net/projects/stm32flash/) and unzip it. Then open PowerShell in that folder: hold Shift, right-click an empty spot, and choose "Open PowerShell window here".
+
+Before we send anything, let's just knock on the door and see if somebody's home. The command is the same on every system, you only have to put the name of your own port at the end, like `COM3` on Windows. (PowerShell also wants `.\` in front, so there it starts with `.\stm32flash`.)
+
+```bash
+stm32flash -b 115200 -i "-rts&-dtr,,rts,dtr,-dtr,,:-rts,dtr,-dtr" /dev/cu.usbserial-120
+```
+
+Yes, that middle part looks as if a cat walked over the keyboard. It's there to save you work: it puts the microcontroller into "I'm ready for a new program" mode, and starts it again afterwards. Some other boards make you do that by hand, with buttons and jumpers. You can copy it and never think about it again.
+
+If all goes well, the chip answers and tells you who it is:
+
+```text
+Version      : 0x22
+Device ID    : 0x0414 (STM32F10xxx High-density)
+- RAM        : Up to 64KiB  (512b reserved by bootloader)
+- Flash      : Up to 512KiB (size first sector: 2x2048)
+```
+
+You're talking to your board! Now let's give it a program. Download [first-program.bin](../downloads/first-program.bin). Then go to its folder in the terminal: type `cd`, a space, and drag the folder into the window. (On Windows, just move the file next to `stm32flash.exe`.) Now run the same command with two more things in it: `-w` for the file to write, and `-v` to check it afterwards.
+
+```bash
+stm32flash -b 115200 -i "-rts&-dtr,,rts,dtr,-dtr,,:-rts,dtr,-dtr" -w first-program.bin -v /dev/cu.usbserial-120
+```
+
+That takes about a second. And then:
+
+```text
+Wrote and verified address 0x080000e8 (100.00%) Done.
+```
+
+Now look at the board, right in the middle of the bottom edge, where it says LED. A small light called DS0 is blinking. That's *your* program, running on *your* chip.
+
+::: {.mascot .broccoli}
+"Failed to open port" means the name of the port is wrong, another program is using it, or (on Linux) you don't have permission yet. "Failed to init device" means the port is fine but the chip doesn't answer, so check the jumpers and the power switch. And if it starts but fails halfway, go slower and change `115200` to `57600`.
+:::
+
+## There's another way in
+
+Did you see the big gray connector on the left? It's for a *debugger*, a small box you can buy separately. A debugger can load programs too, but its real talent is that it can stop the chip at any moment and look inside while your program runs.
+
+You can do this whole course without one. But if you happen to have one lying around, don't give it away. One day, when a program drives you mad, it'll be your best friend.
+
+## Your turn
+
+1. Play "Can you find it?" in @fig-board-map. How many can you get on the first try? (Friendly tip: many parts have a name printed next to them.)
+2. Press the white button. What happens to the light, and why do you think that is?
+3. Turn the power off and on again. Is your program still there?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 2 of the original guide (PDF pages 18 to 26), with a few differences:
+
+- It uses PRECHIN's own Windows program, PZ-ISP, and loads one of the examples from its disc. We use `stm32flash`, which works on more systems, and a small program of our own. We've tested it on a Mac. If something is different on your system, please tell us.
+- It mentions PRECHIN's debugger. Any debugger for ARM chips with the same connector should do.
+- The game and the exercises are ours.
+- It calls the USB ports Mini USB. They're micro-USB.
+- When the Windows driver won't install, it suggests copying system files by hand or turning off driver signature checks. We left that out, because it makes your computer less safe.
+- It uses a speed of 460800. We use 115200, which is slower but plenty for our small programs.

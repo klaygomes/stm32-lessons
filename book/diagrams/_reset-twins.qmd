@@ -1,0 +1,14 @@
+```{=html}
+<reset-twins class="lab">
+  <div class="twins">
+    <figure><figcaption>ST's, in assembly</figcaption><div class="twin-lines"><button type="button" data-pair="begin"><code>Reset_Handler PROC</code></button><button type="button" data-pair="share"><code>  EXPORT Reset_Handler [WEAK]</code></button><button type="button" data-pair="names"><code>  IMPORT __main
+  IMPORT SystemInit</code></button><button type="button" data-pair="clock"><code>  LDR R0, =SystemInit
+  BLX R0</code></button><button type="button" data-pair="main"><code>  LDR R0, =__main
+  BX  R0</code></button><button type="button" data-pair="end"><code>  ENDP</code></button></div></figure>
+    <figure><figcaption>Ours, in C</figcaption><div class="twin-lines"><button type="button" data-pair="names"><code>int main(void);
+void SystemInit(void);</code></button><button type="button" data-pair="begin"><code>void Reset_Handler(void)
+{</code></button><button type="button" data-pair="main"><code>    /* the two loops */</code></button><button type="button" data-pair="clock"><code>    SystemInit();</code></button><button type="button" data-pair="main"><code>    main();</code></button><button type="button" data-pair="end"><code>}</code></button></div></figure>
+  </div>
+  <p class="lab-state" aria-live="polite" data-picked></p>
+</reset-twins>
+```

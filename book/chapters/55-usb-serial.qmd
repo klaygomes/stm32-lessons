@@ -1,0 +1,6 @@
+# Pretending to be a serial port {#sec-usb-serial}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 55 of the original guide (PDF pages 833 to 848).
+:::

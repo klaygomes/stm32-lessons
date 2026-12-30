@@ -1,0 +1,6 @@
+# The other way around: making a voltage {#sec-dac}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 31 of the original guide (PDF pages 341 to 356).
+:::

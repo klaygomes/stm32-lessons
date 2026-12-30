@@ -1,0 +1,16 @@
+```{=html}
+<chip-name class="lab">
+  <p class="big-name" aria-live="polite"><span data-part-of-name="family">STM32</span><span data-part-of-name="type">F</span><span data-part-of-name="line">103</span><span data-part-of-name="pins">Z</span><span data-part-of-name="flash">E</span><span data-part-of-name="package">T</span><span data-part-of-name="temperature">6</span></p>
+  <dl class="name-parts">
+    <dt>STM32</dt><dd>a 32-bit microcontroller by ST</dd>
+    <dt>F</dt><dd>made for general use</dd>
+    <dt>103</dt><dd>the "performance" members of the F1 family</dd>
+  </dl>
+  <form class="controls name-picks" onsubmit="return false">
+    <label><span>How many pins?</span><select data-pick="pins"><option value="T">T: 36 pins</option><option value="C">C: 48 pins</option><option value="R">R: 64 pins</option><option value="V">V: 100 pins</option><option value="Z" selected>Z: 144 pins</option></select></label>
+    <label><span>How much flash?</span><select data-pick="flash"><option value="4">4: 16 KB of flash</option><option value="6">6: 32 KB of flash</option><option value="8">8: 64 KB of flash</option><option value="B">B: 128 KB of flash</option><option value="C">C: 256 KB of flash</option><option value="D">D: 384 KB of flash</option><option value="E" selected>E: 512 KB of flash</option><option value="F">F: 768 KB of flash</option><option value="G">G: 1 MB of flash</option></select></label>
+    <label><span>What does it look like?</span><select data-pick="package"><option value="T" selected>T: flat, with legs on all four sides (LQFP)</option><option value="H">H: little balls underneath (BGA)</option><option value="U">U: flat, without legs (VFQFPN)</option></select></label>
+    <label><span>Where can it work?</span><select data-pick="temperature"><option value="6" selected>6: from -40 to 85 °C</option><option value="7">7: from -40 to 105 °C</option></select></label>
+  </form>
+</chip-name>
+```

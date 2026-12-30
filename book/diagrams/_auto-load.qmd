@@ -1,0 +1,14 @@
+```{=html}
+<auto-load class="lab">
+  <pre tabindex="0" class="cat-code"><code data-code></code></pre>
+  <p class="lab-state" aria-live="polite" data-text></p>
+  <dl class="line-states">
+    <div data-line-state="boot0"><dt>BOOT0</dt><dd></dd></div>
+    <div data-line-state="reset"><dt>Reset line</dt><dd></dd></div>
+    <div data-line-state="chip"><dt>The chip</dt><dd></dd></div>
+  </dl>
+  <form class="controls step-buttons" onsubmit="return false">
+    <button type="button" data-back>Back</button><button type="button" data-next>Next</button><span data-position></span>
+  </form>
+</auto-load>
+```

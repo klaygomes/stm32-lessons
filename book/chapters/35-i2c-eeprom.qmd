@@ -1,0 +1,6 @@
+# Remembering things over I2C {#sec-i2c-eeprom}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 35 of the original guide (PDF pages 401 to 421).
+:::

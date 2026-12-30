@@ -1,0 +1,6 @@
+# Our first SD card {#sec-sd-card}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 47 of the original guide (PDF pages 671 to 700).
+:::

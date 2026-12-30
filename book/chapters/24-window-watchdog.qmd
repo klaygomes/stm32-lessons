@@ -1,0 +1,6 @@
+# A pickier watchdog {#sec-window-watchdog}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 24 of the original guide (PDF pages 263 to 272).
+:::

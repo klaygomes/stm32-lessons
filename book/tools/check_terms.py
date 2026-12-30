@@ -1,0 +1,26 @@
+import pathlib
+import re
+import sys
+
+BOOK = pathlib.Path(__file__).resolve().parent.parent
+EVERYDAY = {"ENABLE", "DISABLE", "LED1", "LED2", "HD", "DEFINES", "FOLDERS", "CFLAGS", "LDFLAGS", "EQU", "AREA", "SPACE", "DCD", "IF", "ELSE", "ENDIF", "THUMB", "PRESERVE8", "END", "STM32F10X_HD", "USE_STDPERIPH_DRIVER", "HAL", "STSW", "STM32054", "CC", "MEMORY", "MEMRY", "COM5", "PORT", "CMSIS", "DAP", "VS", "F0", "F1", "F2", "F3", "F4", "F7", "L0", "L1", "L4", "M0", "M4", "M7", "CH341SER", "USER", "M3", "COM3", "SERIAL", "WCH", "PZ", "ISP", "KB", "MB", "GB", "ARM", "BR", "BS", "BOOT", "LED", "USB", "PDF", "ST", "PRECHIN"}
+OUR_OWN_CODE = re.compile(r"#define\s+(\w+)")
+
+terms = set(re.findall(r"^(\S.*):$", (BOOK / "terms.yml").read_text(), re.M))
+constants = {name for source in (BOOK.parent / "examples").glob("*/*.[ch]") for name in OUR_OWN_CODE.findall(source.read_text())}
+problems = []
+for page in [BOOK / "index.qmd", *sorted((BOOK / "chapters").glob("*.qmd"))]:
+    text = page.read_text()
+    if "## Not written yet" in text:
+        continue
+    prose = re.sub(r"^---\n.*?^---\n|^\s*```.*?^\s*```", "", text, flags=re.S | re.M)
+    names = set(re.findall(r"\b[A-Z][A-Z0-9_]*[A-Z0-9]\b", prose))
+    problems += [f"{page.name}: add {name} to terms.yml" for name in sorted(names - terms - constants - EVERYDAY)]
+registers = set(re.findall(r"^  (\w+):$", (BOOK / "registers.yml").read_text(), re.M))
+for source in (BOOK.parent / "examples").glob("*/main.c"):
+    if not any(f"examples/{source.parent.name}/" in page.read_text() for page in (BOOK / "chapters").glob("*.qmd")):
+        continue
+    used = set(re.findall(r"^\s*([A-Z][A-Z0-9_]*)\s*[|&^]?=[^;]*(?:<<|~)", source.read_text(), re.M))
+    problems += [f"{source.parent.name}: add {name} to registers.yml" for name in sorted(used - registers)]
+print("\n".join(problems) or "Every technical name has a tip.")
+sys.exit(bool(problems))

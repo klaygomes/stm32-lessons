@@ -1,0 +1,63 @@
+---
+description: "A quick look at how this works, and at what to do on the day nothing works."
+---
+
+# Before we start {#sec-using-this-course}
+
+There's a good chance you've already used a microcontroller today without noticing. There's one in your keyboard, probably one in the coffee machine, and a few more in the car. They're tiny computers, squeezed into a single chip, and all they do is control things. We're going to learn how to boss one around.
+
+Ours is an STM32, and you'll find it right in the middle of the **Z500**, the board PRECHIN made for exactly this. If you have good eyes, you can read its full name on the chip: STM32F103ZET6.
+
+Do you have a different board with an STM32F103? You can still follow along. But when we say "look at the light at the bottom edge", yours will be somewhere else, on another pin, and you'll spend half your evening translating. If you can get the same board, do yourself the favor.
+
+## How a chapter works
+
+After a few chapters you'll notice a rhythm. We get curious about one part of the chip and have a look inside. We work out what it needs from us, and we check how it's wired up on the board. Then we write the program, a few lines at a time. And then comes the best moment: we run it, and something blinks, beeps, or moves. We'll always tell you what you should see, so you can compare.
+
+At the end there's always something to try on your own. It's tempting to skip that and read on, we know. But you can read about riding a bike all day long, and you'll still fall off the first time you try.
+
+## Little helpers
+
+You'll see colored words all over these pages. The colors tell you where a thing lives:
+
+- Green, like Z500: it's on **the board**. You could put your finger on it.
+- Purple, like STM32F103ZET6: it's inside **the chip**, and it's the same on every board that uses that chip.
+- A dotted line: that's an **idea**, not a thing.
+
+Forgot what one of them means? Point at it, or tap it, and a little note will remind you.
+
+And you won't be alone. These three will drop by now and then:
+
+::: {.mascot .romanesco}
+I'm the one with the chip. When there's something about the hardware that everybody forgets, I'll be there to nag you about it.
+:::
+
+::: {.mascot .broccoli}
+Helmet, wrench, ready! When something refuses to work, look for me. I'll tell you what to check first.
+:::
+
+::: {.mascot .cauliflower}
+And I'm here to say that it can wait. You don't have to understand everything today. Really.
+:::
+
+## When you want to know more
+
+Sooner or later you'll want to know something we didn't tell you. This is where people look:
+
+- **ST's reference manual**, or RM0008 for its friends. Everything about the chip is in there, on more than a thousand pages. Nobody reads it from start to finish, and you shouldn't either. When we need a page, we'll give you a link that opens it. [Have a peek]{manual="2.1"}, if you like.
+- **The datasheet** of the STM32F103ZE, also from ST. It's the short one. Go there when you want to know what a certain pin can do, and how much it can take before it breaks.
+- **The Definitive Guide to the ARM Cortex-M3** by Joseph Yiu, a real book about the processor inside the chip. You won't need it here. But if you fall in love with this stuff, put it on your wish list.
+
+## When something goes wrong
+
+At some point your board will just sit there and do nothing, and you'll be convinced that it's broken. Most of the time it isn't. It's a cable, a switch, or one wrong character. So get up, make yourself a coffee, and then go through the last few steps again. And change only one thing at a time, or you'll never know which one it was.
+
+Sometimes it won't be you at all, but us. If you find a mistake in here, please tell us, so the next person doesn't trip over it. The people who wrote the original guide asked their readers for the same thing, and we think that's a good tradition.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 1 of the original guide (PDF pages 16 and 17), with a few differences:
+
+- It calls both documents official ST manuals. The Cortex-M3 guide is a separate book, not by ST.
+- It points to PRECHIN for support, in Chinese: the website [www.prechin.cn](http://www.prechin.cn), the forum [www.prechin.net](http://www.prechin.net), and the phone number 0755-36564227. We left out the link to its shop.
+- We added the colors, the notes, and the three friends.

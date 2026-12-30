@@ -1,0 +1,6 @@
+# Talking to your computer over USART {#sec-usart}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 21 of the original guide (PDF pages 224 to 247).
+:::

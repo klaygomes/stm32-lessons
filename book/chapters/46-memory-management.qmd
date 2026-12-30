@@ -1,0 +1,6 @@
+# Sharing memory without making a mess {#sec-memory-management}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 46 of the original guide (PDF pages 660 to 670).
+:::

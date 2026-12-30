@@ -1,0 +1,16 @@
+# Credits {.unnumbered}
+
+This course is an English adaptation of **普中 STM32F1xx 开发攻略, V2.0 (standard library edition)** by [PRECHIN (普中)](http://www.prechin.cn). It is not an official PRECHIN product, and PRECHIN has not endorsed it.
+
+## What changed
+
+- The text is rewritten in English for beginners. The order of topics follows the original.
+- Diagrams are redrawn, and many are interactive.
+- The programs are rewritten and use free command-line tools.
+- Errors we found are corrected. Each lesson lists its own corrections.
+
+## License
+
+The author of the original gave permission for this adaptation by email, under a Creative Commons Attribution license. The photo of the board and the facts about its wiring come from that guide.
+
+ST's reference manual and its Standard Peripheral Library belong to STMicroelectronics. This course links to them and quotes only a few lines. STM32 is a trademark of STMicroelectronics.

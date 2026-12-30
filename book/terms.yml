@@ -1,0 +1,432 @@
+DS0:
+  kind: board
+  tip: "One of the board's two user LEDs. It's wired to pin PB5 and lights up when the pin is low."
+DS1:
+  kind: board
+  tip: "The board's other user LED. It's wired to pin PE5 and also lights up when the pin is low."
+buzzer:
+  kind: board
+  tip: "The small round part that beeps. It's driven from pin PB8 through a transistor."
+USB2:
+  kind: board
+  tip: "The micro-USB port we use for power, flashing, and serial messages."
+Z500:
+  kind: board
+  tip: "The board used in this course, made by PRECHIN."
+STM32F103:
+  kind: chip
+  tip: "The microcontroller family on our board."
+STM32F103ZET6:
+  kind: chip
+  tip: "The exact microcontroller on our board, with 512 KB of flash and 64 KB of RAM."
+PB5:
+  kind: chip
+  tip: "Pin 5 of port B. On our board it's wired to the LED DS0."
+PB6:
+  kind: chip
+  tip: "Pin 6 of port B."
+PB8:
+  kind: chip
+  tip: "Pin 8 of port B. On our board it controls the buzzer."
+PA7:
+  kind: chip
+  tip: "Pin 7 of port A. TIM3 channel 2 comes out here unless we remap it."
+  manual: "9.3.7"
+PC7:
+  kind: chip
+  tip: "Pin 7 of port C. TIM3 channel 2 comes out here with the full remap."
+  manual: "9.3.7"
+TIM1:
+  kind: chip
+  tip: "An advanced timer. It needs the MOE bit before PWM comes out."
+  manual: "14.1"
+TIM3:
+  kind: chip
+  tip: "A general-purpose timer with four channels."
+  manual: "15.1"
+TIM4:
+  kind: chip
+  tip: "A general-purpose timer with four channels, just like TIM3."
+  manual: "15.1"
+TIM6:
+  kind: chip
+  tip: "A basic timer. It can count, but it has no outputs."
+  manual: "17.1"
+TIM7:
+  kind: chip
+  tip: "A basic timer. It can count, but it has no outputs."
+  manual: "17.1"
+TIM8:
+  kind: chip
+  tip: "An advanced timer, like TIM1."
+  manual: "14.1"
+ARR:
+  kind: chip
+  tip: "Auto-reload register: the number where the timer starts over."
+  manual: "15.4.12"
+CCR2:
+  kind: chip
+  tip: "Compare register for channel 2: the number that sets how long the LED stays on."
+  manual: "15.4.14"
+CCMR1:
+  kind: chip
+  tip: "Picks what channels 1 and 2 do, such as PWM mode 1."
+  manual: "15.4.7"
+CCER:
+  kind: chip
+  tip: "Turns each timer output on, and says whether active means high or low."
+  manual: "15.4.9"
+AFIO:
+  kind: chip
+  tip: "The part of the chip that connects pins to interrupts and moves signals between pins."
+  manual: "9.4"
+MOE:
+  kind: chip
+  tip: "Main output enable: the master switch for the outputs of TIM1 and TIM8."
+  manual: "14.4.18"
+RM0008:
+  kind: idea
+  tip: "ST's reference manual for this chip family. Every register is described there."
+PWM:
+  kind: idea
+  tip: "Pulse width modulation: switching a pin on and off so fast that it acts like something in between."
+  manual: "15.3.9"
+PWM mode 1:
+  kind: idea
+  tip: "The output is active while the counter is below the compare number."
+  manual: "15.3.9"
+duty cycle:
+  kind: idea
+  tip: "The share of each cycle that the output spends on."
+remapping:
+  kind: idea
+  tip: "Sending a signal from inside the chip to a different pin."
+  manual: "9.3.7"
+remap:
+  kind: idea
+  tip: "Sending a signal from inside the chip to a different pin."
+  manual: "9.3.7"
+GPIO:
+  kind: idea
+  tip: "General purpose input/output: a pin that does what we tell it to."
+  manual: "9.1"
+PB2:
+  kind: chip
+  tip: "Pin 2 of port B. While the chip starts, it's BOOT1."
+  manual: "3.4"
+PB3:
+  kind: chip
+  tip: "Pin 3 of port B. The debugger can use it when the chip starts."
+  manual: "9.3.5"
+PB4:
+  kind: chip
+  tip: "Pin 4 of port B. The debugger can use it when the chip starts."
+  manual: "9.3.5"
+PA0:
+  kind: chip
+  tip: "The first pin of port A."
+PA13:
+  kind: chip
+  tip: "The debugger's data line (SWDIO)."
+  manual: "9.3.5"
+PA14:
+  kind: chip
+  tip: "The debugger's clock line (SWCLK)."
+  manual: "9.3.5"
+PA15:
+  kind: chip
+  tip: "The last pin of port A. The debugger can use it when the chip starts."
+  manual: "9.3.5"
+PC14:
+  kind: chip
+  tip: "One of the two pins for the slow clock crystal."
+  manual: "7.2.4"
+PC15:
+  kind: chip
+  tip: "One of the two pins for the slow clock crystal."
+  manual: "7.2.4"
+PE5:
+  kind: chip
+  tip: "Pin 5 of port E. On our board it's wired to the LED DS1."
+NRST:
+  kind: chip
+  tip: "The reset pin. Pull it low and the chip starts over."
+  manual: "7.1.1"
+BOOT0:
+  kind: chip
+  tip: "Low when the chip starts: it runs our program. High: it waits for a download, or runs from RAM if BOOT1 is high too."
+  manual: "3.4"
+BOOT1:
+  kind: chip
+  tip: "Works together with BOOT0 to choose where the chip starts. It shares pin PB2."
+  manual: "3.4"
+VDD:
+  kind: chip
+  tip: "The chip's 3.3 V supply."
+VSS:
+  kind: chip
+  tip: "Ground, or 0 V."
+OSC_IN:
+  kind: chip
+  tip: "One of the two pins for the fast clock crystal."
+  manual: "7.2.1"
+OSC_OUT:
+  kind: chip
+  tip: "One of the two pins for the fast clock crystal."
+  manual: "7.2.1"
+GPIOB:
+  kind: chip
+  tip: "Port B: the block that controls pins PB0 to PB15."
+ODR:
+  kind: chip
+  tip: "Output data register: one bit per pin, 1 for high and 0 for low."
+  manual: "9.2.4"
+IDR:
+  kind: chip
+  tip: "Input data register: what each pin reads right now."
+  manual: "9.2.3"
+BSRR:
+  kind: chip
+  tip: "Bit set/reset register: sets or clears single pins without touching the others."
+  manual: "9.2.5"
+CRL:
+  kind: chip
+  tip: "The settings for pins 0 to 7 of a port, four bits each."
+  manual: "9.2.1"
+CRH:
+  kind: chip
+  tip: "The settings for pins 8 to 15 of a port, four bits each."
+  manual: "9.2.2"
+RCC:
+  kind: chip
+  tip: "Reset and clock control: the part that hands out clocks."
+  manual: "7.2"
+RCC_APB2ENR:
+  kind: chip
+  tip: "The clock switches for everything on the APB2 bus, including the GPIO ports."
+  manual: "7.3.7"
+APB2:
+  kind: chip
+  tip: "The fast road inside the chip that the GPIO ports are connected to."
+  manual: "3.1"
+AHB:
+  kind: chip
+  tip: "The main road for peripherals inside the chip. RCC and the DMA are on it, and APB1 and APB2 branch off it."
+  manual: "3.1"
+ADC:
+  kind: chip
+  tip: "Analog to digital converter: turns a voltage into a number."
+  manual: "11.1"
+DAC:
+  kind: chip
+  tip: "Digital to analog converter: turns a number into a voltage."
+  manual: "12.1"
+I2C:
+  kind: idea
+  tip: "A way for several chips to talk over two shared wires."
+  manual: "26.1"
+RAM:
+  kind: idea
+  tip: "Fast memory that forgets everything when the power goes off."
+R12:
+  kind: board
+  tip: "The 1K resistor that protects DS0 from too much current."
+LED0:
+  kind: board
+  tip: "The name of the wire between DS0 and PB5 in the schematic."
+push-pull:
+  kind: idea
+  tip: "An output that drives the pin both ways: up to 3.3 V and down to 0 V."
+  manual: "9.1.8"
+open-drain:
+  kind: idea
+  tip: "An output that can only pull the pin down, or let it go."
+  manual: "9.1.8"
+pull-up:
+  kind: idea
+  tip: "A weak resistor to 3.3 V, so an unconnected pin reads 1."
+  manual: "9.1.7"
+pull-down:
+  kind: idea
+  tip: "A weak resistor to 0 V, so an unconnected pin reads 0."
+  manual: "9.1.7"
+FT:
+  kind: idea
+  tip: "Five-volt tolerant: the pin can handle 5 V as an input."
+R14:
+  kind: board
+  tip: "The 1K resistor that protects DS1 from too much current."
+APB1:
+  kind: chip
+  tip: "The slower road inside the chip. TIM3 and TIM4 are connected to it."
+  manual: "3.1"
+LCKR:
+  kind: chip
+  tip: "Lock register: freezes the settings of a port until the next reset."
+  manual: "9.2.7"
+BRR:
+  kind: chip
+  tip: "Bit reset register: makes pins low, just like the upper half of BSRR."
+  manual: "9.2.6"
+GPIOB_BSRR:
+  kind: chip
+  tip: "The set/reset register of port B, at 0x40010C10."
+  manual: "9.2.5"
+GPIOC_BSRR:
+  kind: chip
+  tip: "The set/reset register of port C, at 0x40011010."
+  manual: "9.2.5"
+GPIOE_ODR:
+  kind: chip
+  tip: "The output register of port E."
+  manual: "9.2.4"
+FSMC:
+  kind: chip
+  tip: "The part of the chip that connects extra memory or a screen."
+DMA:
+  kind: chip
+  tip: "A helper that moves data around without bothering the processor."
+SDIO:
+  kind: chip
+  tip: "The part of the chip that talks to SD cards."
+  manual: "22.1"
+STM32:
+  kind: chip
+  tip: "A large family of microcontrollers made by ST."
+CH340:
+  kind: board
+  tip: "The translator between your computer's USB and the chip's serial port. It sits right behind USB2."
+P4:
+  kind: board
+  tip: "The jumpers that connect the CH340 to the microcontroller. You'll find them above the CH340."
+GND:
+  kind: idea
+  tip: "Ground: the 0 V side that everything on the board shares."
+STM32F103ZE:
+  kind: chip
+  tip: "Our chip without the last two characters, which say how it is packaged and how warm it may get."
+CAN:
+  kind: idea
+  tip: "A sturdy way for devices to talk over two wires, invented for cars."
+  manual: "24.1"
+SPI:
+  kind: idea
+  tip: "A fast way for chips to talk to each other, usually over four wires."
+  manual: "25.1"
+PLL:
+  kind: chip
+  tip: "The part that multiplies a slow clock into a fast one."
+  manual: "7.2.3"
+RCC_AHBENR:
+  kind: chip
+  tip: "The clock switches for the parts on the AHB bus, such as the DMA."
+  manual: "7.3.6"
+STM32F103C8T6:
+  kind: chip
+  tip: "A smaller cousin of our chip, with 48 pins and 64 KB of flash. It's on many cheap boards."
+GPS:
+  kind: idea
+  tip: "Finds your position with the help of satellites."
+SWD:
+  kind: chip
+  tip: "The two-wire way for a debugger to talk to the chip: one wire for data, one for the clock."
+  manual: "31.3"
+JTAG:
+  kind: chip
+  tip: "The older way for a debugger to talk to the chip. It needs more wires than SWD."
+  manual: "31.3"
+peripheral:
+  kind: idea
+  tip: "A part of the chip that works next to the processor, such as a timer or a serial port."
+peripherals:
+  kind: idea
+  tip: "Parts of the chip that work next to the processor, such as timers and serial ports."
+SDRAM:
+  kind: idea
+  tip: "A cheap kind of memory for when you need a lot of it, for example to hold a picture."
+V1:
+  kind: board
+  tip: "The regulator that turns 5 V into 3.3 V. It sits to the left of the buzzer."
+Y1:
+  kind: board
+  tip: "The 8 MHz crystal, the shiny oval part just below the microcontroller."
+Y2:
+  kind: board
+  tip: "The 32,768 Hz crystal, a tiny silver tube below the microcontroller."
+C28:
+  kind: board
+  tip: "One of the two small capacitors that help the main crystal swing."
+C29:
+  kind: board
+  tip: "One of the two small capacitors that help the main crystal swing."
+C32:
+  kind: board
+  tip: "The capacitor that holds the reset line low for a moment when the power comes on."
+R19:
+  kind: board
+  tip: "The resistor that holds the reset line at 3.3 V."
+RST:
+  kind: board
+  tip: "The white button. Press it and the chip starts over."
+J3:
+  kind: board
+  tip: "Six pins with 5 V and ground, for your own parts."
+J4:
+  kind: board
+  tip: "Six pins with 3.3 V and ground, for your own parts."
+USB1:
+  kind: board
+  tip: "The upper micro-USB port. It can power the board, and the microcontroller can use it to be a USB device."
+RTS:
+  kind: board
+  tip: "A spare line of the USB to serial chip. On this board it controls BOOT0."
+DTR:
+  kind: board
+  tip: "A spare line of the USB to serial chip. On this board it controls the reset line."
+PA9:
+  kind: chip
+  tip: "Pin 9 of port A. The first serial port sends from here."
+PA10:
+  kind: chip
+  tip: "Pin 10 of port A. The first serial port listens here."
+SWDIO:
+  kind: chip
+  tip: "The data wire of a debugger. It uses pin PA13."
+  manual: "31.3"
+SWCLK:
+  kind: chip
+  tip: "The clock wire of a debugger. It uses pin PA14."
+  manual: "31.3"
+C26:
+  kind: board
+  tip: "One of the two small capacitors that help the watch crystal swing."
+C27:
+  kind: board
+  tip: "One of the two small capacitors that help the watch crystal swing."
+BT0:
+  kind: board
+  tip: "The label for BOOT0 next to the yellow caps."
+BT1:
+  kind: board
+  tip: "The label for BOOT1 next to the yellow caps."
+CMSIS:
+  kind: idea
+  tip: "The agreement between ARM and the chip makers about names and basic functions, so programs look alike on all Cortex chips."
+HAL:
+  kind: idea
+  tip: "ST's newer library. It does more for you, and hides more from you."
+PB0:
+  kind: chip
+  tip: "Pin 0 of port B."
+SystemInit:
+  kind: chip
+  tip: "The function that sets up the clock. In ST's library it takes our chip from 8 to 72 MHz."
+heap:
+  kind: idea
+  tip: "The part of RAM a program can borrow from while it runs. It has to give back what it borrowed."
+assembly:
+  kind: idea
+  tip: "The language closest to the processor. Each line is one small step."
+GPIOD:
+  kind: chip
+  tip: "Port D: the block that controls pins PD0 to PD15."

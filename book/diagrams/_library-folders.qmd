@@ -1,0 +1,8 @@
+```{=html}
+<pick-list class="lab">
+  <div class="pick-list">
+    <div class="pick-items" role="group" aria-label="Folders of the library"><button type="button" data-text="The only folder we really need. CMSIS has the names of all the registers. STM32F10x_StdPeriph_Driver has the functions: the .c files are in src, the .h files in inc, one of each for every part of the chip."><code>Libraries</code><small>the good stuff</small></button><button type="button" data-text="Small finished programs by ST for nearly every part of the chip. When you are stuck, look in here. There is also a template with a few files that we will borrow."><code>Project</code><small>examples</small></button><button type="button" data-text="Extra code for the boards that ST sells. Ours is not one of them, so you can leave it alone."><code>Utilities</code><small>for ST boards</small></button><button type="button" data-text="The ST logo. That is really all."><code>_htmresc</code><small>pictures</small></button><button type="button" data-text="A description of every single function, in a format made for Windows."><code>...um.chm</code><small>the help file</small></button></div>
+    <p aria-live="polite" data-picked></p>
+  </div>
+</pick-list>
+```

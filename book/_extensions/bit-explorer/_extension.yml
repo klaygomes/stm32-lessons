@@ -1,0 +1,6 @@
+title: Bit explorer
+author: STM32, step by step
+version: 1.0.0
+contributes:
+  filters:
+    - bit-explorer.lua

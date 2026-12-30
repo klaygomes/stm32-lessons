@@ -1,0 +1,6 @@
+# The chip has its own thermometer {#sec-internal-temperature}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 29 of the original guide (PDF pages 324 to 332).
+:::

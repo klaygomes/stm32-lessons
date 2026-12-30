@@ -1,0 +1,18 @@
+```{=html}
+<register-page class="lab">
+  <div class="sheet">
+    <p class="sheet-title" data-part-of-page="name">Port bit set/reset register (GPIOx_BSRR) (x=A..G)</p>
+    <p data-part-of-page="offset">Address offset: 0x10</p>
+    <div class="sheet-bits" data-part-of-page="bits"><small>31</small><small>30</small><small>29</small><small>28</small><small>27</small><small>26</small><small>25</small><small>24</small><small>23</small><small>22</small><small>21</small><small>20</small><small>19</small><small>18</small><small>17</small><small>16</small><span>BR15</span><span>BR14</span><span>BR13</span><span>BR12</span><span>BR11</span><span>BR10</span><span>BR9</span><span>BR8</span><span>BR7</span><span>BR6</span><span>BR5</span><span>BR4</span><span>BR3</span><span>BR2</span><span>BR1</span><span>BR0</span><small>15</small><small>14</small><small>13</small><small>12</small><small>11</small><small>10</small><small>9</small><small>8</small><small>7</small><small>6</small><small>5</small><small>4</small><small>3</small><small>2</small><small>1</small><small>0</small><span>BS15</span><span>BS14</span><span>BS13</span><span>BS12</span><span>BS11</span><span>BS10</span><span>BS9</span><span>BS8</span><span>BS7</span><span>BS6</span><span>BS5</span><span>BS4</span><span>BS3</span><span>BS2</span><span>BS1</span><span>BS0</span></div>
+    <div class="sheet-bits" data-part-of-page="access"><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em><em>w</em></div>
+    <p data-part-of-page="meaning"><b>BRy</b>: 1 resets the ODRy bit, 0 does nothing.<br /><b>BSy</b>: 1 sets the ODRy bit, 0 does nothing.</p>
+  </div>
+  <form class="controls" onsubmit="return false">
+    <fieldset>
+      <legend>Show me</legend>
+      <label><input type="radio" name="page-part" value="name" checked> Its name</label><label><input type="radio" name="page-part" value="offset"> Where it is</label><label><input type="radio" name="page-part" value="bits"> Its bits</label><label><input type="radio" name="page-part" value="access"> What you may do</label><label><input type="radio" name="page-part" value="meaning"> What each bit does</label>
+    </fieldset>
+    <p data-explain aria-live="polite"></p>
+  </form>
+</register-page>
+```

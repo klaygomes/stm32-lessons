@@ -1,0 +1,26 @@
+---
+description: "Learn to program a real microcontroller, one small step at a time."
+---
+
+# Start here {.unnumbered}
+
+So you've got this blue board with far too many parts on it. Maybe it came last week. Maybe it's been in a drawer for two years, because where do you even begin?
+
+Right here. It's called the **PRECHIN Z500**, and the big black chip in the middle, an STM32, is just waiting for somebody to tell it what to do. That's going to be you.
+
+If you've written a bit of C before, you know enough to start. Never touched electronics? Neither had most of us, once. We'll pick it up on the way, one part at a time, and whenever something looks odd we'll stop and find out why. That's usually where it gets interesting.
+
+## What you need
+
+- A Z500 board
+- A micro-USB cable, and not one of those that can only charge
+- A computer. Mac, Linux, or Windows, they're all fine
+
+You don't have to buy any software. When we need a tool, we'll install it together.
+
+::: {.callout-note}
+## Still being written
+This is an early version, so some chapters are still empty. They'll tell you when you get there.
+:::
+
+Got everything? Then plug nothing in yet, and start with @sec-using-this-course.

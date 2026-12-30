@@ -1,0 +1,6 @@
+# Is anyone pressing that button? {#sec-buttons}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 16 of the original guide (PDF pages 167 to 174).
+:::

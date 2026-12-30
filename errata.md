@@ -1,0 +1,70 @@
+# Errors found in the original
+
+| PDF page | Original | Correction | Evidence |
+|---|---|---|---|
+| 63-64 | `*(unsigned int *)GPIOB_BSRR = ...` | `GPIOB_BSRR = ...` | The macro on page 63 already dereferences the address |
+| 65 | `LCKR` is `uint16_t` | `uint32_t` | GPIO registers are 32 bits wide, as page 60 says |
+| 84 | Output speeds are 2, 25, 50 MHz | 2, 10, 50 MHz | STM32F1 `MODE` bits; confirm the page in ST RM0008 |
+| 89 | Enable the GPIOC clock | Enable the GPIOB clock | The code on the same page sets bit 3, GPIOB |
+| 79 | Download pins can also be ordinary pins | True, but the debug port must be released first in `AFIO_MAPR` | RM0008, AFIO chapter |
+| 81 | Source and sink current are described the other way round | Sourcing pushes current out of the pin, sinking takes it in | Standard definitions |
+| 81-82 | The text says MOS transistors, the figures draw bipolar ones | The pin uses a P-MOS and an N-MOS | GPIO structure figure on page 80 |
+| 84 | The Schmitt trigger is on in all input modes | It is off in analog mode | Page 85, and RM0008 |
+| 88 | Register macros have no `volatile` | Add `volatile` | The compiler may otherwise drop register accesses |
+| 92 | Flash use is Code plus RO-data | The starting values of RW-data are stored in flash too | They are copied to RAM at startup |
+| 91 | `delay` uses a plain counter | Use a `volatile` counter | An optimizing compiler may remove the loop |
+| 92 | Homework: set the pin to 50 MHz | Already done by the example | The value 3 written to `CRL` selects 50 MHz |
+| 216 | DS0 is on PB6 | PB5 | Schematic on page 85, and tested on the Z500 |
+| 221 | `TIM3_CH1_PWM_Init` | `TIM3_CH2_PWM_Init` | Code on page 220 |
+| 222-223 | Auto-reload is 499 | 500, so the period is 501 ticks | The code passes 500 unchanged |
+| 222-223 | CCR2 must not go above 499 | It may: above ARR the output stays active | RM0008, PWM mode |
+| 222 | Too high a frequency causes visible flicker | Too low a frequency does | Slow switching is what the eye can see |
+| 83 | A USART receive pin is set as an alternate function | It is set as an input | RM0008, section 9.1.4 |
+| 42 | The board has two MiniUSB ports | They are micro-USB | Checked on the owner's Z500; page 43 also says a phone cable fits |
+| 57 | STM32F103 chips have at most 512 KB of flash | Up to 1 MB in the largest ones | RM0008, page 54 |
+| 57 | Block 5 and block 6 have the wrong limits | Block 6 starts at 0xC0000000 | Eight equal blocks of 512 MB |
+| 58 | Option bytes set the BOR level | This chip has no such option | RM0008, section 3.3.3 |
+| 58 | The last reserved range starts at 0x40024400 | 0x40023400 | RM0008, page 50 |
+| 59-60 | Peripherals sit on four buses | Three: APB1, APB2, and AHB | The original's own table on page 60 |
+| 61 | GPIO ports go from A to E | A to G | RM0008, page 173 |
+| 65 | `GPIOx = GPIOB_BASE;` | It needs a cast to `GPIO_TypeDef *` | C rules for pointers |
+| 57 | RAM can appear at address 0 | Only flash or the bootloader can; RAM is at 0x20000000 | RM0008, section 3.4 |
+| 60 | The AHB bus starts at 0x40018000 | Only SDIO is there; ST counts the others from 0x40020000 | RM0008, page 50 |
+| 16 | The Cortex-M3 Definitive Guide is an official ST manual | It is a separate book by Joseph Yiu | Its cover |
+| 19 | Part 23 is a Mini USB port | Micro-USB | Checked on the owner's Z500 |
+| 20 | Connect "the USB connector", without saying which | USB2, the one next to the power switch | Download circuit on page 43 |
+| 21 | Replace Windows system drivers or turn off signature checks | Do not: it makes the computer less safe | General security practice |
+| 28 | The M in STM32 means both Microelectronics and microcontroller | It comes from the company name | STMicroelectronics |
+| 30 | The chip can be overclocked a little | 72 MHz is ST's limit | Datasheet DS5792, operating conditions |
+| 30 | Most pins tolerate 5 V, with only the analog ones as exceptions | Others do not either, such as PB5 and PC13 | Datasheet DS5792, pin table |
+| 30 | SWD needs two data lines | One data line and one clock line | RM0008, chapter 31 |
+| 31 | The ADC measures from 0 to 3.6 V | From VREF- to VREF+ | RM0008, chapter 11 |
+| 32 | The instruction bus goes through the bus matrix | It goes straight to the flash interface | RM0008, section 3.1 |
+| 34 | RCC_AHBENR turns on every peripheral | Each bus has its own register | RM0008, section 3.1 |
+| 39 | A crystal needs capacitors against inductance at start-up | They are the load it needs to swing at the right speed | RM0008, section 7.2.1 |
+| 41 | The board uses manual reset only | R19 and C32 also give a reset at power-on | Schematic on the same page |
+| 41-42 | The chip runs from 1.8 to 3.3 V | From 2.0 to 3.6 V | RM0008, section 5.1, and page 31 |
+| 45 | RTS alone is enough for automatic loading | DTR must also pulse reset, because the BOOT pins are only read at a reset | RM0008, section 3.4, and tested on the Z500 |
+| 47 | Without a license, Keil builds only 2 KB | The limit of its free edition is 32 KB, as far as we know; not checked, and not used in the course | Second reader |
+| 73 | The crystal is set to 12 MHz | It is 8 MHz on the Z500 | Schematic on page 40 |
+| 74-75 | Some pictures show settings of an STM32F4 | The board has an STM32F103 | IDCODE and options in the pictures |
+| 75 | Reset and Run works through the reset pin of the JTAG connector | The picture shows a reset by software | Same page |
+| 95 | CMSIS fixes the name `GPIO_SetBits` | CMSIS fixes `SystemInit`, but driver names like `GPIO_SetBits` are ST's own | The CMSIS part of the library has no such function; it is in ST's driver folder |
+| 96 | The folder is called `STM32F10x_StdPeriph_Templates` | `STM32F10x_StdPeriph_Template` | The library itself, and page 97 |
+| 96 | The figure shows `core_m3.h` and `system_stm32.h`, and says ARM provides both | `core_cm3.h` by ARM, `system_stm32f10x.h` by ST | The library itself, and page 97 |
+| 97 | `system_stm32f10x.c` declares `SystemInit()` | It defines it; the header declares it | The library itself |
+| 101 | `GPIO_RestBits` | `GPIO_ResetBits` | `stm32f10x_gpio.c` |
+| 111 | The crystal is set to 12 MHz | It is 8 MHz, and the library counts on that | Schematic on page 40, `HSE_VALUE` in `stm32f10x.h` |
+| 113-114 | Some pictures show an STM32F4 | The board has an STM32F103 | IDCODE and options in the pictures |
+| 116 | The startup code sets the stack pointer and the program counter | The processor loads both from the vector table by itself | Same as our chapter 7; the reset code has no such lines |
+| 117, 122 | `__main` sets up the user stack, and is a standard C function | It also copies starting values and clears memory, and it belongs to ARM's tools | ARM compiler documentation, from memory |
+| 117 | `PRESERVE8` aligns the stack | It only declares that the code keeps the alignment | ARM assembler documentation, from memory |
+| 117 | Thumb-2 instructions are 32 bits wide | They are a mix of 16 and 32 bits | The two-byte `b.n` in our own build |
+| 118 | Table 54 is the vector table | That one is for connectivity line chips; ours has its own table | RM0008, vector table section |
+| 119 | `BLX` looks at the `LSE` | At the LSB, the lowest bit | ARM instruction set |
+| 119 | To rename `main`, change `__main` in the startup file | `__main` is a different function, which then calls `main` | Same page: main is never named there |
+| 126 | The pins become outputs first and are set high afterwards | Set them high first, or the LEDs light for an instant | ODR is 0 after a reset, and low means on |
+| 127 | The header is called `stm32f1xx.h` | `stm32f10x.h` | The library itself |
+| 128-129 | The pictures show an STM32F4 project | The board has an STM32F103 | `GPIO_PuPd` does not exist in this library |
+| 129 | `DSIABLE` | `DISABLE` | `stm32f10x.h` |
+| 131 | The LED is switched on inside the loop | The code does it before the loop | Listing on the same page |

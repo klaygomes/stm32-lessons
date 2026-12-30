@@ -1,0 +1,6 @@
+# Letting the board see the light {#sec-light-sensor}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 30 of the original guide (PDF pages 333 to 340).
+:::

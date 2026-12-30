@@ -1,0 +1,139 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - fonts
+    - art
+    - downloads
+
+book:
+  title: "STM32, step by step"
+  search: true
+  site-url: https://www.estacouveflor.com/stm32-lessons/
+  page-navigation: true
+  navbar:
+    title: "STM32, step by step"
+    logo: art/logo.svg
+    logo-alt: "Esta couve flor"
+    background: "#480f7b"
+    foreground: "#fad30b"
+    right:
+      - text: "Esta couve flor"
+        href: https://www.estacouveflor.com/
+      - text: "Low-level articles"
+        href: https://www.estacouveflor.com/low-level/
+  sidebar:
+    style: docked
+    collapse-level: 1
+  page-footer:
+    left: "Adapted from the PRECHIN (普中) STM32F1xx guide, V2.0."
+    right:
+      - text: "Source on GitHub"
+        href: https://github.com/klaygomes/stm32-lessons
+      - text: "Credits and changes"
+        href: credits.qmd
+  chapters:
+    - index.qmd
+    - part: "Getting started"
+      chapters:
+        - chapters/01-using-this-course.qmd
+        - chapters/02-your-board.qmd
+        - chapters/03-the-chip.qmd
+        - chapters/04-minimal-system.qmd
+        - chapters/05-tools.qmd
+    - part: "First light"
+      chapters:
+        - chapters/06-registers.qmd
+        - chapters/07-project-files.qmd
+        - chapters/08-first-led.qmd
+        - chapters/09-library.qmd
+        - chapters/10-library-project.qmd
+        - chapters/11-library-led.qmd
+    - part: "Core skills"
+      chapters:
+        - chapters/12-clocks.qmd
+        - chapters/13-bit-band.qmd
+        - chapters/14-systick.qmd
+        - chapters/15-buzzer.qmd
+        - chapters/16-buttons.qmd
+    - part: "Interrupts, timers, and serial"
+      chapters:
+        - chapters/17-interrupts.qmd
+        - chapters/18-external-interrupts.qmd
+        - chapters/19-timers.qmd
+        - chapters/20-pwm.qmd
+        - chapters/21-usart.qmd
+        - chapters/22-printf.qmd
+        - chapters/23-watchdog.qmd
+        - chapters/24-window-watchdog.qmd
+    - part: "Measuring and controlling"
+      chapters:
+        - chapters/25-input-capture.qmd
+        - chapters/26-touch-key.qmd
+        - chapters/27-standby.qmd
+        - chapters/28-adc.qmd
+        - chapters/29-internal-temperature.qmd
+        - chapters/30-light-sensor.qmd
+        - chapters/31-dac.qmd
+        - chapters/32-pwm-dac.qmd
+        - chapters/33-dma.qmd
+        - chapters/34-rtc.qmd
+    - part: "Talking to other devices"
+      chapters:
+        - chapters/35-i2c-eeprom.qmd
+        - chapters/36-ds18b20.qmd
+        - chapters/37-infrared.qmd
+        - chapters/38-rs485.qmd
+        - chapters/39-can.qmd
+    - part: "Screens, memory, and sensors"
+      chapters:
+        - chapters/40-lcd.qmd
+        - chapters/41-spi-flash.qmd
+        - chapters/42-internal-flash.qmd
+        - chapters/43-touch-screen.qmd
+        - chapters/44-mpu6050.qmd
+        - chapters/45-external-sram.qmd
+        - chapters/46-memory-management.qmd
+    - part: "Files, pictures, and sound"
+      chapters:
+        - chapters/47-sd-card.qmd
+        - chapters/48-file-system.qmd
+        - chapters/49-fonts.qmd
+        - chapters/50-pictures.qmd
+        - chapters/51-music.qmd
+        - chapters/52-recorder.qmd
+        - chapters/53-pinyin.qmd
+    - part: "Updates, USB, and networks"
+      chapters:
+        - chapters/54-bootloader.qmd
+        - chapters/55-usb-serial.qmd
+        - chapters/56-usb-storage.qmd
+        - chapters/57-ethernet.qmd
+    - credits.qmd
+
+filters:
+  - include-code-files
+  - filters/board-photo.lua
+  - filters/mascots.lua
+  - filters/terms.lua
+  - bit-explorer
+
+crossref:
+  chapters: true
+
+format:
+  html:
+    theme: [cosmo, theme.scss]
+    title-block-banner: "#eee6f5"
+    title-block-banner-color: "#480f7b"
+    css: styles.css
+    include-after-body:
+      - diagrams/scripts.html
+      - diagrams/tips.html
+    toc: true
+    toc-title: "On this page"
+    number-depth: 1
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: a11y
+    link-external-newwindow: true

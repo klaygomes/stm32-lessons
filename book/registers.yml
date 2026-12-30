@@ -1,0 +1,55 @@
+constants:
+  LED0_PIN: 5
+
+registers:
+  RCC_APB2ENR:
+    manual: "7.3.7"
+    fields:
+      - { bits: "2", name: IOPAEN, means: "the clock for port A", values: { "1": "the port A clock is on" } }
+      - { bits: "0", name: AFIOEN, means: "the clock for AFIO", values: { "1": "the AFIO clock is on" } }
+      - { bits: "3", name: IOPBEN, means: "the clock for port B", values: { "1": "the port B clock is on" } }
+  RCC_APB1ENR:
+    manual: "7.3.8"
+    fields:
+      - { bits: "1", name: TIM3EN, means: "the clock for TIM3", values: { "1": "the TIM3 clock is on" } }
+  AFIO_MAPR:
+    manual: "9.4.2"
+    fields:
+      - { bits: "10-11", name: TIM3_REMAP, means: "where TIM3 comes out", values: { "00": "no remap, so channel 2 is on PA7", "10": "partial remap, so channel 2 is on PB5", "11": "full remap, so channel 2 is on PC7" } }
+  GPIOB_CRL:
+    manual: "9.2.1"
+    fields:
+      - bits: "20-23"
+        name: "PB5 settings"
+        means: "how PB5 behaves"
+        values:
+          "0000": "analog, or simply cleared for the next line"
+          "0011": "an output, push-pull, up to 50 MHz"
+          "0100": "an input, floating"
+          "0111": "an output, open-drain, up to 50 MHz"
+          "1000": "an input with a pull-up or pull-down"
+          "1011": "an output driven by the timer, up to 50 MHz"
+  GPIOB_BSRR:
+    manual: "9.2.5"
+    fields:
+      - { bits: "5", name: BS5, means: "set pin 5", values: { "1": "PB5 goes high" } }
+      - { bits: "21", name: BR5, means: "reset pin 5", values: { "1": "PB5 goes low" } }
+  TIM3_CCMR1:
+    manual: "15.4.7"
+    fields:
+      - { bits: "11", name: OC2PE, means: "buffer for CCR2", values: { "1": "a new CCR2 waits for the next cycle" } }
+      - { bits: "12-14", name: OC2M, means: "what channel 2 does", values: { "110": "PWM mode 1", "111": "PWM mode 2" } }
+  TIM3_CCER:
+    manual: "15.4.9"
+    fields:
+      - { bits: "4", name: CC2E, means: "channel 2 output", values: { "1": "the channel 2 output is on" } }
+      - { bits: "5", name: CC2P, means: "which level counts as active", values: { "1": "active means low" } }
+  TIM3_EGR:
+    manual: "15.4.6"
+    fields:
+      - { bits: "0", name: UG, means: "update now", values: { "1": "load the new settings right away" } }
+  TIM3_CR1:
+    manual: "15.4.1"
+    fields:
+      - { bits: "0", name: CEN, means: "run the counter", values: { "1": "the timer is counting" } }
+      - { bits: "7", name: ARPE, means: "buffer for ARR", values: { "1": "a new ARR waits for the next cycle" } }

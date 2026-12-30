@@ -1,0 +1,9 @@
+```{=html}
+<two-words class="lab">
+  <form class="controls" onsubmit="return false"><label><input type="checkbox" data-word="STM32F10X_HD" checked> <span>say which chip we have</span></label><label><input type="checkbox" data-word="USE_STDPERIPH_DRIVER" checked> <span>switch the library on</span></label></form>
+  <div class="code stacked">
+    <figure><figcaption>In the Makefile</figcaption><pre tabindex="0"><code data-defines></code></pre></figure>
+    <figure><figcaption>What make says</figcaption><pre tabindex="0"><code data-answer></code></pre></figure>
+  </div>
+</two-words>
+```

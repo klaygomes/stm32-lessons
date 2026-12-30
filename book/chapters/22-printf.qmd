@@ -1,0 +1,6 @@
+# Getting printf to work {#sec-printf}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 22 of the original guide (PDF pages 248 to 253).
+:::

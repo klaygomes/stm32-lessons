@@ -1,0 +1,3254 @@
+{
+ "12.5.3": {
+  "page": 9,
+  "title": "DAC channel1 12-bit right-aligned data holding register"
+ },
+ "12.5.4": {
+  "page": 9,
+  "title": "DAC channel1 12-bit left aligned data holding register"
+ },
+ "12.5.5": {
+  "page": 9,
+  "title": "DAC channel1 8-bit right aligned data holding register"
+ },
+ "12.5.6": {
+  "page": 9,
+  "title": "DAC channel2 12-bit right aligned data holding register"
+ },
+ "12.5.7": {
+  "page": 9,
+  "title": "DAC channel2 12-bit left aligned data holding register"
+ },
+ "12.5.8": {
+  "page": 9,
+  "title": "DAC channel2 8-bit right-aligned data holding register"
+ },
+ "12.5.9": {
+  "page": 9,
+  "title": "Dual DAC 12-bit right-aligned data holding register"
+ },
+ "12.5.10": {
+  "page": 9,
+  "title": "DUAL DAC 12-bit left aligned data holding register"
+ },
+ "12.5.11": {
+  "page": 9,
+  "title": "DUAL DAC 8-bit right aligned data holding register"
+ },
+ "13.4.3": {
+  "page": 10,
+  "title": "DMA channel x configuration register (DMA_CCRx) (x = 1..7,"
+ },
+ "13.4.4": {
+  "page": 10,
+  "title": "DMA channel x number of data register (DMA_CNDTRx) (x = 1..7,"
+ },
+ "13.4.5": {
+  "page": 10,
+  "title": "DMA channel x peripheral address register (DMA_CPARx) (x = 1..7,"
+ },
+ "13.4.6": {
+  "page": 10,
+  "title": "DMA channel x memory address register (DMA_CMARx) (x = 1..7,"
+ },
+ "21.6.6": {
+  "page": 16,
+  "title": "Computation of the error correction code (ECC)"
+ },
+ "22.4.7": {
+  "page": 16,
+  "title": "Stream access, stream write and stream read (MultiMediaCard only) 584"
+ },
+ "25.5.5": {
+  "page": 20,
+  "title": "SPI CRC polynomial register (SPI_CRCPR) (not used in I2S"
+ },
+ "28.16.5": {
+  "page": 23,
+  "title": "OTG_FS power and clock gating control register"
+ },
+ "31.9": {
+  "page": 25,
+  "title": "AHB-AP (AHB access port) - valid for both JTAG-DP"
+ },
+ "2.1": {
+  "page": 45,
+  "title": "General information"
+ },
+ "2.2": {
+  "page": 45,
+  "title": "List of abbreviations for registers"
+ },
+ "2.3": {
+  "page": 46,
+  "title": "Glossary"
+ },
+ "2.4": {
+  "page": 46,
+  "title": "Peripheral availability"
+ },
+ "3.1": {
+  "page": 47,
+  "title": "System architecture"
+ },
+ "3.2": {
+  "page": 49,
+  "title": "Memory organization"
+ },
+ "3.3": {
+  "page": 50,
+  "title": "Memory map"
+ },
+ "3.3.1": {
+  "page": 53,
+  "title": "Embedded SRAM"
+ },
+ "3.3.2": {
+  "page": 53,
+  "title": "Bit banding"
+ },
+ "3.3.3": {
+  "page": 54,
+  "title": "Embedded Flash memory"
+ },
+ "3.4": {
+  "page": 60,
+  "title": "Boot configuration"
+ },
+ "4.1": {
+  "page": 63,
+  "title": "CRC introduction"
+ },
+ "4.2": {
+  "page": 63,
+  "title": "CRC main features"
+ },
+ "4.3": {
+  "page": 64,
+  "title": "CRC functional description"
+ },
+ "4.4": {
+  "page": 64,
+  "title": "CRC registers"
+ },
+ "4.4.1": {
+  "page": 64,
+  "title": "Data register (CRC_DR)"
+ },
+ "4.4.2": {
+  "page": 65,
+  "title": "Independent data register (CRC_IDR)"
+ },
+ "4.4.3": {
+  "page": 65,
+  "title": "Control register (CRC_CR)"
+ },
+ "4.4.4": {
+  "page": 65,
+  "title": "CRC register map"
+ },
+ "5.1": {
+  "page": 67,
+  "title": "Power supplies"
+ },
+ "5.1.1": {
+  "page": 68,
+  "title": "Independent A/D and D/A converter supply and reference voltage"
+ },
+ "5.1.2": {
+  "page": 69,
+  "title": "Battery backup domain"
+ },
+ "5.1.3": {
+  "page": 70,
+  "title": "Voltage regulator"
+ },
+ "5.2": {
+  "page": 70,
+  "title": "Power supply supervisor"
+ },
+ "5.2.1": {
+  "page": 70,
+  "title": "Power on reset (POR)/power down reset (PDR)"
+ },
+ "5.2.2": {
+  "page": 70,
+  "title": "Programmable voltage detector (PVD)"
+ },
+ "5.3": {
+  "page": 72,
+  "title": "Low-power modes"
+ },
+ "5.3.1": {
+  "page": 72,
+  "title": "Slowing down system clocks"
+ },
+ "5.3.2": {
+  "page": 73,
+  "title": "Peripheral clock gating"
+ },
+ "5.3.3": {
+  "page": 73,
+  "title": "Sleep mode"
+ },
+ "5.3.4": {
+  "page": 74,
+  "title": "Stop mode"
+ },
+ "5.3.5": {
+  "page": 76,
+  "title": "Standby mode"
+ },
+ "5.3.6": {
+  "page": 77,
+  "title": "Auto-wakeup (AWU) from low-power mode"
+ },
+ "5.4": {
+  "page": 77,
+  "title": "Power control registers"
+ },
+ "5.4.1": {
+  "page": 77,
+  "title": "Power control register (PWR_CR)"
+ },
+ "5.4.2": {
+  "page": 79,
+  "title": "Power control/status register (PWR_CSR)"
+ },
+ "5.4.3": {
+  "page": 80,
+  "title": "PWR register map"
+ },
+ "6.1": {
+  "page": 81,
+  "title": "BKP introduction"
+ },
+ "6.2": {
+  "page": 81,
+  "title": "BKP main features"
+ },
+ "6.3": {
+  "page": 82,
+  "title": "BKP functional description"
+ },
+ "6.3.1": {
+  "page": 82,
+  "title": "Tamper detection"
+ },
+ "6.3.2": {
+  "page": 82,
+  "title": "RTC calibration"
+ },
+ "6.4": {
+  "page": 83,
+  "title": "BKP registers"
+ },
+ "6.4.1": {
+  "page": 83,
+  "title": "Backup data register x (BKP_DRx) (x = 1 ..42)"
+ },
+ "6.4.2": {
+  "page": 83,
+  "title": "RTC clock calibration register (BKP_RTCCR)"
+ },
+ "6.4.3": {
+  "page": 84,
+  "title": "Backup control register (BKP_CR)"
+ },
+ "6.4.4": {
+  "page": 84,
+  "title": "Backup control/status register (BKP_CSR)"
+ },
+ "6.4.5": {
+  "page": 85,
+  "title": "BKP register map"
+ },
+ "7.1": {
+  "page": 90,
+  "title": "Reset"
+ },
+ "7.1.1": {
+  "page": 90,
+  "title": "System reset"
+ },
+ "7.1.2": {
+  "page": 91,
+  "title": "Power reset"
+ },
+ "7.1.3": {
+  "page": 92,
+  "title": "Backup domain reset"
+ },
+ "7.2": {
+  "page": 92,
+  "title": "Clocks"
+ },
+ "7.2.1": {
+  "page": 94,
+  "title": "HSE clock"
+ },
+ "7.2.2": {
+  "page": 95,
+  "title": "HSI clock"
+ },
+ "7.2.3": {
+  "page": 96,
+  "title": "PLL"
+ },
+ "7.2.4": {
+  "page": 96,
+  "title": "LSE clock"
+ },
+ "7.2.5": {
+  "page": 96,
+  "title": "LSI clock"
+ },
+ "7.2.6": {
+  "page": 97,
+  "title": "System clock (SYSCLK) selection"
+ },
+ "7.2.7": {
+  "page": 97,
+  "title": "Clock security system (CSS)"
+ },
+ "7.2.8": {
+  "page": 98,
+  "title": "RTC clock"
+ },
+ "7.2.9": {
+  "page": 98,
+  "title": "Watchdog clock"
+ },
+ "7.2.10": {
+  "page": 98,
+  "title": "Clock-out capability"
+ },
+ "7.3": {
+  "page": 99,
+  "title": "RCC registers"
+ },
+ "7.3.1": {
+  "page": 99,
+  "title": "Clock control register (RCC_CR)"
+ },
+ "7.3.2": {
+  "page": 101,
+  "title": "Clock configuration register (RCC_CFGR)"
+ },
+ "7.3.3": {
+  "page": 104,
+  "title": "Clock interrupt register (RCC_CIR)"
+ },
+ "7.3.4": {
+  "page": 106,
+  "title": "APB2 peripheral reset register (RCC_APB2RSTR)"
+ },
+ "7.3.5": {
+  "page": 109,
+  "title": "APB1 peripheral reset register (RCC_APB1RSTR)"
+ },
+ "7.3.6": {
+  "page": 111,
+  "title": "AHB peripheral clock enable register (RCC_AHBENR)"
+ },
+ "7.3.7": {
+  "page": 112,
+  "title": "APB2 peripheral clock enable register (RCC_APB2ENR)"
+ },
+ "7.3.8": {
+  "page": 115,
+  "title": "APB1 peripheral clock enable register (RCC_APB1ENR)"
+ },
+ "7.3.9": {
+  "page": 118,
+  "title": "Backup domain control register (RCC_BDCR)"
+ },
+ "7.3.10": {
+  "page": 119,
+  "title": "Control/status register (RCC_CSR)"
+ },
+ "7.3.11": {
+  "page": 121,
+  "title": "RM0008"
+ },
+ "8.1": {
+  "page": 123,
+  "title": "Reset"
+ },
+ "8.1.1": {
+  "page": 123,
+  "title": "System reset"
+ },
+ "8.1.2": {
+  "page": 124,
+  "title": "Power reset"
+ },
+ "8.1.3": {
+  "page": 125,
+  "title": "Backup domain reset"
+ },
+ "8.2": {
+  "page": 125,
+  "title": "Clocks"
+ },
+ "8.2.1": {
+  "page": 127,
+  "title": "HSE clock"
+ },
+ "8.2.2": {
+  "page": 128,
+  "title": "HSI clock"
+ },
+ "8.2.3": {
+  "page": 129,
+  "title": "PLLs"
+ },
+ "8.2.4": {
+  "page": 129,
+  "title": "LSE clock"
+ },
+ "8.2.5": {
+  "page": 130,
+  "title": "LSI clock"
+ },
+ "8.2.6": {
+  "page": 130,
+  "title": "System clock (SYSCLK) selection"
+ },
+ "8.2.7": {
+  "page": 131,
+  "title": "Clock security system (CSS)"
+ },
+ "8.2.8": {
+  "page": 131,
+  "title": "RTC clock"
+ },
+ "8.2.9": {
+  "page": 131,
+  "title": "Watchdog clock"
+ },
+ "8.2.10": {
+  "page": 132,
+  "title": "Clock-out capability"
+ },
+ "8.3": {
+  "page": 132,
+  "title": "RCC registers"
+ },
+ "8.3.1": {
+  "page": 132,
+  "title": "Clock control register (RCC_CR)"
+ },
+ "8.3.2": {
+  "page": 134,
+  "title": "Clock configuration register (RCC_CFGR)"
+ },
+ "8.3.3": {
+  "page": 137,
+  "title": "Clock interrupt register (RCC_CIR)"
+ },
+ "8.3.4": {
+  "page": 141,
+  "title": "APB2 peripheral reset register (RCC_APB2RSTR)"
+ },
+ "8.3.5": {
+  "page": 142,
+  "title": "APB1 peripheral reset register (RCC_APB1RSTR)"
+ },
+ "8.3.6": {
+  "page": 145,
+  "title": "AHB Peripheral Clock enable register (RCC_AHBENR)"
+ },
+ "8.3.7": {
+  "page": 146,
+  "title": "APB2 peripheral clock enable register (RCC_APB2ENR)"
+ },
+ "8.3.8": {
+  "page": 148,
+  "title": "APB1 peripheral clock enable register (RCC_APB1ENR)"
+ },
+ "8.3.9": {
+  "page": 150,
+  "title": "Backup domain control register (RCC_BDCR)"
+ },
+ "8.3.10": {
+  "page": 152,
+  "title": "Control/status register (RCC_CSR)"
+ },
+ "8.3.11": {
+  "page": 153,
+  "title": "AHB peripheral clock reset register (RCC_AHBRSTR)"
+ },
+ "8.3.12": {
+  "page": 154,
+  "title": "Clock configuration register2 (RCC_CFGR2)"
+ },
+ "8.3.13": {
+  "page": 156,
+  "title": "RCC register map"
+ },
+ "9.1": {
+  "page": 159,
+  "title": "GPIO functional description"
+ },
+ "9.1.1": {
+  "page": 161,
+  "title": "General-purpose I/O (GPIO)"
+ },
+ "9.1.2": {
+  "page": 161,
+  "title": "Atomic bit set or reset"
+ },
+ "9.1.3": {
+  "page": 162,
+  "title": "External interrupt/wakeup lines"
+ },
+ "9.1.4": {
+  "page": 162,
+  "title": "Alternate functions (AF)"
+ },
+ "9.1.5": {
+  "page": 162,
+  "title": "Software remapping of I/O alternate functions"
+ },
+ "9.1.6": {
+  "page": 162,
+  "title": "GPIO locking mechanism"
+ },
+ "9.1.7": {
+  "page": 163,
+  "title": "Input configuration"
+ },
+ "9.1.8": {
+  "page": 163,
+  "title": "Output configuration"
+ },
+ "9.1.9": {
+  "page": 164,
+  "title": "Alternate function configuration"
+ },
+ "9.1.10": {
+  "page": 165,
+  "title": "Analog configuration"
+ },
+ "9.1.11": {
+  "page": 166,
+  "title": "GPIO configurations for device peripherals"
+ },
+ "9.2": {
+  "page": 171,
+  "title": "GPIO registers"
+ },
+ "9.2.1": {
+  "page": 171,
+  "title": "Port configuration register low (GPIOx_CRL) (x=A..G)"
+ },
+ "9.2.2": {
+  "page": 172,
+  "title": "Port configuration register high (GPIOx_CRH) (x=A..G)"
+ },
+ "9.2.3": {
+  "page": 172,
+  "title": "Port input data register (GPIOx_IDR) (x=A..G)"
+ },
+ "9.2.4": {
+  "page": 173,
+  "title": "Port output data register (GPIOx_ODR) (x=A..G)"
+ },
+ "9.2.5": {
+  "page": 173,
+  "title": "Port bit set/reset register (GPIOx_BSRR) (x=A..G)"
+ },
+ "9.2.6": {
+  "page": 174,
+  "title": "Port bit reset register (GPIOx_BRR) (x=A..G)"
+ },
+ "9.2.7": {
+  "page": 174,
+  "title": "Port configuration lock register (GPIOx_LCKR) (x=A..G)"
+ },
+ "9.3": {
+  "page": 175,
+  "title": "Alternate function I/O and debug configuration (AFIO)"
+ },
+ "9.3.1": {
+  "page": 175,
+  "title": "Using OSC32_IN/OSC32_OUT pins as GPIO ports PC14/PC15"
+ },
+ "9.3.2": {
+  "page": 175,
+  "title": "Using OSC_IN/OSC_OUT pins as GPIO ports PD0/PD1"
+ },
+ "9.3.3": {
+  "page": 176,
+  "title": "CAN1 alternate function remapping"
+ },
+ "9.3.4": {
+  "page": 176,
+  "title": "CAN2 alternate function remapping"
+ },
+ "9.3.5": {
+  "page": 176,
+  "title": "JTAG/SWD alternate function remapping"
+ },
+ "9.3.6": {
+  "page": 177,
+  "title": "ADC alternate function remapping"
+ },
+ "9.3.7": {
+  "page": 178,
+  "title": "Timer alternate function remapping"
+ },
+ "9.3.8": {
+  "page": 180,
+  "title": "USART alternate function remapping"
+ },
+ "9.3.9": {
+  "page": 181,
+  "title": "I2C1 alternate function remapping"
+ },
+ "9.3.10": {
+  "page": 181,
+  "title": "SPI1 alternate function remapping"
+ },
+ "9.3.11": {
+  "page": 181,
+  "title": "SPI3/I2S3 alternate function remapping"
+ },
+ "9.3.12": {
+  "page": 181,
+  "title": "Ethernet alternate function remapping"
+ },
+ "9.4": {
+  "page": 183,
+  "title": "AFIO registers"
+ },
+ "9.4.1": {
+  "page": 183,
+  "title": "Event control register (AFIO_EVCR)"
+ },
+ "9.4.2": {
+  "page": 184,
+  "title": "AF remap and debug I/O configuration register (AFIO_MAPR)"
+ },
+ "9.4.3": {
+  "page": 191,
+  "title": "External interrupt configuration register 1 (AFIO_EXTICR1)"
+ },
+ "9.4.4": {
+  "page": 191,
+  "title": "External interrupt configuration register 2 (AFIO_EXTICR2)"
+ },
+ "9.4.5": {
+  "page": 192,
+  "title": "External interrupt configuration register 3 (AFIO_EXTICR3)"
+ },
+ "9.4.6": {
+  "page": 192,
+  "title": "External interrupt configuration register 4 (AFIO_EXTICR4)"
+ },
+ "9.4.7": {
+  "page": 193,
+  "title": "AF remap and debug I/O configuration register2 (AFIO_MAPR2)"
+ },
+ "9.5": {
+  "page": 194,
+  "title": "GPIO and AFIO register maps"
+ },
+ "10.1": {
+  "page": 197,
+  "title": "Nested vectored interrupt controller (NVIC)"
+ },
+ "10.1.1": {
+  "page": 197,
+  "title": "SysTick calibration value register"
+ },
+ "10.1.2": {
+  "page": 198,
+  "title": "Interrupt and exception vectors"
+ },
+ "10.2": {
+  "page": 207,
+  "title": "External interrupt/event controller (EXTI)"
+ },
+ "10.2.1": {
+  "page": 207,
+  "title": "Main features"
+ },
+ "10.2.2": {
+  "page": 207,
+  "title": "Block diagram"
+ },
+ "10.2.3": {
+  "page": 208,
+  "title": "Wakeup event management"
+ },
+ "10.2.4": {
+  "page": 208,
+  "title": "Functional description"
+ },
+ "10.2.5": {
+  "page": 209,
+  "title": "External interrupt/event line mapping"
+ },
+ "10.3": {
+  "page": 211,
+  "title": "EXTI registers"
+ },
+ "10.3.1": {
+  "page": 211,
+  "title": "Interrupt mask register (EXTI_IMR)"
+ },
+ "10.3.2": {
+  "page": 211,
+  "title": "Event mask register (EXTI_EMR)"
+ },
+ "10.3.3": {
+  "page": 212,
+  "title": "Rising trigger selection register (EXTI_RTSR)"
+ },
+ "10.3.4": {
+  "page": 212,
+  "title": "Falling trigger selection register (EXTI_FTSR)"
+ },
+ "10.3.5": {
+  "page": 213,
+  "title": "Software interrupt event register (EXTI_SWIER)"
+ },
+ "10.3.6": {
+  "page": 213,
+  "title": "Pending register (EXTI_PR)"
+ },
+ "10.3.7": {
+  "page": 214,
+  "title": "EXTI register map"
+ },
+ "11.1": {
+  "page": 215,
+  "title": "ADC introduction"
+ },
+ "11.2": {
+  "page": 216,
+  "title": "ADC main features"
+ },
+ "11.3": {
+  "page": 216,
+  "title": "ADC functional description"
+ },
+ "11.3.1": {
+  "page": 218,
+  "title": "ADC on-off control"
+ },
+ "11.3.2": {
+  "page": 218,
+  "title": "ADC clock"
+ },
+ "11.3.3": {
+  "page": 218,
+  "title": "Channel selection"
+ },
+ "11.3.4": {
+  "page": 219,
+  "title": "Single conversion mode"
+ },
+ "11.3.5": {
+  "page": 219,
+  "title": "Continuous conversion mode"
+ },
+ "11.3.6": {
+  "page": 219,
+  "title": "Timing diagram"
+ },
+ "11.3.7": {
+  "page": 220,
+  "title": "Analog watchdog"
+ },
+ "11.3.8": {
+  "page": 221,
+  "title": "Scan mode"
+ },
+ "11.3.9": {
+  "page": 221,
+  "title": "Injected channel management"
+ },
+ "11.3.10": {
+  "page": 222,
+  "title": "Discontinuous mode"
+ },
+ "11.4": {
+  "page": 223,
+  "title": "Calibration"
+ },
+ "11.5": {
+  "page": 224,
+  "title": "Data alignment"
+ },
+ "11.6": {
+  "page": 225,
+  "title": "Channel-by-channel programmable sample time"
+ },
+ "11.7": {
+  "page": 225,
+  "title": "Conversion on external trigger"
+ },
+ "11.8": {
+  "page": 227,
+  "title": "DMA request"
+ },
+ "11.9": {
+  "page": 228,
+  "title": "Dual ADC mode"
+ },
+ "11.9.1": {
+  "page": 230,
+  "title": "Injected simultaneous mode"
+ },
+ "11.9.2": {
+  "page": 230,
+  "title": "Regular simultaneous mode"
+ },
+ "11.9.3": {
+  "page": 231,
+  "title": "Fast interleaved mode"
+ },
+ "11.9.4": {
+  "page": 231,
+  "title": "Slow interleaved mode"
+ },
+ "11.9.5": {
+  "page": 232,
+  "title": "Alternate trigger mode"
+ },
+ "11.9.6": {
+  "page": 233,
+  "title": "Independent mode"
+ },
+ "11.9.7": {
+  "page": 233,
+  "title": "Combined regular/injected simultaneous mode"
+ },
+ "11.9.8": {
+  "page": 233,
+  "title": "Combined regular simultaneous + alternate trigger mode"
+ },
+ "11.9.9": {
+  "page": 234,
+  "title": "Combined injected simultaneous + interleaved"
+ },
+ "11.10": {
+  "page": 235,
+  "title": "Temperature sensor"
+ },
+ "11.11": {
+  "page": 236,
+  "title": "ADC interrupts"
+ },
+ "11.12": {
+  "page": 237,
+  "title": "ADC registers"
+ },
+ "11.12.1": {
+  "page": 237,
+  "title": "ADC status register (ADC_SR)"
+ },
+ "11.12.2": {
+  "page": 238,
+  "title": "ADC control register 1 (ADC_CR1)"
+ },
+ "11.12.3": {
+  "page": 240,
+  "title": "ADC control register 2 (ADC_CR2)"
+ },
+ "11.12.4": {
+  "page": 244,
+  "title": "ADC sample time register 1 (ADC_SMPR1)"
+ },
+ "11.12.5": {
+  "page": 245,
+  "title": "ADC sample time register 2 (ADC_SMPR2)"
+ },
+ "11.12.6": {
+  "page": 245,
+  "title": "ADC injected channel data offset register x (ADC_JOFRx) (x=1..4)"
+ },
+ "11.12.7": {
+  "page": 246,
+  "title": "ADC watchdog high threshold register (ADC_HTR)"
+ },
+ "11.12.8": {
+  "page": 246,
+  "title": "ADC watchdog low threshold register (ADC_LTR)"
+ },
+ "11.12.9": {
+  "page": 247,
+  "title": "ADC regular sequence register 1 (ADC_SQR1)"
+ },
+ "11.12.10": {
+  "page": 248,
+  "title": "ADC regular sequence register 2 (ADC_SQR2)"
+ },
+ "11.12.11": {
+  "page": 249,
+  "title": "ADC regular sequence register 3 (ADC_SQR3)"
+ },
+ "11.12.12": {
+  "page": 250,
+  "title": "ADC injected sequence register (ADC_JSQR)"
+ },
+ "11.12.13": {
+  "page": 251,
+  "title": "ADC injected data register x (ADC_JDRx) (x= 1..4)"
+ },
+ "11.12.14": {
+  "page": 251,
+  "title": "ADC regular data register (ADC_DR)"
+ },
+ "11.12.15": {
+  "page": 252,
+  "title": "ADC register map"
+ },
+ "12.1": {
+  "page": 254,
+  "title": "DAC introduction"
+ },
+ "12.2": {
+  "page": 254,
+  "title": "DAC main features"
+ },
+ "12.3": {
+  "page": 256,
+  "title": "DAC functional description"
+ },
+ "12.3.1": {
+  "page": 256,
+  "title": "DAC channel enable"
+ },
+ "12.3.2": {
+  "page": 256,
+  "title": "DAC output buffer enable"
+ },
+ "12.3.3": {
+  "page": 256,
+  "title": "DAC data format"
+ },
+ "12.3.4": {
+  "page": 257,
+  "title": "DAC conversion"
+ },
+ "12.3.5": {
+  "page": 258,
+  "title": "DAC output voltage"
+ },
+ "12.3.6": {
+  "page": 258,
+  "title": "DAC trigger selection"
+ },
+ "12.3.7": {
+  "page": 259,
+  "title": "DMA request"
+ },
+ "12.3.8": {
+  "page": 259,
+  "title": "Noise generation"
+ },
+ "12.3.9": {
+  "page": 260,
+  "title": "Triangle-wave generation"
+ },
+ "12.4": {
+  "page": 261,
+  "title": "Dual DAC channel conversion"
+ },
+ "12.4.1": {
+  "page": 261,
+  "title": "Independent trigger without wave generation"
+ },
+ "12.4.2": {
+  "page": 262,
+  "title": "Independent trigger with same LFSR generation"
+ },
+ "12.4.3": {
+  "page": 262,
+  "title": "Independent trigger with different LFSR generation"
+ },
+ "12.4.4": {
+  "page": 262,
+  "title": "Independent trigger with same triangle generation"
+ },
+ "12.4.5": {
+  "page": 263,
+  "title": "Independent trigger with different triangle generation"
+ },
+ "12.4.6": {
+  "page": 263,
+  "title": "Simultaneous software start"
+ },
+ "12.4.7": {
+  "page": 263,
+  "title": "Simultaneous trigger without wave generation"
+ },
+ "12.4.8": {
+  "page": 264,
+  "title": "Simultaneous trigger with same LFSR generation"
+ },
+ "12.4.9": {
+  "page": 264,
+  "title": "Simultaneous trigger with different LFSR generation"
+ },
+ "12.4.10": {
+  "page": 264,
+  "title": "Simultaneous trigger with same triangle generation"
+ },
+ "12.4.11": {
+  "page": 265,
+  "title": "Simultaneous trigger with different triangle generation"
+ },
+ "12.5": {
+  "page": 265,
+  "title": "DAC registers"
+ },
+ "12.5.1": {
+  "page": 265,
+  "title": "DAC control register (DAC_CR)"
+ },
+ "12.5.2": {
+  "page": 268,
+  "title": "DAC software trigger register (DAC_SWTRIGR)"
+ },
+ "12.5.12": {
+  "page": 272,
+  "title": "DAC channel1 data output register (DAC_DOR1)"
+ },
+ "12.5.13": {
+  "page": 272,
+  "title": "DAC channel2 data output register (DAC_DOR2)"
+ },
+ "12.5.14": {
+  "page": 273,
+  "title": "DAC register map"
+ },
+ "13.1": {
+  "page": 274,
+  "title": "DMA introduction"
+ },
+ "13.2": {
+  "page": 274,
+  "title": "DMA main features"
+ },
+ "13.3": {
+  "page": 276,
+  "title": "DMA functional description"
+ },
+ "13.3.1": {
+  "page": 276,
+  "title": "DMA transactions"
+ },
+ "13.3.2": {
+  "page": 277,
+  "title": "Arbiter"
+ },
+ "13.3.3": {
+  "page": 277,
+  "title": "DMA channels"
+ },
+ "13.3.4": {
+  "page": 279,
+  "title": "Programmable data width, data alignment and endians"
+ },
+ "13.3.5": {
+  "page": 280,
+  "title": "Error management"
+ },
+ "13.3.6": {
+  "page": 280,
+  "title": "Interrupts"
+ },
+ "13.3.7": {
+  "page": 281,
+  "title": "DMA request mapping"
+ },
+ "13.4": {
+  "page": 284,
+  "title": "DMA registers"
+ },
+ "13.4.1": {
+  "page": 284,
+  "title": "DMA interrupt status register (DMA_ISR)"
+ },
+ "13.4.2": {
+  "page": 285,
+  "title": "DMA interrupt flag clear register (DMA_IFCR)"
+ },
+ "13.4.7": {
+  "page": 289,
+  "title": "DMA register map"
+ },
+ "14.1": {
+  "page": 292,
+  "title": "TIM1 and TIM8 introduction"
+ },
+ "14.2": {
+  "page": 293,
+  "title": "TIM1 and TIM8 main features"
+ },
+ "14.3": {
+  "page": 295,
+  "title": "TIM1 and TIM8 functional description"
+ },
+ "14.3.1": {
+  "page": 295,
+  "title": "Time-base unit"
+ },
+ "14.3.2": {
+  "page": 297,
+  "title": "Counter modes"
+ },
+ "14.3.3": {
+  "page": 306,
+  "title": "Repetition counter"
+ },
+ "14.3.4": {
+  "page": 308,
+  "title": "Clock selection"
+ },
+ "14.3.5": {
+  "page": 311,
+  "title": "Capture/compare channels"
+ },
+ "14.3.6": {
+  "page": 314,
+  "title": "Input capture mode"
+ },
+ "14.3.7": {
+  "page": 315,
+  "title": "PWM input mode"
+ },
+ "14.3.8": {
+  "page": 316,
+  "title": "Forced output mode"
+ },
+ "14.3.9": {
+  "page": 316,
+  "title": "Output compare mode"
+ },
+ "14.3.10": {
+  "page": 317,
+  "title": "PWM mode"
+ },
+ "14.3.11": {
+  "page": 321,
+  "title": "Complementary outputs and dead-time insertion"
+ },
+ "14.3.12": {
+  "page": 322,
+  "title": "Using the break function"
+ },
+ "14.3.13": {
+  "page": 326,
+  "title": "Clearing the OCxREF signal on an external event"
+ },
+ "14.3.15": {
+  "page": 328,
+  "title": "One-pulse mode"
+ },
+ "14.3.16": {
+  "page": 329,
+  "title": "Encoder interface mode"
+ },
+ "14.3.17": {
+  "page": 332,
+  "title": "Timer input XOR function"
+ },
+ "14.3.18": {
+  "page": 332,
+  "title": "Interfacing with Hall sensors"
+ },
+ "14.3.19": {
+  "page": 334,
+  "title": "TIMx and external trigger synchronization"
+ },
+ "14.3.20": {
+  "page": 337,
+  "title": "Timer synchronization"
+ },
+ "14.3.21": {
+  "page": 337,
+  "title": "Debug mode"
+ },
+ "14.4": {
+  "page": 338,
+  "title": "TIM1 and TIM8 registers"
+ },
+ "14.4.1": {
+  "page": 338,
+  "title": "TIM1 and TIM8 control register 1 (TIMx_CR1)"
+ },
+ "14.4.2": {
+  "page": 339,
+  "title": "TIM1 and TIM8 control register 2 (TIMx_CR2)"
+ },
+ "14.4.3": {
+  "page": 342,
+  "title": "TIM1 and TIM8 slave mode control register (TIMx_SMCR)"
+ },
+ "14.4.4": {
+  "page": 344,
+  "title": "TIM1 and TIM8 DMA/interrupt enable register (TIMx_DIER)"
+ },
+ "14.4.5": {
+  "page": 346,
+  "title": "TIM1 and TIM8 status register (TIMx_SR)"
+ },
+ "14.4.6": {
+  "page": 347,
+  "title": "TIM1 and TIM8 event generation register (TIMx_EGR)"
+ },
+ "14.4.7": {
+  "page": 349,
+  "title": "TIM1 and TIM8 capture/compare mode register 1 (TIMx_CCMR1)"
+ },
+ "14.4.8": {
+  "page": 351,
+  "title": "TIM1 and TIM8 capture/compare mode register 2 (TIMx_CCMR2)"
+ },
+ "14.4.9": {
+  "page": 353,
+  "title": "TIM1 and TIM8 capture/compare enable register (TIMx_CCER)"
+ },
+ "14.4.10": {
+  "page": 356,
+  "title": "TIM1 and TIM8 counter (TIMx_CNT)"
+ },
+ "14.4.11": {
+  "page": 356,
+  "title": "TIM1 and TIM8 prescaler (TIMx_PSC)"
+ },
+ "14.4.12": {
+  "page": 356,
+  "title": "TIM1 and TIM8 auto-reload register (TIMx_ARR)"
+ },
+ "14.4.13": {
+  "page": 357,
+  "title": "TIM1 and TIM8 repetition counter register (TIMx_RCR)"
+ },
+ "14.4.14": {
+  "page": 357,
+  "title": "TIM1 and TIM8 capture/compare register 1 (TIMx_CCR1)"
+ },
+ "14.4.15": {
+  "page": 358,
+  "title": "TIM1 and TIM8 capture/compare register 2 (TIMx_CCR2)"
+ },
+ "14.4.16": {
+  "page": 358,
+  "title": "TIM1 and TIM8 capture/compare register 3 (TIMx_CCR3)"
+ },
+ "14.4.17": {
+  "page": 359,
+  "title": "TIM1 and TIM8 capture/compare register 4 (TIMx_CCR4)"
+ },
+ "14.4.18": {
+  "page": 359,
+  "title": "TIM1 and TIM8 break and dead-time register (TIMx_BDTR)"
+ },
+ "14.4.19": {
+  "page": 361,
+  "title": "TIM1 and TIM8 DMA control register (TIMx_DCR)"
+ },
+ "14.4.20": {
+  "page": 362,
+  "title": "TIM1 and TIM8 DMA address for full transfer (TIMx_DMAR)"
+ },
+ "14.4.21": {
+  "page": 363,
+  "title": "TIM1 and TIM8 register map"
+ },
+ "15.1": {
+  "page": 365,
+  "title": "TIM2 to TIM5 introduction"
+ },
+ "15.2": {
+  "page": 366,
+  "title": "TIMx main features"
+ },
+ "15.3": {
+  "page": 368,
+  "title": "TIMx functional description"
+ },
+ "15.3.1": {
+  "page": 368,
+  "title": "Time-base unit"
+ },
+ "15.3.2": {
+  "page": 369,
+  "title": "Counter modes"
+ },
+ "15.3.3": {
+  "page": 379,
+  "title": "Clock selection"
+ },
+ "15.3.4": {
+  "page": 382,
+  "title": "Capture/compare channels"
+ },
+ "15.3.5": {
+  "page": 384,
+  "title": "Input capture mode"
+ },
+ "15.3.6": {
+  "page": 385,
+  "title": "PWM input mode"
+ },
+ "15.3.7": {
+  "page": 386,
+  "title": "Forced output mode"
+ },
+ "15.3.8": {
+  "page": 386,
+  "title": "Output compare mode"
+ },
+ "15.3.9": {
+  "page": 387,
+  "title": "PWM mode"
+ },
+ "15.3.10": {
+  "page": 390,
+  "title": "One-pulse mode"
+ },
+ "15.3.11": {
+  "page": 391,
+  "title": "Clearing the OCxREF signal on an external event"
+ },
+ "15.3.12": {
+  "page": 392,
+  "title": "Encoder interface mode"
+ },
+ "15.3.13": {
+  "page": 395,
+  "title": "Timer input XOR function"
+ },
+ "15.3.14": {
+  "page": 395,
+  "title": "Timers and external trigger synchronization"
+ },
+ "15.3.15": {
+  "page": 398,
+  "title": "Timer synchronization"
+ },
+ "15.3.16": {
+  "page": 403,
+  "title": "Debug mode"
+ },
+ "15.4": {
+  "page": 404,
+  "title": "TIMx registers"
+ },
+ "15.4.1": {
+  "page": 404,
+  "title": "TIMx control register 1 (TIMx_CR1)"
+ },
+ "15.4.2": {
+  "page": 406,
+  "title": "TIMx control register 2 (TIMx_CR2)"
+ },
+ "15.4.3": {
+  "page": 407,
+  "title": "TIMx slave mode control register (TIMx_SMCR)"
+ },
+ "15.4.4": {
+  "page": 409,
+  "title": "TIMx DMA/Interrupt enable register (TIMx_DIER)"
+ },
+ "15.4.5": {
+  "page": 410,
+  "title": "TIMx status register (TIMx_SR)"
+ },
+ "15.4.6": {
+  "page": 412,
+  "title": "TIMx event generation register (TIMx_EGR)"
+ },
+ "15.4.7": {
+  "page": 413,
+  "title": "TIMx capture/compare mode register 1 (TIMx_CCMR1)"
+ },
+ "15.4.8": {
+  "page": 416,
+  "title": "TIMx capture/compare mode register 2 (TIMx_CCMR2)"
+ },
+ "15.4.9": {
+  "page": 417,
+  "title": "TIMx capture/compare enable register (TIMx_CCER)"
+ },
+ "15.4.10": {
+  "page": 418,
+  "title": "TIMx counter (TIMx_CNT)"
+ },
+ "15.4.11": {
+  "page": 418,
+  "title": "TIMx prescaler (TIMx_PSC)"
+ },
+ "15.4.12": {
+  "page": 419,
+  "title": "TIMx auto-reload register (TIMx_ARR)"
+ },
+ "15.4.13": {
+  "page": 419,
+  "title": "TIMx capture/compare register 1 (TIMx_CCR1)"
+ },
+ "15.4.14": {
+  "page": 420,
+  "title": "TIMx capture/compare register 2 (TIMx_CCR2)"
+ },
+ "15.4.15": {
+  "page": 420,
+  "title": "TIMx capture/compare register 3 (TIMx_CCR3)"
+ },
+ "15.4.16": {
+  "page": 420,
+  "title": "TIMx capture/compare register 4 (TIMx_CCR4)"
+ },
+ "15.4.17": {
+  "page": 421,
+  "title": "TIMx DMA control register (TIMx_DCR)"
+ },
+ "15.4.18": {
+  "page": 421,
+  "title": "TIMx DMA address for full transfer (TIMx_DMAR)"
+ },
+ "15.4.19": {
+  "page": 423,
+  "title": "TIMx register map"
+ },
+ "16.1": {
+  "page": 425,
+  "title": "TIM9 to TIM14 introduction"
+ },
+ "16.2": {
+  "page": 426,
+  "title": "TIM9 to TIM14 main features"
+ },
+ "16.2.1": {
+  "page": 426,
+  "title": "TIM9/TIM12 main features"
+ },
+ "16.2.2": {
+  "page": 427,
+  "title": "TIM10/TIM11 and TIM13/TIM14 main features"
+ },
+ "16.3": {
+  "page": 428,
+  "title": "TIM9 to TIM14 functional description"
+ },
+ "16.3.1": {
+  "page": 428,
+  "title": "Time-base unit"
+ },
+ "16.3.2": {
+  "page": 430,
+  "title": "Counter modes"
+ },
+ "16.3.3": {
+  "page": 433,
+  "title": "Clock selection"
+ },
+ "16.3.4": {
+  "page": 435,
+  "title": "Capture/compare channels"
+ },
+ "16.3.5": {
+  "page": 436,
+  "title": "Input capture mode"
+ },
+ "16.3.6": {
+  "page": 438,
+  "title": "PWM input mode (only for TIM9/12)"
+ },
+ "16.3.7": {
+  "page": 439,
+  "title": "Forced output mode"
+ },
+ "16.3.8": {
+  "page": 439,
+  "title": "Output compare mode"
+ },
+ "16.3.9": {
+  "page": 440,
+  "title": "PWM mode"
+ },
+ "16.3.10": {
+  "page": 441,
+  "title": "One-pulse mode"
+ },
+ "16.3.11": {
+  "page": 443,
+  "title": "TIM9/12 external trigger synchronization"
+ },
+ "16.3.12": {
+  "page": 446,
+  "title": "Timer synchronization (TIM9/12)"
+ },
+ "16.3.13": {
+  "page": 446,
+  "title": "Debug mode"
+ },
+ "16.4": {
+  "page": 447,
+  "title": "TIM9 and TIM12 registers"
+ },
+ "16.4.1": {
+  "page": 447,
+  "title": "TIM9/12 control register 1 (TIMx_CR1)"
+ },
+ "16.4.2": {
+  "page": 448,
+  "title": "TIM9/12 slave mode control register (TIMx_SMCR)"
+ },
+ "16.4.3": {
+  "page": 449,
+  "title": "TIM9/12 Interrupt enable register (TIMx_DIER)"
+ },
+ "16.4.4": {
+  "page": 450,
+  "title": "TIM9/12 status register (TIMx_SR)"
+ },
+ "16.4.5": {
+  "page": 451,
+  "title": "TIM9/12 event generation register (TIMx_EGR)"
+ },
+ "16.4.6": {
+  "page": 452,
+  "title": "TIM9/12 capture/compare mode register 1 (TIMx_CCMR1)"
+ },
+ "16.4.7": {
+  "page": 455,
+  "title": "TIM9/12 capture/compare enable register (TIMx_CCER)"
+ },
+ "16.4.8": {
+  "page": 456,
+  "title": "TIM9/12 counter (TIMx_CNT)"
+ },
+ "16.4.9": {
+  "page": 456,
+  "title": "TIM9/12 prescaler (TIMx_PSC)"
+ },
+ "16.4.10": {
+  "page": 456,
+  "title": "TIM9/12 auto-reload register (TIMx_ARR)"
+ },
+ "16.4.11": {
+  "page": 457,
+  "title": "TIM9/12 capture/compare register 1 (TIMx_CCR1)"
+ },
+ "16.4.12": {
+  "page": 457,
+  "title": "TIM9/12 capture/compare register 2 (TIMx_CCR2)"
+ },
+ "16.4.13": {
+  "page": 458,
+  "title": "TIM9/12 register map"
+ },
+ "16.5": {
+  "page": 460,
+  "title": "TIM10/11/13/14 registers"
+ },
+ "16.5.1": {
+  "page": 460,
+  "title": "TIM10/11/13/14 control register 1 (TIMx_CR1)"
+ },
+ "16.5.2": {
+  "page": 461,
+  "title": "TIM10/11/13/14 Interrupt enable register (TIMx_DIER)"
+ },
+ "16.5.3": {
+  "page": 461,
+  "title": "TIM10/11/13/14 status register (TIMx_SR)"
+ },
+ "16.5.4": {
+  "page": 462,
+  "title": "TIM10/11/13/14 event generation register (TIMx_EGR)"
+ },
+ "16.5.5": {
+  "page": 462,
+  "title": "TIM10/11/13/14 capture/compare mode register 1 (TIMx_CCMR1)"
+ },
+ "16.5.6": {
+  "page": 465,
+  "title": "TIM10/11/13/14 capture/compare enable register (TIMx_CCER)"
+ },
+ "16.5.7": {
+  "page": 466,
+  "title": "TIM10/11/13/14 counter (TIMx_CNT)"
+ },
+ "16.5.8": {
+  "page": 466,
+  "title": "TIM10/11/13/14 prescaler (TIMx_PSC)"
+ },
+ "16.5.9": {
+  "page": 466,
+  "title": "TIM10/11/13/14 auto-reload register (TIMx_ARR)"
+ },
+ "16.5.10": {
+  "page": 467,
+  "title": "TIM10/11/13/14 capture/compare register 1 (TIMx_CCR1)"
+ },
+ "16.5.11": {
+  "page": 468,
+  "title": "TIM10/11/13/14 register map"
+ },
+ "17.1": {
+  "page": 469,
+  "title": "TIM6 and TIM7 introduction"
+ },
+ "17.2": {
+  "page": 469,
+  "title": "TIM6 and TIM7 main features"
+ },
+ "17.3": {
+  "page": 470,
+  "title": "TIM6 and TIM7 functional description"
+ },
+ "17.3.1": {
+  "page": 470,
+  "title": "Time-base unit"
+ },
+ "17.3.2": {
+  "page": 472,
+  "title": "Counting mode"
+ },
+ "17.3.3": {
+  "page": 475,
+  "title": "Clock source"
+ },
+ "17.3.4": {
+  "page": 476,
+  "title": "Debug mode"
+ },
+ "17.4": {
+  "page": 476,
+  "title": "TIM6 and TIM7 registers"
+ },
+ "17.4.1": {
+  "page": 476,
+  "title": "TIM6 and TIM7 control register 1 (TIMx_CR1)"
+ },
+ "17.4.2": {
+  "page": 478,
+  "title": "TIM6 and TIM7 control register 2 (TIMx_CR2)"
+ },
+ "17.4.3": {
+  "page": 478,
+  "title": "TIM6 and TIM7 DMA/Interrupt enable register (TIMx_DIER)"
+ },
+ "17.4.4": {
+  "page": 479,
+  "title": "TIM6 and TIM7 status register (TIMx_SR)"
+ },
+ "17.4.5": {
+  "page": 479,
+  "title": "TIM6 and TIM7 event generation register (TIMx_EGR)"
+ },
+ "17.4.6": {
+  "page": 479,
+  "title": "TIM6 and TIM7 counter (TIMx_CNT)"
+ },
+ "17.4.7": {
+  "page": 480,
+  "title": "TIM6 and TIM7 prescaler (TIMx_PSC)"
+ },
+ "17.4.8": {
+  "page": 480,
+  "title": "TIM6 and TIM7 auto-reload register (TIMx_ARR)"
+ },
+ "17.4.9": {
+  "page": 481,
+  "title": "TIM6 and TIM7 register map"
+ },
+ "18.1": {
+  "page": 482,
+  "title": "RTC introduction"
+ },
+ "18.2": {
+  "page": 483,
+  "title": "RTC main features"
+ },
+ "18.3": {
+  "page": 484,
+  "title": "RTC functional description"
+ },
+ "18.3.1": {
+  "page": 484,
+  "title": "Overview"
+ },
+ "18.3.2": {
+  "page": 485,
+  "title": "Resetting RTC registers"
+ },
+ "18.3.3": {
+  "page": 485,
+  "title": "Reading RTC registers"
+ },
+ "18.3.4": {
+  "page": 485,
+  "title": "Configuring RTC registers"
+ },
+ "18.3.5": {
+  "page": 486,
+  "title": "RTC flag assertion"
+ },
+ "18.4": {
+  "page": 487,
+  "title": "RTC registers"
+ },
+ "18.4.1": {
+  "page": 487,
+  "title": "RTC control register high (RTC_CRH)"
+ },
+ "18.4.2": {
+  "page": 488,
+  "title": "RTC control register low (RTC_CRL)"
+ },
+ "18.4.3": {
+  "page": 489,
+  "title": "RTC prescaler load register (RTC_PRLH / RTC_PRLL)"
+ },
+ "18.4.4": {
+  "page": 490,
+  "title": "RTC prescaler divider register (RTC_DIVH / RTC_DIVL)"
+ },
+ "18.4.5": {
+  "page": 491,
+  "title": "RTC counter register (RTC_CNTH / RTC_CNTL)"
+ },
+ "18.4.6": {
+  "page": 492,
+  "title": "RTC alarm register high (RTC_ALRH / RTC_ALRL)"
+ },
+ "18.4.7": {
+  "page": 493,
+  "title": "RTC register map"
+ },
+ "19.1": {
+  "page": 494,
+  "title": "IWDG introduction"
+ },
+ "19.2": {
+  "page": 494,
+  "title": "IWDG main features"
+ },
+ "19.3": {
+  "page": 494,
+  "title": "IWDG functional description"
+ },
+ "19.3.1": {
+  "page": 495,
+  "title": "Hardware watchdog"
+ },
+ "19.3.2": {
+  "page": 495,
+  "title": "Register access protection"
+ },
+ "19.3.3": {
+  "page": 495,
+  "title": "Debug mode"
+ },
+ "19.4": {
+  "page": 496,
+  "title": "IWDG registers"
+ },
+ "19.4.1": {
+  "page": 496,
+  "title": "Key register (IWDG_KR)"
+ },
+ "19.4.2": {
+  "page": 496,
+  "title": "Prescaler register (IWDG_PR)"
+ },
+ "19.4.3": {
+  "page": 497,
+  "title": "Reload register (IWDG_RLR)"
+ },
+ "19.4.4": {
+  "page": 497,
+  "title": "Status register (IWDG_SR)"
+ },
+ "19.4.5": {
+  "page": 499,
+  "title": "IWDG register map"
+ },
+ "20.1": {
+  "page": 500,
+  "title": "WWDG introduction"
+ },
+ "20.2": {
+  "page": 500,
+  "title": "WWDG main features"
+ },
+ "20.3": {
+  "page": 500,
+  "title": "WWDG functional description"
+ },
+ "20.4": {
+  "page": 502,
+  "title": "How to program the watchdog timeout"
+ },
+ "20.5": {
+  "page": 503,
+  "title": "Debug mode"
+ },
+ "20.6": {
+  "page": 504,
+  "title": "WWDG registers"
+ },
+ "20.6.1": {
+  "page": 504,
+  "title": "Control register (WWDG_CR)"
+ },
+ "20.6.2": {
+  "page": 505,
+  "title": "Configuration register (WWDG_CFR)"
+ },
+ "20.6.3": {
+  "page": 505,
+  "title": "Status register (WWDG_SR)"
+ },
+ "20.6.4": {
+  "page": 506,
+  "title": "WWDG register map"
+ },
+ "21.1": {
+  "page": 507,
+  "title": "FSMC main features"
+ },
+ "21.2": {
+  "page": 508,
+  "title": "Block diagram"
+ },
+ "21.3": {
+  "page": 509,
+  "title": "AHB interface"
+ },
+ "21.3.1": {
+  "page": 510,
+  "title": "Supported memories and transactions"
+ },
+ "21.4": {
+  "page": 511,
+  "title": "External device address mapping"
+ },
+ "21.4.1": {
+  "page": 511,
+  "title": "NOR/PSRAM address mapping"
+ },
+ "21.4.2": {
+  "page": 512,
+  "title": "NAND/PC Card address mapping"
+ },
+ "21.5": {
+  "page": 513,
+  "title": "NOR Flash/PSRAM controller"
+ },
+ "21.5.1": {
+  "page": 514,
+  "title": "External memory interface signals"
+ },
+ "21.5.2": {
+  "page": 515,
+  "title": "Supported memories and transactions"
+ },
+ "21.5.3": {
+  "page": 517,
+  "title": "General timing rules"
+ },
+ "21.5.4": {
+  "page": 517,
+  "title": "NOR Flash/PSRAM controller asynchronous transactions"
+ },
+ "21.5.5": {
+  "page": 535,
+  "title": "Synchronous transactions"
+ },
+ "21.5.6": {
+  "page": 541,
+  "title": "NOR/PSRAM control registers"
+ },
+ "21.6": {
+  "page": 548,
+  "title": "NAND Flash/PC Card controller"
+ },
+ "21.6.1": {
+  "page": 549,
+  "title": "External memory interface signals"
+ },
+ "21.6.2": {
+  "page": 551,
+  "title": "NAND Flash / PC Card supported memories and transactions"
+ },
+ "21.6.3": {
+  "page": 551,
+  "title": "Timing diagrams for NAND and PC Card"
+ },
+ "21.6.4": {
+  "page": 552,
+  "title": "NAND Flash operations"
+ },
+ "21.6.5": {
+  "page": 553,
+  "title": "NAND Flash prewait functionality"
+ },
+ "21.6.7": {
+  "page": 555,
+  "title": "PC Card/CompactFlash operations"
+ },
+ "21.6.8": {
+  "page": 557,
+  "title": "NAND Flash/PC Card control registers"
+ },
+ "22.1": {
+  "page": 566,
+  "title": "SDIO main features"
+ },
+ "22.2": {
+  "page": 567,
+  "title": "SDIO bus topology"
+ },
+ "22.3": {
+  "page": 569,
+  "title": "SDIO functional description"
+ },
+ "22.3.1": {
+  "page": 570,
+  "title": "SDIO adapter"
+ },
+ "22.3.2": {
+  "page": 580,
+  "title": "SDIO AHB interface"
+ },
+ "22.4": {
+  "page": 581,
+  "title": "Card functional description"
+ },
+ "22.4.1": {
+  "page": 581,
+  "title": "Card identification mode"
+ },
+ "22.4.2": {
+  "page": 581,
+  "title": "Card reset"
+ },
+ "22.4.3": {
+  "page": 582,
+  "title": "Operating voltage range validation"
+ },
+ "22.4.4": {
+  "page": 582,
+  "title": "Card identification process"
+ },
+ "22.4.5": {
+  "page": 583,
+  "title": "Block write"
+ },
+ "22.4.6": {
+  "page": 584,
+  "title": "Block read"
+ },
+ "22.4.8": {
+  "page": 585,
+  "title": "Erase: group erase and sector erase"
+ },
+ "22.4.9": {
+  "page": 586,
+  "title": "Wide bus selection or deselection"
+ },
+ "22.4.10": {
+  "page": 586,
+  "title": "Protection management"
+ },
+ "22.4.11": {
+  "page": 589,
+  "title": "Card status register"
+ },
+ "22.4.12": {
+  "page": 592,
+  "title": "SD status register"
+ },
+ "22.4.13": {
+  "page": 596,
+  "title": "SD I/O mode"
+ },
+ "22.4.14": {
+  "page": 597,
+  "title": "Commands and responses"
+ },
+ "22.5": {
+  "page": 601,
+  "title": "Response formats"
+ },
+ "22.5.1": {
+  "page": 601,
+  "title": "R1 (normal response command)"
+ },
+ "22.5.2": {
+  "page": 601,
+  "title": "R1b"
+ },
+ "22.5.3": {
+  "page": 601,
+  "title": "R2 (CID, CSD register)"
+ },
+ "22.5.4": {
+  "page": 602,
+  "title": "R3 (OCR register)"
+ },
+ "22.5.5": {
+  "page": 602,
+  "title": "R4 (Fast I/O)"
+ },
+ "22.5.6": {
+  "page": 602,
+  "title": "R4b"
+ },
+ "22.5.7": {
+  "page": 603,
+  "title": "R5 (interrupt request)"
+ },
+ "22.5.8": {
+  "page": 604,
+  "title": "R6"
+ },
+ "22.6": {
+  "page": 604,
+  "title": "SDIO I/O card-specific operations"
+ },
+ "22.6.1": {
+  "page": 604,
+  "title": "SDIO I/O read wait operation by SDIO_D2 signalling"
+ },
+ "22.6.2": {
+  "page": 605,
+  "title": "SDIO read wait operation by stopping SDIO_CK"
+ },
+ "22.6.3": {
+  "page": 605,
+  "title": "SDIO suspend/resume operation"
+ },
+ "22.6.4": {
+  "page": 605,
+  "title": "SDIO interrupts"
+ },
+ "22.7": {
+  "page": 605,
+  "title": "CE-ATA specific operations"
+ },
+ "22.7.1": {
+  "page": 605,
+  "title": "Command completion signal disable"
+ },
+ "22.7.2": {
+  "page": 606,
+  "title": "Command completion signal enable"
+ },
+ "22.7.3": {
+  "page": 606,
+  "title": "CE-ATA interrupt"
+ },
+ "22.7.4": {
+  "page": 606,
+  "title": "Aborting CMD61"
+ },
+ "22.8": {
+  "page": 606,
+  "title": "HW flow control"
+ },
+ "22.9": {
+  "page": 606,
+  "title": "SDIO registers"
+ },
+ "22.9.1": {
+  "page": 607,
+  "title": "SDIO power control register (SDIO_POWER)"
+ },
+ "22.9.2": {
+  "page": 607,
+  "title": "SDI clock control register (SDIO_CLKCR)"
+ },
+ "22.9.3": {
+  "page": 608,
+  "title": "SDIO argument register (SDIO_ARG)"
+ },
+ "22.9.4": {
+  "page": 609,
+  "title": "SDIO command register (SDIO_CMD)"
+ },
+ "22.9.5": {
+  "page": 610,
+  "title": "SDIO command response register (SDIO_RESPCMD)"
+ },
+ "22.9.6": {
+  "page": 610,
+  "title": "SDIO response 1..4 register (SDIO_RESPx)"
+ },
+ "22.9.7": {
+  "page": 611,
+  "title": "SDIO data timer register (SDIO_DTIMER)"
+ },
+ "22.9.8": {
+  "page": 611,
+  "title": "SDIO data length register (SDIO_DLEN)"
+ },
+ "22.9.9": {
+  "page": 612,
+  "title": "SDIO data control register (SDIO_DCTRL)"
+ },
+ "22.9.10": {
+  "page": 613,
+  "title": "SDIO data counter register (SDIO_DCOUNT)"
+ },
+ "22.9.11": {
+  "page": 614,
+  "title": "SDIO status register (SDIO_STA)"
+ },
+ "22.9.12": {
+  "page": 615,
+  "title": "SDIO interrupt clear register (SDIO_ICR)"
+ },
+ "22.9.13": {
+  "page": 617,
+  "title": "SDIO mask register (SDIO_MASK)"
+ },
+ "22.9.14": {
+  "page": 619,
+  "title": "SDIO FIFO counter register (SDIO_FIFOCNT)"
+ },
+ "22.9.15": {
+  "page": 620,
+  "title": "SDIO data FIFO register (SDIO_FIFO)"
+ },
+ "22.9.16": {
+  "page": 621,
+  "title": "RM0008"
+ },
+ "23.1": {
+  "page": 622,
+  "title": "USB introduction"
+ },
+ "23.2": {
+  "page": 622,
+  "title": "USB main features"
+ },
+ "23.3": {
+  "page": 622,
+  "title": "USB functional description"
+ },
+ "23.3.1": {
+  "page": 624,
+  "title": "Description of USB blocks"
+ },
+ "23.4": {
+  "page": 625,
+  "title": "Programming considerations"
+ },
+ "23.4.1": {
+  "page": 625,
+  "title": "Generic USB device programming"
+ },
+ "23.4.2": {
+  "page": 626,
+  "title": "System and power-on reset"
+ },
+ "23.4.3": {
+  "page": 631,
+  "title": "Double-buffered endpoints"
+ },
+ "23.4.4": {
+  "page": 634,
+  "title": "Isochronous transfers"
+ },
+ "23.4.5": {
+  "page": 635,
+  "title": "Suspend/Resume events"
+ },
+ "23.5": {
+  "page": 637,
+  "title": "USB registers"
+ },
+ "23.5.1": {
+  "page": 637,
+  "title": "Common registers"
+ },
+ "23.5.2": {
+  "page": 644,
+  "title": "Endpoint-specific registers"
+ },
+ "23.5.3": {
+  "page": 648,
+  "title": "Buffer descriptor table"
+ },
+ "23.5.4": {
+  "page": 651,
+  "title": "USB register map"
+ },
+ "24.1": {
+  "page": 653,
+  "title": "bxCAN introduction"
+ },
+ "24.2": {
+  "page": 653,
+  "title": "bxCAN main features"
+ },
+ "24.3": {
+  "page": 654,
+  "title": "bxCAN general description"
+ },
+ "24.3.1": {
+  "page": 655,
+  "title": "CAN 2.0B active core"
+ },
+ "24.3.2": {
+  "page": 655,
+  "title": "Control, status and configuration registers"
+ },
+ "24.3.3": {
+  "page": 655,
+  "title": "Tx mailboxes"
+ },
+ "24.3.4": {
+  "page": 655,
+  "title": "Acceptance filters"
+ },
+ "24.4": {
+  "page": 656,
+  "title": "bxCAN operating modes"
+ },
+ "24.4.1": {
+  "page": 657,
+  "title": "Initialization mode"
+ },
+ "24.4.2": {
+  "page": 657,
+  "title": "Normal mode"
+ },
+ "24.4.3": {
+  "page": 657,
+  "title": "Sleep mode (low-power)"
+ },
+ "24.5": {
+  "page": 658,
+  "title": "Test mode"
+ },
+ "24.5.1": {
+  "page": 658,
+  "title": "Silent mode"
+ },
+ "24.5.2": {
+  "page": 659,
+  "title": "Loop back mode"
+ },
+ "24.5.3": {
+  "page": 659,
+  "title": "Loop back combined with silent mode"
+ },
+ "24.6": {
+  "page": 660,
+  "title": "Debug mode"
+ },
+ "24.7": {
+  "page": 660,
+  "title": "bxCAN functional description"
+ },
+ "24.7.1": {
+  "page": 660,
+  "title": "Transmission handling"
+ },
+ "24.7.2": {
+  "page": 662,
+  "title": "Time triggered communication mode"
+ },
+ "24.7.3": {
+  "page": 662,
+  "title": "Reception handling"
+ },
+ "24.7.4": {
+  "page": 664,
+  "title": "Identifier filtering"
+ },
+ "24.7.5": {
+  "page": 668,
+  "title": "Message storage"
+ },
+ "24.7.6": {
+  "page": 670,
+  "title": "Error management"
+ },
+ "24.7.7": {
+  "page": 670,
+  "title": "Bit timing"
+ },
+ "24.8": {
+  "page": 672,
+  "title": "bxCAN interrupts"
+ },
+ "24.9": {
+  "page": 674,
+  "title": "CAN registers"
+ },
+ "24.9.1": {
+  "page": 674,
+  "title": "Register access protection"
+ },
+ "24.9.2": {
+  "page": 674,
+  "title": "CAN control and status registers"
+ },
+ "24.9.3": {
+  "page": 684,
+  "title": "CAN mailbox registers"
+ },
+ "24.9.4": {
+  "page": 691,
+  "title": "CAN filter registers"
+ },
+ "24.9.5": {
+  "page": 695,
+  "title": "bxCAN register map"
+ },
+ "25.1": {
+  "page": 699,
+  "title": "SPI introduction"
+ },
+ "25.2": {
+  "page": 700,
+  "title": "SPI and I2S main features"
+ },
+ "25.2.1": {
+  "page": 700,
+  "title": "SPI features"
+ },
+ "25.2.2": {
+  "page": 701,
+  "title": "I2S features"
+ },
+ "25.3": {
+  "page": 702,
+  "title": "SPI functional description"
+ },
+ "25.3.1": {
+  "page": 702,
+  "title": "General description"
+ },
+ "25.3.2": {
+  "page": 706,
+  "title": "Configuring the SPI in slave mode"
+ },
+ "25.3.3": {
+  "page": 707,
+  "title": "Configuring the SPI in master mode"
+ },
+ "25.3.4": {
+  "page": 707,
+  "title": "Configuring the SPI for half-duplex communication"
+ },
+ "25.3.5": {
+  "page": 708,
+  "title": "Data transmission and reception procedures"
+ },
+ "25.3.6": {
+  "page": 715,
+  "title": "CRC calculation"
+ },
+ "25.3.7": {
+  "page": 717,
+  "title": "Status flags"
+ },
+ "25.3.8": {
+  "page": 718,
+  "title": "Disabling the SPI"
+ },
+ "25.3.9": {
+  "page": 719,
+  "title": "SPI communication using DMA (direct memory addressing)"
+ },
+ "25.3.10": {
+  "page": 721,
+  "title": "Error flags"
+ },
+ "25.3.11": {
+  "page": 722,
+  "title": "SPI interrupts"
+ },
+ "25.4": {
+  "page": 723,
+  "title": "I2S functional description"
+ },
+ "25.4.1": {
+  "page": 723,
+  "title": "I2S general description"
+ },
+ "25.4.2": {
+  "page": 724,
+  "title": "Supported audio protocols"
+ },
+ "25.4.3": {
+  "page": 731,
+  "title": "Clock generator"
+ },
+ "25.4.4": {
+  "page": 736,
+  "title": "I2S master mode"
+ },
+ "25.4.5": {
+  "page": 737,
+  "title": "I2S slave mode"
+ },
+ "25.4.6": {
+  "page": 739,
+  "title": "Status flags"
+ },
+ "25.4.7": {
+  "page": 740,
+  "title": "Error flags"
+ },
+ "25.4.8": {
+  "page": 740,
+  "title": "I2S interrupts"
+ },
+ "25.4.9": {
+  "page": 741,
+  "title": "DMA features"
+ },
+ "25.5": {
+  "page": 742,
+  "title": "SPI and I2S registers"
+ },
+ "25.5.1": {
+  "page": 742,
+  "title": "SPI control register 1 (SPI_CR1) (not used in I2S mode)"
+ },
+ "25.5.2": {
+  "page": 744,
+  "title": "SPI control register 2 (SPI_CR2)"
+ },
+ "25.5.3": {
+  "page": 745,
+  "title": "SPI status register (SPI_SR)"
+ },
+ "25.5.4": {
+  "page": 746,
+  "title": "SPI data register (SPI_DR)"
+ },
+ "25.5.6": {
+  "page": 747,
+  "title": "SPI RX CRC register (SPI_RXCRCR) (not used in I2S mode)"
+ },
+ "25.5.7": {
+  "page": 748,
+  "title": "SPI TX CRC register (SPI_TXCRCR) (not used in I2S mode)"
+ },
+ "25.5.8": {
+  "page": 748,
+  "title": "SPI_I2S configuration register (SPI_I2SCFGR)"
+ },
+ "25.5.9": {
+  "page": 750,
+  "title": "SPI_I2S prescaler register (SPI_I2SPR)"
+ },
+ "25.5.10": {
+  "page": 751,
+  "title": "SPI register map"
+ },
+ "26.1": {
+  "page": 752,
+  "title": "I2C introduction"
+ },
+ "26.2": {
+  "page": 752,
+  "title": "I2C main features"
+ },
+ "26.3": {
+  "page": 753,
+  "title": "I2C functional description"
+ },
+ "26.3.1": {
+  "page": 753,
+  "title": "Mode selection"
+ },
+ "26.3.2": {
+  "page": 755,
+  "title": "I2C slave mode"
+ },
+ "26.3.3": {
+  "page": 757,
+  "title": "I2C master mode"
+ },
+ "26.3.4": {
+  "page": 764,
+  "title": "Error conditions"
+ },
+ "26.3.5": {
+  "page": 765,
+  "title": "SDA/SCL line control"
+ },
+ "26.3.6": {
+  "page": 766,
+  "title": "SMBus"
+ },
+ "26.3.7": {
+  "page": 768,
+  "title": "DMA requests"
+ },
+ "26.3.8": {
+  "page": 770,
+  "title": "Packet error checking"
+ },
+ "26.4": {
+  "page": 770,
+  "title": "I2C interrupts"
+ },
+ "26.5": {
+  "page": 772,
+  "title": "I2C debug mode"
+ },
+ "26.6": {
+  "page": 772,
+  "title": "I2C registers"
+ },
+ "26.6.1": {
+  "page": 772,
+  "title": "I2C Control register 1 (I2C_CR1)"
+ },
+ "26.6.2": {
+  "page": 774,
+  "title": "I2C Control register 2 (I2C_CR2)"
+ },
+ "26.6.3": {
+  "page": 776,
+  "title": "I2C Own address register 1 (I2C_OAR1)"
+ },
+ "26.6.4": {
+  "page": 776,
+  "title": "I2C Own address register 2 (I2C_OAR2)"
+ },
+ "26.6.5": {
+  "page": 777,
+  "title": "I2C Data register (I2C_DR)"
+ },
+ "26.6.6": {
+  "page": 777,
+  "title": "I2C Status register 1 (I2C_SR1)"
+ },
+ "26.6.7": {
+  "page": 780,
+  "title": "I2C Status register 2 (I2C_SR2)"
+ },
+ "26.6.8": {
+  "page": 781,
+  "title": "I2C Clock control register (I2C_CCR)"
+ },
+ "26.6.9": {
+  "page": 782,
+  "title": "I2C TRISE register (I2C_TRISE)"
+ },
+ "26.6.10": {
+  "page": 784,
+  "title": "I2C register map"
+ },
+ "27.1": {
+  "page": 785,
+  "title": "USART introduction"
+ },
+ "27.2": {
+  "page": 786,
+  "title": "USART main features"
+ },
+ "27.3": {
+  "page": 787,
+  "title": "USART functional description"
+ },
+ "27.3.1": {
+  "page": 790,
+  "title": "USART character description"
+ },
+ "27.3.2": {
+  "page": 791,
+  "title": "Transmitter"
+ },
+ "27.3.3": {
+  "page": 794,
+  "title": "Receiver"
+ },
+ "27.3.4": {
+  "page": 798,
+  "title": "Fractional baud rate generation"
+ },
+ "27.3.5": {
+  "page": 800,
+  "title": "USART receiver\u2019s tolerance to clock deviation"
+ },
+ "27.3.6": {
+  "page": 800,
+  "title": "Multiprocessor communication"
+ },
+ "27.3.7": {
+  "page": 802,
+  "title": "Parity control"
+ },
+ "27.3.8": {
+  "page": 803,
+  "title": "LIN (local interconnection network) mode"
+ },
+ "27.3.9": {
+  "page": 805,
+  "title": "USART synchronous mode"
+ },
+ "27.3.10": {
+  "page": 807,
+  "title": "Single-wire half-duplex communication"
+ },
+ "27.3.11": {
+  "page": 808,
+  "title": "Smartcard"
+ },
+ "27.3.12": {
+  "page": 810,
+  "title": "IrDA SIR ENDEC block"
+ },
+ "27.3.13": {
+  "page": 812,
+  "title": "Continuous communication using DMA"
+ },
+ "27.3.14": {
+  "page": 815,
+  "title": "Hardware flow control"
+ },
+ "27.4": {
+  "page": 816,
+  "title": "USART interrupts"
+ },
+ "27.5": {
+  "page": 817,
+  "title": "USART mode configuration"
+ },
+ "27.6": {
+  "page": 817,
+  "title": "USART registers"
+ },
+ "27.6.1": {
+  "page": 818,
+  "title": "Status register (USART_SR)"
+ },
+ "27.6.2": {
+  "page": 820,
+  "title": "Data register (USART_DR)"
+ },
+ "27.6.3": {
+  "page": 820,
+  "title": "Baud rate register (USART_BRR)"
+ },
+ "27.6.4": {
+  "page": 821,
+  "title": "Control register 1 (USART_CR1)"
+ },
+ "27.6.5": {
+  "page": 823,
+  "title": "Control register 2 (USART_CR2)"
+ },
+ "27.6.6": {
+  "page": 824,
+  "title": "Control register 3 (USART_CR3)"
+ },
+ "27.6.7": {
+  "page": 826,
+  "title": "Guard time and prescaler register (USART_GTPR)"
+ },
+ "27.6.8": {
+  "page": 827,
+  "title": "USART register map"
+ },
+ "28.1": {
+  "page": 828,
+  "title": "OTG_FS introduction"
+ },
+ "28.2": {
+  "page": 829,
+  "title": "OTG_FS main features"
+ },
+ "28.2.1": {
+  "page": 829,
+  "title": "General features"
+ },
+ "28.2.2": {
+  "page": 830,
+  "title": "Host-mode features"
+ },
+ "28.2.3": {
+  "page": 830,
+  "title": "Peripheral-mode features"
+ },
+ "28.3": {
+  "page": 831,
+  "title": "OTG_FS functional description"
+ },
+ "1.25": {
+  "page": 831,
+  "title": "Kbyte"
+ },
+ "28.3.1": {
+  "page": 831,
+  "title": "OTG pins"
+ },
+ "28.3.2": {
+  "page": 831,
+  "title": "OTG full-speed core"
+ },
+ "28.3.3": {
+  "page": 832,
+  "title": "Full-speed OTG PHY"
+ },
+ "28.4": {
+  "page": 833,
+  "title": "OTG dual role device (DRD)"
+ },
+ "28.4.1": {
+  "page": 833,
+  "title": "ID line detection"
+ },
+ "28.4.2": {
+  "page": 833,
+  "title": "HNP dual role device"
+ },
+ "28.4.3": {
+  "page": 834,
+  "title": "SRP dual role device"
+ },
+ "28.5": {
+  "page": 834,
+  "title": "USB peripheral"
+ },
+ "28.5.1": {
+  "page": 835,
+  "title": "SRP-capable peripheral"
+ },
+ "28.5.2": {
+  "page": 835,
+  "title": "Peripheral states"
+ },
+ "28.5.3": {
+  "page": 836,
+  "title": "Peripheral endpoints"
+ },
+ "28.6": {
+  "page": 838,
+  "title": "USB host"
+ },
+ "28.6.1": {
+  "page": 839,
+  "title": "SRP-capable host"
+ },
+ "28.6.2": {
+  "page": 839,
+  "title": "USB host states"
+ },
+ "28.6.3": {
+  "page": 841,
+  "title": "Host channels"
+ },
+ "28.6.4": {
+  "page": 842,
+  "title": "Host scheduler"
+ },
+ "28.7": {
+  "page": 843,
+  "title": "SOF trigger"
+ },
+ "28.7.1": {
+  "page": 843,
+  "title": "Host SOFs"
+ },
+ "28.7.2": {
+  "page": 843,
+  "title": "Peripheral SOFs"
+ },
+ "28.8": {
+  "page": 844,
+  "title": "OTG low-power modes"
+ },
+ "28.9": {
+  "page": 845,
+  "title": "Dynamic update of the OTG_FS_HFIR register"
+ },
+ "28.10": {
+  "page": 846,
+  "title": "USB data FIFOs"
+ },
+ "28.11": {
+  "page": 846,
+  "title": "Peripheral FIFO architecture"
+ },
+ "28.11.1": {
+  "page": 846,
+  "title": "Peripheral Rx FIFO"
+ },
+ "28.11.2": {
+  "page": 847,
+  "title": "Peripheral Tx FIFOs"
+ },
+ "28.12": {
+  "page": 847,
+  "title": "Host FIFO architecture"
+ },
+ "28.12.1": {
+  "page": 847,
+  "title": "Host Rx FIFO"
+ },
+ "28.12.2": {
+  "page": 848,
+  "title": "Host Tx FIFOs"
+ },
+ "28.13": {
+  "page": 848,
+  "title": "FIFO RAM allocation"
+ },
+ "28.13.1": {
+  "page": 848,
+  "title": "Device mode"
+ },
+ "28.13.2": {
+  "page": 849,
+  "title": "Host mode"
+ },
+ "28.14": {
+  "page": 849,
+  "title": "USB system performance"
+ },
+ "28.15": {
+  "page": 850,
+  "title": "OTG_FS interrupts"
+ },
+ "28.16": {
+  "page": 852,
+  "title": "OTG_FS control and status registers"
+ },
+ "28.16.1": {
+  "page": 853,
+  "title": "CSR memory map"
+ },
+ "28.16.2": {
+  "page": 858,
+  "title": "OTG_FS global registers"
+ },
+ "28.16.3": {
+  "page": 878,
+  "title": "Host-mode registers"
+ },
+ "28.16.4": {
+  "page": 889,
+  "title": "Device-mode registers"
+ },
+ "28.16.6": {
+  "page": 913,
+  "title": "OTG_FS register map"
+ },
+ "28.17": {
+  "page": 922,
+  "title": "OTG_FS programming model"
+ },
+ "28.17.1": {
+  "page": 922,
+  "title": "Core initialization"
+ },
+ "28.17.2": {
+  "page": 923,
+  "title": "Host initialization"
+ },
+ "28.17.3": {
+  "page": 923,
+  "title": "Device initialization"
+ },
+ "28.17.4": {
+  "page": 924,
+  "title": "Host programming model"
+ },
+ "28.17.5": {
+  "page": 940,
+  "title": "Device programming model"
+ },
+ "28.17.6": {
+  "page": 942,
+  "title": "Operational model"
+ },
+ "28.17.7": {
+  "page": 960,
+  "title": "Worst case response time"
+ },
+ "28.17.8": {
+  "page": 961,
+  "title": "OTG programming model"
+ },
+ "29.1": {
+  "page": 968,
+  "title": "Ethernet introduction"
+ },
+ "29.2": {
+  "page": 968,
+  "title": "Ethernet main features"
+ },
+ "29.2.1": {
+  "page": 969,
+  "title": "MAC core features"
+ },
+ "29.2.2": {
+  "page": 970,
+  "title": "DMA features"
+ },
+ "29.2.3": {
+  "page": 970,
+  "title": "PTP features"
+ },
+ "29.3": {
+  "page": 971,
+  "title": "Ethernet pins"
+ },
+ "29.4": {
+  "page": 972,
+  "title": "Ethernet functional description: SMI, MII and RMII"
+ },
+ "29.4.1": {
+  "page": 972,
+  "title": "Station management interface: SMI"
+ },
+ "29.4.2": {
+  "page": 975,
+  "title": "Media-independent interface: MII"
+ },
+ "29.4.3": {
+  "page": 977,
+  "title": "Reduced media-independent interface: RMII"
+ },
+ "29.4.4": {
+  "page": 979,
+  "title": "MII/RMII selection"
+ },
+ "29.5": {
+  "page": 979,
+  "title": "Ethernet functional description: MAC 802.3"
+ },
+ "29.5.1": {
+  "page": 980,
+  "title": "MAC 802.3 frame format"
+ },
+ "29.5.2": {
+  "page": 984,
+  "title": "MAC frame transmission"
+ },
+ "29.5.3": {
+  "page": 991,
+  "title": "MAC frame reception"
+ },
+ "29.5.4": {
+  "page": 996,
+  "title": "MAC interrupts"
+ },
+ "29.5.5": {
+  "page": 997,
+  "title": "MAC filtering"
+ },
+ "29.5.6": {
+  "page": 1000,
+  "title": "MAC loopback mode"
+ },
+ "29.5.7": {
+  "page": 1000,
+  "title": "MAC management counters: MMC"
+ },
+ "29.5.8": {
+  "page": 1001,
+  "title": "Power management: PMT"
+ },
+ "29.5.9": {
+  "page": 1004,
+  "title": "Precision time protocol (IEEE1588 PTP)"
+ },
+ "29.6": {
+  "page": 1010,
+  "title": "Ethernet functional description: DMA controller operation"
+ },
+ "29.6.1": {
+  "page": 1011,
+  "title": "Initialization of a transfer using DMA"
+ },
+ "29.6.2": {
+  "page": 1011,
+  "title": "Host bus burst access"
+ },
+ "29.6.3": {
+  "page": 1012,
+  "title": "Host data buffer alignment"
+ },
+ "29.6.4": {
+  "page": 1012,
+  "title": "Buffer size calculations"
+ },
+ "29.6.5": {
+  "page": 1013,
+  "title": "DMA arbiter"
+ },
+ "29.6.6": {
+  "page": 1013,
+  "title": "Error response to DMA"
+ },
+ "29.6.7": {
+  "page": 1013,
+  "title": "Tx DMA configuration"
+ },
+ "29.6.8": {
+  "page": 1022,
+  "title": "Rx DMA configuration"
+ },
+ "29.6.9": {
+  "page": 1030,
+  "title": "DMA interrupts"
+ },
+ "29.7": {
+  "page": 1031,
+  "title": "Ethernet interrupts"
+ },
+ "29.8": {
+  "page": 1032,
+  "title": "Ethernet register descriptions"
+ },
+ "29.8.1": {
+  "page": 1032,
+  "title": "MAC register description"
+ },
+ "29.8.2": {
+  "page": 1049,
+  "title": "MMC register description"
+ },
+ "29.8.3": {
+  "page": 1054,
+  "title": "IEEE 1588 time stamp registers"
+ },
+ "29.8.4": {
+  "page": 1058,
+  "title": "DMA register description"
+ },
+ "29.8.5": {
+  "page": 1071,
+  "title": "Ethernet register maps"
+ },
+ "30.1": {
+  "page": 1076,
+  "title": "Memory size registers"
+ },
+ "30.1.1": {
+  "page": 1076,
+  "title": "Flash size register"
+ },
+ "30.2": {
+  "page": 1077,
+  "title": "Unique device ID register (96 bits)"
+ },
+ "31.1": {
+  "page": 1079,
+  "title": "Overview"
+ },
+ "31.2": {
+  "page": 1081,
+  "title": "Reference Arm\u00ae documentation"
+ },
+ "31.3": {
+  "page": 1081,
+  "title": "SWJ debug port (serial wire and JTAG)"
+ },
+ "31.3.1": {
+  "page": 1082,
+  "title": "Mechanism to select the JTAG-DP or the SW-DP"
+ },
+ "31.4": {
+  "page": 1082,
+  "title": "Pinout and debug port pins"
+ },
+ "31.4.1": {
+  "page": 1082,
+  "title": "SWJ debug port pins"
+ },
+ "31.4.2": {
+  "page": 1082,
+  "title": "Flexible SWJ-DP pin assignment"
+ },
+ "31.4.3": {
+  "page": 1083,
+  "title": "Internal pull-up and pull-down on JTAG pins"
+ },
+ "31.4.4": {
+  "page": 1085,
+  "title": "Using serial wire and releasing the unused debug pins as GPIOs"
+ },
+ "31.5": {
+  "page": 1085,
+  "title": "STM32F10xxx JTAG TAP connection"
+ },
+ "31.6": {
+  "page": 1087,
+  "title": "ID codes and locking mechanism"
+ },
+ "31.6.1": {
+  "page": 1087,
+  "title": "MCU device ID code"
+ },
+ "31.6.2": {
+  "page": 1088,
+  "title": "Boundary scan TAP"
+ },
+ "31.6.3": {
+  "page": 1088,
+  "title": "Cortex\u00ae-M3 TAP"
+ },
+ "31.6.4": {
+  "page": 1088,
+  "title": "Cortex\u00ae-M3 JEDEC-106 ID code"
+ },
+ "31.7": {
+  "page": 1088,
+  "title": "JTAG debug port"
+ },
+ "31.8": {
+  "page": 1090,
+  "title": "SW debug port"
+ },
+ "31.8.1": {
+  "page": 1090,
+  "title": "SW protocol introduction"
+ },
+ "31.8.2": {
+  "page": 1090,
+  "title": "SW protocol sequence"
+ },
+ "31.8.3": {
+  "page": 1091,
+  "title": "SW-DP state machine (reset, idle states, ID code)"
+ },
+ "31.8.4": {
+  "page": 1092,
+  "title": "DP and AP read/write accesses"
+ },
+ "31.8.5": {
+  "page": 1092,
+  "title": "SW-DP registers"
+ },
+ "31.8.6": {
+  "page": 1093,
+  "title": "SW-AP registers"
+ },
+ "31.10": {
+  "page": 1095,
+  "title": "Core debug"
+ },
+ "31.11": {
+  "page": 1096,
+  "title": "Capability of the debugger host to connect under system"
+ },
+ "31.12": {
+  "page": 1096,
+  "title": "FPB (Flash patch breakpoint)"
+ },
+ "31.13": {
+  "page": 1097,
+  "title": "DWT (data watchpoint trigger)"
+ },
+ "31.14": {
+  "page": 1097,
+  "title": "ITM (instrumentation trace macrocell)"
+ },
+ "31.14.1": {
+  "page": 1097,
+  "title": "General description"
+ },
+ "31.14.2": {
+  "page": 1097,
+  "title": "Time stamp packets, synchronization and overflow packets"
+ },
+ "31.15": {
+  "page": 1099,
+  "title": "ETM (Embedded Trace Macrocell\u2122)"
+ },
+ "31.15.1": {
+  "page": 1099,
+  "title": "ETM general description"
+ },
+ "31.15.2": {
+  "page": 1099,
+  "title": "ETM signal protocol and packet types"
+ },
+ "31.15.3": {
+  "page": 1100,
+  "title": "Main ETM registers"
+ },
+ "31.15.4": {
+  "page": 1100,
+  "title": "ETM configuration example"
+ },
+ "31.16": {
+  "page": 1100,
+  "title": "MCU debug component (DBGMCU)"
+ },
+ "31.16.1": {
+  "page": 1100,
+  "title": "Debug support for low-power modes"
+ },
+ "31.16.2": {
+  "page": 1101,
+  "title": "Debug support for timers, watchdog, bxCAN and I2C"
+ },
+ "31.16.3": {
+  "page": 1101,
+  "title": "Debug MCU configuration register"
+ },
+ "31.17": {
+  "page": 1103,
+  "title": "TPIU (trace port interface unit)"
+ },
+ "31.17.1": {
+  "page": 1103,
+  "title": "Introduction"
+ },
+ "31.17.2": {
+  "page": 1105,
+  "title": "TRACE pin assignment"
+ },
+ "31.17.3": {
+  "page": 1106,
+  "title": "TPUI formatter"
+ },
+ "31.17.4": {
+  "page": 1107,
+  "title": "TPUI frame synchronization packets"
+ },
+ "31.17.5": {
+  "page": 1107,
+  "title": "Transmission of the synchronization frame packet"
+ },
+ "31.17.6": {
+  "page": 1107,
+  "title": "Synchronous mode"
+ },
+ "31.17.7": {
+  "page": 1108,
+  "title": "Asynchronous mode"
+ },
+ "31.17.8": {
+  "page": 1108,
+  "title": "TRACECLKIN connection inside the STM32F10xxx"
+ },
+ "31.17.9": {
+  "page": 1108,
+  "title": "TPIU registers"
+ },
+ "31.17.10": {
+  "page": 1109,
+  "title": "Example of configuration"
+ },
+ "31.18": {
+  "page": 1110,
+  "title": "DBG register map"
+ }
+}

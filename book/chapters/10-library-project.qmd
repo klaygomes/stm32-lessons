@@ -1,0 +1,196 @@
+---
+description: "Two new lines of C and a longer shopping list, and four hundred functions move in."
+---
+
+# Setting up a project around the library {#sec-library-project}
+
+You've got the library sitting on your computer, and you know your way around in it. But if you call one of its functions now, the compiler will only look at you with big eyes. Nobody has introduced the two to each other yet.
+
+That's what we'll do today. In most tools it means an hour of clicking through settings, copying files from here to there, and pasting in words you're told not to think about. For us it's a few lines of text. And the best part: you do it once, and after that you only make copies.
+
+## Moving in
+
+Make a copy of your `empty-project` from @sec-project-files and call it `library-project`. It should sit right next to the `library` folder, because we'll use the files directly from there. Many people copy the whole library into every single project. You can do that, but after ten projects you'll have ten libraries, and one day you'll fix something in the wrong one. (Friendly tip: no spaces and no accents in your folder names. Tools like make trip over them, and the messages you get then are really hard to understand.)
+
+Then two small changes to the files:
+
+- Delete `registers.h`. ST's big file knows every register of the chip already. It just writes them a little differently, like `GPIOB->BSRR`.
+- Copy `stm32f10x_conf.h`, the shopping list from @sec-library, into your project. You'll find it in `library/Project/STM32F10x_StdPeriph_Template`. It's the only file you need your own copy of, because this list is yours to change.
+
+Now `main.c`. It still does nothing, but now it does nothing with a library:
+
+```{.c include="../../examples/10-library-project/main.c"}
+```
+
+## The shopping list for make
+
+The library isn't one big thing that you switch on. It's a pile of `.c` files, and we tell the compiler which ones we'd like. So open your `Makefile`, and put this at the very top:
+
+```{.makefile include="../../examples/10-library-project/Makefile" start-line=1 end-line=8}
+```
+
+The first three lines are only there to save us some typing, because ST really likes long folder names. Then come the files (`+=` just means "and this one, too"): our own two, the one where `SystemInit` lives, and two from the library. We'll need those two nearly every time, because every part of the chip wants a clock (`rcc`), and nearly everything you do ends up at a pin (`gpio`).
+
+Will you use a timer one day? Then you add a line for `stm32f10x_tim.c`, and that's it. You could also add all of them right now, and it would still work. But then the compiler has to read all of them, and your program gets bigger for nothing.
+
+Below that, two more lines:
+
+```{.makefile include="../../examples/10-library-project/Makefile" start-line=10 end-line=11}
+```
+
+`FOLDERS` is easy. Every `-I` tells the compiler about one more place to look for `.h` files. The dot is the folder you're in, that's where your `stm32f10x_conf.h` is.
+
+And `DEFINES` is where those words come in that you're not supposed to think about. Let's think about them. A `-D` does the same as a `#define` at the top of every file. Take one away, and see who complains:
+
+::: {#fig-two-words}
+{{< include ../diagrams/_two-words.qmd >}}
+
+Two words, and what happens without them. (We shortened the messages. The real ones are longer, and there are more of them.)
+:::
+
+So the first word answers a question. The same library works for the whole F1 family, from the tiny ones to the giants, and it wants to know which one you have. `HD` is the *high density* you've seen on the startup files. And the second word is the one that brings in your shopping list, and with it everything on it. Without it, you only get the names of the registers.
+
+Now all of this has to go into the rule that builds the program. Replace the old one with this:
+
+```{.makefile include="../../examples/10-library-project/Makefile" start-line=29 end-line=31}
+```
+
+It's the same recipe as before, only that the ingredients now have a list of their own. From now on you'll only touch the list. (And `$(wildcard *.h)` means "every `.h` file in this folder", so make also notices when you change one of those.)
+
+## One more guest before main
+
+Do you remember `SystemInit`? Other people's startup files call it on the way to `main`, and ours never did. Now that we have the function, let's be polite and call it, too. In `startup.c`, tell the compiler that it exists:
+
+```{.c include="../../examples/10-library-project/startup.c" start-line=4 end-line=5}
+```
+
+And then call it, right before `main`:
+
+```{.c include="../../examples/10-library-project/startup.c" start-line=18 end-line=19 dedent=4}
+```
+
+This little line is a big one. Until now, your chip was strolling along on its built-in clock, at 8 MHz. `SystemInit` moves it over to the crystal, and multiplies that up to 72 MHz, as fast as this chip is allowed to go. We measured it on our board: before 8, after 72.
+
+::: {.mascot .romanesco}
+Keep this in mind when you bring an old program into a library project. Everything that waits by counting will now count a lot faster.
+:::
+
+## Build it
+
+```bash
+make
+```
+
+If you get the sizes at the end, and no complaints, then everybody has found everybody:
+
+```text
+   text    data     bss     dec     hex filename
+   2284       4       0    2288     8f0 main.elf
+```
+
+Wait, 2284 bytes? For a program that does *nothing*? The empty one had 136!
+
+Most of that is the functions from `rcc` and `gpio`. Nobody calls them, but they come along anyway. With 512 KB of flash, you don't have to care. (If you do, have a look at the first exercise below.)
+
+Put it on the board with `make flash-usb`. The lights stay off, just like last time, and that's exactly right. This folder is your new starting point: whenever you want to build something with the library, make a copy of it.
+
+::: {.mascot .broccoli}
+Does it say "No such file or directory", or "No rule to make target"? Then one of the paths isn't right. Look into your `library` folder: you should see `Libraries` in there straight away. Sometimes unzipping puts one more folder around everything.
+:::
+
+## What does ST's startup file look like?
+
+We've been talking about "other people's startup files" for a while now. Shall we open one? It's called `startup_stm32f10x_hd.s`, and it's in the library, in the folder `startup/arm`, next to `stm32f10x.h`. ST wrote it for Keil, a program that many people use, so you'll run into it a lot.
+
+It's written in *assembly*, the language that's closest to what the processor really does: one line, one small step. It looks scary for about a minute. Then you notice that you know this story already:
+
+::: {#fig-reset-twins}
+{{< include ../diagrams/_reset-twins.qmd >}}
+
+The same function twice. Point at a line to find its twin.
+:::
+
+The table with the two numbers is in there, too, only much longer, and so are the functions that simply stop when something goes wrong. It all looks a bit different, but it's the same three jobs: put the right numbers at the beginning, get the memory ready, go to `main`. (ST calls `SystemInit` first and gets the memory ready afterwards. We do it the other way round, and both work.)
+
+If you ever want to read more of that file, here's a small dictionary:
+
+| It says | It means |
+|---|---|
+| `;` | A comment, like `//` in C |
+| `Stack_Size EQU 0x400` | Give a number a name, like `#define` |
+| `AREA` | Start a new drawer, like our `.text` and `.data` |
+| `SPACE 0x400` | Keep this many bytes free |
+| `__initial_sp` | The top of the stack. It's the first number in the table |
+| `DCD Reset_Handler` | Put this number into memory, here an address |
+| `B .` | Jump to right here. That's `while (1) { }` |
+| `IF`, `ELSE`, `ENDIF` | Like `#if`, `#else`, `#endif` |
+| `THUMB` | From here on, use the kind of instructions our chip understands |
+| `PRESERVE8` | A promise to keep the stack tidy, in steps of 8 bytes |
+| `END` | The end. Nobody reads what comes after it |
+
+::: {.mascot .cauliflower}
+You don't have to learn any of this by heart. You can build almost anything with this chip and never write a single line of assembly. It's just nice to open a file like that and not be afraid of it.
+:::
+
+## Two neighbors who share the RAM
+
+At the top of ST's file, there are two sizes: 1 KB for the *stack*, and 512 bytes for the *heap*. You know the stack, the notepad of your program. Each time you call a function, it takes a bit of it for its own variables, and when it's done, it hands that bit back.
+
+The heap is for something else. Sometimes you don't know how much memory you'll need until the program is running. Then you can ask for a piece, with a function called `malloc`, and it comes from the heap. But this time nobody cleans up after you. You keep it until you give it back yourself.
+
+The stack grows down, and the heap grows up:
+
+::: {#fig-stack-heap}
+{{< include ../diagrams/_stack-heap.qmd >}}
+
+RAM, seen from the side. Call a few functions, ask for some memory, and watch the two get closer.
+:::
+
+`malloc` at least tells you when there's nothing left to give. The stack doesn't. When it gets too big, there's no error message. It quietly writes over whatever comes next, and your program begins to act as if it were haunted. Or it ends up in `HardFault_Handler`, one of those functions that simply stop. So if everything works fine for a while and then crashes for no reason, think of the stack first. A big list *inside* a function is often the culprit.
+
+In a project that uses ST's file, you'd then make `Stack_Size` bigger. In ours, there's no number to change. We don't have a heap, so the stack may use all the RAM that your variables leave free.
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You want to use a timer from the library. Which file do you have to touch, `main.c` or the `Makefile`?
+
+Both. In the `Makefile`, you add `stm32f10x_tim.c` to the list. In `main.c`, you call its functions. You don't need another `#include`, because the shopping list has all the `.h` files on it already.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why is there a 4 below `data` now?
+
+Somewhere there's a variable with a starting value. It's called `SystemCoreClock`, it lives next to `SystemInit`, and it holds the speed of the chip: 72000000. An empty project has no such thing, so there it was 0.
+:::
+
+## Can you spot the bug?
+
+You add a new line to `main.c`, and suddenly make says this. But you've spelled the name correctly! What's missing?
+
+```text
+main.c:5: undefined reference to `TIM_Cmd'
+collect2: error: ld returned 1 exit status
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The file with the function in it. The compiler was happy, because `TIM_Cmd` is on the menu (the `.h` file). But the linker went into the kitchen, and there was nobody there. Add `stm32f10x_tim.c` to the list in your `Makefile`.
+:::
+
+## Your turn
+
+1. Send the unused functions home. Add `-ffunction-sections` to the end of the `CFLAGS` line, and `-Wl,--gc-sections` to the end of the `LDFLAGS` line. Then type `make clean` and `make`. How many bytes are left? (We got from 2284 down to 420.)
+2. Make a copy of your new project, and put `main.c` and `registers.h` from @sec-first-led into it. Type `make clean` before you build it, so make can't mistake the old program for the new one. What does DS0 do now, and why?
+3. Open `startup_stm32f10x_hd.s` and look for `HardFault_Handler`. Can you read what it does?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 10 of the original guide (PDF pages 102 to 122), with a few differences:
+
+- It sets up the project in Keil, over about ten windows. We write the same settings into the Makefile.
+- It copies the library into the project. We keep one copy for all of them.
+- It says not to worry about what the two words in the settings mean. We take them out and look at what breaks.
+- It uses ST's startup file, and explains it word by word. We keep our own, and put the two next to each other.
+- It sets up the debugger again, and a small library for `printf`. We've done the first, and don't need the second yet.

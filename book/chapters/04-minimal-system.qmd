@@ -1,0 +1,152 @@
+---
+description: "Power, a heartbeat, and a way to start over. Not so different from us, really."
+---
+
+# What a chip needs before it wakes up {#sec-minimal-system}
+
+Take the microcontroller off the board, put it on your desk, and it does nothing at all. A chip on its own can't work. It needs a few things around it, and the smallest circuit that brings it to life is called a *minimal system*.
+
+It's worth knowing, because every board with an STM32 has one, no matter how different the rest is. One day you may want to build a board of your own, and this is where you'd begin. The easiest way is to copy a circuit that already works, like this one.
+
+A minimal system has three parts:
+
+1. A **power supply**, because without food nobody works.
+2. A **clock**, which is the heartbeat.
+3. A **reset**, for when things go wrong and it's best to start over.
+
+Our board adds a fourth: a way to load programs. The chip would run without it, but you could never give it anything new to do.
+
+::: {#fig-minimal-parts}
+:::: {.board-photo show="25 26 38 23 40 41 32 24 35 36 18"}
+::::
+
+The parts of the board this chapter is about.
+:::
+
+## Food: the power supply
+
+Volts (V) tell you how hard the electricity is pushing. The chip wants between 2.0 and 3.6 of them, and nearly everybody gives it 3.3 V. Too little and it won't run. Too much and it burns out, so this is one place where it pays to be careful.
+
+But USB gives us 5 V. That's why there's a small part on the board called a *regulator*, V1. It takes the 5 V and makes a steady 3.3 V out of it.
+
+::: {#fig-power}
+{{< include ../diagrams/_power.qmd >}}
+
+The way from the plug to the chip. Flip the switch and choose where the power comes from.
+:::
+
+USB2, USB1, or the round socket for a 5 V power supply: pick whichever plug you like, they all end up on the same wire. Just not two at once. After the switch, the 5 V goes to the regulator, and from there 3.3 V goes to everything else. The board also has two groups of pins, J3 with 5 V and J4 with 3.3 V, for things you want to connect yourself.
+
+::: {.danger}
+The round socket needs exactly 5 V, with plus on the inside of the plug. Many power supplies with the same plug give 9 or 12 V, and that goes straight to the USB ports too, even with the switch off. It can destroy the board, and perhaps the computer connected to it. If you're not sure, just use USB.
+:::
+
+Did you notice something in @fig-power? The USB to serial chip gets its power *before* the switch. So your computer can see the board even when it's switched off. If the port is there but nothing works, have a look at the switch!
+
+## A heartbeat: the clock
+
+In @sec-the-chip we said that a clock is a steady beat that everything in the chip moves to. The STM32 has clocks of its own inside, but they're not very precise. For most projects we'd rather have a **crystal**: a thin slice of quartz that vibrates at exactly the same speed all the time.
+
+Can you find Y1 on your board? It's beating 8 million times per second (8 MHz), and you'll never hear a thing. That's a popular choice, because the chip can easily multiply it up to its full speed of 72 MHz. It's connected to two pins of the chip, OSC_IN and OSC_OUT (pins 23 and 24). When the chip wakes up, it always begins with its own built-in clock. A program can then switch to the crystal.
+
+A crystal needs a little help to swing nicely. That's what the two small *capacitors* next to it are for, C28 and C29. A capacitor is like a tiny bucket for electricity: it fills up, and it empties again. How big they have to be depends on the crystal. It's measured in picofarads (pF), usually somewhere between 10 and 33, and here it's 22.
+
+There's a second, slower crystal, Y2, with 32,768 beats per second. That's a funny number, until you notice that you get exactly 1 when you halve it fifteen times. So it's perfect for counting seconds. The chip uses it to keep the time, even when the rest is asleep. It has two little capacitors as well, C26 and C27.
+
+All these connections are drawn in the board's *schematic*, a kind of map of its wires. When you read one, look for the names on the wires. If two wires have the same name, they're connected, even when no line is drawn between them. The crystal's wire and pin 23 of the chip are both called OSC_IN, so they're the same wire.
+
+## Starting over: the reset
+
+Every program gets stuck sooner or later. And then the quickest cure is an old one: switch it off and on again.
+
+The chip has a pin for that, NRST. Pins only know two states: **low**, which means close to 0 V, and **high**, close to 3.3 V. As long as NRST is low, the chip stands still. When it goes high, the chip wakes up and starts your program from the top. (The N in the name tells you that it works when it's low.)
+
+::: {#fig-reset}
+{{< include ../diagrams/_reset.qmd >}}
+
+The reset circuit. Press the button, or switch on the power, and see what the voltage does.
+:::
+
+This little circuit does two jobs:
+
+- **The button.** Normally, R19 holds the line at 3.3 V. It's a *resistor*, a part that lets only a little electricity through. Press the button and you connect it to 0 V instead, so the chip stops. Let go, and it starts from the beginning.
+- **The first moment.** When the power comes on, the capacitor C32 is empty, and an empty capacitor holds the line down. It needs about a thousandth of a second to fill up through the resistor. In that short time, the power can settle down, and then the chip wakes up by itself. (The chip has a guard of its own, too. It waits until the power is high enough, and then a few thousandths of a second more, to be on the safe side.)
+
+So every time you switch the board on, it does a reset, and you don't have to press anything.
+
+## Where do I start?
+
+Now the chip is awake. But where should it begin? There are three places to choose from:
+
+- **Flash**, where your own program is.
+- **The bootloader**, a small program that ST puts into every chip at the factory. It waits at the serial port for a new program and writes it into flash. That's how we loaded one in @sec-your-board.
+- **RAM**, the memory that forgets everything when the power goes off. You'll probably never need this one, but it's handy for some tests.
+
+The chip decides between them by looking at two pins, BOOT0 and BOOT1, and it only looks at the moment it starts:
+
+::: {#fig-boot}
+{{< include ../diagrams/_boot.qmd >}}
+
+Move the caps and see where the chip would start after a reset.
+:::
+
+On our board, both caps are on GND from the factory. So BOOT0 is low, and the chip always runs your program. (BOOT1 shares a pin with PB2, by the way.)
+
+## The cat on the keyboard
+
+Wait a moment. If the caps are on GND, how did we ever get into the bootloader? We never moved them!
+
+Here's the trick. The USB to serial chip has two spare lines, RTS and DTR, and the designers connected them to BOOT0 and to the reset line, each through a tiny electronic switch. So the computer can do what you'd otherwise do by hand: pull BOOT0 up, press reset, load the program, let go, and press reset again.
+
+And that's what the strange part of our command was for. Do you remember it? It wasn't a cat after all:
+
+::: {#fig-auto-load}
+{{< include ../diagrams/_auto-load.qmd >}}
+
+The ugly part of the command, one step at a time.
+:::
+
+Step through @fig-auto-load and see how it all comes together. The commas are short pauses, so the chip has time to react.
+
+The program itself travels over two other wires, from the USB to serial chip through the P4 jumpers to the pins PA9 and PA10. That's why those caps must stay on. If you ever take them off, you can use that part of the board to load programs into *other* chips, and our own chip has its serial port to itself.
+
+## The other way: a debugger
+
+And what about the big gray connector for a debugger? Twenty pins! Relax, about half of them are simply GND. The old standard it was made for, JTAG, talks to the chip over five of them, and the newer one, SWD, needs only two of those five: SWDIO for data and SWCLK for the clock. Both also need GND, and some debuggers want the 3.3 V from pin 1, so they know which voltage to use.
+
+If your debugger has a different plug, turn the board around. The right pins are labeled on the back.
+
+::: {.mascot .broccoli}
+A debugger can also press reset for you, if its reset wire is connected to pin 15 of that connector. If your new program only starts after you press the button, check that wire.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You move the BOOT0 cap to 3.3V while your program is running. What happens?
+
+Nothing! The chip only looks at BOOT0 when it starts. But after the next reset it goes to the bootloader and waits, and it looks as if your program was gone. It isn't. Put the cap back, press reset, and there it is.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Your computer sees the board, but no program will load, and the power light is off. What's wrong?
+
+The power switch is off. The USB to serial chip gets its power before the switch, so your computer still finds it. But the microcontroller gets nothing.
+:::
+
+## Your turn
+
+1. Find the parts of @fig-minimal-parts on your own board. Can you also find the little capacitors, C26 to C29? (Friendly tip: they're right next to their crystals.)
+2. Hold the RST button down for a while. What does your program do? And what does it do when you let go?
+3. Try the first question for real. Switch the board off and look for the cap that joins BT0 and GND. Pull it off and put it on BT0 and 3.3V instead, one step up. Switch on: is your program still running? Then switch off, put the cap back, and switch on again.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 4 of the original guide (PDF pages 38 to 45), with a few differences:
+
+- It says the chip works from 1.8 to 3.3 V. It's 2.0 to 3.6 V, as the original itself says one chapter earlier.
+- It says the capacitors next to the crystal fight a disturbance when it starts. They're there because a crystal needs the right load to swing at the right speed.
+- It says the board uses the reset button, not the automatic reset. But the circuit it shows does both.
+- It doesn't mention that the round socket must get exactly 5 V, or that you should use only one source at a time. We read that from the schematic.
+- It says RTS alone puts the board into loading mode. DTR has to help, because the chip only looks at BOOT0 when it starts.
+- We put the power supply first, and we explain the ugly command from chapter 2, which is ours.

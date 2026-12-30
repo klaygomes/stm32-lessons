@@ -1,0 +1,6 @@
+# When a button does the tapping {#sec-external-interrupts}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 18 of the original guide (PDF pages 184 to 195).
+:::

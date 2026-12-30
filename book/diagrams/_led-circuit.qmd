@@ -1,0 +1,30 @@
+```{=html}
+<led-circuit class="lab">
+  <svg viewBox="0 0 520 130" role="img" aria-label="3.3 volts goes through resistor R12 and the LED DS0 to pin PB5. Current flows only when PB5 is low.">
+    <path data-wire d="M70 60H130M210 60H262M298 60H390" fill="none" stroke-width="4" />
+    <text x="8" y="65">3.3 V</text>
+    <rect data-wire x="130" y="46" width="80" height="28" fill="none" stroke-width="4" />
+    <text x="170" y="100" text-anchor="middle">R12, 1K</text>
+    <circle cx="280" cy="60" r="18" fill="var(--lab-led-off)" />
+    <circle data-led cx="280" cy="60" r="18" fill="var(--lab-led)" />
+    <text x="280" y="100" text-anchor="middle">DS0</text>
+    <text data-flow x="344" y="48" text-anchor="middle">current →</text>
+    <rect x="390" y="32" width="120" height="56" rx="8" fill="var(--accent)" />
+    <text x="450" y="56" text-anchor="middle" style="fill:#fff">PB5</text>
+    <text data-level x="450" y="77" text-anchor="middle" style="fill:#fff"></text>
+  </svg>
+  <div class="code">
+    <figure>
+      <figcaption>One line sets the pin</figcaption>
+      <pre tabindex="0"><code><span class="bits-live"><span class="line active">GPIOB_BSRR = <i class="compare" data-value></i>;</span></span><span class="line" data-result></span></code></pre>
+    </figure>
+  </div>
+  <form class="controls" onsubmit="return false">
+    <fieldset>
+      <legend>Make PB5</legend>
+      <label><input type="radio" name="level" value="high" checked> high (3.3 V)</label>
+      <label><input type="radio" name="level" value="low"> low (0 V)</label>
+    </fieldset>
+  </form>
+</led-circuit>
+```

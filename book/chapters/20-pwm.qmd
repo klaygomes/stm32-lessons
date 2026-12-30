@@ -1,0 +1,170 @@
+---
+description: "Our pin only knows on and off. So how does it make a light fade so gently?"
+---
+
+# Teaching an LED to breathe {#sec-pwm}
+
+In @sec-timers we used TIM4 to blink DS1. That was a nice start, but a timer can do much more than blink. In this chapter we'll use one to make DS0 glow brighter and dimmer, over and over, as if the board were breathing.
+
+At first this sounds impossible. The chip only understands 1 and 0, so a pin gives us either 3.3 V or 0 V, with nothing in between. How do we get *half* bright out of that?
+
+## The trick is to be fast
+
+Think about the light switch in your bedroom. Flick it on and off slowly and you just get an annoying blinking light. But suppose you could flick it 2000 times every second. Your eyes couldn't keep up, so you'd see a steady glow instead. Leave the light on for only a quarter of each cycle and that glow is dim; leave it on for most of the cycle and it's bright.
+
+That's really all PWM is. The full name, *pulse width modulation*, makes it sound harder than it is. You'll also hear people talk about the **duty cycle**, which is simply how much of each cycle the light spends on. (Strictly speaking, most people count the time the pin is *high*. Our LED lights up when the pin is low, so here we'll count the time the light is on.)
+
+It's well worth learning, because PWM turns up everywhere: dimming lights, controlling motors, power supplies, even some audio amplifiers.
+
+## Let the timer do the flicking
+
+Of course, we don't want our program to spend its whole life flicking a pin. Luckily, the timers can do it for us. On this chip, every timer except TIM6 and TIM7 can produce PWM, and a general-purpose timer like TIM3 can drive four outputs at once. (The advanced ones, TIM1 and TIM8, manage up to seven.)
+
+The counting part you already know. What's new is the compare register, `CCR2`. The timer keeps checking its counter against that number: below it, the LED is on; from there up, it's off. So if we want a brighter LED, we just use a bigger number. In short, `ARR` decides how long each cycle is, and `CCR2` decides how much of it the LED spends on. Counting up and then jumping back to 0, like we do here, is called *edge-aligned* mode, in case you meet the name somewhere.
+
+Have a play with @fig-pwm and see for yourself.
+
+::: {#fig-pwm}
+{{< include ../diagrams/_pwm-lab.qmd >}}
+
+One number, `CCR2`, decides how long the LED stays on.
+:::
+
+Try dragging the on-time first and keep an eye on the code. Go all the way to both ends, too: at 0 the LED never turns on, and at 500 it never turns off. Then switch to 2 Hz. The LED is still on for the same share of the time, but now everything is slow enough to follow: watch the line sweep across, and the light goes out the moment it passes the end of the yellow bar. (If your device is set to reduce motion, drag through time yourself instead.)
+
+::: {.mascot .romanesco}
+Feels backwards that 0 means *on*? It's the same wiring as in @sec-first-led: DS0 lights up when PB5 goes low.
+:::
+
+## Getting the signal to DS0
+
+There's one small problem. TIM3's channel 2 normally comes out on PA7, and our LED isn't there. It's on PB5.
+
+So do we need to get out the soldering iron? No need. The chip lets us move the signal to another pin, which is called **remapping**. Pick each option in @fig-remap and watch where the signal goes.
+
+::: {#fig-remap}
+{{< include ../diagrams/_pin-route.qmd >}}
+
+Same timer, three possible pins.
+:::
+
+Partial remap is the one we want, since it brings channel 2 out on PB5.
+
+## Writing the program
+
+Actually, most of this is the timer setup you've already done. We only need to add the remap, choose a PWM mode, and then keep changing `CCR2`. Let's take it one piece at a time.
+
+First, the numbers. One tick is a microsecond, so 500 ticks give us a 500 microsecond cycle, and that's our 2000 times per second.
+
+```{.c include="../../examples/20-pwm-registers/main.c" snippet="settings"}
+```
+
+Next, the clocks. You may remember `AFIO` from @sec-external-interrupts, where it connected pins to interrupts. It also looks after remapping, so we need it again here. Forget this one and the remap simply won't happen.
+
+See the dotted yellow lines in the code below? Point at one, or tap it, and we'll take that line apart bit by bit.
+
+```{.c include="../../examples/20-pwm-registers/main.c" snippet="clocks_on"}
+```
+
+Now we connect the timer to the LED. The first line is the partial remap we just saw. The other two hand PB5 over to the timer. It's still a push-pull output, as in @sec-first-led, but from now on the timer drives it and we don't touch it ourselves.
+
+```{.c include="../../examples/20-pwm-registers/main.c" snippet="connect_timer_to_led"}
+```
+
+Then comes the PWM itself. It looks like a lot, but don't worry, you've already met half of it.
+
+```{.c include="../../examples/20-pwm-registers/main.c" snippet="start_pwm"}
+```
+
+The first three lines are the numbers from @fig-pwm. After that, `CCMR1` picks **PWM mode 1**, which means "be active while the counter is below `CCR2`". There's a mode 2 as well, and it does exactly the opposite. But what does *active* mean? That's up to us, and `CCER` is where we say it: for our LED, active means low. Put the two together and a bigger `CCR2` gives a brighter light, which is just what we want.
+
+You might be wondering about the bits marked "buffer" and "between cycles". They make the timer finish its current cycle before it uses a new value, so we never get a half-finished pulse. The one for `CCR2` is the one to remember, because we keep changing that number. The one for `ARR` is optional here, since ours never changes.
+
+::: {.mascot .cauliflower}
+If that part doesn't quite click yet, leave it for now. Everything else still makes sense without it.
+:::
+
+At this point the PWM is already running, but the brightness never changes. To make it breathe, we need to keep moving `CCR2` up and down:
+
+```{.c include="../../examples/20-pwm-registers/main.c" snippet="set_brightness"}
+```
+
+```{.c include="../../examples/20-pwm-registers/main.c" snippet="main"}
+```
+
+And that's the whole program. Notice how little our loop has to do: it picks a brightness, waits a moment, and picks the next one. The timer takes care of the rest.
+
+## Why not just count up evenly? {#sec-pwm-curve}
+
+Some of you may ask why we wrote `step * step`. Wouldn't plain `step` be simpler?
+
+It would, and that's what we tried first. When we ran it on a real board, it hardly looked like breathing at all. The LED seemed to jump to bright and stay there. The program was fine; it's our eyes that are uneven. In dim light we notice the tiniest change, but once a light is bright we barely see the difference. So we take small steps while it's dim and bigger ones as it gets brighter.
+
+::: {#fig-breath}
+{{< include ../diagrams/_breath-lab.qmd >}}
+
+The same LED, faded in two different ways.
+:::
+
+Press Play in @fig-breath and switch between the two. Then try changing the time for one breath, and you'll see that only `delay` changes. It's easy to mix up the two speeds here, so just remember: `delay` sets how fast the LED *breathes*, and the timer sets how fast it *flicks*.
+
+## Try it on the board
+
+```bash
+make flash-usb
+```
+
+Give it a second, and DS0 should start breathing, about three seconds per breath. Nice, isn't it?
+
+::: {.mascot .broccoli}
+Still dark, or just stuck on? Go back to the part where we connected the timer to the LED, and check the remap and the pin setup first.
+:::
+
+One more thing before we move on. If you ever do this with TIM1 or TIM8, the advanced timers, they need one extra bit called `MOE` before any PWM comes out. It's easy to miss, and you can lose an afternoon to it. Apart from that, once you can do PWM on one timer channel, you can do it on all of them. When you're curious about the rest, ST's reference manual (RM0008) has every detail: [this chapter]{manual="15.1"} covers the general-purpose timers, and [these tables]{manual="9.3.7"} list every remap.
+
+## Before you run it, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## What if `PERIOD_TICKS` were 50 instead of 500?
+
+The LED would flick ten times faster, 20,000 times per second, and you wouldn't notice that at all. What you might notice is the dim part getting a bit jumpy, because we'd only have 50 levels of brightness to work with.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## And if `TIMER_PRESCALER` were 8000?
+
+Now each tick takes a whole millisecond, so one cycle lasts half a second and you can see every flick. The LED blinks about twice a second, with each blink a little longer or shorter than the last, because the breathing is still going on underneath.
+:::
+
+## Can you spot the bug?
+
+A friend sends you this line. Their program compiles without a single warning, but DS0 won't breathe. What went wrong?
+
+```c
+AFIO_MAPR = (AFIO_MAPR & ~(0x3u << 10)) | (0x3u << 10);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+They used `0x3`, the *full* remap, which sends the timer's signal towards PC7. DS0 is still waiting on PB5, and nothing arrives. Change it to `0x2` and it works.
+:::
+
+## Your turn
+
+Start by changing `STEP_DELAY` until the breathing feels right to you. Everyone seems to like a different speed! Then have a go at these:
+
+1. Make one breath last six seconds.
+2. Let the LED rest at full brightness for a second before it fades again.
+3. Use channel 3 of TIM4 to control how loud the buzzer is. (Friendly tip: the buzzer is on PB8, and most of your code can stay the same. Once it works, try a few different frequencies too.)
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 20 of the original guide (PDF pages 211 to 223), with a few differences:
+
+- The original says in one place that DS0 is on PB6. The schematic says PB5, and so does our board.
+- It warns that too *high* a frequency makes the LED flicker. It's the other way round: flicker comes from a frequency that's too low.
+- It loads 500 into the timer, which really gives 501 ticks. We use 499 to get exactly 500. It also says the brightness number can't go above 499, but it can: anything above `ARR` simply keeps the LED on all the time, and that's how we reach 100%.
+- It fades evenly up to 60%, with six seconds per breath. Ours follows a curve up to 100% and takes three.
+- It uses ST's library at 72 MHz, while we write to the registers at 8 MHz.
+- It also covers center-aligned PWM. We don't need that here, so we left it out.

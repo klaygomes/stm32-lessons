@@ -1,0 +1,6 @@
+# Time to make some noise {#sec-buzzer}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 15 of the original guide (PDF pages 161 to 166).
+:::

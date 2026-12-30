@@ -1,0 +1,6 @@
+# Finally, a screen! {#sec-lcd}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 40 of the original guide (PDF pages 497 to 558).
+:::

@@ -1,0 +1,174 @@
+---
+description: "Same LED, same pin, same blinking. But this time you could read the program to your grandmother."
+---
+
+# The same LED, with a little help {#sec-library-led}
+
+Yes, it's the LED again. DS0, on PB5, low means on. You know this one by heart, and that's exactly why we're using it: nothing about the light is new, so you can keep both eyes on the code.
+
+Do you remember what it looked like in @sec-first-led? There was a `0x3u << (4 * LED0_PIN)` in there, and if you look at it today, you probably have to think for a moment. Let's write it again so that nobody has to.
+
+## A home for the LEDs
+
+Make a copy of your `library-project` from @sec-library-project and call it `library-led`.
+
+We could write everything into `main.c`, just like last time. But think of the projects that are still to come. Nearly all of them will want a light to blink somewhere, and you don't want to write the same lines again and again. So the LEDs get two files of their own, `led.h` and `led.c`. The next time you need them, you copy those two, and you're done.
+
+It's the same idea as in the library: the `.h` file is the menu, and the `.c` file is the kitchen. Here's the menu:
+
+```{.c include="../../examples/11-library-led/led.h"}
+```
+
+Everything about the wiring of your board is in these few lines: which port, which pin, which clock. Do you have a different board, or did you move the LED to another pin? Then you change it here, and nowhere else. The rest of the program only ever says `LED0_PIN`, and it doesn't care which one that is.
+
+(DS0 is LED0 and DS1 is LED1, by the way. These are the names on the wires in the schematic.)
+
+## Into the kitchen
+
+Now make a file called `led.c`. It starts with `#include "led.h"`, and then comes one single function, `LED_Init`. It gets both LEDs ready, in three steps.
+
+First, the clock. You know what happens if we forget it: nothing, and very quietly.
+
+```{.c include="../../examples/11-library-led/led.c" snippet="clock" dedent=4}
+```
+
+`RCC_APB2PeriphClockCmd` is a mouthful, but you can read it: RCC, the clocks on the APB2 bus. You tell it which ones, and then `ENABLE` or `DISABLE`. We have two ports, so we put them together with a `|`.
+
+Second, we switch both LEDs off:
+
+```{.c include="../../examples/11-library-led/led.c" snippet="off" dedent=4}
+```
+
+Off, before the pins are even outputs? It looks strange, but there's a good reason. After a reset, all the bits in ODR are 0. So in the moment when a pin becomes an output, it goes low, and low means on. Our LEDs would flash for an instant every time the board starts. This way the 1 is already waiting there. With an LED it hardly matters. With a motor, you'd be glad you thought of it.
+
+And third, we tell the pins what they should be:
+
+```{.c include="../../examples/11-library-led/led.c" snippet="form" dedent=4}
+```
+
+There it is, the little form from @sec-library. `GPIO_InitTypeDef` is the empty form, and `pin` is our copy of it. We fill in the lines, and then `GPIO_Init` takes it and does all the shifting and clearing for us. The `&` in front of `pin` means "the form is over here": the function gets the address, and has a look for itself. (`GPIOB` is an address as well. It's the struct with all the registers of port B that you've seen in @sec-registers.)
+
+And did you see that we only filled in the mode and the speed once? The second LED wants the same ones, so we just change the pin and hand in the form again.
+
+Fill one in yourself, and look at what comes out at the other end:
+
+::: {#fig-pin-form}
+{{< include ../diagrams/_pin-form.qmd >}}
+
+The form on top, and the settings of all 16 pins of port B below. They all start as 0100, a floating input.
+:::
+
+Those are the four bits per pin that you worked out by hand in @sec-first-led, and the function even picks CRL or CRH for you. Try an input, and the speed disappears, because only an output has one. And pull-up and pull-down look exactly the same down there. The difference is in ODR, and `GPIO_Init` takes care of that one, too.
+
+## And main? Three lines
+
+First, tell make about the new file. In the `Makefile`, add it to the first line of the list:
+
+```{.makefile include="../../examples/11-library-led/Makefile" start-line=5 end-line=5}
+```
+
+Then comes `main.c`:
+
+```c
+#include "led.h"
+
+int main(void)
+{
+    LED_Init();
+    GPIO_ResetBits(LED0_PORT, LED0_PIN);
+
+    while (1) {
+    }
+}
+```
+
+Get the LEDs ready, make the pin of DS0 low, done. There's no `#include "stm32f10x.h"` anymore, because `led.h` asks for it already.
+
+Type `make flash-usb`, and DS0 lights up and stays on. No registers, no shifting, and not a single number.
+
+## Make it blink again
+
+You know how this goes: on, wait, off, wait. Bring the `delay` function over from @sec-first-led, put it above `main`, and replace the empty loop (and the line that switched the LED on) with this one:
+
+```{.c include="../../examples/11-library-led/main.c" snippet="blink" dedent=4}
+```
+
+Three million? Last time it was 400,000! But last time the chip was running at 8 MHz, and now it's 72, so it counts a lot faster. That's the trouble with waiting by counting. (On our board, DS0 now changes about every 0.4 seconds.)
+
+::: {.mascot .broccoli}
+Does it say "undefined reference to `LED_Init`"? Then make doesn't know about `led.c` yet. And if everything builds but the LED stays dark, check that `LED_Init()` really is the first line in `main`.
+:::
+
+## What else is on the menu?
+
+`GPIO_SetBits` and `GPIO_ResetBits` are the two you'll use all the time. There are a few more, and you can guess most of them from their names:
+
+| Function | What it does | Register |
+|---|---|---|
+| `GPIO_SetBits` | Makes the pins you choose high | BSRR |
+| `GPIO_ResetBits` | Makes the pins you choose low | BRR |
+| `GPIO_WriteBit` | Makes a pin high or low, whichever you tell it | BSRR or BRR |
+| `GPIO_Write` | Sets all 16 pins of a port at once | ODR |
+| `GPIO_ReadInputDataBit` | Is there a high or a low on this pin? | IDR |
+| `GPIO_ReadInputData` | The same question, for all 16 pins | IDR |
+| `GPIO_ReadOutputDataBit` | What did *we* tell this pin to be? | ODR |
+| `GPIO_ReadOutputData` | The same, for all 16 pins | ODR |
+
+Be a bit careful with `GPIO_Write`. It really means *all* 16, so if something else is connected to the same port, it gets a new value as well.
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You move DS0's wire to pin 3 of port D. How many files do you have to change?
+
+One, `led.h`. The port becomes `GPIOD`, the pin becomes `GPIO_Pin_3`, and the clock becomes `RCC_APB2Periph_GPIOD`. The third one is easy to forget!
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Could we set up both LEDs with one single form, and `GPIO_Pin_5 | GPIO_Pin_5`?
+
+No. A form can hold several pins, but `GPIO_Init` takes only one port at a time. Ours are on port B and port E, so we have to call it twice. If they were PB5 and PB6, then one form would do.
+:::
+
+## Can you spot the bug?
+
+It builds without a warning, and `LED_Init` gets called. But DS1 doesn't care, whatever you do. Why?
+
+```c
+void LED_Init(void)
+{
+    RCC_APB2PeriphClockCmd(LED0_CLOCK | LED1_CLOCK, ENABLE);
+
+    GPIO_InitTypeDef pin;
+    pin.GPIO_Mode  = GPIO_Mode_Out_PP;
+    pin.GPIO_Speed = GPIO_Speed_50MHz;
+
+    pin.GPIO_Pin = LED0_PIN;
+    GPIO_Init(LED0_PORT, &pin);
+
+    pin.GPIO_Pin = LED1_PIN;
+    GPIO_Init(LED0_PORT, &pin);
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+Look at the last line: the form for DS1 was handed in at the wrong counter. It says `LED0_PORT`, so port B gets set up twice, and port E never hears about it. That's what happens when you copy a line and change only half of it. We've all been there.
+:::
+
+## Your turn
+
+1. Light up DS1 instead of DS0. How many words do you have to change?
+2. Make DS0 and DS1 take turns, so the light jumps back and forth.
+3. Flip DS0 with one single line, without knowing whether it's on or off. (Friendly tip: ask what you told the pin last, and then use `GPIO_WriteBit` to tell it the opposite.)
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 11 of the original guide (PDF pages 123 to 132), with a few differences:
+
+- It makes the pins outputs first and switches the LEDs off afterwards, so they can flash for an instant when the board starts. We do it the other way round.
+- It calls the LEDs LED1 and LED2. We use LED0 and LED1, like the schematic.
+- It gives every driver its own folder. With two small files, we keep them next to `main.c`.
+- It explains again how a `.h` file keeps itself from coming in twice. We did that in @sec-project-files.
+- It shows how to jump to a function in Keil.

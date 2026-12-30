@@ -1,0 +1,25 @@
+```{=html}
+<address-builder class="lab">
+  <ol class="route-steps">
+    <li><span>All peripherals start at</span><b>0x40000000</b></li>
+    <li><span>the APB2 bus is</span><b>+ 0x10000</b></li>
+    <li><span><i data-port-name></i> is</span><b data-port-offset></b></li>
+    <li><span><i data-register-name></i> is</span><b data-register-offset></b></li>
+    <li class="total"><span>so it lives at</span><b data-total></b></li>
+  </ol>
+  <div class="code">
+    <figure>
+      <figcaption>With names for the addresses</figcaption>
+      <pre tabindex="0"><code><span class="line"><i class="compare" data-flat></i></span></code></pre>
+    </figure>
+    <figure>
+      <figcaption>With a struct</figcaption>
+      <pre tabindex="0"><code><span class="line"><i class="compare" data-arrow></i></span></code></pre>
+    </figure>
+  </div>
+  <form class="controls" onsubmit="return false">
+    <label><span>Port</span><select data-port><option value="0">GPIOA</option><option value="1" selected>GPIOB</option><option value="2">GPIOC</option><option value="3">GPIOD</option><option value="4">GPIOE</option><option value="5">GPIOF</option><option value="6">GPIOG</option></select></label>
+    <label><span>Register</span><select data-register><option value="0x00">CRL</option><option value="0x04">CRH</option><option value="0x08">IDR</option><option value="0x0C">ODR</option><option value="0x10" selected>BSRR</option><option value="0x14">BRR</option><option value="0x18">LCKR</option></select></label>
+  </form>
+</address-builder>
+```

@@ -1,0 +1,6 @@
+# A thermometer on a single wire {#sec-ds18b20}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 36 of the original guide (PDF pages 422 to 436).
+:::

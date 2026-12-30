@@ -1,0 +1,11 @@
+```{=html}
+<memory-map class="lab">
+  <form class="controls" onsubmit="return false">
+    <label><span>Type an address</span><input data-address type="text" value="0x40010C10" spellcheck="false" autocomplete="off" inputmode="text" /></label>
+  </form>
+  <div class="map">
+    <div class="map-blocks" data-blocks></div>
+    <div class="map-inside" data-inside aria-live="polite"></div>
+  </div>
+</memory-map>
+```

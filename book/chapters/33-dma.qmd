@@ -1,0 +1,6 @@
+# DMA, or letting someone else carry the data {#sec-dma}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 33 of the original guide (PDF pages 367 to 383).
+:::

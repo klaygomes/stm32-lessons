@@ -1,0 +1,6 @@
+# Changing one bit without touching the rest {#sec-bit-band}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 13 of the original guide (PDF pages 145 to 153).
+:::

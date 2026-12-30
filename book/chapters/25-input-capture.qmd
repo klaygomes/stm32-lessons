@@ -1,0 +1,6 @@
+# How long was that pulse? {#sec-input-capture}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 25 of the original guide (PDF pages 273 to 285).
+:::

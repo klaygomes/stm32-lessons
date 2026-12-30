@@ -1,0 +1,10 @@
+```{=html}
+<wake-up class="lab">
+  <div class="memories">
+    <div class="memory"><p class="memory-name">Flash</p><div data-cell="stack-top"><b>first number</b><span data-cell-value="stack-top">0x20010000</span></div><div data-cell="reset"><b>second number</b><span data-cell-value="reset">Reset_Handler</span></div><div data-cell="code"><b>your code</b><span data-cell-value="code"></span></div><div data-cell="values"><b>starting values</b><span data-cell-value="values">3</span></div></div>
+    <div class="memory"><p class="memory-name">RAM</p><div data-cell="stack"><b>the stack</b><span data-cell-value="stack"></span></div><div data-cell="free"><b>free</b><span data-cell-value="free"></span></div><div data-cell="score"><b>score</b><span data-cell-value="score">?</span></div><div data-cell="lives"><b>lives</b><span data-cell-value="lives">?</span></div></div>
+  </div>
+  <p class="lab-state" aria-live="polite" data-wake-text></p>
+  <form class="controls step-buttons" onsubmit="return false"><button type="button" data-back>Back</button><button type="button" data-next>Next</button><span data-position></span></form>
+</wake-up>
+```

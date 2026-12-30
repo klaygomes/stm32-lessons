@@ -1,0 +1,6 @@
+# More room for our data, over SPI {#sec-spi-flash}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 41 of the original guide (PDF pages 559 to 581).
+:::

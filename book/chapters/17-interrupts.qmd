@@ -1,0 +1,6 @@
+# Interrupts, or how to tap the chip on the shoulder {#sec-interrupts}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 17 of the original guide (PDF pages 175 to 183).
+:::

@@ -1,0 +1,47 @@
+<script type="module">
+  const tip = (term) => {
+    const box = document.createElement('div');
+    const label = document.createElement('strong');
+    label.textContent = term.dataset.label;
+    box.className = `tip tip-${term.className.split('term-')[1]}`;
+    box.append(label, term.dataset.tip);
+    if (term.dataset.manualUrl) {
+      const link = document.createElement('a');
+      Object.assign(link, { className: 'manual-link', href: term.dataset.manualUrl, target: '_blank', title: term.dataset.manualTitle, textContent: term.dataset.manualLabel });
+      box.append(link);
+    }
+    return box;
+  };
+  window.tippy?.('.term', { content: tip, theme: 'term', trigger: 'mouseenter focus click', maxWidth: 300, delay: [120, 150], interactive: true, appendTo: document.body, aria: { content: 'describedby' } });
+
+  const introductions = new Map();
+  const introduction = (address) => {
+    if (!introductions.has(address)) {
+      introductions.set(address, fetch(address).then((response) => response.text()).then((source) => {
+        const page = new DOMParser().parseFromString(source, 'text/html');
+        const box = document.createElement('div');
+        const title = document.createElement('strong');
+        const text = document.createElement('p');
+        const isWritten = !page.querySelector('main .callout-note');
+        const lead = page.querySelector('main.content > p');
+        title.textContent = page.querySelector('h1.title')?.textContent.trim() ?? '';
+        text.textContent = isWritten && lead ? lead.textContent.trim() : 'This chapter is not written yet.';
+        box.className = 'chapter-preview';
+        box.append(title, text);
+        return box;
+      }));
+    }
+    return introductions.get(address);
+  };
+  window.addEventListener('load', () => {
+    for (const link of document.querySelectorAll('main a.quarto-xref')) {
+      const address = new URL(link.href);
+      if (address.hash.startsWith('#fig-') || address.pathname === location.pathname) continue;
+      link._tippy?.destroy();
+      window.tippy?.(link, {
+        theme: 'term', maxWidth: 380, delay: [150, 0], content: '…',
+        onShow: (popup) => { introduction(address.href.split('#')[0]).then((box) => popup.setContent(box.cloneNode(true)), () => popup.hide()); },
+      });
+    }
+  });
+</script>

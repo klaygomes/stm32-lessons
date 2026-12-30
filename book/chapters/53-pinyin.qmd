@@ -1,0 +1,6 @@
+# Typing Chinese with pinyin {#sec-pinyin}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 53 of the original guide (PDF pages 800 to 815).
+:::

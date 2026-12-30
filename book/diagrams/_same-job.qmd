@@ -1,0 +1,12 @@
+```{=html}
+<same-job class="lab">
+  <form class="controls" onsubmit="return false"><label><span>What do we want?</span><select data-job>
+    <option value="low">Make PB5 low</option><option value="high">Make PB5 high</option><option value="clock">Switch on the clock of port B</option><option value="output">Make PB5 an output</option>
+  </select></label></form>
+  <div class="code stacked">
+    <figure><figcaption>You, with registers</figcaption><pre tabindex="0"><code><span class="bits-live" data-registers></span></code></pre></figure>
+    <figure><figcaption>You, with the library</figcaption><pre tabindex="0"><code data-library></code></pre></figure>
+    <figure><figcaption>And inside that function</figcaption><pre tabindex="0"><code data-inside-function></code></pre></figure>
+  </div>
+</same-job>
+```

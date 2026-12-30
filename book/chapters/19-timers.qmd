@@ -1,0 +1,6 @@
+# And when a timer does it {#sec-timers}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 19 of the original guide (PDF pages 196 to 210).
+:::

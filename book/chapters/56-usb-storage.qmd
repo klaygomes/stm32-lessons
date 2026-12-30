@@ -1,0 +1,6 @@
+# Pretending to be a USB drive {#sec-usb-storage}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 56 of the original guide (PDF pages 849 to 856).
+:::

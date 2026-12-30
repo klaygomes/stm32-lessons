@@ -1,0 +1,6 @@
+# The watchdog, for when our program gets stuck {#sec-watchdog}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 23 of the original guide (PDF pages 254 to 262).
+:::

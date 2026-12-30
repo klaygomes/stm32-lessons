@@ -1,0 +1,6 @@
+# RS485, for when the wire gets long {#sec-rs485}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 38 of the original guide (PDF pages 448 to 459).
+:::

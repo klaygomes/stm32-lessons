@@ -1,0 +1,192 @@
+---
+description: "Every journey with a new chip starts the same way: with one small light."
+---
+
+# Hello, LED! {#sec-first-led}
+
+When you learn a new programming language, the first thing you do is print "Hello, world!". Our chip has no screen to print on, so we say hello with a light instead.
+
+It may not look like much, but it's a big moment. In @sec-registers we saw that hardware is controlled through registers, and in @sec-project-files we made an empty project. Now we'll put the two together and make something happen that you can actually see.
+
+## Meet the pins
+
+If you look closely at the big black chip on the board, you'll see tiny legs on all four sides. That's our STM32F103ZET6, and it has 144 of them, and most are **GPIO** pins. That's short for *general purpose input/output*, which means *we* decide what they do. A pin can send a signal out, to light an LED for example, or take one in, to check whether a button is pressed. It's also how the chip talks to other chips and collects data from sensors.
+
+They aren't all ours, though. A few have a job already:
+
+- **Power:** VDD, VSS, and their friends feed the chip.
+- **Crystals:** OSC_IN and OSC_OUT, plus PC14 and PC15, are for the clock crystals. You can use PC14 and PC15 as normal pins if there's no crystal on them, but they're weak, so don't hang an LED on them.
+- **Reset:** NRST restarts the chip, and that's all it does.
+- **Debugging:** PA13, PA14, PA15, PB3, and PB4 belong to the debugger when the chip starts. You can borrow them later, but the debug port has to let go of them first.
+- **Booting:** BOOT0 and PB2 (which doubles as BOOT1) decide where the chip starts from, as we saw in @sec-minimal-system.
+
+The rest are grouped in ports of 16, named with letters. So PB5 is simply pin 5 of port B, and port A goes from PA0 to PA15.
+
+How do you find out what a certain pin can do? The full answer is in the chip's datasheet, in the pin table, which also tells you which pins can handle 5 V (look for "FT"). But there's an easier way: the board's schematic already has the functions written next to each pin.
+
+## What's inside a pin?
+
+You could skip this part and still light the LED. But have a look anyway, because once this picture makes sense, all those modes with strange names will too.
+
+::: {#fig-pin-inside}
+{{< include ../diagrams/_pin-inside.qmd >}}
+
+What one pin looks like on the inside. Pick a mode and see which parts wake up. (Not every pin can do everything: PB5 has no analog side, for example.)
+:::
+
+Let's start with the bottom half of @fig-pin-inside, the output side. We write a 1 or a 0 to a register called ODR, and two transistors do the hard work. In **push-pull** mode, one of them pushes the pin up to 3.3 V for a 1, and the other pulls it down to 0 V for a 0. The pin is always firmly one or the other, and it can switch very fast. That's what we want for an LED, and for most other things.
+
+**Open-drain** is the odd one. Here the upper transistor never switches on, so the pin can pull down but it can't push up. Send a 1 and it simply lets go. Why would anyone want that? Because then several chips can share one wire: any of them can pull it low, and nobody fights. An outside resistor brings the wire back up. That's how I2C and SMBus work, two popular ways for chips to talk to each other. It's also a way to get 5 V out of a 3.3 V chip, by connecting that resistor to 5 V, as long as the pin is one that tolerates 5 V.
+
+And sometimes it isn't our program that should drive the pin, but another part of the chip, like a timer or the serial port. That's called an **alternate function**. The little gate in the middle of the picture chooses who gets to talk, and ODR no longer has a say. You can still choose push-pull or open-drain, and the speed, just like before.
+
+Now the top half, the input side. The triangle is a *Schmitt trigger*. Real signals are messy, and it turns them into a clean 0 or 1, which we read from IDR. It keeps listening in output mode too (that's the purple line in the picture), so you can check what the pin is really doing. Other parts of the chip can listen here as well. That's how the serial port hears what your computer sends: its receiving pin is simply an input.
+
+But what does an input read when nothing is connected to it? Honestly, anything. That's a **floating** input. Put a multimeter on one and you'll see one point something volts, wandering about. So we usually switch on one of the two small resistors inside: the **pull-up** makes the pin rest at 1, and the **pull-down** makes it rest at 0. Both use the same setting, and the pin's bit in ODR picks which one you get: 1 for up, 0 for down. They're weak on purpose. If you need more current than that, add your own resistor outside. By the way, floating is how almost every pin wakes up after a reset.
+
+Last, there's **analog**. For measuring a voltage, a clean 0 or 1 is no use to us, we want the real thing. So in this mode the signal goes straight to the ADC, or comes straight from the DAC, and everything else is switched off.
+
+One thing the picture leaves out: each pin also has two tiny protection diodes, which catch voltages that are a little too high or too low.
+
+::: {.danger}
+Those diodes are not superheroes. Never connect a motor straight to a pin! At best it won't turn, and at worst you'll burn the chip. Pins give the orders, and a driver circuit does the heavy lifting.
+:::
+
+## How is our LED connected?
+
+Before writing any code, we always check the schematic. There we find 3.3 V, a 1K resistor called R12, then DS0, and then a wire with the name LED0. And next to the chip, the same name shows up at PB5. Same name, same wire, as we saw in @sec-minimal-system. The board's other LED, DS1, goes to PE5 in the same way, with its own resistor, R14.
+
+::: {#fig-led-circuit}
+{{< include ../diagrams/_led-circuit.qmd >}}
+
+The LED gets its 3.3 V from the board. The pin decides whether current can flow.
+:::
+
+Play with @fig-led-circuit for a moment. Did you expect it the other way round? Many people do. The LED sits between 3.3 V and our pin, so current only flows when the pin is **low**. Low means on, high means off.
+
+If you have a different board, no problem. Find the LED in your schematic, change the pin and the level, and everything else stays the same.
+
+## Let's write it
+
+Make a copy of the empty project from @sec-project-files and call it `first-led`. That's where we'll work. First come the addresses, worked out just like we did in @sec-registers. GPIOB is on the APB2 bus, and RCC, the part that hands out clocks, is on the AHB bus.
+
+```{.c include="../../examples/08-first-led/registers.h" snippet="addresses"}
+```
+
+In `main.c` we also give our pin a name, so nobody has to remember that DS0 is on pin 5:
+
+```c
+#define LED0_PIN 5
+```
+
+Now the first real line. It's also the one everybody forgets at least once.
+
+```{.c include="../../examples/08-first-led/main.c" snippet="clock" dedent=4}
+```
+
+To save power, almost everything inside the chip is off until we give it a clock. Bit 3 of RCC_APB2ENR is the switch for port B. Forget it, and nothing happens: no error, no warning, just a dark LED and a confused programmer.
+
+Next, we tell PB5 what it should be. Every pin gets four bits in a settings register. (Curious? They're all listed in [ST's manual]{manual="9.2.1"}.) CRL holds pins 0 to 7, and CRH holds pins 8 to 15. PB5 is in CRL, starting at bit 20, because 4 × 5 = 20. We first clear its four bits, so nothing old is left behind, and then write our choice. (Point at the lines with the dotted underline, or tap them, to see the bits move.)
+
+```{.c include="../../examples/08-first-led/main.c" snippet="pin" dedent=4}
+```
+
+That `0x3` means push-pull output, up to 50 MHz. The speed is how fast the pin is *able* to switch, and you can choose 2, 10, or 50 MHz. Faster uses more power, so in a battery project you'd pick a slow one. An LED really doesn't care.
+
+And now, the moment we've been waiting for. One line turns the light on:
+
+```c
+GPIOB_BSRR = 1u << (16 + LED0_PIN);
+```
+
+BSRR is a clever little register. Write a 1 in its lower half, and that pin goes high. Write a 1 in its upper half, and that pin goes low. The zeros do nothing at all, so we can change one pin without disturbing its neighbors. Behind the scenes it changes ODR for us. We want pin 5 low, so our 1 goes to bit 16 + 5.
+
+With an empty `while (1)` after it, that's already a complete program, and DS0 stays on.
+
+## Now make it blink
+
+A light that's just on is nice, but a blinking one proves that our program is alive. We turn it on, wait, turn it off, wait, and start again.
+
+```{.c include="../../examples/08-first-led/main.c" snippet="blink" dedent=4}
+```
+
+The waiting matters. Without it, the LED would blink so fast that we'd only see it glow a bit dimmer. So here's the simplest delay there is: we keep the chip busy counting down.
+
+```{.c include="../../examples/08-first-led/main.c" snippet="delay"}
+```
+
+It isn't precise, and how long it takes depends on how fast the chip runs. That's fine for now. Later on we'll learn to wait properly.
+
+See the `volatile` in there? It's the same trick as with the registers. Without it, the compiler may notice that our loop does nothing useful and quietly throw it away.
+
+In case you look at other people's projects: their startup files are often written in assembly, and on the way to `main` they call a function named `SystemInit`, to speed up the clock. Ours doesn't bother, so the chip simply runs on its built-in 8 MHz clock.
+
+## Try it on the board
+
+```bash
+make flash-usb
+```
+
+DS0 should start to blink, a bit more than once per second. Say hello back!
+
+You'll also see a line with sizes, something like this:
+
+```text
+   text    data     bss     dec     hex filename
+    232       0       0     232      e8 main.elf
+```
+
+Our whole program fits in 232 bytes. (Remember the three groups from @sec-project-files? Flash holds `text` plus `data`, and RAM holds `data` plus `bss`. That's what a program really needs, no matter how big the file on your computer is.)
+
+::: {.mascot .broccoli}
+Nothing? First check that line with the clock. Then check that you used bit 16 + 5, not bit 5, to turn the light on. And if a debugger powers your board, plug in USB2 as well. Without it, ours didn't start the program after a reset.
+:::
+
+## Before you run it, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## What happens if you delete the line that turns on the clock?
+
+Nothing, and that's the nasty part. The program runs, it writes to all the right addresses, and port B simply isn't listening. The LED stays dark.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## What if both delays were 100 times shorter?
+
+The LED would blink about 140 times per second, too fast for your eyes. You'd see a steady light, a bit dimmer than before.
+:::
+
+## Can you spot the bug?
+
+This program compiles without a warning, but the LED never turns on. Why?
+
+```c
+RCC_APB2ENR |= 1u << 2;
+GPIOB_CRL &= ~(0xFu << (4 * 5));
+GPIOB_CRL |= 0x3u << (4 * 5);
+GPIOB_BSRR = 1u << (16 + 5);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+It's the clock again. Bit 2 belongs to port A, and our LED is on port B. It needs to be bit 3.
+:::
+
+## Your turn
+
+1. Make DS1 blink instead. It's on PE5, so you'll need the clock and the addresses of port E. (Friendly tip: its clock is bit 6, and its registers start at `0x40011800`, in the same order as port B's.)
+2. Turn on both LEDs using ODR instead of BSRR. You'll find it at offset `0x0C` in each port, so add it to `registers.h` first. What do you have to be careful with?
+3. Make DS0 and DS1 take turns, like a tiny running light. If you only see two steady lights, your delay is too short.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 8 of the original guide (PDF pages 77 to 92), with a few differences:
+
+- The text says to enable the clock of port C. The code enables port B, and that's the right one.
+- It lists output speeds of 2, 25, and 50 MHz. This chip has 2, 10, and 50.
+- Its first homework is to set the pin to 50 MHz, but the program already does that, so we left it out.
+- It suggests a floating input for buttons. We prefer a pull-up or pull-down, so the pin always has a clear value.
+- We added `volatile`, so the compiler can't remove the delay or the register accesses.
+- It uses Keil. We use free command-line tools, so the size report looks different.
+- It explains the startup file here. We did that in @sec-project-files, and look at ST's own version in @sec-library-project.

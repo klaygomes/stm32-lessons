@@ -1,0 +1,149 @@
+---
+description: "You've done it the hard way once. Now you're allowed to take the shortcut."
+---
+
+# ST's library, and why people use it {#sec-library}
+
+Be honest: how often did you scroll back to check whether it was bit 3 or bit 2? For one LED that's fine, it's even fun. But this chip has hundreds of registers. A screen alone keeps dozens of them busy, and a single wrong bit can cost you a whole evening.
+
+ST can save you those evenings. They've written a function for nearly everything the chip can do, more than four hundred of them, and they call the whole collection the *Standard Peripheral Library*. You say what you want, and the function remembers which bit it was.
+
+## The same job, twice
+
+Does that sound like magic? Then have a look at this. On top there's the line you already know, below it the same thing with the library, and at the bottom what the library does when nobody's watching:
+
+::: {#fig-same-job}
+{{< include ../diagrams/_same-job.qmd >}}
+
+One job, three ways to look at it. Pick another job at the top.
+:::
+
+See? No magic, just registers with nicer names. Sometimes the library takes a slightly different road than you did. To make a pin low, it uses BRR, a register that can do only that: write a 1, and the pin goes low. And for an output, you fill in a little form first, a struct called `pin` here, and then hand it over.
+
+That's why you did it the hard way first: from now on, whenever one of these functions acts strange, you can open it up and you'll understand what you see.
+
+So why bother? Mostly for the you of next month, who has to read all this again. `GPIO_ResetBits(GPIOB, GPIO_Pin_5)` tells you what it does. `1u << 21` makes you count. And when your LED moves to another pin, you change two words, not a row of numbers.
+
+It isn't free, of course. Your program gets a bit bigger and a bit slower, because every function takes some room and some time. For most projects you'll never notice. When every byte counts, you can always go back to the registers, or mix the two. The chip doesn't mind.
+
+::: {.mascot .romanesco}
+You'll read on the internet that this library is old, and that's true. ST now recommends a newer one called HAL, together with a program that writes part of the code for you. It's much bigger, though, and hides a lot more. This one is thin enough to see through, so it's a good one to learn with. If you move on to HAL one day, you'll know what's going on underneath.
+:::
+
+## Speaking the same language
+
+Remember that ARM only draws the engine, and that many companies build cars around it? Imagine if each of them put the pedals in a different place. Every time you changed cars, you'd have to learn to drive again.
+
+That's what nearly happened with their software. So ARM and the chip makers sat down and agreed on a few things, and gave the agreement a long name: *Cortex Microcontroller Software Interface Standard*, or **CMSIS**.
+
+::: {#fig-layers}
+{{< include ../diagrams/_layers.qmd >}}
+
+From your idea down to the chip. Pick a layer.
+:::
+
+Thanks to CMSIS, the function that sets up the clock is called `SystemInit` on every one of these chips, and the processor itself is always reached in the same way. The names for the pins and timers are still up to each company, because every company builds different ones.
+
+## Getting your copy
+
+The library is free, and it comes from ST itself. Go to [its page](https://www.st.com/en/embedded-software/stsw-stm32054.html), or search for its name, STSW-STM32054. You'll have to leave an email address or make an account. That's a little annoying, but then you know that nobody has changed anything in it.
+
+Unzip it, call the folder `library`, and put it inside `stm32`, right next to your projects. Then let's see what you've got:
+
+::: {#fig-library-folders}
+{{< include ../diagrams/_library-folders.qmd >}}
+
+What is in the box. (The version number in your copy may be a bit higher than ours. We use 3.5.0.)
+:::
+
+Don't be scared by the number of files. Most of them are examples, and out of the rest we'll only need a handful.
+
+## Who asks for whom
+
+Here's that handful. Your program asks for one single `.h` file, and that one asks for the next ones. Follow the arrows:
+
+::: {#fig-library-files}
+{{< include ../diagrams/_library-files.qmd >}}
+
+The files that matter, and who asks for whom. Point at one to see what it is for.
+:::
+
+The names look alike, but there's a system behind them. Everything that starts with `stm32f10x_` belongs to this family of chips, and the end tells you which part it's about: `gpio` for the pins, `tim` for the timers, `rcc` for the clocks. The `.h` file is the menu, and the `.c` file is the kitchen.
+
+Two more will cross your path. `stm32f10x_it.c` is a place for functions that react to sudden events. It's in the same folder as `stm32f10x_conf.h`. You can use it, but you don't have to. And you know that nothing runs without a startup file, so ST has written some of those, too. They're in a folder called `startup`, one for each size of chip. Ours would be the one that ends in `_hd`, for *high density*, which is their way of saying "lots of flash". But we have a startup file already, and we know every line of it.
+
+## How to look things up
+
+Nobody knows four hundred functions by heart. The people who use them every day don't either. They look them up, and so will you.
+
+On Windows, you can open the help file, the one that ends in `.chm`. Go to *Modules*, then *STM32F10x_StdPeriph_Driver*, pick a part of the chip, for example *GPIO*, and there you'll find the list of its functions.
+
+But there's a way that works everywhere, and to be honest, it's the better one: look into the kitchen. The help file was made from the comments in the `.c` files, so everything is there, too. Open `stm32f10x_gpio.c` in your editor, search for `GPIO_ResetBits`, and you'll find this:
+
+```c
+/**
+  * @brief  Clears the selected data port bits.
+  * @param  GPIOx: where x can be (A..G) to select the GPIO peripheral.
+  * @param  GPIO_Pin: specifies the port bits to be written.
+  *   This parameter can be any combination of GPIO_Pin_x where x can be (0..15).
+  * @retval None
+  */
+void GPIO_ResetBits(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
+{
+  /* Check the parameters */
+  assert_param(IS_GPIO_ALL_PERIPH(GPIOx));
+  assert_param(IS_GPIO_PIN(GPIO_Pin));
+
+  GPIOx->BRR = GPIO_Pin;
+}
+```
+
+They're all written up like this. `@brief` says what it does, each `@param` tells you what it wants from you, and `@retval` is what you get back (here, nothing). The two lines with `assert_param` can check that you didn't hand it any nonsense, but only if you switch that on. Normally they do nothing at all. And then there's the actual work, in one line, and you've already met it at the top of this chapter.
+
+::: {.mascot .broccoli}
+Looking for a function, but you don't know its name? Open the `.h` file of that part and scroll to the very end. There's a list of all its functions, and most of the names explain themselves.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## What does `GPIO_SetBits(GPIOB, GPIO_Pin_5 | GPIO_Pin_6)` do?
+
+It makes both pins high, in one go. Each `GPIO_Pin_...` is a number with a single 1 in it, so you can put several of them together with `|`. The comment calls that "any combination".
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## After `GPIO_ResetBits(GPIOB, GPIO_Pin_5)`, is DS0 on or off?
+
+On! (If PB5 is an output, that is.) The library has nicer names, but it can't change the wiring of your board. Low still means on.
+:::
+
+## Can you spot the bug?
+
+This was supposed to make PB5 high. The compiler is perfectly happy with it, but two completely different pins change. Which ones, and why?
+
+```c
+GPIO_SetBits(GPIOB, 5);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+PB0 and PB2. The function doesn't want the *number* of the pin, it wants its *bit*. In binary, 5 is 101, so that's a 1 for pin 0 and a 1 for pin 2. The name for the right bit is `GPIO_Pin_5`, which is 0x20.
+:::
+
+## Your turn
+
+1. Look up these three in the library: `GPIO_Init`, `GPIO_SetBits`, and `GPIO_ReadInputDataBit`. What does each one want from you, and what do you get back?
+2. Find out what the letters in `GPIO_Mode_Out_PP` stand for. (Friendly tip: the library won't tell you. Think back to the inside of a pin.)
+3. Which function would you use to flip a pin without knowing whether it's high or low? Have a look at the list. If you can't find one, how would you do it with two others?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 9 of the original guide (PDF pages 93 to 101), with a few differences:
+
+- It says that CMSIS also fixes names like `GPIO_SetBits`. It doesn't. That name is ST's own.
+- It looks functions up in the Windows help file. We mostly read the source, because that works on every system.
+- It recommends a Chinese translation of the library's manual. We left that out.
+- It uses ST's startup file for Keil. We keep our own.
+- We added the side-by-side view, and a word about HAL.

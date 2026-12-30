@@ -1,0 +1,69 @@
+# Coverage: chapter 07
+
+Every point in the original, and where it went.
+
+| PDF page | Point in the original | Status | Where, or why |
+|---|---|---|---|
+| 67 | Chapter 7 is called "Creating a register template". Purpose: build your own empty Keil5 project for programming the STM32 by writing registers directly, later used to drive the board's LEDs | kept | Opening |
+| 67 | Outcome and what comes next: every reader ends with a template of their own, as groundwork for lighting an LED with registers in the next chapter. A template saves repeating the setup for each new program | kept | Opening |
+| 67 | Chapter map: 7.1 getting the base files of the template, 7.2 creating the register project | dropped | The sidebar shows the sections |
+| 68 | Folder: make a new folder anywhere on the computer, named "寄存器模板创建" (creating the register template). It is the project root and keeps everything for one project together | kept | What goes in there? |
+| 68 | Folders: inside it make two folders, Obj and User (figure shows just these two). Purpose: keep build output apart from the files you write | dropped | One folder is enough for five files; What we changed says so |
+| 68 | Obj folder: holds everything the build produces: C, assembly and linker listings, debug information, the hex file, browse ("preview") information, libraries. Purpose: one place for generated files, safe to delete and rebuild | dropped | One folder is enough for five files; What we changed says so |
+| 68 | User folder: holds main.c (your code), the STM32F1 startup file and the stm32f10x.h header | kept | Figure fig-project-files |
+| 68 | Get the three base files by copying them from the supplied disc, folder "\8--STM32 相关资料\寄存器模板创建基础文件" (base files for the register template), into User. The reader does not write them | kept | What goes in there?, as a download |
+| 68 | File main.c: the user's own program, where execution arrives after startup | kept | main.c, the one that's yours |
+| 68 | File startup_stm32f10x_hd.s: startup code in assembly for high-density F1 chips. It provides the reset entry and interrupt vector table, sets up the stack, and leads to main (general purpose; the chapter does not explain the contents) | kept | startup.c, for the first few microseconds, in C |
+| 68 | File stm32f10x.h: ST's device header, which gives names to the chip's registers and their addresses so C code can reach them (general purpose; the chapter does not explain the contents) | kept | registers.h, an empty notebook |
+| 68 | Figure: the User folder after copying, listing main, startup_stm32f10x_hd.s and stm32f10x | kept | Figure fig-project-files |
+| 68 | New project: open Keil5 and create a project. The name is free; the guide uses Template. It names the project file and, by default, the output files | dropped | Our project is the folder itself |
+| 68 | Warning (red): use English for the project name, a Chinese name may cause strange errors. Purpose: keep tool paths and names plain ASCII | moved | 5: Two good habits, about folder names |
+| 68-69 | Save the project directly in the root folder, next to Obj and User | dropped | Clicks in Keil |
+| 69 | Figure: menu Project, then "New uVision Project..." (1, 2) | dropped | Clicks in Keil |
+| 69 | Figure, Create New Project dialog: folder "1-寄存器模板创建" (containing Obj and User) under "4--实验程序" (experiment programs), file name Template, type *.uvproj / *.uvprojx (Keil's project file, which records the file list and settings), Save | dropped | Clicks in Keil |
+| 69 | Choose the CPU model to match the chip on the board: STM32F103ZET6. Purpose: tells the tools which core and how much memory to build and program for | kept | linker.ld, the seating plan and the -mcpu option |
+| 69 | Tip: if the wanted model (or any model) is missing, the chip package was not installed. Keil5, unlike Keil4, does not ship with them; see the Keil5 installation chapter | dropped | About Keil's list of chips |
+| 69 | Tip (red): the author also has the STM32F4xx package installed, so one extra series shows in the list. Ignore it | dropped | About Keil's list of chips |
+| 70-71 | Figures, Device tab: Vendor STMicroelectronics, Device STM32F103ZE, Toolset ARM, pack Keil.STM32F1xx_DFP.1.0.5. Pick STM32F1 Series (1), then STM32F103 (2), then STM32F103ZE (3), OK | dropped | About Keil's list of chips |
+| 71 | After OK, a "Manage Run-Time Environment" window offers to add library components. Register programming needs none, so just close it. Purpose: no vendor library in the project | dropped | A Keil window we do not have |
+| 71 | Figure: the Run-Time Environment window (Board Support, CMSIS, Device, Drivers and more, nothing ticked; its Board Support line names an STM32F401C-Discovery board) | dropped | A Keil window we do not have |
+| 71 | Add the files to the project, taking them from the root folder: double-click the group folder to open the file chooser and select them. Purpose: only files listed in the project are built | kept | Makefile, so you don't have to type all that: the rule names the files |
+| 72 | Figure, add files: double-click "Source Group 1" under "Target 1" (1), go to User (2), set file type to "All files (*.*)" so the .s and .h show (3), select main, startup_stm32f10x_hd.s and stm32f10x (4), Add (5) | kept | Makefile, so you don't have to type all that: the rule names the files |
+| 72 | Figure: the finished project tree: Project Template, Target 1, Source Group 1, holding main.c, startup_stm32f10x_hd.s, stm32f10x.h. The header is listed for convenience; it is compiled only through #include | kept | Makefile, so you don't have to type all that: the rule names the files |
+| 72 | Warning: the options dialog ("magic wand") is very important. Wrong settings here are why people find no HEX file after building, or see nothing printed in the later printf experiment | dropped | About the Keil options window |
+| 72-73 | Target tab: open the magic wand (1), choose Target (2) | dropped | Clicks in Keil |
+| 72-73 | Target setting: tick "Use MicroLIB" (3), a small C library, mainly so printf can be redirected later. The text says keep every other setting at its default | kept | What we changed: left for later |
+| 73 | Figure, Target tab, device line: STMicroelectronics STM32F103ZE, System Viewer File STM32F103xx.svd (register descriptions for the debugger's register view), Use Custom File unticked | dropped | Keil details without a counterpart |
+| 73 | Figure, Target tab, Xtal (MHz): 12.0. The crystal frequency Keil assumes, mainly for its simulator; it does not configure the chip's clock | dropped | Keil details without a counterpart |
+| 73 | Figure, Target tab, code generation: ARM Compiler "Use latest installed version", Operating system None, Use Cross-Module Optimization unticked (no optimising across source files), Big Endian greyed out (chip is little endian) | dropped | Keil details without a counterpart |
+| 73 | Figure, Target tab, flash: IROM1 ticked, start 0x8000000, size 0x80000 (512 KB), marked as the startup region. Tells the linker where code and constants go and how much room there is. All other ROM areas empty | kept | linker.ld, the seating plan |
+| 73 | Figure, Target tab, RAM: IRAM1 ticked, start 0x20000000, size 0x10000 (64 KB), NoInit unticked. Tells the linker where variables and the stack go. All other RAM areas empty | kept | linker.ld, the seating plan |
+| 73 | Output tab: use "Select Folder for Objects..." to send output to the project's Obj folder. Purpose: keep generated files out of the source folders | dropped | One folder is enough |
+| 73 | Output setting: tick "Create HEX File" if a hex file is wanted from the build. A hex file is a text image of the program with addresses, used by flashing tools | kept | Makefile: main.bin is our version of the hex file |
+| 73 | Figure, Output tab: Name of Executable Template; Create Executable selected (.\Obj\Template); Debug Information ticked (lets the debugger map machine code to source); Create HEX File ticked; Browse Information ticked (go to definition in the editor); Create Library (.\Obj\Template.lib) and Create Batch File not selected | kept | Makefile, so you don't have to type all that: the -g option |
+| 73 | Listing tab: use "Select Folder for Listings..." to send listing files to Obj too. Other settings default | dropped | Listing files we do not need yet |
+| 74 | Figure, Listing tab, assembler and compiler: Assembler Listing ticked (.\Obj\*.lst) with Cross Reference (shows the machine code made from assembly); C Compiler Listing (.\Obj\*.txt) and C Preprocessor Listing (.\Obj\*.i) unticked; Page Width 79, Page Length 66 | dropped | Listing files we do not need yet |
+| 74 | Figure, Listing tab, linker: Linker Listing ticked (.\Obj\Template.map) with Memory Map, Callgraph, Symbols, Cross Reference, Size Info, Totals Info, Unused Sections Info and Veneers Info all ticked. The map file shows where everything was placed and how much memory it uses | dropped | Listing files we do not need yet |
+| 74 | Debugger setup is possible only once the debug probe's driver is installed and the probe is connected to both computer and board | dropped | About the vendor's debugger |
+| 74 | Tip: the vendor's ARM probe installs its driver by itself when plugged in. USB end to the computer, other end to the board's JTAG socket; this also powers the board. After configuring Keil you can download and debug | dropped | About the vendor's debugger |
+| 74 | Tip (red): the guide has already connected the probe to the board before showing the settings | dropped | About the vendor's debugger |
+| 74 | Figure, Debug tab: choose "Use" (real hardware, not Use Simulator) and pick "CMSIS-DAP Debugger", the probe protocol, then Settings (1 to 4). Tells the IDE how to talk to the chip | kept | Try it on the board |
+| 74 | Figure, Debug tab, other defaults shown: Load Application at Startup and Run to main() ticked (debugging starts with the program loaded and stopped at main); restore-session boxes ticked; no initialization file | dropped | Keil debugger settings |
+| 74 | Figure, Debug tab, DLL fields: CPU and Driver DLL SARMCM3.DLL (parameters "-REMAP -MPU" and "-MPU"), dialog DLLs DCM.DLL and TCM.DLL with "-pCM4". Keil internals, not set by the reader | dropped | Keil debugger settings |
+| 74 | In Settings, if the right probe type was chosen its ID is detected automatically. Then choose SW or JTAG mode and the reset method | dropped | Keil debugger settings |
+| 74 | Tip (bold red): SW mode (two-wire debug) is recommended, though JTAG also works. In SW mode the SWJ box must be ticked; newer Keil5 may tick it by default | kept | Try it on the board, over SWD |
+| 75 | Figure, debugger Debug tab, adapter: PZ CMSIS-DAP, firmware 1.0, SWJ ticked, Port SW, Max Clock 1MHz (speed of the debug link); detected device IDCODE 0x2BA01477, ARM CoreSight SW-DP (proof the link works) | dropped | Keil debugger settings |
+| 75 | Figure, debugger Debug tab, connect and reset: Connect Normal, Reset SYSRESETREQ (the chip is reset by a software request inside the core), Reset after Connect ticked; Cache Code and Cache Memory ticked; Verify Code Download and Download to Flash unticked | dropped | Keil debugger settings |
+| 75 | Flash Download tab (in the same Settings window): the chip is STM32F103ZET6 with 512K of flash, so the programming method must match it | dropped | OpenOCD finds the flash size by itself |
+| 75 | Reset and Run: ticked, the program restarts and runs by itself after download; unticked, you must press the board's reset button. Tip: normally tick it. The guide says this is why the JTAG connector has a reset pin | kept | Try it on the board: make flash restarts the chip |
+| 75 | Figure, Flash Download tab, download function: Erase Sectors (erase only what is needed; not Erase Full Chip or Do not Erase), Program, Verify (read back and compare) and Reset and Run ticked | dropped | Our tools erase, write, and verify by themselves |
+| 75 | Figure, Flash Download tab, memory: programming algorithm STM32F10x High-density Flash, 512k, on-chip flash, 08000000H to 0807FFFFH; RAM for Algorithm start 0x20000000, size 0x1000 (scratch RAM the flashing routine runs in). Then OK | dropped | Our tools erase, write, and verify by themselves |
+| 75 | Open main.c from the project group and type the minimal program below | kept | main.c, the one that's yours |
+| 75 | Code: #include "stm32f10x.h". Brings in the register definitions | kept | main.c, the one that's yours |
+| 75 | Code: an empty function void SystemInit(void). The startup file calls it before main, normally to set up clocks, so it must exist or the link fails. Empty means the chip stays on its reset clock (the chapter gives no explanation) | kept | What we changed |
+| 75-76 | Code: int main() containing an empty while(1) loop. An embedded program has nothing to return to, so main must never end | kept | main.c, the one that's yours |
+| 76 | Build: the result 0 errors, 0 warnings shows the template is correct. Purpose: a known good starting point | kept | Build it |
+| 76 | Figure, build window: Program Size Code=120 RO-data=320 RW-data=0 ZI-data=1024; "creating hex file"; output ".\Obj\Template.axf" (the program with debug information); 0 Error(s), 0 Warning(s); build time 5 s. The sizes show flash used (code, constants) and RAM used (variables, stack) | kept | Build it, with our own numbers |
+| 76 | Figure, editor and project tree: the typed main.c (screenshot has SystemInit() without void) and the three files in the group | dropped | Picture of the finished Keil window |
+| 76 | Download: with the vendor's probe connected to the board's JLINK/JTAG socket, click the Load button (1 in the figure) to write the program into the chip | kept | Try it on the board |
+| 76 | Homework: create your own register project template by following the steps above | kept | Your turn |

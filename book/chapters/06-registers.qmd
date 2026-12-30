@@ -1,0 +1,200 @@
+---
+description: "How does a line of C reach out and touch real hardware? It all comes down to addresses."
+---
+
+# How code reaches the hardware {#sec-registers}
+
+If you've played with other small chips before, you've probably used registers. But could you explain to a friend what a register actually *is*? Don't worry if you can't. Keep the question in mind while you read, and I'm pretty sure you'll have the answer by the end.
+
+## One long street
+
+Imagine a very long street with a little more than four billion houses. Each house has a number, and in each one lives a single byte. That's how the chip sees the world. Our program, our variables, and every bit of hardware live on the same street, and the house numbers are called **addresses**.
+
+Memory doesn't come with addresses by itself. The people who design the chip decide what gets which number, and that's called a **memory map**. ARM, who designed the processor, divided the street into eight blocks of 512 MB and said what each one is for. ST then decided what to build in them. As you'd guess, most of the street is empty, because memory costs money and a small chip needs very little of it.
+
+::: {#fig-memory-map}
+{{< include ../diagrams/_memory-map.qmd >}}
+
+Eight blocks, and mostly empty space. Type an address, or pick a block.
+:::
+
+Take a walk around in @fig-memory-map. Three blocks matter to us:
+
+- **Flash** is where our program lives. It starts at `0x08000000`, and we have 512 KB of it, which is plenty for almost anything. The bootloader lives in this block too. It receives our program over the serial port (the board turns USB into serial for us), and ST put it there at the factory, so we can't erase it by accident.
+- **RAM** is where our variables live, 64 KB of it, starting at `0x20000000`.
+- **Peripherals** is where the fun is. The GPIO ports, the timers, and all the other hardware live here, starting at `0x40000000`.
+
+Now pick the block at the bottom and look at address 0. That's a mirror: it gives memory that already has an address a second one, which is called [*remapping*]{.plain}. The processor always starts reading at 0, and the BOOT pins decide what it finds there. That's the trick behind the boot modes in @sec-minimal-system.
+
+The peripherals aren't all in one heap. Each one lives along one of the three roads we saw in @sec-the-chip: APB1, APB2, or AHB. You'll need to know which road a peripheral is on when you give it a clock, and [this table]{manual="3.3"} in ST's manual tells you.
+
+## So, what is a register?
+
+Here comes the answer. In the peripheral block, the houses don't store ordinary data. Behind each one there's a piece of hardware, listening. Write a number to `0x40010C10`, for example, and you can make a pin change its voltage.
+
+A place like that is called a **register**: a piece of memory, four bytes long, that's wired to hardware.
+
+But who wants to remember `0x40010C10`? So we give it a name, GPIOB_BSRR. Giving names to those addresses has a grand title, *register mapping*, but that's really all it is.
+
+## Finding the address
+
+Where does a number like `0x40010C10` come from? You can work it out yourself, a bit like a postal address: first the country, then the city, then the street, and then the house.
+
+::: {#fig-address}
+{{< include ../diagrams/_address-builder.qmd >}}
+
+Every register address is a sum of four numbers.
+:::
+
+Try a few in @fig-address. GPIOB is on the APB2 bus, which starts at `0x40010000`. Peripherals on the AHB bus, like RCC, are counted from `0x40020000` instead. Every port has the same registers in the same order, and each port starts `0x400` after the one before. So once you know where a port begins, you know them all. The start of a bus or a peripheral is called its *base address*, and the distance from there is called the *offset*.
+
+## Reading a page of the manual
+
+The offsets, and what every bit does, are in ST's reference manual. It has more than a thousand pages, which looks scary, but nobody reads it from start to finish. You look up one register at a time, and all those pages look the same.
+
+::: {#fig-register-page}
+{{< include ../diagrams/_register-page.qmd >}}
+
+A register page, a little simplified. Pick a part to see what it tells you.
+:::
+
+That's the page for BSRR ([here's the real one]{manual="9.2.5"}). A quick word about *reset* and *set*, because you'll see them on every page: **set** means "make it 1", and **reset** means "make it 0". Here, a 1 in a BR bit makes the pin low, and a 1 in a BS bit makes it high.
+
+::: {.mascot .romanesco}
+Take your time with this one. Once you can read one register page, you can read them all, and there are hundreds. You'll never be stuck waiting for a tutorial again.
+:::
+
+## Talking to it in C
+
+Let's say we want pin 5 of port B to go low. We have the address, and from the manual we know we need a 1 in bit 16 + 5. In C, that looks like this:
+
+```c
+*(volatile unsigned int *)0x40010C10 = 1u << (16 + 5);
+```
+
+What a mouthful! Let's read it slowly. To the compiler, `0x40010C10` is just a number. The part in parentheses says "no, this is the address of a 32-bit value". The `*` in front says "go there". And then we write our number.
+
+And `volatile`? It tells the compiler that this isn't ordinary memory, and that every single read and write counts. Without it, the compiler may decide that some of them are a waste of time, and skip them.
+
+A small confession: on its own, this line won't move the pin yet. Port B is still asleep, and pin 5 doesn't know that it's supposed to be an output. Both are a matter of writing to a few more registers, in exactly the same way.
+
+Reading works the same way. Once the port is awake, this tells us what its pins are doing:
+
+```c
+unsigned int pins = *(volatile unsigned int *)0x40010C08;
+```
+
+## Giving things names
+
+Nobody wants to write that every time, so we let the preprocessor do it. We build the address up in steps, exactly as in @fig-address:
+
+```c
+#define REGISTER(address) (*(volatile unsigned int *)(address))
+
+#define PERIPH_BASE     0x40000000u
+#define APB2PERIPH_BASE (PERIPH_BASE + 0x00010000u)
+#define GPIOB_BASE      (APB2PERIPH_BASE + 0x0C00u)
+
+#define GPIOB_CRL  REGISTER(GPIOB_BASE + 0x00u)
+#define GPIOB_IDR  REGISTER(GPIOB_BASE + 0x08u)
+#define GPIOB_BSRR REGISTER(GPIOB_BASE + 0x10u)
+```
+
+We only named the three we need for now; the others work the same way. Now look at the same line again:
+
+```c
+GPIOB_BSRR = 1u << (16 + 5);
+```
+
+Much better! It does exactly the same thing, but now you can read it. And to make the pin high instead, we use the lower half: `GPIOB_BSRR = 1u << 5;`.
+
+## One struct for all the ports
+
+There are seven ports with seven registers each. Do we really have to write 49 of those lines?
+
+Luckily not. In C, the members of a struct sit next to each other in memory, in the order we write them. And the registers of a port sit next to each other too. So we can describe a port once:
+
+```c
+typedef struct {
+    volatile unsigned int CRL;   /* 0x00 */
+    volatile unsigned int CRH;   /* 0x04 */
+    volatile unsigned int IDR;   /* 0x08 */
+    volatile unsigned int ODR;   /* 0x0C */
+    volatile unsigned int BSRR;  /* 0x10 */
+    volatile unsigned int BRR;   /* 0x14 */
+    volatile unsigned int LCKR;  /* 0x18 */
+} GPIO_TypeDef;
+```
+
+Each member is four bytes, so the offsets come out right all by themselves. Then we lay this struct over the start of each port:
+
+```c
+#define GPIOA ((GPIO_TypeDef *)0x40010800u)
+#define GPIOB ((GPIO_TypeDef *)0x40010C00u)
+```
+
+And from now on, we can write this:
+
+```c
+GPIOB->BSRR = 1u << (16 + 5);
+```
+
+This is exactly how ST's own library does it, with the same names. The timers, the serial port, and everything else each get a struct like this. So when somebody hands you a file with thousands of these lines, you'll know there's no magic in it.
+
+::: {.mascot .cauliflower}
+Structs and pointers still a bit foggy? That's fine. The simple names do the same job, and you can come back here whenever you like.
+:::
+
+So, can you explain to your friend what a register is now?
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## What's at address 0x40011010?
+
+It's GPIOC_BSRR. The bus starts at `0x40010000`, port C is `0x1000` further, and BSRR is `0x10` after that. You can check it in @fig-address.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## What happens if you write to an address where nobody lives?
+
+Often, the processor notices that nobody answers and stops your program with a *hard fault*. It's a very common way to crash a small chip, and usually it means there's a typo in an address. And sometimes nothing happens at all, which is even harder to find.
+:::
+
+## Can you spot the bug?
+
+Someone wrote this struct from memory. CRL, CRH, and IDR work fine, but BSRR behaves very strangely. Why?
+
+```c
+typedef struct {
+    volatile unsigned int CRL;
+    volatile unsigned int CRH;
+    volatile unsigned int IDR;
+    volatile unsigned int BSRR;
+} GPIO_TypeDef;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+ODR is missing. BSRR should be at `0x10`, but here it ends up at `0x0C`, which is where ODR lives. Every write to BSRR goes to the wrong house.
+:::
+
+## Your turn
+
+1. Work out the address of GPIOE_ODR on paper, then check it in @fig-address.
+2. Timer 3 starts at `0x40000400`. Which bus is it on? (Friendly tip: @fig-memory-map knows.)
+3. Look up IDR in ST's manual. What may you do with it: read, write, or both? And why does that make sense?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 6 of the original guide (PDF pages 55 to 66), with a few differences:
+
+- It writes `*(unsigned int *)GPIOB_BSRR`, but its GPIOB_BSRR already includes the `*`. One of them is too many, and it would send your number to the wrong place.
+- It makes LCKR 16 bits wide in the struct. It has 32, like all the others.
+- It leaves out `volatile`. We put it in from the start.
+- It says the ports go from A to E. Our chip has seven, from A to G.
+- It says the largest STM32F103 has 512 KB of flash. Ours does, but there are bigger ones with up to 1 MB.
+- It says AHB starts at `0x40018000`. Only SDIO sits there. RCC and the others are counted from `0x40020000`, and so do we.
+- It says RAM can also show up at address 0. On this chip, RAM only has its own address, `0x20000000`.
+- The full list of address ranges is in @fig-memory-map instead of in the text.

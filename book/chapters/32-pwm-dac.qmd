@@ -1,0 +1,6 @@
+# No DAC? PWM can fake one {#sec-pwm-dac}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 32 of the original guide (PDF pages 357 to 366).
+:::

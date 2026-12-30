@@ -1,0 +1,6 @@
+# Updating our program over serial {#sec-bootloader}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 54 of the original guide (PDF pages 816 to 832).
+:::

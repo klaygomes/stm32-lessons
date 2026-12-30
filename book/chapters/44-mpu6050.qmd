@@ -1,0 +1,6 @@
+# Which way is up? Ask the MPU6050 {#sec-mpu6050}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 44 of the original guide (PDF pages 622 to 646).
+:::

@@ -1,0 +1,14 @@
+```{=html}
+<tool-road class="lab">
+  <div class="tool-road">
+    <button type="button" data-tool="editor"><small>you type</small><b>Editor</b></button>
+    <code data-stage="text">return 6 * 7;</code>
+    <button type="button" data-tool="compiler"><small>translates</small><b>Compiler</b></button>
+    <code data-stage="bytes">2A 20 70 47</code>
+    <button type="button" data-tool="loader"><small>delivers</small><b>stm32flash</b></button>
+    <span data-stage="chip">your chip</span>
+    <button type="button" data-tool="make" class="tool-over"><b>make</b><small>types the long commands for you</small></button>
+  </div>
+  <p class="lab-state" aria-live="polite" data-tool-text></p>
+</tool-road>
+```

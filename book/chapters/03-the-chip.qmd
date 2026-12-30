@@ -1,0 +1,156 @@
+---
+description: "Where it comes from, what its long name means, and what's going on inside."
+---
+
+# So, what is an STM32? {#sec-the-chip}
+
+STM32F103ZET6. Who comes up with a name like that? It sounds more like a Wi-Fi password than a chip. And if ST made it, why does it say ARM on it, too?
+
+Let's sort that out first, and then we'll open the lid and look around inside. Some of it will stick and some of it won't, and that's fine. This is a chapter to come back to.
+
+## What's in the name?
+
+Take it apart and it's not so bad. **ST** and the **M** come from the company that makes it, STMicroelectronics. The M also happens to fit "microcontroller", which makes it easy to remember. And **32** means that it works with 32 bits at a time, while the small chips that came before it often work with 8.
+
+By the way, a micro*controller* isn't the same as a micro*processor*. The processor in your laptop needs a whole board of other chips around it before it can do anything. A microcontroller brings its own memory and its own connections to the outside world, all in one package. It's much slower, but it's small and cheap, and it uses very little power.
+
+And the rest? That's the interesting bit, because every letter tells you something:
+
+::: {#fig-chip-name}
+{{< include ../diagrams/_chip-name.qmd >}}
+
+Your chip, spelled out. Change a letter and see what kind of chip you would get. (ST does not make every combination.)
+:::
+
+So with @fig-chip-name you can already read the label of any chip in this family. Ours has 144 pins, 512 KB of flash, and a flat package, and it's happy anywhere between a deep freezer and a very hot car.
+
+## Who's ARM?
+
+Look closely at the chip and you'll find another name printed on it: ARM. So who made it, ST or ARM?
+
+Both! It's a bit like a car. ARM, a British company, designs the engine and sells the plans. Others buy them and build their own car around it. The small ones, called Cortex-M, were made to take the place of the old 8-bit chips. ST took one called **Cortex-M3**, added memory and a lot of useful parts around it, and that's our STM32. Those parts have a name you'll hear all the time: **peripherals**. The timers, the serial ports, and the circuits behind the pins are all peripherals. Many other companies do the same, and so what you learn here about the processor will help you with their chips too.
+
+ARM makes three kinds of these designs, and somebody there clearly had fun with the letters:
+
+- **A** is for *applications*: phones, tablets, and computers.
+- **R** is for *real-time*: things that must react right on time, like the brakes of a car.
+- **M** is for *microcontrollers*, and that's us.
+
+## A big family
+
+ST didn't stop at one, of course. There are hundreds of these chips, and the letter and number after "STM32" tell you which family you're looking at. These are the names you'll keep running into:
+
+| Family | Processor | Known for |
+|---|---|---|
+| F0 | Cortex-M0 | simple and cheap |
+| **F1** | **Cortex-M3** | **a good all-rounder, up to 72 MHz** |
+| L0, L1, L4 | Cortex-M0+, M3, M4 | very low power, for things that run on a battery |
+| F3 | Cortex-M4 | working with voltages as well as with ones and zeros |
+| F2 | Cortex-M3 | the faster brother of F1 |
+| F4 | Cortex-M4 | fast, some up to 180 MHz |
+| F7 | Cortex-M7 | even faster |
+
+Most people learn on an F1 or an F4. The bigger F4 chips can do fancy things with displays, cameras, and large memory chips (SDRAM), but all that power also means more things to get wrong. The F1 is friendlier, and what you understand here will help you with every other one.
+
+When you build something of your own, it goes the other way round, by the way. You don't pick a chip and then wonder what to do with it. You know what you need, and then you look for the smallest chip that has it. (There are even more families by now than in this list.)
+
+## What's inside ours?
+
+Now the lid comes off. It's hard to believe how much they've put into something the size of a stamp:
+
+- **Processor:** a 32-bit Cortex-M3, up to 72 MHz. It multiplies in a single step and can divide in hardware.
+- **Memory:** 512 KB of flash for your program and 64 KB of RAM for your data.
+- **Pins:** 144 of them, and you can use 112 as you like. Many of them can handle 5 V, but not all, so check the datasheet before you connect anything higher than 3.3 V.
+- **Power:** anything from 2.0 to 3.6 V. The chip restarts by itself when the power is too low, and it can warn your program before that.
+- **Clocks:** a clock is a steady beat, like a metronome, and everything in the chip moves to it. Two are built in, a fast one (8 MHz) and a slow one (40 kHz). You can add crystals for better precision (4 to 16 MHz for the fast one, 32.768 kHz for the slow one), and a part called PLL can multiply a clock to make it faster.
+- **Sleeping:** three ways to save power, called sleep, stop, and standby. A small battery can keep the time, and a few notes, while everything else is off.
+- **Measuring voltages:** three converters (ADC), with 12 bits each, for up to 21 pins. The chip even has a thermometer of its own.
+- **Making voltages:** two converters (DAC), also with 12 bits.
+- **More memory:** a part called FSMC can connect extra memory, or a screen.
+- **Debugging:** a debugger needs only two wires, using something called SWD. There's also the older JTAG, which needs more.
+- **DMA:** 12 channels that can move data around while the processor does something else.
+- **Timers:** eight in all, four general-purpose ones, two basic, and two advanced. Then there's a small one inside the processor, and two *watchdogs* that restart a program when it gets stuck.
+- **Talking to the outside:** five serial ports, three SPI, two I2C, one USB, one CAN, and one SDIO for memory cards.
+
+::: {.mascot .cauliflower}
+That's a lot of letters, I know. Don't learn them by heart. Each one gets its own chapter, or at least a proper introduction, when we need it.
+:::
+
+And how do you find out which pin does what? That's in the datasheet, in a table called "pin definitions". It has one row for each pin, with its name, what it does when the chip starts, and what else it can do.
+
+## The roads inside
+
+All these parts have to talk to each other. They do it over *buses*, which are something like roads for data. In the middle there's a big junction, the **bus matrix**, which makes sure that nobody crashes into anybody else.
+
+::: {#fig-chip-roads}
+{{< include ../diagrams/_chip-roads.qmd >}}
+
+The roads inside our chip. Choose what it should do and follow the way.
+:::
+
+Try the different trips in @fig-chip-roads, and you'll notice a few things:
+
+- Reading the program has a road of its own, straight from flash to the processor. It happens all the time, so it's good that it never has to wait at the junction.
+- Everything else goes through the bus matrix. If two of them want to go the same way at the same moment, they take turns.
+- The DMA can drive on these roads too, so it can fetch data without asking the processor for help.
+- The peripherals live along three roads. A few are right on the main road, called **AHB**. The others are on two side roads that branch off it over small bridges: **APB2**, the fast one, up to 72 MHz, and **APB1**, which only goes up to 36 MHz.
+
+::: {.mascot .romanesco}
+One thing to keep in mind: when the chip starts, almost all of its peripherals are switched off to save power. Before you can use one, you have to switch on its clock, because without a beat it doesn't move at all. It's an easy step to forget.
+:::
+
+If you'd like to see the full picture, with all the names, it's in [ST's manual]{manual="3.1"}.
+
+## What can you build with it?
+
+So what do people actually do with all this? Almost anything that has to sense, decide, and move, as long as it doesn't need a big screen or a lot of memory. Fitness bands, small drones, balancing scooters, robots, vacuum cleaners that find their own way, 3D printers, card readers in shops, rice cookers, and heating controls often have a chip like this inside.
+
+And if you'd like to connect something yourself, there's a simple trick: find out which language it speaks. If our chip speaks it too, you're in business.
+
+| Connection | What you can connect, for example |
+|---|---|
+| Serial port | Wi-Fi, Bluetooth, GPS, and mobile phone modules, fingerprint readers |
+| I2C | motion sensors, small displays, memory chips, touch screens |
+| SPI | flash chips, displays, network and sound modules |
+| Analog pins | light, smoke, and gas sensors, or even a simple oscilloscope |
+
+## How to learn this without going crazy
+
+The original authors gave their readers some advice here, and it's still good:
+
+1. **Start with the basics.** Controlling pins, interrupts, timers, and the serial port. Once you understand these four, you can find your way around almost any microcontroller.
+2. **Then take the connections:** SPI, I2C, the ADC, and so on. They work nearly the same on every chip.
+3. **Leave the big things for later,** like operating systems, networks, and file systems.
+4. **Get comfortable with C,** especially with pointers. If you struggle with those, *Pointers on C* by Kenneth Reek is a good book.
+5. **Type the code yourself.** Everybody understands a program when they read it. Then you sit in front of an empty file and don't know how to begin, or you spend an hour looking for a capital letter. That's not wasted time. That's how it gets into your fingers.
+6. **Ask and search.** Somebody has had your problem before. ST has a friendly [community](https://community.st.com) in English.
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## A cheap little board has a chip called STM32F103C8T6. What do you know about it?
+
+It has 48 pins and 64 KB of flash, in the same kind of flat package as ours. The processor is the same Cortex-M3, so most of what you learn here works on it too. It just has fewer pins, less memory, and fewer peripherals.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why does the DMA have its own way to the bus matrix?
+
+So that it doesn't need the processor. The processor can carry on with its own work while the DMA copies data in the background.
+:::
+
+## Your turn
+
+1. Find the label on your own chip and read it letter by letter. Which part of the text isn't explained in @fig-chip-name? (Friendly tip: some of it only says where and when your chip was made.)
+2. Look around your home. Which things probably have a microcontroller inside?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 3 of the original guide (PDF pages 27 to 37), with a few differences:
+
+- It says you switch on every peripheral in one register, RCC_AHBENR. That one is only for the parts on the AHB bus. APB1 and APB2 have their own.
+- It counts 11 timers. We count the small one in the processor and the two watchdogs separately.
+- It says most pins can handle 5 V, and names only the analog ones as exceptions. There are a few more, so we send you to the datasheet.
+- It lists older ARM processors and the names of ARM's architectures, and compares STM32 with ST's 8-bit chips. It also shows a drawing of all 144 pins. We left those out.
+- It says you can run the chip a bit faster than 72 MHz. ST doesn't promise that it will work, so we don't recommend it.
+- Its books and forums are in Chinese, so we suggest English ones.

@@ -1,0 +1,6 @@
+# Where the letters on the screen come from {#sec-fonts}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 49 of the original guide (PDF pages 730 to 750).
+:::

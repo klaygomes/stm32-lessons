@@ -1,0 +1,6 @@
+# Making the screen feel your finger {#sec-touch-screen}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 43 of the original guide (PDF pages 597 to 621).
+:::

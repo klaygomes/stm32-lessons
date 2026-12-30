@@ -1,0 +1,6 @@
+# Real files, with FATFS {#sec-file-system}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 48 of the original guide (PDF pages 701 to 729).
+:::

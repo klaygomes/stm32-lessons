@@ -1,0 +1,6 @@
+# When we run out of RAM {#sec-external-sram}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 45 of the original guide (PDF pages 647 to 659).
+:::

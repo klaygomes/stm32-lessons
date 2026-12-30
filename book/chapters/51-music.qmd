@@ -1,0 +1,6 @@
+# Let's play some music {#sec-music}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 51 of the original guide (PDF pages 769 to 784).
+:::

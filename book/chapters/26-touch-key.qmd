@@ -1,0 +1,6 @@
+# A button with nothing to press {#sec-touch-key}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 26 of the original guide (PDF pages 286 to 297).
+:::

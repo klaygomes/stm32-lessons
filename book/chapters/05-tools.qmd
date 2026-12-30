@@ -1,0 +1,172 @@
+---
+description: "Four tools, a few commands, and then we can start writing programs of our own."
+---
+
+# Setting up your tools {#sec-tools}
+
+The program on your board was written by somebody else. To write your own, your computer needs a few tools. We install them once, make sure they work, and then we can forget about them.
+
+It won't cost you a cent, no matter if you're on a Mac, on Linux, or on Windows. Only a bit of patience, because one of the downloads is huge.
+
+## Four tools, one job
+
+Let's see who does what before we install anything.
+
+::: {#fig-tool-road}
+{{< include ../diagrams/_tool-road.qmd >}}
+
+From an idea to a running program. Pick a tool to see what it does.
+:::
+
+You already have the last one, stm32flash, from @sec-your-board. So three are missing: an editor, a compiler, and make.
+
+The compiler in @fig-tool-road has quite a name: `arm-none-eabi-gcc`. Every piece of it means something. **arm** is the kind of processor it makes programs for. **none** means that there's no operating system on it, no Windows and no Linux. **eabi** is a set of rules that lets pieces of a program fit together. And **gcc** is the compiler itself, one of the most used in the world.
+
+Your computer may have a compiler already, but that one makes programs for your computer. We need one that *runs* on your computer and makes programs for a different chip.
+
+## Install them
+
+Open a terminal, as we did in @sec-your-board, and pick your system:
+
+::: {.panel-tabset group="system"}
+## Mac
+
+```bash
+brew install --cask gcc-arm-embedded
+brew install --cask visual-studio-code
+```
+
+The first one asks for your computer's password. Nothing appears while you type it, and that's normal.
+
+Now type `make --version`. If you see a version number, you have it already. If your Mac offers to install the "command line developer tools" instead, say yes.
+
+## Linux
+
+On Ubuntu and Debian:
+
+```bash
+sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi make
+```
+
+For the editor, get [Visual Studio Code](https://code.visualstudio.com), or just use the one you like.
+
+## Windows
+
+We'll use [Scoop](https://scoop.sh), a small helper that downloads tools and keeps them tidy in one folder. Open PowerShell and type these lines, one at a time. The first two install Scoop itself:
+
+```powershell
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+irm get.scoop.sh | iex
+scoop install git
+scoop bucket add extras
+scoop install gcc-arm-none-eabi make vscode
+```
+
+If Windows asks whether you want to change the "execution policy", answer Y. When everything is done, close PowerShell and open it again, so it notices the new tools.
+:::
+
+## Say hello to each of them
+
+Type these two lines, one after the other:
+
+```bash
+arm-none-eabi-gcc --version
+make --version
+```
+
+Each of them should answer with a few lines about itself. The version numbers don't have to be the same as anybody else's, and there's no need to chase the newest one either. A tool you know is worth more than a tool that's new.
+
+::: {.mascot .broccoli}
+"Command not found" or "not recognized"? Close the terminal and open a new one first. (If you're using the one inside Visual Studio Code, close that program completely.) That's all it takes most of the time. If it still doesn't work, run the install command again and read its last lines. That's usually where it tells you what went wrong.
+:::
+
+## Let the compiler show off
+
+Now for a fun little test. Make a new folder for this course, for example `stm32`, and open it in Visual Studio Code (File, then Open Folder). If it asks whether you trust the people who wrote these files, say yes, because that's you. Create a file called `answer.c` with this in it, and save it:
+
+```c
+int answer(void)
+{
+    return 6 * 7;
+}
+```
+
+This isn't a whole program, but it's enough for the compiler. Visual Studio Code has a terminal of its own (Terminal, then New Terminal), and it opens right in your folder. Type this there:
+
+```bash
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -Os -S answer.c -o -
+```
+
+You'll get a page full of lines, most of them starting with a dot or an @. You can ignore those. Look for these two:
+
+```text
+	movs	r0, #42
+	bx	lr
+```
+
+That's your function, in the language of our chip. The first line says "put 42 in the place where answers go", and the second one says "go back to where you came from".
+
+But where's the multiplication? There isn't one! The compiler worked it out by itself, here on your computer, so the chip doesn't have to. It will do little favors like this all the time.
+
+The most important part of that command is `-mcpu=cortex-m3`. It tells the compiler which processor we have. That's all it needs to know for now, and it's the reason why the same tools work for hundreds of different chips.
+
+::: {.mascot .cauliflower}
+The other options? `-mthumb` picks the kind of instructions our processor understands, `-Os` asks for a small program, `-S` shows us the result as text, and `-o -` puts it on the screen. You don't have to remember any of them.
+:::
+
+## Two good habits
+
+These two will save you a lot of trouble:
+
+- **Keep your folder names simple.** Use plain letters, digits, and dashes, and no spaces or accents. `stm32/first-test` is fine, `My Projects/Lição 1` is asking for trouble. Some tools trip over such names, and their complaints won't tell you why.
+- **Put everything for this course in one folder.** Then you always know where you are.
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## What does the compiler make out of `return 1 + 2 + 3 + 4;`?
+
+`movs r0, #10`. It adds the numbers up for you, too. As long as it knows all the numbers beforehand, it does the math right away.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why can't we just use the compiler that came with the computer?
+
+It would make a perfectly good program for the wrong processor. Our chip wouldn't understand a word of it.
+:::
+
+## Can you spot the bug?
+
+Somebody typed the file by hand and got this. What's wrong?
+
+```text
+answer.c: In function 'answer':
+answer.c:3:17: error: expected ';' before '}' token
+    3 |     return 6 * 7
+      |                 ^
+      |                 ;
+    4 | }
+      | ~
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+There's no semicolon after the 7. The compiler even tells you where to look: line 3, position 17. Error messages look scary, but start at the top and read the first one slowly. More often than not, it tells you exactly what to do.
+:::
+
+## Your turn
+
+1. Change the numbers in `answer.c` and see how the result changes.
+2. Leave out `-Os` and run the command again. How many lines does your function have now? (Without it, the compiler doesn't bother to look for the short way.)
+3. Break the file on purpose: remove a bracket, or misspell `return`. Read what the compiler says. It's good to have seen a few of these before you meet them by accident.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 5 of the original guide (PDF pages 46 to 54), but it gets there in a different way:
+
+- It installs Keil5, a big Windows program that does everything in one place. We use small free tools that work on every system, so you can see each step.
+- A large part of it shows how to get around Keil's license. We left that out. Our tools don't need one, and they have no limit on the size of your program.
+- It installs a package that teaches Keil about our chip and brings some files for it. We only tell the compiler which processor we have, and we'll write those files ourselves.
+- Its advice not to chase the newest version is still here. It also warns about special letters in the name of Keil's folder, and we say the same about your own folders.
+- The little test with the compiler is ours. We've tried it on a Mac, but we haven't tested the install steps on every system yet. If something is different on yours, please tell us.

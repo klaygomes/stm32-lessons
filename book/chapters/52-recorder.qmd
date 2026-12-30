@@ -1,0 +1,6 @@
+# And now, let's record some {#sec-recorder}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 52 of the original guide (PDF pages 785 to 799).
+:::

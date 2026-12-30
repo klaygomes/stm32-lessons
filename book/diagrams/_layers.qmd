@@ -1,0 +1,8 @@
+```{=html}
+<pick-list class="lab">
+  <div class="pick-list">
+    <div class="pick-items" role="group" aria-label="Layers, from your program down to the chip"><button type="button" data-text="Up here you think about lights and buttons, not about bits."><code>your program</code><small>says what should happen</small></button><button type="button" data-text="Functions like GPIO_SetBits. They only know the chips of this one family."><code>ST's library</code><small>made by ST</small></button><button type="button" data-text="The common ground: how the processor is reached, and what the function that sets up the clock is called. Every maker of Cortex chips does this part the same way."><code>CMSIS</code><small>agreed with ARM</small></button><button type="button" data-text="In the end it is still the same registers. Nothing up there can do anything that you could not do down here."><code>the chip</code><small>flash, pins, timers</small></button></div>
+    <p aria-live="polite" data-picked></p>
+  </div>
+</pick-list>
+```

@@ -1,0 +1,6 @@
+# Putting the board on the network {#sec-ethernet}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 57 of the original guide (PDF pages 857 to 877).
+:::

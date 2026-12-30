@@ -1,0 +1,17 @@
+# Not ours to share: linked from the course instead
+/vendor/
+/examples/library
+stm32f10x_conf.h
+/book/pdfs/
+/backup/
+
+# Private notes and old versions
+/PLAN.md
+/site/
+
+# Built files
+/preview/
+*.elf
+*.bin
+!/book/downloads/first-program.bin
+.DS_Store

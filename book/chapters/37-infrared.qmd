@@ -1,0 +1,6 @@
+# Borrowing a remote control {#sec-infrared}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 37 of the original guide (PDF pages 437 to 447).
+:::

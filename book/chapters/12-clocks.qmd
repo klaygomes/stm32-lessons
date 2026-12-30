@@ -1,0 +1,6 @@
+# The clock, the heart of the chip {#sec-clocks}
+
+::: {.callout-note}
+## Not written yet
+This lesson will be adapted from chapter 12 of the original guide (PDF pages 133 to 144).
+:::
