@@ -151,6 +151,10 @@ We don't have the screen here, so this program builds, but nobody has seen it ru
 
 The approved chapters are the measure. Their sentences have 11 to 13 words on average, and a third to half of them talk to the reader. They have at most two tables. When a third one appears, turn it into a conversation or into something to click.
 
+## Returning readers
+
+Browsers keep style and script files for hours. `tools/stamp_files.py` adds a fingerprint of the content to each address after rendering, so a changed file is always fetched. `make check` stops when one is missing, and when a drawing comes out in plain black.
+
 ## Check before publishing
 
 - Read it aloud. If you wouldn't say it to a friend, rewrite it.

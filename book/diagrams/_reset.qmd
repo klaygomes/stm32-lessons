@@ -5,7 +5,7 @@
     <path d="M60 30V48M60 92V130H200M130 130V150M130 166V200M200 130V150M200 200V186M60 200H200M130 200V212" fill="none" stroke="var(--lab-line)" stroke-width="3" />
     <rect x="50" y="48" width="20" height="44" fill="none" stroke="var(--lab-line)" stroke-width="3" />
     <text x="78" y="76">R19</text>
-    <path d="M114 150H146M114 166H146" stroke="var(--lab-line)" stroke-width="4" />
+    <path d="M114 150H146M114 166H146" fill="none" stroke="var(--lab-line)" stroke-width="4" />
     <text x="92" y="180" text-anchor="end">C32</text>
     <path data-switch stroke-width="5" fill="none" stroke-linecap="round" />
     <text x="212" y="174">RST</text>
@@ -14,7 +14,7 @@
     <text x="8" y="122">NRST</text>
     <path d="M300 30V200H580" fill="none" stroke="var(--lab-line)" />
     <text x="292" y="45" text-anchor="end">3.3 V</text><text x="292" y="204" text-anchor="end">0 V</text>
-    <path d="M300 101H580" stroke="var(--lab-line)" stroke-dasharray="5 5" /><text x="578" y="94" text-anchor="end">counts as high</text>
+    <path d="M300 101H580" fill="none" stroke="var(--lab-line)" stroke-dasharray="5 5" /><text x="578" y="94" text-anchor="end">counts as high</text>
     <path data-curve fill="none" stroke="var(--lab-compare)" stroke-width="3" />
     <circle data-dot r="7" fill="var(--lab-signal)" />
     <text x="440" y="226" text-anchor="middle">time (5 milliseconds)</text>

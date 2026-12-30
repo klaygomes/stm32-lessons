@@ -1,6 +1,7 @@
 project:
   type: book
   output-dir: _book
+  post-render: python3 tools/stamp_files.py
   resources:
     - fonts
     - art

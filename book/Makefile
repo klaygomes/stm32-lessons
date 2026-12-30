@@ -7,6 +7,7 @@ check:
 	quarto render > build.log 2>&1 || { tail -20 build.log; exit 1; }
 	@! grep -E '$(PROBLEMS)' build.log
 	@python3 tools/check_tips_stay_in_text.py
+	@python3 tools/stamp_files.py --check
 	@node tools/check_layout.mjs
 	@rsync -a --delete _book/ ../preview/
 	@echo 'Book built. All references resolve.'
