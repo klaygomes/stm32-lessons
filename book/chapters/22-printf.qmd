@@ -66,7 +66,7 @@ So how do you tell `printf` what to print? You write your sentence, and leave a 
 The brackets are only there so you can see the spaces.
 :::
 
-You'll use `%d` for whole numbers all the time, and `%.2f` for things like a voltage. `%X` is great for registers. And if you put a number in front, like in `%6d`, it always takes up at least that much room. That way, the numbers in a table stand neatly below each other.
+You'll use `%d` for whole numbers all the time, and `%.2f` for things like a voltage. `%X` is great for registers. (`%x` does the same with small letters.) And if you put a number in front, like in `%6d`, it always takes up at least that much room. That way, the numbers in a table stand neatly below each other.
 
 ## Try it out
 
@@ -85,7 +85,7 @@ voltage = 12.34
 name    = cauliflower
 ```
 
-Twice a second, forever, until you close the window. From today on, you never have to guess again. Is that function being called at all? Print something. What's in this register? Print it. It's not elegant, and there are much cleverer ways to look inside a chip. But every programmer in the world does it, and most of them won't admit it.
+Twice a second, forever, until you close the window, and DS0 changes along with it. From today on, you never have to guess again. Is that function being called at all? Print something. What's in this register? Print it. It's not elegant, and there are much cleverer ways to look inside a chip. But every programmer in the world does it, and most of them won't admit it.
 
 ## What does it cost?
 
@@ -134,7 +134,7 @@ The compiler does warn you about this one. That's what `-Wall` in our `Makefile`
 
 1. Print the multiplication table from 1 to 9. Can you get all the numbers to stand in straight columns?
 2. Print Pascal's triangle, the one where each number is the sum of the two above it. Eight rows are enough.
-3. Print the value of `RCC->CFGR` in hex, with `%08lX`. (The `l` is there because ST's 32-bit numbers are called *long*.) Can you find the settings from @sec-clocks in it?
+3. Print the value of `RCC->CFGR` in hex, with `%08lX`. (The `l` is there because ST's 32-bit numbers are called *long*.) Can you find the settings from @sec-clocks in it? ([The manual]{manual="7.3.2"} says which bits are which.)
 
 ## What we changed from the original {.unnumbered}
 

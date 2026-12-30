@@ -1,0 +1,15 @@
+```{=html}
+<window-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>You feed it after <output data-shown="feed"></output></span><input type="range" data-choice="feed" min="5" max="70" value="40"></label>
+    <label><span>The window opens at <output data-shown="opens"></output></span><input type="range" data-choice="opens" min="65" max="127" value="95"></label>
+  </form>
+  <svg viewBox="0 0 600 215" role="img" aria-label="The counter falls. Feeding is only allowed inside the window, after it opens and before the counter reaches its end.">
+    <rect class="too-early" data-early y="20" height="150" /><rect class="open" data-open y="20" height="150" />
+    <path class="count" data-line /><path class="feeding" data-feeding /><circle r="8" data-dot />
+    <text y="195" text-anchor="middle" data-early-text>too early</text><text y="195" text-anchor="middle" data-open-text>the window</text><text x="545" y="195" text-anchor="middle">too late</text>
+    <text x="4" y="32">127</text><text x="12" y="170">63</text>
+  </svg>
+  <dl class="line-states"><div><dt>Opens after</dt><dd data-shown="from"></dd></div><div><dt>Closes after</dt><dd data-shown="to"></dd></div><div><dt>The dog</dt><dd data-shown="verdict"></dd></div></dl>
+</window-lab>
+```

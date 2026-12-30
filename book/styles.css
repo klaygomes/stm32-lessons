@@ -455,3 +455,17 @@ dog-lab svg { max-width: 38rem; margin: 1rem auto 0; }
 dog-lab .axis { fill: none; stroke: var(--lab-line); stroke-width: 2; }
 dog-lab .patience { fill: none; stroke: var(--purple-900); stroke-width: 3; }
 dog-lab circle { fill: var(--lab-compare); }
+window-lab svg { max-width: 38rem; margin: 1rem auto 0; }
+window-lab .too-early { fill: #f1eef4; }
+window-lab .open { fill: #e4f1d3; }
+window-lab .count { fill: none; stroke: var(--purple-900); stroke-width: 3; }
+window-lab .feeding { fill: none; stroke: var(--lab-compare); stroke-width: 3; stroke-dasharray: 5 4; }
+window-lab circle { fill: var(--lab-compare); }
+window-lab.happy circle { fill: #5b8c2a; }
+window-lab.happy .feeding { stroke: #5b8c2a; }
+capture-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+capture-lab .axis { fill: none; stroke: var(--lab-line); stroke-width: 2; }
+capture-lab .count { fill: none; stroke: #bfa6d4; stroke-width: 3; }
+capture-lab .pin { fill: none; stroke: var(--purple-900); stroke-width: 4; }
+capture-lab .note { fill: none; stroke: var(--lab-compare); stroke-width: 2; stroke-dasharray: 5 4; }
+capture-lab circle { fill: var(--lab-compare); }

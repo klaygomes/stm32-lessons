@@ -1,6 +1,154 @@
-# A pickier watchdog {#sec-window-watchdog}
+---
+description: "This dog doesn't only bite when the food is late. It also bites when it comes too early."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 24 of the original guide (PDF pages 263 to 272).
+# The other watchdog, and its window {#sec-window-watchdog}
+
+The dog from @sec-watchdog has one weakness. It only knows *too late*. As long as food keeps coming, it's happy, no matter how much, and no matter how often.
+
+Now think of a program that has gone wrong in the other direction. It skips half of its work and races through the loop a thousand times faster than it should. It feeds the dog like mad, and the dog thinks: what a wonderful day! For most projects that's good enough. But in a machine that has to do things at the right moment, too fast is just as wrong as too slow.
+
+That's what the second watchdog is for. It's called the **window watchdog**, or **WWDG**, and it's a picky eater. It wants its food between two points in time. Not later, and not earlier either.
+
+## A counter with a window
+
+It's a counter again, but a tiny one. It starts at 127 at the most (`0x7F`), and it counts down. At 64 it's still fine, and when it gets to 63, it bites. That end is fixed. You can't change it.
+
+And then there's a number that you choose, somewhere in between. As long as the counter is *above* that number, the window is closed. If you come with food now, it bites. Below it, the window is open, and you're welcome.
+
+::: {#fig-window-lab}
+{{< include ../diagrams/_window-lab.qmd >}}
+
+Feed it inside the green window. The numbers are the ones from our program.
 :::
+
+How long does one step take? This dog has no clock of its own. It hangs on APB1, the slow road with its 36 MHz. First, that's divided by 4096. (Always. ST has built it that way.) Then you may divide it once more, by 1, 2, 4, or 8. With the 8, one step takes 0.91 milliseconds, and going from 127 all the way down takes about 58. That's as patient as it gets, so this is a dog for fast programs.
+
+It also means that it needs the crystal and the big clocks to be alive. If they stop, this dog sleeps through it. That's what the other one is for, and you can use both of them together.
+
+## Last words
+
+It has one more trick, and it's a lovely one. Just before it bites, in the very last step, it can ring a bell. ST calls that the *early wakeup interrupt*. You have less than a millisecond, and then it's over.
+
+What do you do with your last millisecond? Some people quickly feed the dog in there, and then everything goes on. But you know from the last chapter why that's a bad idea. A handler still runs when the rest of the program is long dead. It's much better to use it for last words: switch off the motor, save an important number, or tell somebody what happened.
+
+## Setting it up
+
+Copy your project from @sec-watchdog and call it `window-watchdog`. The old dog moves out, so delete `watchdog.c` and `watchdog.h`, and the new one gets `window.c` and `window.h`:
+
+```{.c include="../../examples/24-window-watchdog/window.h"}
+```
+
+`window.c` starts with the two numbers, so nobody has to search for them:
+
+```c
+#include "window.h"
+#include "usart.h"
+
+#define FULL         0x7F
+#define WINDOW_OPENS 0x5F
+```
+
+And here's the function that starts it all. Compare it with the other dog. This one lives on a road, so it needs a clock:
+
+```{.c include="../../examples/24-window-watchdog/window.c" snippet="start"}
+```
+
+The bell gets priority 0, the highest there is. When you only have a millisecond, you can't stand in line.
+
+Feeding it means putting the counter back to the top:
+
+```{.c include="../../examples/24-window-watchdog/window.c" snippet="feed"}
+```
+
+And our last words:
+
+```{.c include="../../examples/24-window-watchdog/window.c" snippet="last_words"}
+```
+
+Notice that the handler doesn't feed. It says "Help!", and then it accepts its fate. (Why `send_text`, and not `printf`? It's simple and quick, and it doesn't wait for the end of the line.)
+
+## A program with a rhythm
+
+In the `Makefile`, change `watchdog.c` to `window.c`, and `stm32f10x_iwdg.c` to `stm32f10x_wwdg.c`. In `main.c`, ask for `window.h` instead of `watchdog.h`. And this is the new `main`:
+
+```{.c include="../../examples/24-window-watchdog/main.c" snippet="main"}
+```
+
+It pretends to work. `KEY_Scan` takes 10 milliseconds, then come 30 more, and then it feeds the dog. That's 40, right in the middle of the window.
+
+With the buttons you can break it. KEY_UP makes one round much too short, and KEY1 makes one much too long. `make flash-usb`, open the serial window, and try both:
+
+```text
+Good morning!
+
+The window dog bit me.
+Help!
+The window dog bit me.
+```
+
+Can you tell which one was which? When we were too late, there was still time for a "Help!". When we were too early, it just bit, without any warning.
+
+And DS0 lights up for half a second at every start, so you can see a reset from across the room, even without the cable. DS1 changes with every feeding. At 40 milliseconds that's so fast that it only seems to shimmer.
+
+::: {.mascot .broccoli}
+It bites all the time, even when you don't touch anything? Then something in your loop has changed its rhythm. A `printf` in there is enough! A line of 40 letters takes 3.5 milliseconds. Work out how long one round takes, and look at the picture again.
+:::
+
+## Which dog do I take?
+
+| | Independent (IWDG) | Window (WWDG) |
+|---|---|---|
+| Its clock | LSI, its own, not very precise | From APB1, as precise as your crystal |
+| Longest patience | About 26 seconds | About 58 milliseconds |
+| Bites when the food is | Too late | Too late or too early |
+| Rings before it bites | No | Yes, if you like |
+
+For nearly everything you build, take the independent one. It's simple, and it survives when the crystal doesn't. Take the window dog when the *rhythm* matters, or when you need those last words.
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You set `WINDOW_OPENS` to 0x7F. What does the dog do now?
+
+It behaves like the simple one. The counter starts at 0x7F, so the window is open from the first moment, and there's no such thing as too early anymore.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## And if you set it to 0x40?
+
+Then the window is open for just one step, less than a millisecond, right before the end. You'd need a program with the precision of a Swiss watch. Give yourself some room!
+:::
+
+## Can you spot the bug?
+
+This program starts, runs for a moment, and bites. Always. But there's a `Window_Feed` in the loop, and nothing takes long. What's wrong?
+
+```c
+Window_Start();
+
+while (1) {
+    LED1 = !LED1;
+    Window_Feed();
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+It's *too fast*. The loop takes less than a microsecond, so the food arrives while the window is still closed. The simple dog would have been delighted. This one wants you to wait at least 29 milliseconds.
+:::
+
+## Your turn
+
+1. Work out the window in milliseconds for `WWDG_Prescaler_4`. Then change `work` so that the dog stays happy.
+2. Move the food into the handler, like many programs on the internet do. Then build in a `while (1) { }` that you can reach with a button. Does the dog still help you?
+3. Give your program better last words. How many letters can you get out before it bites?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 24 of the original guide (PDF pages 263 to 272), with a few differences:
+
+- It feeds the dog in the interrupt handler, and the main program does nothing. We feed it in the main loop, because otherwise it can't notice when that loop gets stuck.
+- Its table of times is for a clock of 54 MHz. Ours runs at 36.
+- We tried what happens when the food comes too early, and when it comes too late.

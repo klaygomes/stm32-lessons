@@ -117,3 +117,12 @@
 | 258 | DS0 goes off after the reset | DS1 | Page 261 |
 | 261 | It resets after 1000 ms | After about 1280 ms | Same page, higher up |
 | 262 | The largest number to load is 4096 | 4095 | The counter has 12 bits |
+| 264 | The chip resets when the counter reaches 0x40 | One step later, when it goes to 0x3F | Page 265, RM0008 section 20.3 |
+| 266 | The table of times is for 54 MHz | The numbers in it are for 36 MHz | RM0008 table 98 |
+| 266 | The time until the window opens should be a little longer than the work you watch | A little shorter, or the food comes too early | Our program: 29.1 ms, and the work takes 40 |
+| 267 | A counter above the window causes a reset | Only feeding it while it is there | RM0008 section 20.3 |
+| 269 | Without `WWDG_ClearFlag()`, the interrupt never comes | It would come at once, because of an old flag | RM0008 section 20.4 |
+| 271 | DS1 lights up after a reset | DS0 | The listing on the same page |
+| 274, 284 | One round of the counter is 65,535 ticks | 65,536 | It counts from 0 to 65,535 |
+| 276 | Falling edge is `TIM_ICPolarity_Rising` | `TIM_ICPolarity_Falling` | Listing on page 282 |
+| 281-283 | After a pulse of more than about four seconds, the program is ready for the next one | It still waits for a falling edge, so the next number is wrong | Listing on page 281 |

@@ -607,3 +607,17 @@ IWDG:
   kind: chip
   tip: "The independent watchdog. It has its own slow clock, and resets the chip when nobody feeds it."
   manual: "19.1"
+WWDG:
+  kind: chip
+  tip: "The window watchdog. It resets the chip when it is fed too late, and also when it is fed too early."
+  manual: "20.1"
+CCR1:
+  kind: chip
+  tip: "The capture and compare register of channel 1. Input capture writes the counter in here when the pin changes."
+  manual: "15.4.13"
+CC1:
+  kind: chip
+  tip: "Capture and compare on channel 1. The bell for a new note."
+GPIOA:
+  kind: chip
+  tip: "Port A: the block that controls pins PA0 to PA15."

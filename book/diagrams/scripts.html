@@ -1346,7 +1346,7 @@
         }
         filledAt = end;
         nextFeed = isBite ? end + feed : nextFeed + feed;
-        if (marks.length > 400) break;
+        if (marks.length > 1000) break;
       }
       this.querySelector('[data-patience]').setAttribute('d', line.join(''));
       this.querySelector('[data-marks]').innerHTML = marks.join('');
@@ -1356,5 +1356,91 @@
     }
   }
   customElements.define('dog-lab', DogLab);
+})();
+(() => {
+  const FULL = 127;
+  const BITES_AT = 63;
+  const MS_PER_STEP = (4096 * 8) / 36000;
+  const LEFT = 45;
+  const PER_MS = 7.8;
+  const TOP = 30;
+  const BOTTOM = 165;
+  const x = (ms) => LEFT + ms * PER_MS;
+  const y = (count) => TOP + ((FULL - count) / (FULL - BITES_AT)) * (BOTTOM - TOP);
+
+  class WindowLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const [feed, opens] = ['feed', 'opens'].map((name) => Number(this.querySelector(`[data-choice=${name}]`).value));
+      const from = (FULL - opens) * MS_PER_STEP;
+      const to = (FULL - BITES_AT) * MS_PER_STEP;
+      const verdict = feed < from ? 'bites, too early!' : feed >= to ? 'bites, too late!' : 'is happy';
+      const place = (selector, attributes) => {
+        for (const [name, value] of Object.entries(attributes)) this.querySelector(selector).setAttribute(name, value);
+      };
+      place('[data-early]', { x: x(0), width: x(from) - x(0) });
+      place('[data-open]', { x: x(from), width: x(to) - x(from) });
+      place('[data-line]', { d: `M${x(0)} ${y(FULL)}L${x(to)} ${y(BITES_AT)}` });
+      const end = Math.min(feed, to);
+      const count = FULL - end / MS_PER_STEP;
+      place('[data-feeding]', { d: `M${x(end)} ${y(count)}V${TOP}` });
+      place('[data-dot]', { cx: x(end), cy: y(count) });
+      place('[data-early-text]', { x: (x(0) + x(from)) / 2, visibility: from > 11 ? 'visible' : 'hidden' });
+      place('[data-open-text]', { x: (x(from) + x(to)) / 2, visibility: to - from > 13 ? 'visible' : 'hidden' });
+      this.classList.toggle('happy', verdict === 'is happy');
+      const show = { feed: `${feed} ms`, opens: `0x${opens.toString(16).toUpperCase()}`, from: `${from.toFixed(1)} ms`, to: `${to.toFixed(1)} ms`, verdict };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('window-lab', WindowLab);
+})();
+(() => {
+  const ROUND = 65536;
+  const ALL = 245000;
+  const LEFT = 55;
+  const WIDTH = 540;
+  const TOP = 15;
+  const BOTTOM = 120;
+  const HIGH = 170;
+  const LOW = 215;
+  const x = (us) => LEFT + (us / ALL) * WIDTH;
+  const y = (count) => BOTTOM - (count / ROUND) * (BOTTOM - TOP);
+
+  class CaptureLab extends HTMLElement {
+    connectedCallback() {
+      const slopes = Array.from({ length: Math.ceil(ALL / ROUND) }, (_, i) => {
+        const end = Math.min((i + 1) * ROUND, ALL);
+        return `L${x(end)} ${y(end - i * ROUND)}${end < ALL ? `V${BOTTOM}` : ''}`;
+      });
+      this.querySelector('[data-count]').setAttribute('d', `M${x(0)} ${BOTTOM}${slopes.join('')}`);
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const [press, hold] = ['press', 'hold'].map((name) => Number(this.querySelector(`[data-choice=${name}]`).value));
+      const from = press * 1000;
+      const to = from + hold * 1000;
+      const start = from % ROUND;
+      const end = to % ROUND;
+      const rounds = Math.floor(to / ROUND) - Math.floor(from / ROUND);
+      this.querySelector('[data-pin]').setAttribute('d', `M${LEFT} ${LOW}H${x(from)}V${HIGH}H${x(to)}V${LOW}H${LEFT + WIDTH}`);
+      this.querySelector('[data-notes]').innerHTML = [[from, start], [to, end]]
+        .map(([time, count]) => `<path class="note" d="M${x(time)} ${LOW}V${y(count)}" /><circle cx="${x(time)}" cy="${y(count)}" r="7" />`)
+        .join('');
+      const show = {
+        press: `${press} ms`,
+        hold: `${hold} ms`,
+        start,
+        end,
+        rounds: rounds === 1 ? 'once' : `${rounds} times`,
+        sum: `${rounds} * 65536 + ${end} - ${start} = ${to - from} microseconds`,
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('capture-lab', CaptureLab);
 })();
 </script>

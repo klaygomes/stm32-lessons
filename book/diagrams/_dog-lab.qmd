@@ -1,7 +1,7 @@
 ```{=html}
 <dog-lab class="lab">
   <form class="controls form-fields" onsubmit="return false">
-    <label><span>Divide its clock by</span><select data-choice="divide"><option>4</option><option>16</option><option selected>64</option><option>256</option></select></label>
+    <label><span>Divide its clock by</span><select data-choice="divide"><option>4</option><option>8</option><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label>
     <label><span>Count from <output data-shown="reload"></output></span><input type="range" data-choice="reload" min="99" max="4095" value="799" step="4"></label>
     <label><span>You feed it every <output data-shown="feed"></output></span><input type="range" data-choice="feed" min="100" max="3000" value="900" step="100"></label>
     <label><span>Its clock really runs at <output data-shown="clock"></output></span><input type="range" data-choice="clock" min="30" max="60" value="40"></label>

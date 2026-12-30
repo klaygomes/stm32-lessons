@@ -36,7 +36,7 @@ So be generous. If your loop takes a second, don't give the dog 1.1 seconds of p
 
 The counter has 12 bits, so 4095 is the biggest number. With the biggest divider, 256, that makes 26 seconds. No dog is more patient than that.
 
-## Four short lines
+## Five short lines
 
 Copy your project from @sec-printf, call it `watchdog`, and bring `key.c` and `key.h` over from @sec-buttons, because we'll feed it by hand. The dog gets its own two files. This is `watchdog.h`:
 
@@ -68,7 +68,7 @@ It feeds the dog only when you press KEY_UP. That's silly, of course. In a real 
 
 At the start, it asks a clever question. After a reset, the chip still knows why it happened. `RCC_FLAG_IWDGRST` is up if it was the dog. We print the answer, and then `RCC_ClearFlag` wipes the slate clean for the next time.
 
-Now `make flash-usb`, open your serial window, and just wait:
+Now `make flash-usb`, open your serial window, and just wait. DS0 blinks as long as the loop goes round, and then:
 
 ```text
 Good morning!
@@ -88,7 +88,7 @@ Yum.
 As long as you keep going, it stays quiet, and DS1 stays on. Get distracted for a moment, and DS1 goes off, and it starts all over again.
 
 ::: {.mascot .romanesco}
-The dog doesn't care whether you're debugging. If you stop your program with a debugger to have a look around, it bites in the middle of it. Start it only when the rest of your program works.
+What if you stop your program with a debugger, to have a look around? The chip can put the dog to sleep for that time, and OpenOCD asks it to. Other tools may not, and then it bites in the middle of your looking around. So start it only when the rest of your program works.
 :::
 
 ## Where do you put the food?
@@ -121,6 +121,8 @@ Somebody wants a patient dog, 10 seconds. But it bites after 3.4! Why?
 IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable);
 IWDG_SetPrescaler(IWDG_Prescaler_64);
 IWDG_SetReload(10000 * 40 / 64 - 1);
+IWDG_ReloadCounter();
+IWDG_Enable();
 ```
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -133,7 +135,7 @@ IWDG_SetReload(10000 * 40 / 64 - 1);
 
 1. Give the dog three seconds of patience. Count along when it bites. How precise is the LSI in *your* chip?
 2. Let the loop feed it in every round, like in a real program. Then build in a disaster: when you press KEY0, the program gets stuck in `while (1) { }`. What happens?
-3. Count the bites. (Friendly tip: a normal variable forgets everything at each reset, because `startup.c` cleans up. You could count on your fingers, or look up the *backup registers* in the manual.)
+3. Count the bites. (A normal variable forgets everything at each reset, because `startup.c` cleans up. This one is a real puzzle! The chip has a few [backup registers]{manual="6.1"} that remember, but they're locked, and you'll have to find the key in the manual.)
 
 ## What we changed from the original {.unnumbered}
 

@@ -12,7 +12,7 @@ Every point in the original, and where it went.
 | 255 | Both watchdog peripherals can detect and resolve faults caused by software errors | kept | Opening and Feed me, or else |
 | 255 | Simply put, the IWDG is a 12-bit down-counter. When it counts from some value down to 0 (if the watchdog is active), the system is reset | kept | Opening and Feed me, or else |
 | 255 | If the counter value is refreshed before it reaches 0, there is no reset. Refreshing is called "feeding the dog" | kept | Opening and Feed me, or else |
-| 255 | The watchdog is powered from the VDD domain and keeps working in Stop and Standby modes | kept | Feed me, or else, it keeps going when everything else stands still |
+| 255 | The watchdog is powered from the VDD domain and keeps working in Stop and Standby modes | moved | 27: the sleep modes |
 | 255 | Figure: IWDG block diagram with six numbered blocks: 1 LSI 40 kHz clock, 2 8-bit prescaler, 3 12-bit down-counter, 4 12-bit reload value, 5 key register IWDG_KR, 6 status register IWDG_SR; also IWDG_PR, IWDG_RLR, the 1.8 V domain, the VDD domain and the IWDG reset output | dropped | The library takes care of the registers, see What we changed |
 | 255 | Block 1, clock: the IWDG runs from its own low-speed clock (LSI), so it keeps working even if the main clock fails | kept | Feed me, or else and How patient is it? |
 | 255 | LSI (covered with the clock tree) is generally between 30 and 60 kHz; 40 kHz is usually taken as the IWDG clock | kept | Feed me, or else and How patient is it? |
