@@ -931,3 +931,6 @@ FAT:
 FATFS:
   kind: idea
   tip: "FatFs: free code that knows everything about files on FAT disks. We only have to give it the sectors."
+GBK:
+  kind: idea
+  tip: "A Chinese list that gives every character a number with two bytes. It's older than Unicode."

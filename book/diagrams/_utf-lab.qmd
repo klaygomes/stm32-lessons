@@ -1,0 +1,9 @@
+```{=html}
+<utf-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Type something</span><input type="text" data-choice="text" value="aü你🥦" maxlength="12"></label>
+  </form>
+  <div class="letters" data-letters></div>
+  <dl class="line-states"><div><dt>Letters</dt><dd data-shown="letters"></dd></div><div><dt>Bytes on the wire</dt><dd data-shown="bytes"></dd></div><div><dt>How many follow?</dt><dd>The first byte tells you, by how it begins.</dd></div></dl>
+</utf-lab>
+```

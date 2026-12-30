@@ -597,3 +597,9 @@ fat-lab .free { fill: #ffffff; stroke: #b9aec4; stroke-width: 2; stroke-dasharra
 fat-lab .cat { fill: var(--yellow); }
 fat-lab .diary { fill: #d9c8ea; }
 fat-lab .place { fill: var(--muted); }
+utf-lab input[type='text'] { width: 100%; min-width: 0; padding: 0.5rem 0.75rem; border: 2px solid #b9aec4; border-radius: 0.5rem; font-size: 1.4rem; font-family: var(--font); }
+utf-lab .letters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
+utf-lab .letters div { display: grid; justify-items: center; gap: 0.2rem; padding: 0.6rem 0.8rem; border: 1px solid #e2dcea; border-radius: 0.75rem; }
+utf-lab .letters b { font-size: 2rem; font-weight: 500; }
+utf-lab .letters span { font-size: 0.9rem; color: var(--muted); }
+utf-lab .letters i { padding: 0 0.1rem; background: var(--yellow); font-style: normal; }

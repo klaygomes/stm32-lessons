@@ -211,3 +211,4 @@
 | 712-714 | `disk_ioctl` writes the number of sectors as a 32-bit value and the sector size too, and gives the block size in bytes | The sector size is a WORD, and the block size is a number of sectors | The FatFs documentation of `disk_ioctl` |
 | 719-720 | `u16` variables are passed to `f_read` and `f_write` | Both write a `UINT` with 32 bits, so the neighbor on the stack is overwritten | `ff.h` |
 | 728 | DS0 changes every 200 ms | Every 100 ms | The listing |
+| 738-740 | Four fonts are copied into the last 4 MB of the flash chip | With 24 and 32 dots, all four need about 6 MB, so the last one doesn't fit. On our board, only 12 and 16 are there | The sizes, and the index in our chip |

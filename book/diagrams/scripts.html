@@ -2543,4 +2543,44 @@
   }
   customElements.define('fat-lab', FatLab);
 })();
+(() => {
+  const encoder = new TextEncoder();
+  const signBits = (count) => (count === 1 ? 1 : count + 1);
+  const binary = (byte) => byte.toString(2).padStart(8, '0');
+
+  class UtfLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const letters = [...this.querySelector('[data-choice=text]').value];
+      const box = this.querySelector('[data-letters]');
+      box.replaceChildren(
+        ...letters.map((letter) => {
+          const bytes = [...encoder.encode(letter)];
+          const card = document.createElement('div');
+          const sign = document.createElement('b');
+          const number = document.createElement('span');
+          sign.textContent = letter;
+          number.textContent = `number ${letter.codePointAt(0).toLocaleString('en-US')}`;
+          card.append(sign, number);
+          bytes.forEach((byte, i) => {
+            const line = document.createElement('code');
+            const mark = document.createElement('i');
+            const length = i === 0 ? signBits(bytes.length) : 2;
+            mark.textContent = binary(byte).slice(0, length);
+            line.append(mark, binary(byte).slice(length));
+            card.append(line);
+          });
+          return card;
+        }),
+      );
+      const total = letters.reduce((sum, letter) => sum + encoder.encode(letter).length, 0);
+      this.querySelector('[data-shown=letters]').textContent = `${letters.length}`;
+      this.querySelector('[data-shown=bytes]').textContent = `${total}`;
+    }
+  }
+  customElements.define('utf-lab', UtfLab);
+})();
 </script>

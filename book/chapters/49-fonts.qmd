@@ -1,6 +1,166 @@
+---
+description: "There are twenty thousand Chinese characters asleep on your board. Let's wake a few of them, and learn how every letter in the world becomes a number."
+---
+
 # Where the letters on the screen come from {#sec-fonts}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 49 of the original guide (PDF pages 730 to 750).
+When we drew our letters in @sec-lcd, we made 95 of them, by hand, with a few dots each. That's enough for English. But the world is bigger than that! What about *ü*, *ñ* and *ø*? What about Greek? And what about Chinese, with its thousands of characters?
+
+Nobody wants to draw all of these. And luckily, you don't have to. Do you remember that we found something in the flash chip, behind the 12th megabyte, that the factory had put there? We told you not to erase it. Now you'll see why.
+
+There's a whole **font** in there, with **23,940 places** for characters. It has been sitting on your board since the day you bought it. And you don't even need a screen to see it.
+
+## Every letter in the world has a number
+
+You've known since @sec-usart that a computer only knows numbers. 65 is an A, and 66 is a B. That's ASCII, from the 1960s, and it stops at 127.
+
+Later, every country made its own list for the rest. The number that was a *ü* in Germany was something completely different in Russia, and in China, they needed two bytes for each character anyway. If you've ever got an e-mail full of strange signs, that's where they came from.
+
+So people sat down together and made *one* list, for everybody, forever. It's called **Unicode**. Every letter that somebody uses on this planet gets a number of its own. *ü* is 252, *你* is 20,320, and *🥦* is 129,382. (Yes, broccoli has a number. We're very happy about that.)
+
+But a byte only goes up to 255! So how do you send 129,382 through a wire? You cut it into pieces, and that's done in a very clever way, called **UTF-8**:
+
+::: {#fig-utf-lab}
+{{< include ../diagrams/_utf-lab.qmd >}}
+
+Type whatever you like. The yellow bits are only signs for the reader, and the rest is the number.
 :::
+
+Look at the yellow parts. A normal English letter begins with a `0`, and it's just one byte, the same as 60 years ago. If a byte begins with `110`, one more is coming. With `1110`, it's two, and with `11110`, it's three. And everything that begins with `10` is somewhere in the middle. So you always know where you are, even if you've missed the beginning.
+
+## Put it back together
+
+Your serial window already sends UTF-8. We only have to understand it.
+
+Copy your project from @sec-spi-flash and call it `fonts`. You don't need `key.c` and `key.h` this time. The first new file is `utf8.h`. It asks for `stdint.h`, and has only one line in it: `uint32_t next_letter(const char **text);`.
+
+And this is `utf8.c`, which asks for `utf8.h`:
+
+```{.c include="../../examples/49-fonts/utf8.c" snippet="next"}
+```
+
+It looks at the first byte, and knows how many will follow. Then it picks the six useful bits out of each of them, and puts them behind the others.
+
+Why are there *two* stars in `const char **text`? Because the function has to do two things. It gives us the number, and it moves our finger to the next letter in the text. For the second one, it needs to know where our finger is.
+
+## A dictionary in the middle
+
+So now we've got a number, for example 20,320. Can we go to the flash chip and fetch character 20,320?
+
+Not quite. The font comes from China, and it's sorted by a Chinese list called **GBK**, which is older than Unicode. There, *你* has the number `0xC4E3`. So we need a dictionary that translates between the two. And the factory has put that into the chip as well!
+
+At the beginning, there's a little table of contents. It says where everything is, and how big it is. This goes into `bigfont.c`, which asks for `bigfont.h` and `storage.h`:
+
+```{.c include="../../examples/49-fonts/bigfont.c" snippet="index"}
+```
+
+`packed` tells the compiler not to leave any gaps. In the chip, the numbers come directly after the first byte, and we have to read them in exactly the same way.
+
+The dictionary has 21,793 entries, sorted by their Unicode number. How do you find a word in a thick dictionary? You don't start on page 1. You open it in the middle, look at what's there, and then you know which half to throw away. That's the guessing game from the ADC again! After 15 looks at most, you've got it:
+
+```{.c include="../../examples/49-fonts/bigfont.c" snippet="dictionary"}
+```
+
+With the GBK number, we can work out where the character is. The list is like a street with 126 houses, and there are 190 people in each house. The first byte is the house, and the second one the person. Every character needs 32 bytes:
+
+```{.c include="../../examples/49-fonts/bigfont.c" snippet="find"}
+```
+
+(There's one empty chair in each house, at `0x7F`, so everybody behind it moves up by one.)
+
+And the first few lines? That's a small trick. The font also has all the normal English letters, but as wide as a Chinese character. In Unicode, they begin at `0xFF01`, so we just add something to our number.
+
+`bigfont.h` is short:
+
+```{.c include="../../examples/49-fonts/bigfont.h"}
+```
+
+## Paint with blocks
+
+One character is 16 dots wide and 16 dots high. The bytes go from top to bottom, two for each column, and then to the right.
+
+If you've got a screen, you already know what to do with that. But we'd like everybody to see something, so we paint into the serial window. There are signs for that, *▀*, *▄* and *█*. With those, we can show two dots in every place, one above the other:
+
+```{.c include="../../examples/49-fonts/main.c" snippet="banner"}
+```
+
+And here's the program. If a letter isn't in the font, we show a black box:
+
+```{.c include="../../examples/49-fonts/main.c" snippet="main"}
+```
+
+In `main.c`, ask for `string.h`, `bigfont.h`, `storage.h`, and `utf8.h`. In the `Makefile`, take out `key.c`, and add `bigfont.c` and `utf8.c`. `make flash-usb`, open the serial window, make it at least 80 letters wide, and type *你好*. That's Chinese for "hello", and it's pronounced *nee how*:
+
+```text
+    █  █▄          █   ▄▄▄▄▄▄▄
+   █  ▄█▄▄▄▄▄█▄    █       ▄▀
+  █▄ ▄▀  ▄  ▄▀  ▀▀█▀▀█    █
+▄▀█ ▀ ▄  █ ▄      █  █▄▄▄▄█▄▄▄▄
+  █   █▀ █  █    █▄  █    █
+  █  █   █   █▄    ▀█     █
+  █ ▀  ▄ █   ▀    ▄▀ █▄   █
+  ▀     ▀       ▄▀   ▀  ▀▄▀
+```
+
+Isn't that beautiful? Somebody has drawn all these characters, dot by dot, many years ago.
+
+And now try your own name. If you're called *Müller* or *André*, it'll work. But not everybody is so lucky. The font doesn't know *ã*, so São Paulo gets a black box. It was made for China, after all. And broccoli isn't in there, either. What a shame!
+
+::: {.mascot .broccoli}
+"There are no letters in your flash chip"? Then somebody has erased them, or your board came without. You can't get them from us, because we don't know who has drawn them. And if you see strange letters instead of your own, your serial window doesn't send UTF-8. Look for that word in its settings.
+:::
+
+## How do they get in there?
+
+The factory did it in three steps. First, a program on a computer paints every character of a normal font in a tiny size, and writes down the dots. Then the files go onto an SD card. And then a program on the board copies them from the card into the flash chip, one sheet at a time.
+
+You know how to do all of that! Reading files is in @sec-file-system, and writing into the flash chip in @sec-spi-flash. So if you'd like to have a font with *ã* and *ø*, or one with only cats, nothing can stop you. Just put it somewhere else, please, and not over the old one.
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## In our course, `line` has room for 200 bytes. How many Chinese characters fit in there?
+
+66. Each of them needs three bytes, and there's one for the end of the text. That's a mistake that many programs make: they count letters, and get bytes.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## How big would the font be with 32 x 32 dots?
+
+Four times as big, because it's twice as wide and twice as high. That's 128 bytes for each character, and 3 megabytes for all of them. So that's one of the reasons why the letters on small devices often look a bit rough.
+:::
+
+## Can you spot the bug?
+
+This function should cut a text off after ten letters. In English, it's perfect. In German, there's sometimes a strange sign at the end. Why?
+
+```c
+void shorten(char *text)
+{
+    if (strlen(text) > 10) {
+        text[10] = 0;
+    }
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+It counts bytes, not letters. If there's an *ü* at the end, the knife may go right through the middle of it. Then the first half is still there, and the second one is gone.
+
+You have to look where a letter begins. As long as the byte at the cut starts with the bits `10`, go one step back.
+:::
+
+## Your turn
+
+1. The chip also has a smaller font, with 12 x 12 dots and 24 bytes for each character. Can you print that one?
+2. If you have a screen: write "Hello" in ten languages.
+3. Draw your own *ã* with the tool in @sec-lcd, and teach our program to use it when the font doesn't know a letter.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 49 of the original guide (PDF pages 730 to 750), with a few differences:
+
+- It was written for people in China who want to see their own language on a screen. We're guests here, so we look around, and do it without a screen.
+- It explains how to make the font files with two Windows programs, and copies them from a card. We use what's already on the board.
+- It works with the Chinese list directly. We begin with UTF-8, because that's what your computer sends.
