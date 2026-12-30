@@ -27,7 +27,7 @@ Each of them works in three directions: **x** points to the right, **y** to the 
 The motion sensor.
 :::
 
-And there are three words for tilting, and pilots use the same ones. Try them out:
+And there are three words for tilting, and pilots use the same ones. (For us, the right edge of the board is the nose of the plane.) Try them out:
 
 ::: {#fig-tilt-lab}
 {{< include ../diagrams/_tilt-lab.qmd >}}
@@ -96,7 +96,7 @@ So we mix them! We believe the turning for 98 percent, because it's good at quic
 ```{.c include="../../examples/44-mpu6050/angles.c" snippet="update"}
 ```
 
-(It's called a *complementary filter*. `atan2f` is the function that turns two sides of a triangle into an angle. And the 57.3 makes degrees out of it, because C prefers a different unit.)
+(`remainderf` takes care that 179 and -179 degrees are neighbors, and not worlds apart. The whole thing is called a *complementary filter*. `atan2f` is the function that turns two sides of a triangle into an angle. And the 57.3 makes degrees out of it, because C prefers a different unit.)
 
 Is it any good? We tried it with an invented board on a computer that tilts back and forth, while somebody shakes it. With the pull alone, the angle was up to 26 degrees wrong. With the mix, it was less than 5.
 
@@ -109,7 +109,7 @@ Put this into `angles.c`. It needs `math.h` and `angles.h`, and two numbers: `#d
 
 ## A stopwatch, and a moment of silence
 
-To add up the turning, we need to know how much time has passed. For that, we use TIM4 as a stopwatch, just like for the remote control. We've put it into its own little file, [`stopwatch.c`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.c). `Stopwatch_Lap` tells you how many seconds have passed since the last time you asked.
+To add up the turning, we need to know how much time has passed. For that, we use TIM4 as a stopwatch, just like for the remote control. We've put it into two little files, [`stopwatch.c`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.c) and [`stopwatch.h`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.h). There's nothing new in them, so just take ours. `Stopwatch_Lap` tells you how many seconds have passed since the last time you asked.
 
 And what about these 2.3 degrees that aren't there? That mistake stays nearly the same. So at the beginning, we ask you to leave the board alone for a second, measure how much it "turns" while it's lying still, and take that away from now on:
 
@@ -121,7 +121,7 @@ DS0 is on while we do that. Then come the angles, about 70 times per second:
 ```{.c include="../../examples/44-mpu6050/main.c" snippet="main"}
 ```
 
-In `main.c`, you need `angles.h`, `delay.h`, `key.h`, `led.h`, `motion.h`, and `stopwatch.h`. `key.c` and `key.h` come from @sec-buttons.
+In `main.c`, you need `stdio.h`, `usart.h`, `angles.h`, `delay.h`, `key.h`, `led.h`, `motion.h`, and `stopwatch.h`. `key.c` and `key.h` come from @sec-buttons.
 
 In the `Makefile`, add `i2c.c`, `motion.c`, `angles.c`, `stopwatch.c`, `key.c`, and `stm32f10x_tim.c`. And there's something new: look for `-lgcc` in the line that builds `main.elf`, and write **`-lm`** in front of it. That's the library with the mathematics. Without it, the linker has never heard of `atan2f`.
 
@@ -171,25 +171,25 @@ They've got a third sensor, a compass. It does for the yaw what gravity does for
 
 ## Can you spot the bug?
 
-The board is flat on the table. But this program says that it's upside down, or standing on its edge, and the numbers jump between 0 and 4 g. What happened?
+The board is flat on the table, so along x, there should be no pull at all. But the number jumps between 0 and 4 g. What happened?
 
 ```c
-m->pull.z = (b[4] << 8 | b[5]) / 16384.0f;
+m->pull.x = (b[0] << 8 | b[1]) / 16384.0f;
 ```
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-Our old friend, the sign. `b[4] << 8 | b[5]` is an `int` with 32 bits, and there, `0xFFF0` is 65,520. It should be -16. So every small minus turns into nearly 4 g.
+Our old friend, the sign. `b[0] << 8 | b[1]` is an `int` with 32 bits, and there, `0xFFF0` is 65,520. It should be -16. So every small minus turns into nearly 4 g.
 
-You have to say that it's a number with 16 bits and a sign: `(int16_t)(b[4] << 8 | b[5])`.
+You have to say that it's a number with 16 bits and a sign: `(int16_t)(b[0] << 8 | b[1])`.
 :::
 
 ## Your turn
 
 1. Build a spirit level: DS0 comes on when the board is level, and DS1 when it isn't.
 2. Count how often somebody shakes the board. How strong does a pull have to be?
-3. Let the buzzer get louder when you turn the board to the left, and softer when you turn it to the right. (You know how to do that with PWM.)
+3. Let the buzzer get louder when you turn the board to the left, and softer when you turn it to the right. (You know how to do that with PWM. But the buzzer needs TIM4, and that's our stopwatch now. So give the stopwatch a different timer first.)
 
 ## What we changed from the original {.unnumbered}
 

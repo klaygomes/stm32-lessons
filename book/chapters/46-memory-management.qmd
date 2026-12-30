@@ -1,6 +1,152 @@
+---
+description: "Who gets which piece of memory, and for how long? Running a memory is a lot like running a small hotel."
+---
+
 # Sharing memory without making a mess {#sec-memory-management}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 46 of the original guide (PDF pages 660 to 670).
+Up to now, we've decided about our memory before the program even started. "This array has 200 places, and that one has a million." Every variable had its fixed spot, for its whole life.
+
+But what if you don't know in advance? Maybe there's a picture to load, and you don't know how big it is. Maybe it's a small one now, and in a minute a huge one. You could reserve enough for the biggest one, for everything, all the time. That's like booking a whole hotel, just in case all of your relatives come at once.
+
+It's much smarter to ask when you need something, and to give it back when you're done. C has two functions for that, and you may have seen them before: `malloc` and `free`. They come with the compiler, but they've got no idea that there's a pantry next to our kitchen. So let's build our own! It's not that hard, and you'll finally see what's going on in there.
+
+## Running a small hotel
+
+Imagine that you're the manager. You've got a long corridor with rooms, all of the same size. And at the reception, there's a **list** with one line for each room.
+
+A group arrives and says: "We need three rooms, next to each other, please." You go through your list from the beginning, until you find three free ones in a row. Then you write a **3** next to each of them, and hand over the key for the first one.
+
+Why a 3, and not just an X? You'll need it when they leave! They only bring back the key for the first room. You look at the list, see the 3, and know that you have to cross out three lines.
+
+And if there aren't three free rooms in a row? Then you have to say sorry.
+
+::: {#fig-rooms-lab}
+{{< include ../diagrams/_rooms-lab.qmd >}}
+
+Let some groups in. Click on a group, and it leaves. Can you manage to have six free rooms, but no place for a group of six?
 :::
+
+Did you make it? That's the big trouble with every hotel of this kind. There are enough rooms, but they're scattered everywhere. It's called *fragmentation*, and that's why programs that run for months try to take and give back as little as possible.
+
+## The reception
+
+In our memory, a room is called a *block*, and it's a fixed number of bytes. If you need just one byte, you still get a whole block. And if you need one byte more than a block, you get two.
+
+Copy your project from @sec-external-sram, call it `memory-management`, and bring `key.c` and `key.h` from @sec-buttons. This is `pool.h`. A *pool* is our word for one hotel:
+
+```{.c include="../../examples/46-memory-management/pool.h"}
+```
+
+In `pool.c`, ask for `stddef.h` and `pool.h`. In the morning, before the first guest comes, the list has to be empty:
+
+```{.c include="../../examples/46-memory-management/pool.c" snippet="clear"}
+```
+
+And here's how somebody gets a room:
+
+```{.c include="../../examples/46-memory-management/pool.c" snippet="take"}
+```
+
+The line with `needed` rounds up. 257 bytes with blocks of 256 make 2. Then we walk along the corridor and count how many free ones we've seen in a row. As soon as somebody's in a room, we start counting from 0 again.
+
+If it doesn't work out, the answer is `NULL`, and that means "nothing". Whoever asks for memory has to check for that!
+
+When a group leaves, we work out the number of the first room from its address, look at the list, and cross out as many lines as it says:
+
+```{.c include="../../examples/46-memory-management/pool.c" snippet="give"}
+```
+
+And it's nice to know how full we are:
+
+```{.c include="../../examples/46-memory-management/pool.c" snippet="used"}
+```
+
+Is that all? Yes! We were a bit suspicious ourselves. So we let two million guests come and go on a big computer, and checked every time that nobody had been put into somebody else's room.
+
+## Two hotels
+
+We've got two kinds of memory, so we open two of them. The one inside is small and quick, with small rooms. The one outside has rooms with 16 KB each:
+
+```{.c include="../../examples/46-memory-management/main.c" snippet="pools"}
+```
+
+Both of them use the same functions. You only say which one you mean.
+
+To see what's happening, we print the list of each one, with a `#` for every room that's taken:
+
+```{.c include="../../examples/46-memory-management/main.c" snippet="show"}
+```
+
+And now you run the place. KEY_UP takes five rooms, KEY1 gives back the last ones, and KEY0 changes between the kitchen and the pantry:
+
+```{.c include="../../examples/46-memory-management/main.c" snippet="main"}
+```
+
+In the `Makefile`, add `pool.c` and `key.c`. In `main.c`, you need `stddef.h`, `extra.h`, `key.h`, and `pool.h`. `make flash-usb`, open the serial window, and press a few buttons:
+
+```text
+kitchen ##########...................................................... 15%
+pantry  #####........................................................... 7%
+```
+
+## The guests who never leave
+
+Look at our program again. It keeps every piece that it has taken, in the array `pieces`. Why do we go to so much trouble?
+
+Imagine that there was only one pointer, `p`. You press KEY_UP, and `p` gets five rooms. You press it again, and `p` gets five *new* rooms. And the old ones? Nobody has their address anymore. Nobody can give them back. They're taken, forever.
+
+That's called a *memory leak*. It's one of the most famous mistakes in the world, and it's so mean because nothing happens at first. The program runs for an hour, for a day, for a week. And then, all of a sudden, there's no room left, and nobody knows why. Have you ever heard that you should "just restart it once a week"? That's what's behind it.
+
+So here's the rule, and it's a simple one: **whoever takes something also has to give it back.** Decide who that is before you write the first line.
+
+::: {.mascot .cauliflower}
+Many programs for small chips don't do any of this. In an airplane or a pacemaker, it's often even forbidden! There, everything gets its fixed place at the beginning, and nobody ever has to say sorry. If you can do without it, you'll sleep better.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## The blocks have 256 bytes. You ask for 3 bytes. How many are wasted?
+
+253. That's the price for a simple list. With smaller blocks, you waste less, but the list gets longer, and it takes more time to go through it.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why can't we just move the guests together, to get rid of the gaps?
+
+Because they've all got a key with their room number on it. Somewhere in the program, there's a pointer to the old place, and we don't know where. If we moved them, all these pointers would suddenly point to somebody else.
+:::
+
+## Can you spot the bug?
+
+This one loads a picture and shows it. It works fine. But now and then, a stripe of the picture looks like garbage. What's wrong?
+
+```c
+uint16_t *picture = pool_take(&pantry, size);
+load(picture, size);
+pool_give_back(&pantry, picture);
+
+draw_picture(0, 0, 320, 480, picture);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The guest has already given back the key, and then goes back into the room. Most of the time, the bed's still warm, and nobody notices. But if somebody else has moved in in the meantime, they'll find quite a mess.
+
+First draw, then give back. And a good habit is to write `picture = NULL;` right after that, so that nobody can use the old key by accident.
+:::
+
+## Your turn
+
+1. Let KEY2 give back the *first* piece instead of the last one. Can you make holes now?
+2. Search from the other end of the corridor for big pieces, and from this one for small ones. Does it help against the holes?
+3. What happens if somebody gives back the same key twice? Change `pool_give_back` so that it notices.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 46 of the original guide (PDF pages 660 to 670), with a few differences:
+
+- It walks through the rooms from the back to the front. We start at the front.
+- It has one pointer, and shows the leak by pressing the button twice. We tell about the leak, but our program doesn't have it.
+- It shows the percentage on the screen. We print the whole list, and you don't need a screen.

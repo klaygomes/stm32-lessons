@@ -911,3 +911,6 @@ IS62WV51216:
 SRAM:
   kind: idea
   tip: "The normal kind of memory for variables: quick, and empty after you switch it off."
+NULL:
+  kind: idea
+  tip: "A pointer that points to nothing. It's the usual way to say \"I haven't got anything for you\"."

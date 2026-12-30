@@ -2376,4 +2376,70 @@
   }
   customElements.define('patience-lab', PatienceLab);
 })();
+(() => {
+  const ROOMS = 20;
+  const WIDTH = 31;
+  const LOOKS = 5;
+
+  class RoomsLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('click', (event) => {
+        const { take, do: what, group } = event.target.dataset;
+        if (take) this.take(Number(take));
+        if (what === 'clear') this.clear();
+        if (group) this.leave(Number(group));
+      });
+      this.addEventListener('keydown', (event) => {
+        if (!event.target.dataset.group || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        this.leave(Number(event.target.dataset.group));
+      });
+      this.clear();
+    }
+    clear() {
+      this.rooms = Array(ROOMS).fill(null);
+      this.groups = 0;
+      this.draw('All the rooms are free. Take some, and then click on a group to send it home.');
+    }
+    longestRow() {
+      let row = 0;
+      return this.rooms.reduce((longest, room) => {
+        row = room ? 0 : row + 1;
+        return Math.max(longest, row);
+      }, 0);
+    }
+    take(count) {
+      let row = 0;
+      const last = this.rooms.findIndex((room) => {
+        row = room ? 0 : row + 1;
+        return row === count;
+      });
+      if (last < 0) {
+        const free = this.rooms.filter((room) => !room).length;
+        this.draw(free >= count ? `${free} rooms are free, but not ${count} next to each other!` : `Sorry, there aren't ${count} free rooms.`);
+        return;
+      }
+      this.groups++;
+      for (let i = last - count + 1; i <= last; i++) this.rooms[i] = { group: this.groups, count };
+      this.draw(`They got the rooms ${last - count + 1} to ${last}.`);
+    }
+    leave(group) {
+      this.rooms = this.rooms.map((room) => (room?.group === group ? null : room));
+      this.draw('Their rooms are free again.');
+    }
+    draw(story) {
+      this.querySelector('[data-rooms]').innerHTML = this.rooms
+        .map((room, i) => {
+          const x = 10 + i * WIDTH;
+          const look = room ? `guest look-${room.group % LOOKS}` : 'free';
+          const click = room ? `data-group="${room.group}" tabindex="0" role="button" aria-label="Group ${room.group}, room ${i}"` : '';
+          return `<rect class="${look}" ${click} x="${x}" y="24" width="${WIDTH - 3}" height="50" rx="4" /><text class="number" x="${x + (WIDTH - 3) / 2}" y="56" text-anchor="middle">${room ? room.count : 0}</text><text x="${x + (WIDTH - 3) / 2}" y="100" text-anchor="middle">${i}</text>`;
+        })
+        .join('');
+      const show = { free: `${this.rooms.filter((room) => !room).length} of ${ROOMS}`, row: `${this.longestRow()}`, story };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('rooms-lab', RoomsLab);
+})();
 </script>

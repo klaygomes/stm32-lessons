@@ -204,3 +204,4 @@
 | 651 | The data wires must not be swapped | They can be, inside each byte: what you write comes back the same way | The same reason as for the address wires on this page |
 | 656 | The test finds 1024 KB, so the memory is good | It writes and reads each place at once, so a smaller chip would pass, too, and the last place at 1 MB is the first one again | The listing |
 | 659 | The external SDRAM | SRAM | Page 648 |
+| 662 | The external SDRAM | SRAM | Page 648 |

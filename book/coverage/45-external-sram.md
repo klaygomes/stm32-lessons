@@ -11,7 +11,7 @@ Every point in the original, and where it went.
 | 647 | Reading: the FSMC TFTLCD chapter and the IS62WV51216 datasheet on the disc | kept | It just gets an address, linked to 40 |
 | 647 | Chapter map: 45.1 chip, 45.2 FSMC setup, 45.3 hardware, 45.4 software, 45.5 results | dropped | Our page has its own contents list |
 | 648 | IS62WV51216, made by ISSI: CMOS static RAM, 512K x 16, 1 MB | kept | The introduction |
-| 648 | Features: 45 or 55 ns access; 36 mW typical operating and 12 uW typical standby | kept | How long do you have to wait?, the 55 ns |
+| 648 | Features: 45 or 55 ns access; 36 mW typical operating and 12 uW typical standby | dropped | We tell the 55 ns; the power does not matter here |
 | 648 | Features: TTL compatible, fully static (no refresh, no clock), three-state outputs, high and low byte control | kept | The introduction and It just gets an address |
 | 648 | Figure: 44-pin package pinout | dropped | The chip is already on the board |
 | 648 | Figure (table): pin functions A0-A18, I/O0-I/O15, CS1 and CS2, OE, WE, LB (I/O0-7), UB (I/O8-15), NC, VDD, GND | kept | It just gets an address |

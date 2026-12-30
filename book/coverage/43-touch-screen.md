@@ -25,7 +25,7 @@ Every point in the original, and where it went.
 | 599-600 | Figure (table): pin functions across QFN, TSSOP and VFBGA; DIN latched on rising DCLK, DOUT shifted on falling DCLK, PENIRQ is the pen interrupt | dropped | The chip is already on the back of the screen |
 | 600 | Full XPT2046 details in the datasheet on the disc | dropped | The chip is already on the back of the screen |
 | 600 | Capacitive screens are on almost all phones; they sense the body by the induced current, with little or no pressure | kept | A sandwich that you can press |
-| 600 | Some 3.5, 4.3, 4.5 and 7 inch modules of the vendor are capacitive | kept | A sandwich that you can press |
+| 600 | Some 3.5, 4.3, 4.5 and 7 inch modules of the vendor are capacitive | dropped | Not needed to use the screen |
 | 600 | Surface capacitive: ITO film and electric field, only one finger | dropped | The phone-like glass is only named, see What we changed |
 | 600 | Projected capacitive: multitouch | dropped | The phone-like glass is only named, see What we changed |
 | 600 | Capacitive pros: clear, fast, long life. Cons: drifts with temperature and humidity, needs recalibration, no ordinary gloves | dropped | The phone-like glass is only named, see What we changed |
@@ -58,7 +58,7 @@ Every point in the original, and where it went.
 | 608 | Code: compute xfac, xoff, yfac, yoff from the points 20 pixels in from the corners | kept | The file with the school maths |
 | 608-609 | Code: if a factor's size is above 2 the axes are swapped: toggle touchtype, swap the read commands 0x90 and 0xD0, retry | kept | The file with the school maths, our calculation covers turned glass |
 | 609 | Code: success message, save; give up after about 10 s without a touch and reload the old data; nothing to do for capacitive | kept | Touch the cross, please and What we changed |
-| 609-610 | Mouse positions are relative, touch is absolute; readings vary between samples (drift); systems calibrate at start | kept | Ask the glass |
+| 609-610 | Mouse positions are relative, touch is absolute; readings vary between samples (drift); systems calibrate at start | dropped | Not needed to use the screen |
 | 610 | LCD coordinates are pixels, for example (20,20) to (220,300); raw touch values differ in direction, scale and offset | kept | The glass doesn't know the screen and The file with the school maths |
 | 610 | Formula: LCDx = xfac*Px + xoff, LCDy = yfac*Py + yoff | kept | The glass doesn't know the screen and The file with the school maths |
 | 610 | Press four known points, solve for the four values, save them and apply to every reading | kept | The glass doesn't know the screen and The file with the school maths |

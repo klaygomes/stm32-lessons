@@ -32,7 +32,7 @@ Every point in the original, and where it went.
 | 585-586 | The target must be erased (0xFFFF) before programming, otherwise PGERR in FLASH_SR warns | kept | Same paper, bigger sheets |
 | 586 | Figure: programming flowchart (LOCK, unlock, PG, write half word, wait BSY, verify) | dropped | A detail of the registers, the library takes care of it |
 | 586 | Six programming steps: unlock, check BSY, set PG, write the half word, wait BSY = 0, read back and verify | dropped | A detail of the registers, the library takes care of it |
-| 586 | Two kinds of erase: page erase and mass erase | kept | Write it down, only pages |
+| 586 | Two kinds of erase: page erase and mass erase | dropped | Our functions do not need it |
 | 586 | Figure: page erase flowchart | dropped | A detail of the registers, the library takes care of it |
 | 586-587 | Seven page erase steps: unlock, check BSY, set PER, page address in FLASH_AR, set STRT, wait BSY = 0, verify | dropped | A detail of the registers, the library takes care of it |
 | 587 | Only page erase is used; mass erase is not covered | dropped | We never erase the whole chip |
@@ -40,18 +40,18 @@ Every point in the original, and where it went.
 | 587 | The library functions are in stm32f10x_flash.c and .h | kept | The LED with a memory |
 | 587 | Code: FLASH_Unlock() (writes the key sequence for you) and FLASH_Lock() after writing | kept | Write it down |
 | 587-588 | Code: FLASH_ProgramWord, FLASH_ProgramHalfWord, FLASH_ProgramOptionByteData prototypes | kept | Write it down |
-| 588 | A word write is two 16-bit writes (address plus 2); an 8-bit option byte write also uses two addresses; the functions follow the steps above, worth reading | kept | Same paper, bigger sheets, two bytes at a time |
+| 588 | A word write is two 16-bit writes (address plus 2); an 8-bit option byte write also uses two addresses; the functions follow the steps above, worth reading | dropped | Our functions do not need it |
 | 588 | Code: FLASH_ErasePage, FLASH_EraseAllPages, FLASH_EraseOptionBytes and what each erases | kept | Write it down, only pages |
 | 588 | Code: FLASH_GetStatus and the FLASH_Status enum (busy, program error, write protect error, complete, timeout) | dropped | Our functions do not need it |
 | 588-589 | Before each operation, wait for the previous one to finish | kept | Write it down |
-| 589 | FLASH_WaitForLastOperation(Timeout) returns the status; mostly used inside the library | kept | Write it down |
+| 589 | FLASH_WaitForLastOperation(Timeout) returns the status; mostly used inside the library | dropped | Our functions do not need it |
 | 589 | The library has no read function, so write one with a pointer | kept | Write it down |
 | 589 | Code: STM32_FLASH_ReadHalfWord, address must be a multiple of 2 | kept | Write it down |
 | 589 | Hardware used: DS0, KEY_UP and KEY1, serial port 1, TFTLCD, internal flash | kept | The LED with a memory |
 | 589-590 | Those circuits were shown before; internal flash needs only software; role of each part | kept | The LED with a memory |
 | 590 | Program outline: read function, write function, main; no init needed | kept | The order of the sections |
 | 590 | Project 34 adds stm32_flash.c in APP and stm32f10x_flash.c in the library group; add the include path | kept | The LED with a memory |
-| 590-591 | Code: STM32_FLASH_Read(address, u16 buffer, count of half words), address advances by 2 | kept | Write it down |
+| 590-591 | Code: STM32_FLASH_Read(address, u16 buffer, count of half words), address advances by 2 | dropped | A pointer is enough |
 | 591 | Explanation of its three parameters; the count is in half words | kept | Write it down |
 | 591 | Code: STM32_FLASH_ReadHalfWord shown again | kept | Write it down |
 | 591-593 | Code: STM32_FLASH_Write: page size 1024 or 2048 by flash size, one page RAM buffer, address range check, unlock, read the page, erase and merge if any target is not 0xFFFF, else write directly, move to the next page, lock | kept | Don't wear out the paper and What we changed |

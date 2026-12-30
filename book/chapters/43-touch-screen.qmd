@@ -48,7 +48,7 @@ The first new file is `calibration.h`:
 ```{.c include="../../examples/43-touch-screen/calibration.h"}
 ```
 
-These six numbers say how to get from the glass to the screen. Using them is easy:
+These six numbers say how to get from the glass to the screen. The next two functions go into `calibration.c`, which asks for `calibration.h`. Using the numbers is easy:
 
 ```{.c include="../../examples/43-touch-screen/calibration.c" snippet="use"}
 ```
