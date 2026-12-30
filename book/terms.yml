@@ -548,3 +548,6 @@ EXTI15_10:
 PC0:
   kind: chip
   tip: "The first pin of port C."
+PC4:
+  kind: chip
+  tip: "Pin 4 of port C."
