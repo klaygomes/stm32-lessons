@@ -124,7 +124,7 @@ PB4:
   manual: "9.3.5"
 PA0:
   kind: chip
-  tip: "The first pin of port A."
+  tip: "Pin 0 of port A. On the Z500 it listens to the button KEY_UP."
 PA13:
   kind: chip
   tip: "The debugger's data line (SWDIO)."
@@ -506,3 +506,24 @@ transistor:
 PA5:
   kind: chip
   tip: "Pin 5 of port A."
+KEY_UP:
+  kind: board
+  tip: "One of the four yellow buttons. It connects PA0 to 3.3 V, so pressed means high."
+KEY0:
+  kind: board
+  tip: "One of the four yellow buttons. It connects PE4 to ground, so pressed means low."
+KEY1:
+  kind: board
+  tip: "One of the four yellow buttons. It connects PE3 to ground, so pressed means low."
+KEY2:
+  kind: board
+  tip: "One of the four yellow buttons. It connects PE2 to ground, so pressed means low."
+PE4:
+  kind: chip
+  tip: "Pin 4 of port E. On the Z500 it listens to the button KEY0."
+PE3:
+  kind: chip
+  tip: "Pin 3 of port E. On the Z500 it listens to the button KEY1."
+PE2:
+  kind: chip
+  tip: "Pin 2 of port E. On the Z500 it listens to the button KEY2."

@@ -431,3 +431,6 @@ beep-circuit.sounding [data-small] { stroke: var(--lab-compare); }
 beep-circuit.sounding [data-big] { stroke: var(--lab-compare); stroke-width: 9; }
 beep-circuit.sounding [data-waves] { visibility: visible; }
 beep-circuit.sounding [data-waves] path { stroke: var(--purple-900); }
+button-bounce svg { max-width: 38rem; margin-inline: auto; }
+button-bounce path { fill: none; stroke: var(--purple-900); stroke-width: 3; }
+button-bounce circle { fill: var(--lab-compare); }

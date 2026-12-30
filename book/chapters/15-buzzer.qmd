@@ -24,9 +24,9 @@ The one on your board is an active one. So we don't need any music lessons today
 
 So let's connect it to a pin, like the LED, and we're done? Better not. Look at the numbers.
 
-Our buzzer needs about 30 mA. One pin of the STM32 can survive 25 mA at the very most, and the whole chip together 150. That's the limit where it breaks, not where it's happy! It would be like asking a violinist to carry the piano.
+Our buzzer needs about 30 mA. (That's milliamps, and it tells you how much electricity flows.) One pin of the STM32 can survive 25 mA at the very most, and the whole chip together 150. That's where it starts to get hurt, not where it's happy! It would be like asking a violinist to carry the piano.
 
-The STM32 is there to give orders, and somebody else should do the heavy lifting. Here it's a **transistor**, and you can think of it as a water tap. Turning a tap is easy, you do it with two fingers. But a lot of water comes out. In the same way, a small current from the pin opens the transistor, and then the big one flows through the buzzer:
+Do you remember from @sec-first-led? Pins give the orders, and a driver does the heavy lifting. Our driver here is a **transistor**, and you can think of it as a water tap. Turning a tap is easy, you do it with two fingers. But a lot of water comes out. In the same way, a small current from the pin opens the transistor, and then the big one flows through the buzzer:
 
 ::: {#fig-beep-circuit}
 {{< include ../diagrams/_beep-circuit.qmd >}}
@@ -87,7 +87,7 @@ Never. Nobody has told PB8 to be an output, so it keeps floating, and R38 keeps 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Could you drive a small motor the same way?
 
-Almost! The idea is the same, but a motor needs a much bigger transistor. And it needs a diode next to it: when you switch a motor off, its coil kicks back with a high voltage, and that can kill the transistor.
+Almost! The idea is the same, but a motor needs a much bigger transistor. And it needs a diode next to it: when you switch a motor off, its coil kicks back with a high voltage, and that can kill the transistor. (Our buzzer has a coil too, but a tiny one, and the board does without the diode.)
 :::
 
 ## Can you spot the bug?
@@ -119,7 +119,7 @@ int main(void)
 
 1. Make it less annoying: one short beep of 50 milliseconds, and then two seconds of silence.
 2. Your board can speak! Take the SOS from @sec-systick and let the buzzer say it.
-3. Switch the buzzer on and off very quickly, with `delay_us` instead of `delay_ms`. Try 200, 500, and 1000 microseconds, and then a longer "on" than "off". What happens to the sound? (An active buzzer has its own voice, so it won't sing properly. But it does change, and it's fun.)
+3. Switch the buzzer on and off very quickly, with `delay_us` instead of `delay_ms`. Try 200, 500, and 1000 microseconds, and then a longer "on" than "off". Does it get higher or lower, louder or softer? (An active buzzer has its own voice, so don't expect it to sing properly.)
 
 ## What we changed from the original {.unnumbered}
 

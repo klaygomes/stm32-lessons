@@ -1,6 +1,167 @@
+---
+description: "Until now the chip did all the talking. Today it learns to listen, and finds out that buttons lie."
+---
+
 # Is anyone pressing that button? {#sec-buttons}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 16 of the original guide (PDF pages 167 to 174).
+So far, it's been a bit one-sided. We tell the chip what to do, it switches some lights on, and it has no idea that you're even there. Today that changes. You press a button, and the board answers.
+
+It sounds like the easiest chapter of all. A button is pressed, or it isn't, what could go wrong? Well, you'll see. Buttons are little liars, and the chip is so fast that it catches every single lie.
+
+## Four yellow buttons
+
+Look at the bottom edge of your board, to the right. There are four yellow buttons, and their names are printed next to them: KEY_UP, KEY0, KEY1, and KEY2. (The white one is the reset, you know that one.)
+
+Inside each of them there's just a bit of springy metal. Press it, and two wires touch. Let go, and it jumps back. If you ever take one out and wonder why it has four legs: they come in two pairs. The two legs of a pair are always connected, and pressing the button joins one pair with the other.
+
+And how are they connected? Three of them do the same thing, and one doesn't:
+
+| Button | Pin | The other side goes to | Pressed means |
+|---|---|---|---|
+| KEY_UP | PA0 | 3.3 V | high |
+| KEY0 | PE4 | GND | low |
+| KEY1 | PE3 | GND | low |
+| KEY2 | PE2 | GND | low |
+
+Why is KEY_UP so special? Its pin has a second job: it can wake the chip up when it's asleep, and for that it has to go from low to high. We'll get there later.
+
+## What does a pin hear when nobody presses?
+
+Take KEY0. When you press it, PE4 is connected to ground, so the chip reads a 0. That part is clear. But what if you don't press it? Then the pin is connected to nothing at all. And you know from @sec-first-led what an input reads when it's connected to nothing: anything it likes.
+
+That's what the two small resistors inside the pin are for. For KEY0, we switch on the *pull-up*, and it gently holds the pin at 1. When you press the button, ground is much stronger, and the pin goes to 0. For KEY_UP it's just the opposite. Pressing it brings 3.3 V, so we need the *pull-down*, which holds the pin at 0 until somebody comes.
+
+There aren't any resistors next to the buttons on the board. The chip has them inside, and we only have to ask.
+
+## The little lie
+
+Now to the lie. You press a button once. But metal is springy, and when two pieces hit each other, they don't stay together right away. They bounce, like a ball that you drop on the floor. It takes about 5 to 10 milliseconds until they've settled, and when you let go, it happens again.
+
+You'd never notice. But for the chip, 10 milliseconds are an eternity. It looks at the pin again and again, and sees: pressed, not pressed, pressed, not pressed, pressed. "Wow, somebody is in a hurry", it thinks, and counts three.
+
+::: {#fig-bounce}
+{{< include ../diagrams/_bounce.qmd >}}
+
+One press, seen up close. Each dot is a press that the chip believes in.
 :::
+
+The way out is simple: don't believe everything right away. Look at the button, wait a moment, and look again. If both looks say the same, it's true. If they don't, it was only a bounce, and you forget about it. Move the slider until the chip gets it right!
+
+This is called *debouncing*. You can also do it with a few extra parts next to the button, but then you'd have to buy them for every button. Ten milliseconds of waiting cost nothing.
+
+## Two files for the buttons
+
+Copy your project from @sec-buzzer and call it `buttons`. You know the drill: a `key.h` and a `key.c`. In `key.h` we give the pins their names, with the doors from @sec-bit-band. This time we want to listen, so it's `in`, and not `out`:
+
+```{.c include="../../examples/16-buttons/key.h" snippet="pins"}
+```
+
+Then a name for each answer that our function can give. `KEY1_PRESSED` is so much nicer to read than a 3:
+
+```{.c include="../../examples/16-buttons/key.h" snippet="names"}
+```
+
+Below that come the two functions, and around everything the usual three lines and `#include "bits.h"`, like in `beep.h`:
+
+```c
+void KEY_Init(void);
+int KEY_Scan(int repeat);
+```
+
+Now `key.c`. It needs `key.h`, and `delay.h` too, because we'll have to wait. First we get the pins ready:
+
+```{.c include="../../examples/16-buttons/key.c" snippet="init"}
+```
+
+There are the two resistors again. `IPD` is an input with pull-*down*, and `IPU` is an input with pull-*up*. The three buttons on port E want the same thing, so they share one form.
+
+Then a small helper that takes one quick look at all four and says which one is down:
+
+```{.c include="../../examples/16-buttons/key.c" snippet="which"}
+```
+
+It goes from top to bottom, and the first one wins. So if you press KEY_UP and KEY2 together, it only tells you about KEY_UP. (The word `static` in front means that this one stays in the kitchen. Nobody outside of `key.c` can see it.)
+
+And here's the function that you'll really use:
+
+```{.c include="../../examples/16-buttons/key.c" snippet="scan"}
+```
+
+The beginning is what you've just seen: look, wait, look again, and forget it if the two don't agree.
+
+But then there's something else. A quick press takes about a tenth of a second, and in that time the loop comes by ten times! Without any help, it would count ten presses. So the function remembers, in `is_held`, that it has already told you about this one. It won't say it again until all the buttons are up.
+
+Usually, a variable inside a function is gone when the function ends. With `static` in front, it stays, and next time it's still what it was. (Yes, it's the same word as above, and it means something else here. Whoever invented C must have been short of words.)
+
+Sometimes you *do* want to hear it again and again, for example when you hold a button to turn up the volume. Then you call `KEY_Scan(1)`.
+
+## Give each button a job
+
+Put `key.c` on the list in your `Makefile`:
+
+```{.makefile include="../../examples/16-buttons/Makefile" start-line=5 end-line=5}
+```
+
+In `main.c`, ask for `key.h`, call `KEY_Init()` below the other two, and then comes this:
+
+```{.c include="../../examples/16-buttons/main.c" snippet="loop" dedent=4}
+```
+
+KEY_UP switches DS1 on, and KEY1 switches it off. KEY2 starts the buzzer, and KEY0 (thank you!) stops it.
+
+And what's that at the end? It lets DS0 blink all the time, as a heartbeat. Each round of the loop takes 10 milliseconds, because `KEY_Scan` waits that long, so after 20 rounds DS0 changes. It's a habit worth having: as long as that light blinks, you know your program is alive. If a button doesn't work and the light still blinks, it's the button. If the light has stopped, it's the program.
+
+Type `make flash-usb`, and press away!
+
+::: {.mascot .broccoli}
+DS0 blinks, but one button doesn't do anything? Check its line in `KEY_Init`, the pin and the port. And if a button seems to press itself, you've probably mixed up `IPU` and `IPD`.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You set up KEY0 with `GPIO_Mode_IPD` by mistake. What happens?
+
+The chip thinks that KEY0 is pressed all the time. The pull-down holds the pin at 0, and for KEY0, a 0 means "pressed". Pressing it for real only connects it to ground, and that's 0 as well.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You hold KEY1, and then you also press KEY2. Does the buzzer start?
+
+No. `KEY_Scan` has already told you about a press, and it waits until *all* buttons are up. For most things that's fine. If you want to play piano on your board, you'll need one `is_held` for each key.
+:::
+
+## Can you spot the bug?
+
+This should switch DS1 on when you press KEY_UP. But you have to press it several times, and hold it, until something happens. Why?
+
+```c
+while (1) {
+    if (KEY_Scan(0) == KEY_UP_PRESSED) {
+        LED1 = 0;
+    }
+    LED0 = !LED0;
+    delay_ms(1000);
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The program is asleep. It looks at the buttons for 10 milliseconds, and then it stands in `delay_ms` for a whole second. If you press and let go in that time, nobody sees it. That's why our loop counts rounds and never waits long.
+:::
+
+## Your turn
+
+1. Let one button do both: KEY_UP switches DS1 on, and the next time it switches it off.
+2. Hold KEY1 to make DS0 blink faster and faster, and KEY2 to make it slower. (Friendly tip: that's a job for `KEY_Scan(1)`. The answers come a hundred times per second, so you may want to listen only to every tenth.)
+3. Build a game of reactions. DS1 comes on, and you have to press KEY0 as fast as you can. How many rounds of the loop did it take you? The buzzer can tell you if you've won.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 16 of the original guide (PDF pages 167 to 174), with a few differences:
+
+- It says that pressing a button separates the legs that are connected. They stay connected.
+- Its function waits once and then believes what it sees. Ours looks twice, both when you press and when you let go.
+- It says that all buttons get the same priority with plain `if`s. As long as each one returns, the first one still wins.
+- We tested the program without touching the board: the debugger pressed the buttons for us. It pressed KEY2 60 times, with bounces, and the chip counted 60.

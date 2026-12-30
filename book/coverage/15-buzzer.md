@@ -12,9 +12,9 @@ Every point in the original, and where it went.
 | 162 | A buzzer is a one-piece electronic sounder powered by a DC voltage | kept | What makes it beep? |
 | 162 | Uses: the sounding part in computers, printers, copiers, alarms, electronic toys, car electronics, telephones, timers and other products | dropped | A list of devices that beep; everybody knows some |
 | 162 | There are two main types of buzzer: piezoelectric and electromagnetic | kept | What makes it beep? |
-| 162 | Piezo buzzer parts: multivibrator, piezo disc, impedance matcher, resonance box and housing | kept | What makes it beep?, in one sentence each, without the list of parts |
+| 162 | Piezo buzzer parts: multivibrator, piezo disc, impedance matcher, resonance box and housing | kept | What makes it beep?, only how each kind moves the air; the other parts inside are left out |
 | 162 | Piezo operation: the multivibrator is built from transistors or an integrated circuit. On power-up (1.5 to 15 V DC) it starts oscillating and outputs a 1.5 to 5 kHz audio signal; the impedance matcher drives the piezo disc to make sound | kept | What makes it beep?, in one sentence each, without the list of parts |
-| 162 | Electromagnetic buzzer parts: oscillator, electromagnetic coil, magnet, vibrating diaphragm and housing | kept | What makes it beep?, in one sentence each, without the list of parts |
+| 162 | Electromagnetic buzzer parts: oscillator, electromagnetic coil, magnet, vibrating diaphragm and housing | kept | What makes it beep?, only how each kind moves the air; the other parts inside are left out |
 | 162 | Electromagnetic operation: the oscillator's audio-frequency current flows through the coil and makes a magnetic field; the diaphragm vibrates periodically under the coil and magnet and makes sound | kept | What makes it beep?, in one sentence each, without the list of parts |
 | 162 | One-sentence difference as stated: a piezo buzzer needs a pulse signal of a certain frequency to sound; an electromagnetic buzzer only needs power | kept | What makes it beep?, corrected |
 | 162 | The buzzer on the board is an active buzzer, of the electromagnetic type | kept | What makes it beep? |
@@ -22,7 +22,7 @@ Every point in the original, and where it went.
 | 162 | An active buzzer only needs power to sound. A passive buzzer needs a pulse signal to sound, usually between 1.5 and 5 kHz | kept | What makes it beep? |
 | 162 | Figure: photo of an active buzzer (black cylinder with a sound hole on top and two legs) | dropped | The reader has the real one on the board |
 | 162 | An active buzzer also sounds when fed a 1.5 to 5 kHz pulse signal; changing the frequency changes the pitch and gives different tones and timbres | kept | Your turn, with a more careful promise |
-| 162 | Changing the duty cycle of the output changes the loudness | kept | Your turn, with a more careful promise |
+| 162 | Changing the duty cycle of the output changes the loudness | kept | Your turn, as a question |
 | 163 | Question: the earlier chapters drove LEDs straight from IO pins. Can an IO pin drive the buzzer directly? | kept | Too hungry for a pin |
 | 163 | Figures from the STM32F1 datasheet: one IO pin can output at most 25 mA; the buzzer needs about 30 mA, described as very close | kept | Too hungry for a pin |
 | 163 | The whole chip can output at most 150 mA. Spending 30 mA of it on the buzzer would leave little for the other pins and peripherals | kept | Too hungry for a pin |

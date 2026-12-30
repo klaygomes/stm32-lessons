@@ -1,0 +1,11 @@
+```{=html}
+<button-bounce class="lab">
+  <svg viewBox="0 0 600 250" role="img" aria-label="Above, a perfect press: down and up once. Below, a real one: it flickers before it settles, both when pressed and when released.">
+    <text x="10" y="24">what you'd expect</text><path d="M10 40H100V80H400V40H590" />
+    <text x="10" y="134">what the pin sees</text><path data-real /><g data-counted></g>
+  </svg>
+  <form class="controls" onsubmit="return false"><label><span>Wait before looking again <output data-wait-shown></output></span><input type="range" data-wait min="0" max="12" value="0"></label></form>
+  <div class="code"><figure><figcaption>In the program</figcaption><pre tabindex="0"><code><span class="line active">delay_ms(<i class="compare" data-code></i>);</span></code></pre></figure></div>
+  <dl class="line-states"><div><dt>You pressed</dt><dd>once</dd></div><div><dt>The chip counted</dt><dd data-count></dd></div></dl>
+</button-bounce>
+```

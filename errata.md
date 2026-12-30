@@ -87,3 +87,6 @@
 | 162 | A piezo buzzer needs a signal, a magnetic one only needs power | That is the difference between passive and active. Both kinds exist in both versions | The same page describes a piezo buzzer that runs on plain power |
 | 163 | The pin supplies less than 1 mA | About 2.6 mA | (3.3 V - 0.7 V) / 1K, from the schematic on the same page |
 | 163 | 25 mA and 30 mA are close, so some people would connect the buzzer directly | 30 mA is over the limit | Same page |
+| 168 | Pressing the button separates the legs that were connected | They stay connected; pressing joins the two pairs | How such a button is built; the picture on the same page shows the pairs |
+| 173 | With plain `if`s, all buttons get the same priority | The first one still wins, because each branch returns | `KEY_Scan` on page 172 |
+| 174 | The LED changes every 200 ms | Mostly. The counter is 8 bits wide, so after 240 it wraps to 0 early | `u8 i` on page 173 |

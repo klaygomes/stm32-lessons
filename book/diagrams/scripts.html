@@ -1051,4 +1051,53 @@
   }
   customElements.define('beep-circuit', BeepCircuit);
 })();
+(() => {
+  const FLIPS = [10, 11.4, 12.8, 14, 15.6, 40, 41.2, 42.6, 43.8, 45];
+  const END = 58;
+  const LOOK = 0.2;
+  const HIGH = 150;
+  const LOW = 200;
+  const x = (ms) => 10 + ms * 10;
+  const isPressed = (ms) => FLIPS.filter((flip) => flip <= ms).length % 2 === 1;
+
+  function countPresses(wait) {
+    const counted = [];
+    let isHeld = false;
+    for (let now = 0; now < END; now += LOOK) {
+      const first = isPressed(now);
+      now += wait;
+      const second = isPressed(now);
+      if (first !== second) continue;
+      if (!second) isHeld = false;
+      else if (!isHeld) {
+        isHeld = true;
+        counted.push(now);
+      }
+    }
+    return counted;
+  }
+
+  class ButtonBounce extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('[data-real]').setAttribute('d', `M10 ${HIGH}${FLIPS.map((flip, i) => `H${x(flip)}V${i % 2 ? HIGH : LOW}`).join('')}H590`);
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const wait = Number(this.querySelector('[data-wait]').value);
+      const counted = countPresses(wait);
+      this.querySelector('[data-wait-shown]').textContent = `${wait} ms`;
+      this.querySelector('[data-code]').textContent = wait;
+      this.querySelector('[data-count]').textContent = counted.length === 1 ? 'once' : `${counted.length} times`;
+      this.querySelector('[data-counted]').replaceChildren(...counted.map((ms) => {
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', x(ms));
+        dot.setAttribute('cy', LOW + 22);
+        dot.setAttribute('r', 7);
+        return dot;
+      }));
+    }
+  }
+  customElements.define('button-bounce', ButtonBounce);
+})();
 </script>
