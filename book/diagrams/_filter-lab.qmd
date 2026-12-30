@@ -1,0 +1,14 @@
+```{=html}
+<filter-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>PWM_DAC_Write <output data-shown="call"></output></span><input type="range" data-choice="value" min="0" max="256" step="8" value="128"></label>
+    <fieldset><legend>Listen</legend><label><input type="radio" name="place" value="0"> at PA8</label><label><input type="radio" name="place" value="1" checked> after one filter</label><label><input type="radio" name="place" value="2"> after both</label></fieldset>
+    <fieldset><legend>The PWM is</legend><label><input type="radio" name="speed" value="1" checked> as fast as ours</label><label><input type="radio" name="speed" value="10"> 10 times slower</label></fieldset>
+  </form>
+  <svg viewBox="0 0 600 190" role="img" aria-label="The PWM jumps between 0 and 3.3 volts. After the filters, only a small wobble around the average is left.">
+    <path class="grid" d="M50 20H590M50 160H590" /><path class="average" data-average /><path class="pwm" data-pwm /><path class="smooth" data-smooth />
+    <text x="0" y="26">3.3 V</text><text x="0" y="166">0 V</text>
+  </svg>
+  <dl class="line-states"><div><dt>Average</dt><dd data-shown="average"></dd></div><div><dt>It wobbles by</dt><dd data-shown="wobble"></dd></div><div><dt>One step of our DAC is</dt><dd>0.013 V</dd></div></dl>
+</filter-lab>
+```

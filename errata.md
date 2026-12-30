@@ -153,3 +153,6 @@
 | 344-345 | The DAC reports when DMA is too slow (DMAUDR, DMAUDRIE, DAC_SR) | Only the value line (STM32F100) has this | RM0008, 12.3.7 and 12.5 |
 | 345 | Voltage = VREF x DOR / 4095 | / 4096, like in the program on page 354 | RM0008, 12.3.5 |
 | 347 | Table with the functions of PA4 and PA5 | The table comes from another chip family (it has DCMI and OTG_HS) | RM0008 has no DCMI and no OTG_HS |
+| 358 | N is ARR - 1 | ARR + 1 | RM0008, 14.3.2 |
+| 359 | TIM1 is on APB1 | On APB2 | RM0008, 7.3.7 |
+| 360 | The result is right to half a step | With the parts in the schematic, the wobble at half power is about 0.06 V, more than 4 steps; the screenshot on page 365 is about 12 steps off | Simulation of R39, C49, R40, C50 at 281.25 kHz |

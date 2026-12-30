@@ -1,6 +1,126 @@
-# No DAC? PWM can fake one {#sec-pwm-dac}
+---
+description: "The chip has only two DACs. But with two resistors and two tiny capacitors, any PWM pin can become one more."
+---
+
+# No DAC left? PWM can fake one {#sec-pwm-dac}
+
+Our chip has two DACs, and that sounds like plenty. But then you want sound for the left ear, sound for the right ear, *and* you'd like to dim a lamp. Now you're out of DACs. And many smaller chips don't have a single one!
+
+You could buy an extra part. Or you could use something you've already got, plenty of times: a timer with PWM.
+
+In the last chapter, we said that PWM only pretends. It's fully on, then fully off, very quickly, and your eyes see the average. A loudspeaker or an ADC isn't so easy to fool. So we need something that does what your eyes do: smooth it out, until only the average is left.
+
+## A bucket that can't keep up
+
+You know the part that we need, it's our old friend from @sec-touch-key: a bucket that gets filled through a straw. In the language of electricity, a capacitor behind a resistor.
+
+Now imagine that somebody opens and closes the tap, 281,250 times per second. The straw is thin, so the bucket can't follow. Before it's a bit fuller, the tap is closed again. So the water just stays somewhere in the middle and trembles a little. And where is the middle? If the tap is open half of the time, it's half full. If it's open a quarter of the time, a quarter.
+
+That's a DAC! And it's called a *low-pass filter*, because slow changes get through and quick ones don't.
+
+On your board, there are two of them in a row, between PA8 and a pin on J9. The second one smooths out what the first one has left over:
+
+```text
+ PA8 ──[ R39 4.7K ]──┬──[ R40 47K ]──┬── J9
+                     │               │
+                 C49 1nF        C50 100pF
+                     │               │
+                    GND             GND
+```
+
+::: {#fig-filter-lab}
+{{< include ../diagrams/_filter-lab.qmd >}}
+
+First listen directly at PA8, then after one filter, then after both. What happens if the PWM gets slower?
+:::
+
+## Fast or exact, pick one
+
+Did you try the slower PWM? The bucket has more time to follow, and the voltage starts to dance. So for a good DAC, the PWM has to be *fast*.
+
+But it should also have many steps, because each step is one voltage that you can choose. And here's the problem. The timer counts with 72 MHz, and that's as fast as it gets. If you give each round 256 steps, you get 72,000,000 / 256 = 281,250 rounds per second. With 4096 steps, like the real DAC, you'd be down to 17,578. That's 16 times slower, and the filter couldn't hide it anymore.
+
+So we take 256 steps. That's 8 bits, and one step is 0.013 V. Not as fine as the real one, but it costs next to nothing.
+
+And is it smooth enough? Not completely. We calculated that the voltage still wobbles by about 0.06 V when the PWM is half on. That's more than one step. A stronger filter would calm it down, but this one was also made for sound, and it has to let the music through.
+
+## An advanced timer, and its extra switch
+
+PA8 belongs to channel 1 of TIM1, one of the two big timers. So copy your `dac` project, call it `pwm-dac`, and throw out `dac.c` and `dac.h`. The new files are `pwm_dac.h`:
+
+```{.c include="../../examples/32-pwm-dac/pwm_dac.h"}
+```
+
+And `pwm_dac.c`, which asks for `pwm_dac.h`. Most of it will look very familiar, because it's our breathing LED again:
+
+```{.c include="../../examples/32-pwm-dac/pwm_dac.c" snippet="init"}
+```
+
+Three things have changed. TIM1 gets its clock from APB2, and there's no `AFIO`, because PA8 is its normal pin. We don't slow the timer down at all, so the prescaler is 0. And `High` is the right polarity now. For the LED, everything was upside down, but here, more should really mean more.
+
+And then there's the line with `TIM_CtrlPWMOutputs`. Do you remember the bit called `MOE` that we warned you about? Here it is. The big timers were made for motors, and with a motor, you want one main switch that turns off everything at once. We tried what happens without it: the timer runs, everything looks right, and PA8 stays at 0. Not a single pulse!
+
+Choosing a voltage is one line again:
+
+```{.c include="../../examples/32-pwm-dac/pwm_dac.c" snippet="write"}
+```
+
+## Put the cap across
+
+Now we want to measure what comes out, with channel 1 of the ADC. Look at J8, and then a bit to the left. There's a short column of pins right next to it. The two lower ones are J9.
+
+Switch the board off and take the cap from J8. Now put it *sideways*: one side on the **lower `ADC` pin** of J8, and the other side on the **pin of J9 right next to it**. If you turn the board over, you'll find `PDC` written there. That's our filter's exit.
+
+In the `Makefile`, `pwm_dac.c` takes the place of `dac.c`, and `stm32f10x_tim.c` the place of `stm32f10x_dac.c`. In `main.c`, ask for `pwm_dac.h` instead of `dac.h`. The rest is nearly the same as before:
+
+```{.c include="../../examples/32-pwm-dac/main.c" snippet="main"}
+```
+
+`make flash-usb`, open the serial window, and press KEY_UP. Both voltages should climb together, 0.21 V with each press.
 
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 32 of the original guide (PDF pages 357 to 366).
+## We couldn't move the cap
+Nobody was at our board when we wrote this, so we only tested the first half. The PWM at PA8 is right: we looked at the pin 200,000 times for each value, and it was high exactly as often as it should be. But we haven't measured the voltage behind the filter. The original guide shows a picture where the ADC reads almost 0.2 V too much, and we don't know why. What do you get?
 :::
+
+::: {.mascot .broccoli}
+The ADC shows a voltage that has nothing to do with yours? Then the cap is probably not across. And don't forget to put it back when you're done.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Which value do you need for 1 V?
+
+About 78. That's 256 / 3.3. And you can't get exactly 1 V: with 77 it's 0.99, and with 78 it's 1.01.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Could you use the filter for DS0, too?
+
+You could, but why? Your eyes are already a filter, and a free one. That's why the breathing LED looked so smooth.
+:::
+
+## Can you spot the bug?
+
+You'd like to have more steps, so you change `PWM_DAC_STEPS` to 65536. That's really the most that a 16-bit timer can do. But now, the voltage at J9 jumps around between 0 and 3.3 V. Why?
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+Now one round takes 65,536 ticks, and there are only about 1100 rounds per second. For your eyes, that's still quick. But for our little buckets, it's an eternity. They get completely full and completely empty each time, so the filter doesn't filter anything anymore.
+:::
+
+## Your turn
+
+1. Let the voltage rise and fall slowly by itself, and watch it with the ADC.
+2. Take the average of only one measurement instead of 16. Do you see the wobble?
+3. Change the steps to 1024. Is the voltage finer, or just noisier?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 32 of the original guide (PDF pages 357 to 366), with a few differences:
+
+- It explains the filter with a Fourier series. We use a bucket.
+- It says that the result is right to half a step. By our calculation, the wobble alone is bigger than that.
+- Its PWM is upside down twice, which works, too. Ours isn't upside down at all.

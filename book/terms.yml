@@ -468,7 +468,7 @@ RTC:
   tip: "The real-time clock: a calendar that keeps going while the rest sleeps."
 PA8:
   kind: chip
-  tip: "Pin 8 of port A. The chip can send out one of its clocks here."
+  tip: "Pin 8 of port A. The chip can send out one of its clocks here, or the PWM of TIM1. On the Z500, a filter leads from here to J9."
 USART2:
   kind: chip
   tip: "One of the chip's serial ports. It lives on APB1."
@@ -677,3 +677,21 @@ ADC1:
 PA4:
   kind: chip
   tip: "Pin 4 of port A. The first DAC speaks here, and ADC1 can listen on it as channel 4. On the Z500 it goes to the pin on J8 that is called DAC."
+J9:
+  kind: board
+  tip: "Two pins to the left of J8. The upper one is the exit of the PWM filter. It's marked PDC on the back of the board."
+PDC:
+  kind: board
+  tip: "The name on the back of the board for the pin of J9 where the smoothed PWM comes out."
+R39:
+  kind: board
+  tip: "4.7K, the first straw between PA8 and J9."
+R40:
+  kind: board
+  tip: "47K, the second straw between PA8 and J9."
+C49:
+  kind: board
+  tip: "A capacitor of 1 nF, the first bucket of the PWM filter."
+C50:
+  kind: board
+  tip: "A capacitor of 100 pF, the second bucket of the PWM filter."

@@ -132,7 +132,7 @@ div.sourceCode code.sourceCode span.dv, div.sourceCode code.sourceCode span.bn {
 .lab fieldset { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; padding: 0; border: 0; }
 .lab legend { padding: 0; color: var(--ink); }
 .lab fieldset label { display: flex; align-items: center; gap: 0.45rem; min-height: 2rem; cursor: pointer; }
-.lab input[type='radio'] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.lab input[type='radio'], .lab input[type='checkbox'] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
 .lab button {
   justify-self: start;
   min-height: 2.5rem;
@@ -510,3 +510,9 @@ dac-lab .even { fill: var(--yellow); }
 dac-lab .odd { fill: var(--accent); }
 dac-lab .out { fill: none; stroke: var(--lab-compare); stroke-width: 4; }
 dac-lab .line-states { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
+filter-lab svg { max-width: 38rem; margin: 1rem auto 0; }
+filter-lab path { fill: none; stroke-width: 2; }
+filter-lab .grid { stroke: #e2dcea; }
+filter-lab .average { stroke: var(--muted); stroke-dasharray: 5 5; }
+filter-lab .pwm { stroke: #c9bfd4; }
+filter-lab .pwm.chosen, filter-lab .smooth { stroke: var(--lab-compare); stroke-width: 4; }

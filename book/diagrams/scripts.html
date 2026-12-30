@@ -1677,4 +1677,58 @@
   }
   customElements.define('dac-lab', DacLab);
 })();
+(() => {
+  const SUPPLY = 3.3;
+  const STEPS = 256;
+  const TICK = 1 / 72e6;
+  const FIRST = { ohms: 4700, farads: 1e-9 };
+  const SECOND = { ohms: 47000, farads: 100e-12 };
+  const SETTLING_PERIODS = 60;
+  const SHOWN_PERIODS = 3;
+  const LEFT = 50;
+  const WIDTH = 540;
+  const x = (tick) => LEFT + (tick / (SHOWN_PERIODS * STEPS)) * WIDTH;
+  const y = (volts) => 160 - (volts / SUPPLY) * 140;
+
+  const simulate = (value, slower) => {
+    const step = TICK * slower;
+    const shown = [[], [], []];
+    let first = (SUPPLY * value) / STEPS;
+    let second = first;
+    for (let tick = 0; tick < (SETTLING_PERIODS + SHOWN_PERIODS) * STEPS; tick++) {
+      const pin = tick % STEPS < value ? SUPPLY : 0;
+      const between = (first - second) / SECOND.ohms;
+      first += (step / FIRST.farads) * ((pin - first) / FIRST.ohms - between);
+      second += (step / SECOND.farads) * between;
+      if (tick >= SETTLING_PERIODS * STEPS) [pin, first, second].forEach((volts, place) => shown[place].push(volts));
+    }
+    return shown;
+  };
+  const line = (volts) => `M${volts.map((v, tick) => `${x(tick).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}`;
+
+  class FilterLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const value = Number(this.querySelector('[data-choice=value]').value);
+      const place = Number(this.querySelector('[name=place]:checked').value);
+      const slower = Number(this.querySelector('[name=speed]:checked').value);
+      const shown = simulate(value, slower);
+      const average = (SUPPLY * value) / STEPS;
+      this.querySelector('[data-average]').setAttribute('d', `M${LEFT} ${y(average)}H${LEFT + WIDTH}`);
+      this.querySelector('[data-pwm]').setAttribute('d', line(shown[0]));
+      this.querySelector('[data-smooth]').setAttribute('d', place === 0 ? '' : line(shown[place]));
+      this.querySelector('[data-pwm]').classList.toggle('chosen', place === 0);
+      const show = {
+        call: `(${value})`,
+        average: `${average.toFixed(2)} V`,
+        wobble: `${(Math.max(...shown[place]) - Math.min(...shown[place])).toFixed(2)} V`,
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('filter-lab', FilterLab);
+})();
 </script>
