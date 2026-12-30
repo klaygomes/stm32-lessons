@@ -177,6 +177,9 @@ OSC_OUT:
 GPIOB:
   kind: chip
   tip: "Port B: the block that controls pins PB0 to PB15."
+GPIOE:
+  kind: chip
+  tip: "Port E: the block that controls pins PE0 to PE15. DS1 sits on PE5."
 ODR:
   kind: chip
   tip: "Output data register: one bit per pin, 1 for high and 0 for low."
@@ -756,6 +759,12 @@ NEC:
 RS485:
   kind: idea
   tip: "A way to send serial data over a pair of wires, more than a kilometer far, even with a lot of noise."
+half duplex:
+  kind: idea
+  tip: "Both sides can talk and listen, but only one at a time, like with a walkie-talkie."
+full duplex:
+  kind: idea
+  tip: "Both sides can talk and listen at the same time, like on the phone."
 MAX3485:
   kind: board
   tip: "The chip that translates between the serial port and the pair of wires. Some boards have an SP3485, which does the same."
@@ -1044,3 +1053,22 @@ DM9000:
 KEEPALIVE:
   kind: idea
   tip: "A short 'are you still there?' when a phone call has been quiet for a while."
+STM32F103RCT6:
+  kind: chip
+  tip: "A relative of our chip, with 64 pins and 256 KB of flash."
+GPIOD_CRH:
+  kind: chip
+  tip: "The register that sets up pins 8 to 15 of port D."
+  manual: "9.2.2"
+PC8:
+  kind: chip
+  tip: "Pin 8 of port C. Like every pin with an 8, it can only use EXTI wire 8."
+PD8:
+  kind: chip
+  tip: "Pin 8 of port D. It has to share EXTI wire 8 with all the other pins that have an 8."
+PA2:
+  kind: chip
+  tip: "Pin 2 of port A. Like every pin with a 2, it can only use EXTI wire 2."
+PA3:
+  kind: chip
+  tip: "Pin 3 of port A. Like every pin with a 3, it can only use EXTI wire 3."

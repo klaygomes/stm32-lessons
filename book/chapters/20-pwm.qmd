@@ -22,7 +22,16 @@ Of course, we don't want our program to spend its whole life flicking a pin. Luc
 
 The counting part you already know. What's new is the compare register, `CCR2`. The timer keeps checking its counter against that number: below it, the LED is on; from there up, it's off. So if we want a brighter LED, we just use a bigger number. In short, `ARR` decides how long each cycle is, and `CCR2` decides how much of it the LED spends on. Counting up and then jumping back to 0, like we do here, is called *edge-aligned* mode, in case you meet the name somewhere.
 
-Have a play with @fig-pwm and see for yourself.
+::: {.pencil}
+With `ARR` at 499, you want DS0 to be lit for a tenth of each cycle. What goes into `CCR2`? And if you left `CCR2` there and changed `ARR` to 999?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+50, because a cycle has 500 ticks. With `ARR` at 999 a cycle has 1000, so the same 50 is only a twentieth: dimmer, and the cycle takes twice as long.
+::::
+:::
+
+Now have a play with @fig-pwm and see for yourself.
 
 ::: {#fig-pwm}
 {{< include ../diagrams/_pwm-lab.qmd >}}
@@ -83,10 +92,14 @@ Now we connect the timer to the LED. The first line is the partial remap we just
 
 Then comes the PWM itself. It looks like a lot, but don't worry, you've already met half of it.
 
+:::: {.code-notes}
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="start_pwm"}
 ```
 
-The first three lines are the numbers from @fig-pwm. After that, `CCMR1` picks **PWM mode 1**, which means "be active while the counter is below `CCR2`". There's a mode 2 as well, and it does exactly the opposite. But what does *active* mean? That's up to us, and `CCER` is where we say it: for our LED, active means low. Put the two together and a bigger `CCR2` gives a brighter light, which is just what we want.
+1. `TIM3_PSC` These first three lines are the numbers from @fig-pwm.
+2. `TIM3_CCMR1` Picks **PWM mode 1**: "be active while the counter is below `CCR2`". (Mode 2 does exactly the opposite.)
+3. `TIM3_CCER` But what does *active* mean? That's up to us. For our LED, it means low, so a bigger `CCR2` gives a brighter light.
+::::
 
 You might be wondering about the bits marked "buffer" and "between cycles". They make the timer finish its current cycle before it uses a new value, so we never get a half-finished pulse. The one for `CCR2` is the one to remember, because we keep changing that number. The one for `ARR` is optional here, since ours never changes.
 
@@ -99,6 +112,7 @@ At this point the PWM is already running, but the brightness never changes. To m
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="delay"}
 ```
 
+Next, one small function turns a step into a number for `CCR2`, and `main` walks the steps up and down. (Never mind the `step * step` yet.)
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="set_brightness"}
 ```
@@ -153,7 +167,14 @@ In the loop, `TIM_SetCompare2` sets the brightness, and `delay_ms` does the wait
 
 One more thing before we move on. If you ever do this with TIM1 or TIM8, the advanced timers, they need one extra bit called `MOE` before any PWM comes out. It's easy to miss, and you can lose an afternoon to it. Apart from that, once you can do PWM on one timer channel, you can do it on all of them. When you're curious about the rest, ST's reference manual (RM0008) has every detail: [this chapter]{manual="15.1"} covers the general-purpose timers, and [these tables]{manual="9.3.7"} list every remap.
 
-## Before you run it, take a guess
+::: {.recap}
+- PWM is flicking so fast that your eyes only see how much of the time the light is on.
+- `ARR` sets how long a cycle is, and `CCR2` sets how much of it is lit.
+- A timer channel can be moved to another pin. That's how channel 2 reaches our LED.
+- The timer makes the pulses by itself. Your loop only changes `CCR2`.
+:::
+
+## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## What if `PERIOD_TICKS` were 50 instead of 500?
@@ -187,7 +208,7 @@ Start by changing `STEP_DELAY` until the breathing feels right to you. Everyone 
 
 1. Make one breath last six seconds.
 2. Let the LED rest at full brightness for a second before it fades again.
-3. Use channel 3 of TIM4 to control how loud the buzzer is. (Friendly tip: the buzzer is on PB8, which belongs to CRH, and it's on when the pin is *high*. You'll need a few new addresses, or you take the library version. Once it works, try a few different frequencies too.)
+3. Use channel 3 of TIM4 to control how loud the buzzer is. (Friendly tip: do this one with the library, where channel 3 has `TIM_OC3Init` and `TIM_SetCompare3`. The buzzer is on PB8, which needs no remap, and it's on when the pin is *high*. Once it works, try a few different frequencies too.)
 
 ## What we changed from the original {.unnumbered}
 

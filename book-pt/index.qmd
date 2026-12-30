@@ -1,0 +1,26 @@
+---
+description: "Aprenda a programar um microcontrolador de verdade, um passinho de cada vez."
+---
+
+# Comece por aqui {.unnumbered}
+
+Aí está você, com uma placa azul com muito mais pecinhas do que parece necessário. Talvez ela tenha chegado na semana passada. Talvez esteja há dois anos na gaveta, porque, afinal, por onde é que se começa?
+
+Por aqui. Ela se chama **PRECHIN Z500**, e aquele chip preto grandão no meio, um STM32, está só esperando alguém dizer o que ele tem que fazer. Esse alguém vai ser você.
+
+Se você já programou um pouco em C, já sabe o bastante para começar. Nunca mexeu com eletrônica? A maioria de nós também começou sem nunca ter mexido. A gente aprende pelo caminho, uma peça de cada vez, e quando alguma coisa parecer esquisita, a gente dá uma parada e descobre por quê. Geralmente é aí que fica bom.
+
+## O que você vai precisar
+
+- Uma placa Z500
+- Um cabo micro-USB, mas não vale um daqueles que só carregam
+- Um computador. Mac, Linux ou Windows, tanto faz
+
+Não precisa comprar programa nenhum. Quando faltar alguma ferramenta, a gente instala junto.
+
+::: {.callout-note}
+## Está tudo aí, mas ainda fresquinho
+Os 57 capítulos estão escritos. Testamos todos os programas numa placa de verdade, até onde deu. Só que alguns pedem uma peça que a gente ainda não tem, como a tela ou um cabo de rede. Nesses, o capítulo conta o que foi testado e o que não foi. Se alguma coisa não funcionar aí, [conte para a gente](https://github.com/klaygomes/stm32-lessons/issues).
+:::
+
+Tudo na mão? Então, antes de ligar qualquer coisa, comece pelo @sec-using-this-course.

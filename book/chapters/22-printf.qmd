@@ -14,10 +14,16 @@ What does `printf` do, really? It takes your sentence, puts the numbers in the r
 
 On your computer, that somebody is the operating system, and it paints them into a window. On our chip, there's nobody at the counter. So we stand there ourselves! The function that `printf` calls has a fixed name, `_write`, and all we have to do is write it:
 
+:::: {.code-notes}
 ```{.c include="../../examples/22-printf/printf.c" snippet="write"}
 ```
 
-It gets an address and a length, and sends one letter after the other, with the `send_char` from @sec-usart. That's what people call *redirecting* `printf`. If you'd rather have it on another serial port or on a display one day, this is the only place you have to change. (`(void)file;` just tells the compiler that we don't need that one, so it doesn't complain.)
+1. `_write` Not our choice of name. `printf` will look for exactly this one.
+2. `(void)file;` We don't need `file`, and this tells the compiler to stop complaining about it.
+3. `send_char(text[i])` The `send_char` from @sec-usart, one letter after the other.
+::::
+
+That's what people call *redirecting* `printf`. Want it on another serial port, or on a display one day? This is the only place you have to change.
 
 ## The library we left out
 
@@ -60,13 +66,26 @@ You'll never have to touch these lines again. Copy `printf.c` into any project t
 
 So how do you tell `printf` what to print? You write your sentence, and leave a blank wherever a value should go. A blank starts with `%`, and the letter after it says what kind of thing goes in there. Then come the values, one for each blank, in the same order.
 
+::: {.pencil}
+`%d` is for a whole number, `%f` is for one with decimals, and `.2` means two places after the point. But what's the 6 for? Before you play with the picture, write down what appears, spaces and all.
+
+```c
+printf("[%6d] [%6.2f]\r\n", 42, 3.14159f);
+```
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+`[    42] [  3.14]`. Each one takes up at least six places, and the empty ones are filled with spaces on the left. That's how the numbers in a table end up standing neatly below each other.
+::::
+:::
+
 ::: {#fig-format-lab}
 {{< include ../diagrams/_format-lab.qmd >}}
 
 The brackets are only there so you can see the spaces.
 :::
 
-You'll use `%d` for whole numbers all the time, and `%.2f` for things like a voltage. `%X` is great for registers. (`%x` does the same with small letters.) And if you put a number in front, like in `%6d`, it always takes up at least that much room. That way, the numbers in a table stand neatly below each other.
+You'll use `%d` for whole numbers all the time, and `%.2f` for things like a voltage. `%X` is great for registers. (`%x` does the same with small letters.)
 
 ## Try it out
 
@@ -85,7 +104,7 @@ voltage = 12.34
 name    = cauliflower
 ```
 
-Twice a second, forever, until you close the window, and DS0 changes along with it. From today on, you never have to guess again. Is that function being called at all? Print something. What's in this register? Print it. It's not elegant, and there are much cleverer ways to look inside a chip. But every programmer in the world does it, and most of them won't admit it.
+Twice a second, forever, until you close the window, and DS0 changes along with it. From today on, you never have to guess again. Is that function being called at all? Print something. What's in this register? Print it. It's not elegant, and there are much cleverer ways to look inside a chip. But very often, it's all you need.
 
 ## What does it cost?
 
@@ -93,10 +112,23 @@ Did you see the size when you built it? About 22 KB! The project before had only
 
 More than half of that is the part for the decimals. Take out `-u _printf_float`, and you're down to about 10. With 512 KB of flash we really don't mind, but on a tiny chip you'd think twice.
 
-And it costs time. Each letter takes 87 microseconds, so a line with 40 letters keeps your program busy for more than 3 milliseconds. In the main loop that's fine. In an interrupt handler, please don't.
+::: {.questions}
+Does printing slow my program down?
+:   Yes. Each letter takes 87 microseconds, so a line with 40 letters keeps your program busy for more than 3 milliseconds. In the main loop, that's usually fine.
+
+And can I print from an interrupt handler?
+:   Please don't. Everybody else would have to wait while you chat.
+:::
 
 ::: {.mascot .broccoli}
 Your text doesn't show up, or only much later? Then the `\n` at the end is missing. The library waits for the end of the line before it sends anything. And if the numbers with decimals are simply not there, look for `-u _printf_float` in your `Makefile`.
+:::
+
+::: {.recap}
+- `printf` puts the sentence together. `_write` delivers the letters, and that part is yours.
+- It lives in the library, so the `Makefile` has to ask for it, with `-u _printf_float` for decimals.
+- Each `%` blank takes the next value from your list.
+- Finish your line with `\n`, or it stays in the waiting room.
 :::
 
 ## Before you go on, take a guess
@@ -125,7 +157,7 @@ printf("voltage = %d\r\n", voltage);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-`%d` is a blank for a whole number, and `voltage` isn't one. `printf` can't see what you give it. It believes what the sentence says, takes some bytes, and reads them as a whole number. On our board that came out as 0, and it could have been anything.
+`%d` is a blank for a whole number, and `voltage` isn't one. `printf` can't see what you give it. It believes what the sentence says, looks in the place where a whole number would be, and your voltage isn't there. On our board that came out as 0, and it could have been anything.
 
 The compiler does warn you about this one. That's what `-Wall` in our `Makefile` is for.
 :::

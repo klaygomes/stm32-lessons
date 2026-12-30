@@ -1,0 +1,22 @@
+# Créditos {.unnumbered}
+
+Este curso é a adaptação para o português do Brasil, feita a partir da nossa edição em inglês, de **普中 STM32F1xx 开发攻略, V2.0 (edição com a biblioteca padrão)**, da [PRECHIN (普中)](http://www.prechin.cn). Não é um produto oficial da PRECHIN, e a PRECHIN não deu nenhum aval a ele.
+
+## O que mudou
+
+- O texto foi reescrito para quem está começando, primeiro em inglês e depois em português. A ordem dos assuntos segue a do original.
+- Os diagramas foram redesenhados, e muitos são interativos.
+- Os programas foram reescritos e usam ferramentas de linha de comando gratuitas.
+- Os erros que achamos foram corrigidos. Cada lição traz a sua lista de correções.
+
+## Licença
+
+O autor do original autorizou esta adaptação por e-mail, sob uma licença Creative Commons Atribuição. A foto da placa e as informações sobre as ligações dela vêm daquele guia.
+
+O manual de referência e a Standard Peripheral Library são da STMicroelectronics. O curso aponta para eles e cita só umas poucas linhas. STM32 é marca registrada da STMicroelectronics.
+
+O [FatFs](https://elm-chan.org/fsw/ff/) é do ChaN. A licença livre dele está na pasta `fatfs` de cada exemplo que o usa.
+
+O [lwIP](https://savannah.nongnu.org/projects/lwip/) é de Adam Dunkels e muitas outras pessoas. A licença livre dele está no arquivo `lwip/COPYING` do último exemplo.
+
+A tabela de sílabas chinesas é feita a partir do [banco de dados Unihan](https://www.unicode.org/charts/unihan.html), © 1991-2026 Unicode, Inc. A licença fica ao lado dela, em `UNICODE-LICENSE.txt`.

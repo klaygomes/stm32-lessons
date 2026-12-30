@@ -1,5 +1,5 @@
 ---
-description: "Stop asking 'are we there yet?' a thousand times per second, and let the chip call you."
+description: "Stop asking 'are we there yet?' a hundred times per second, and let the chip call you."
 ---
 
 # Interrupts, or don't call us, we'll call you {#sec-interrupts}
@@ -20,14 +20,27 @@ The one who takes care of all this is called the **NVIC**, the *nested vectored 
 
 ## Two bells at once
 
-Now it gets interesting. You're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the part that confuses everybody: the **smaller** number is the more important one. Zero is the boss. (Only a reset and the two worst accidents stand above it, and you can't change that.)
+Now it gets interesting. You're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the confusing part: the **smaller** number is the more important one. Zero is the boss. (Only a reset and the two worst accidents stand above it, and you can't change that.)
 
-And there are two kinds of priority:
+And there are two kinds of priority, the **preemption priority** and the **sub-priority** (some people call it the *response* priority). They don't quite agree on who's more important:
 
-- The **preemption priority** says who may interrupt whom. If the new one has a smaller number here, it doesn't wait. It interrupts the interrupt! That's what the *nested* in NVIC means.
-- The **sub-priority** is only about the line in front of the door. If two of them are waiting at the same time, the smaller number goes first. But it never interrupts anyone.
+::: {.talk}
+**Preemption:** If the newcomer's number for me is smaller, it walks right in. It interrupts the interrupt!
 
-And if both numbers are the same? Then the one that comes first in the vector table goes first. Somebody has to.
+**Sub-priority:** Lovely. My number's smaller too sometimes. Why don't I get to walk in?
+
+**Preemption:** Because you only sort the line in front of the door. You never pull anybody away from it.
+
+**Sub-priority:** So when am I any use?
+
+**Preemption:** When two are waiting at once. Then you say who goes first.
+
+**Sub-priority:** And if we're both tied?
+
+**Preemption:** Then whoever comes first in the vector table. Somebody has to.
+:::
+
+That walking in on each other is what the *nested* in NVIC means.
 
 Try it. Can you get EXTI1 to interrupt EXTI0? And can you make it wait?
 
@@ -37,7 +50,7 @@ Try it. Can you get EXTI1 to interrupt EXTI0? And can you make it wait?
 Who gets to work, and who has to wait. The red lines are the moments when the bells ring.
 :::
 
-Now give both the same preemption again, and change only the sub-priority. As long as EXTI0 is working, nothing helps, and EXTI1 waits politely. It only matters when they ring at the same moment.
+Now give both the same preemption again, and change only the sub-priority. As long as EXTI0 is working, nothing helps, and EXTI1 waits politely. It only matters when both are waiting at the same time.
 
 ## Sharing out four bits
 
@@ -52,6 +65,15 @@ There's one more little thing. The chip has four bits for the priority of each i
 | `NVIC_PriorityGroup_4` | 0 to 15 | none |
 
 You choose one group for the whole chip, once, at the beginning of `main`. We'll always take group 2, right in the middle: four levels of each. And then please don't touch it again. If you change it later, all the numbers suddenly mean something else.
+
+::: {.pencil}
+You're in group 2. Three bells ring at the very same moment. The serial port has preemption 1 and sub 3, a timer has 1 and 0, and a button has 0 and 3. Who goes first, second, and third?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+The button, then the timer, then the serial port. Preemption decides first, so the button wins even with its big sub number. The other two tie there, and sub 0 beats sub 3.
+::::
+:::
 
 ::: {.mascot .cauliflower}
 Is your head spinning? That's normal. With one or two interrupts you'll hardly need any of this. Take group 2, give everybody the same number, and come back here on the day when two of them get in each other's way.
@@ -87,7 +109,7 @@ So who tells the chip about our function? We do, in `startup.c`. Our table has 1
 
 Copy your project from @sec-systick and call it `interrupts`. Then open its `startup.c`. The plan is this: every bell gets a function with a fixed name. If you write that function, yours is used. If you don't, the bell leads to our old `Default_Handler`, the one that simply stops.
 
-C has a trick for that, and it takes two words. `weak` is the polite one: "if anybody else has a function with this name, take theirs". And `alias` says what happens until then: this name is just another name for `Default_Handler`.
+Our compiler has a trick for that, and it takes two words. `weak` is the polite one: "if anybody else has a function with this name, take theirs". And `alias` says what happens until then: this name is just another name for `Default_Handler`.
 
 ```{.c include="../../examples/17-interrupts/startup.c" snippet="weak"}
 ```
@@ -131,15 +153,22 @@ Look at the loop. It waits for a second, and then it says "ring". It doesn't kno
 That's the whole secret. Whoever rings the bell, it always works like this.
 
 ::: {.mascot .broccoli}
-DS1 doesn't move at all? Then your program is probably stuck in `Default_Handler`: the bell rang, and nobody opened. Check the name of your handler, letter by letter.
+DS1 doesn't move at all? Then your program is probably stuck in `Default_Handler`: the bell rang, and nobody came to open. Have a hard look at what you wrote for step 3.
+:::
+
+::: {.recap}
+- An interrupt pauses your program, runs a handler, and comes back to the very same spot.
+- The smaller number wins. Only preemption can interrupt, sub-priority just sorts the queue.
+- Pick the priority group once, at the start of `main`, and leave it alone.
+- Three steps: let the part ring, tell the NVIC, and write the handler.
 :::
 
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## A timer has preemption priority 1, a button has 2. The button's handler is running, and the timer rings. Who wins?
+## Somebody picks `NVIC_PriorityGroup_0` for the whole chip. Can one of your handlers still interrupt another?
 
-The timer. 1 is smaller than 2, so it's more important, and it interrupts the button. When it's done, the button's handler goes on, and after that your main program.
+No. In group 0 there are no bits left for preemption, so none of your bells is more important there than any other. All four bits only sort the line. Whoever is working gets to finish.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -168,7 +197,7 @@ Look very closely at the name. It says EXTI**O**, with the letter O, and not EXT
 ## Your turn
 
 1. Open `stm32f10x.h` and find the list with `EXTI0_IRQn`. Then find the same bell in your `startup.c`. Do the numbers match?
-2. Ring twice in the loop, two times `NVIC_SetPendingIRQ` directly after each other. What do you expect DS1 to do? Try it. (We were wrong the first time! Think of a bell that has rung, and nobody has opened the door yet. Does it help to press it again?)
+2. Ring twice in the loop, two times `NVIC_SetPendingIRQ` directly after each other. What do you expect DS1 to do? Try it. It looks as if nobody had rung at all! But we counted on our board, and the function ran both times. So why does DS1 stay the way it was? And how could you make both rings visible?
 3. Have a look into `misc.c`. It's short, and you'll find `NVIC_PriorityGroupConfig` and `NVIC_Init` in there.
 
 ## What we changed from the original {.unnumbered}

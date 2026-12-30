@@ -22,11 +22,32 @@ The one on your board is an active one. So we don't need any music lessons today
 
 ## Too hungry for a pin
 
-So let's connect it to a pin, like the LED, and we're done? Better not. Look at the numbers.
+So let's connect it to a pin, like the LED, and we're done? Let's ask the two of them first. (They talk in mA, milliamps, which tell you how much electricity flows.)
 
-Our buzzer needs about 30 mA. (That's milliamps, and it tells you how much electricity flows.) One pin of the STM32 can survive 25 mA at the very most, and the whole chip together 150. That's where it starts to get hurt, not where it's happy! It would be like asking a violinist to carry the piano.
+::: {.talk}
+**Buzzer:** Hello, pin! About 30 mA for me, please.
 
-Do you remember from @sec-first-led? Pins give the orders, and a driver does the heavy lifting. Our driver here is a **transistor**, and you can think of it as a water tap. Turning a tap is easy, you do it with two fingers. But a lot of water comes out. In the same way, a small current from the pin opens the transistor, and then the big one flows through the buzzer:
+**PB8:** Thirty? At 25 I start getting hurt. That isn't where I'm comfortable, that's where I break.
+
+**Buzzer:** Come on, it's only five more.
+
+**PB8:** Five more than the very most I can survive. And the whole chip has 150 for *everybody*.
+
+**Buzzer:** So I stay quiet forever?
+
+**PB8:** No. I'll give the orders, and somebody stronger can carry your current.
+:::
+
+::: {.pencil}
+Say you ignored PB8, and hung five of these buzzers on five pins anyway. How much would the chip have to deliver when they all beep?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+5 times 30, so 150 mA. That's everything the whole chip can survive, with nothing left for anybody else. And every single pin would be over its 25, too.
+::::
+:::
+
+That somebody stronger is the driver you heard about in @sec-first-led, the one that does the heavy lifting. Ours is a **transistor**, and you can think of it as a water tap. Turning a tap is easy, you do it with two fingers. But a lot of water comes out. In the same way, a small current from the pin opens the transistor, and then the big one flows through the buzzer:
 
 ::: {#fig-beep-circuit}
 {{< include ../diagrams/_beep-circuit.qmd >}}
@@ -76,12 +97,19 @@ Look at that loop once more. One line says "be whatever you're not" to the LED, 
 Not a sound? Look at DS0 first. If it blinks, your program is running, so check that `BEEP_Init()` gets called and that `beep.h` says pin 8. If DS0 is dark too, the problem is somewhere else.
 :::
 
+::: {.recap}
+- An active buzzer only needs power. A passive one needs a signal that keeps going up and down.
+- A pin can't feed our buzzer. It only switches a transistor, and the transistor does the heavy work.
+- PB8 high means beep. R38 gives the transistor a calm starting point.
+- Everything about the wiring lives in `beep.h`.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You forget to call `BEEP_Init()`. Will the buzzer beep all the time, or never?
+## You add `LED0 = 0;` right before the loop. What changes?
 
-Never. Nobody has told PB8 to be an output, so it keeps floating, and R38 keeps it quiet. The LED blinks as if nothing had happened.
+Now they take turns! The light starts out on and the buzzer off. In the first round both flip, so the light goes off just as the beep starts.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

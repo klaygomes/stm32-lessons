@@ -68,7 +68,7 @@ Every point in the original, and where it went.
 | 129 | GPIO peripherals hang on the APB2 bus, so the APB2 clock enable function is used | kept | Into the kitchen |
 | 129 | It has two parameters: which peripheral clock, and ENABLE or disable (spelled "DSIABLE" in the original) | kept | Into the kitchen |
 | 129 | At the end of LED_Init, GPIO_SetBits(LED1_PORT, LED1_PIN) drives pin 5 of GPIOB high, so DS0 is off | kept | Into the kitchen |
-| 129-130 | To drive several pins of one port high, join them with \|; the pin field of the init struct accepts \| too. Condition: same port and same working mode | kept | Into the kitchen, diagram, and Before you go on |
+| 129-130 | To drive several pins of one port high, join them with \|; the pin field of the init struct accepts \| too. Condition: same port and same working mode | kept | Into the kitchen, diagram and questions |
 | 130 | Code listing: GPIO_InitStructure.GPIO_Pin=GPIO_Pin_0\|GPIO_Pin_1; and GPIO_SetBits(GPIOC, GPIO_Pin_0\|GPIO_Pin_1); | moved | 9: Before you go on, with GPIO_Pin_5 \| GPIO_Pin_6 |
 | 130 | The function name tells roughly what it does. Its two parameters select the port and the pins | kept | What else is on the menu? |
 | 130 | Code listing: GPIO_ResetBits(LED1_PORT, LED1_PIN); is used to output a low level | kept | What else is on the menu? |

@@ -756,6 +756,12 @@ NEC:
 RS485:
   kind: idea
   tip: "Um jeito de mandar dados seriais por um par de fios a mais de um quilômetro de distância, mesmo com muito ruído."
+half duplex:
+  kind: idea
+  tip: "Os dois lados falam e escutam, mas um de cada vez, como num walkie-talkie."
+full duplex:
+  kind: idea
+  tip: "Os dois lados falam e ouvem ao mesmo tempo, como numa ligação de telefone."
 MAX3485:
   kind: board
   tip: "O chip que faz a tradução entre a porta serial e o par de fios. Algumas placas vêm com um SP3485, que faz a mesma coisa."
@@ -933,7 +939,7 @@ FATFS:
   tip: "FatFs: um código gratuito que sabe tudo sobre arquivos em discos FAT. A gente só precisa entregar os setores para ele."
 GBK:
   kind: idea
-  tip: "Uma lista chinesa que dá a cada caractere chinês um número de dois bytes. É mais velha que o Unicode."
+  tip: "Uma lista chinesa que dá a cada caractere chinês um número de dois bytes."
 MP3:
   kind: idea
   tip: "Um jeito de deixar arquivos de música umas dez vezes menores. Ele joga fora o que o ouvido não ia perceber."

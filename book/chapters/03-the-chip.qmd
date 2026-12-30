@@ -24,11 +24,20 @@ Your chip, spelled out. Change a letter and see what kind of chip you would get.
 
 So with @fig-chip-name you can already read the label of any chip in this family. Ours has 144 pins, 512 KB of flash, and a flat package, and it's happy anywhere between a deep freezer and a very hot car.
 
+::: {.pencil}
+Now the other way round. You want a chip like ours, only smaller: 64 pins and 256 KB of flash, same package, same temperatures. What's its name?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+STM32F103RCT6. The R stands for 64 pins and the C for 256 KB. The T and the 6 stay as they were.
+::::
+:::
+
 ## Who's ARM?
 
 Look closely at the chip and you'll find another name printed on it: ARM. So who made it, ST or ARM?
 
-Both! It's a bit like a car. ARM, a British company, designs the engine and sells the plans. Others buy them and build their own car around it. The small ones, called Cortex-M, were made to take the place of the old 8-bit chips. ST took one called **Cortex-M3**, added memory and a lot of useful parts around it, and that's our STM32. Those parts have a name you'll hear all the time: **peripherals**. The timers, the serial ports, and the circuits behind the pins are all peripherals. Many other companies do the same, and so what you learn here about the processor will help you with their chips too.
+Both! It's a bit like a car. ARM, a British company, designs the engine and sells the plans. Others buy them and build their own car around it. The smallest designs, called Cortex-M, were made to take the place of the old 8-bit chips. ST took one called **Cortex-M3**, added memory and a lot of useful parts around it, and that's our STM32. Those parts have a name you'll hear all the time: **peripherals**. The timers, the serial ports, and the circuits behind the pins are all peripherals. Many other companies do the same, and so what you learn here about the processor will help you with their chips too.
 
 ARM makes three kinds of these designs, and somebody there clearly had fun with the letters:
 
@@ -38,21 +47,30 @@ ARM makes three kinds of these designs, and somebody there clearly had fun with 
 
 ## A big family
 
-ST didn't stop at one, of course. There are hundreds of these chips, and the letter and number after "STM32" tell you which family you're looking at. These are the names you'll keep running into:
+ST didn't stop at one, of course. There are hundreds of these chips, and the letter and number after "STM32" tell you which family you're looking at. These are the names you'll keep running into. (MHz counts millions of beats per second, so it says how fast a chip works.)
 
 | Family | Processor | Known for |
 |---|---|---|
 | F0 | Cortex-M0 | simple and cheap |
 | **F1** | **Cortex-M3** | **a good all-rounder, up to 72 MHz** |
 | L0, L1, L4 | Cortex-M0+, M3, M4 | very low power, for things that run on a battery |
-| F3 | Cortex-M4 | working with voltages as well as with ones and zeros |
+| F3 | Cortex-M4 | jobs with lots of voltages to measure |
 | F2 | Cortex-M3 | the faster brother of F1 |
 | F4 | Cortex-M4 | fast, some up to 180 MHz |
 | F7 | Cortex-M7 | even faster |
 
 Most people learn on an F1 or an F4. The bigger F4 chips can do fancy things with displays, cameras, and large memory chips (SDRAM), but all that power also means more things to get wrong. The F1 is friendlier, and what you understand here will help you with every other one.
 
-When you build something of your own, it goes the other way round, by the way. You don't pick a chip and then wonder what to do with it. You know what you need, and then you look for the smallest chip that has it. (There are even more families by now than in this list.)
+::: {.questions}
+So is a bigger number always a better chip?
+:   Not quite. It names a family, it isn't a score. The F3 has a higher number than the F2, but it was made for a different job. (And there are even more families by now than in this list.)
+
+How would I pick one for a gadget of my own?
+:   Start from the other end. Don't pick a chip and then wonder what to do with it. Write down what you need, and look for the smallest chip that has it.
+
+Will my program run on another company's Cortex-M3?
+:   The processor speaks the same language, but the peripherals around it are usually different. So the lines that touch hardware have to be written again.
+:::
 
 ## What's inside ours?
 
@@ -88,6 +106,10 @@ All these parts have to talk to each other. They do it over *buses*, which are s
 The roads inside our chip. Choose what it should do and follow the way.
 :::
 
+::: {.think}
+The processor wants something from RAM. At the very same moment, the DMA wants something from RAM too. If you were in charge of the junction, what would you do?
+:::
+
 Try the different trips in @fig-chip-roads, and you'll notice a few things:
 
 - Reading the program has a road of its own, straight from flash to the processor. It happens all the time, so it's good that it never has to wait at the junction.
@@ -95,8 +117,10 @@ Try the different trips in @fig-chip-roads, and you'll notice a few things:
 - The DMA can drive on these roads too, so it can fetch data without asking the processor for help.
 - The peripherals live along three roads. A few are right on the main road, called **AHB**. The others are on two side roads that branch off it over small bridges: **APB2**, the fast one, up to 72 MHz, and **APB1**, which only goes up to 36 MHz.
 
+And here's the catch. When the chip starts, almost all of its peripherals are switched off to save power. Before you can use one, you have to switch on its clock, because without a beat it doesn't move at all.
+
 ::: {.mascot .romanesco}
-One thing to keep in mind: when the chip starts, almost all of its peripherals are switched off to save power. Before you can use one, you have to switch on its clock, because without a beat it doesn't move at all. It's an easy step to forget.
+Clock first, then everything else. It's an easy step to forget!
 :::
 
 If you'd like to see the full picture, with all the names, it's in [ST's manual]{manual="3.1"}.
@@ -125,6 +149,13 @@ The original authors gave their readers some advice here, and it's still good:
 5. **Type the code yourself.** Everybody understands a program when they read it. Then you sit in front of an empty file and don't know how to begin, or you spend an hour looking for a capital letter. That's not wasted time. That's how it gets into your fingers.
 6. **Ask and search.** Somebody has had your problem before. ST has a friendly [community](https://community.st.com) in English.
 
+::: {.recap}
+- The name tells you the family, the number of pins, the flash, the package and the temperatures.
+- ARM designed the processor, a Cortex-M3. ST built the memory and the peripherals around it.
+- Data travels on buses: AHB, APB2 (up to 72 MHz) and APB1 (up to 36 MHz).
+- A peripheral does nothing until you switch on its clock.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -134,15 +165,15 @@ It has 48 pins and 64 KB of flash, in the same kind of flat package as ours. The
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Why does the DMA have its own way to the bus matrix?
+## Ours has 144 pins, but only 112 are yours to use. What are the other 32 doing?
 
-So that it doesn't need the processor. The processor can carry on with its own work while the DMA copies data in the background.
+Keeping the chip alive, mostly. More than twenty of them bring in power, in many places at once. The rest are for jobs like the crystal or restarting the chip, and one isn't connected to anything.
 :::
 
 ## Your turn
 
 1. Find the label on your own chip and read it letter by letter. Which part of the text isn't explained in @fig-chip-name? (Friendly tip: some of it only says where and when your chip was made.)
-2. Look around your home. Which things probably have a microcontroller inside?
+2. Pick one thing at home that has a microcontroller inside. What does it sense, what does it decide, and what does it move?
 
 ## What we changed from the original {.unnumbered}
 

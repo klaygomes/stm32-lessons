@@ -10,7 +10,7 @@ It may not look like much, but it's a big moment. In @sec-registers we saw that 
 
 ## Meet the pins
 
-If you look closely at the big black chip on the board, you'll see tiny legs on all four sides. That's our STM32F103ZET6, and it has 144 of them, and most are **GPIO** pins. That's short for *general purpose input/output*, which means *we* decide what they do. A pin can send a signal out, to light an LED for example, or take one in, to check whether a button is pressed. It's also how the chip talks to other chips and collects data from sensors.
+If you look closely at the big black chip on the board, you'll see tiny legs on all four sides. That's our STM32F103ZET6. It has 144 of them, and most are **GPIO** pins. That's short for *general purpose input/output*, which means *we* decide what they do. A pin can send a signal out, to light an LED for example, or take one in, to check whether a button is pressed. It's also how the chip talks to other chips and collects data from sensors.
 
 They aren't all ours, though. A few have a job already:
 
@@ -38,7 +38,21 @@ Let's start with the bottom half of @fig-pin-inside, the output side. We write a
 
 **Open-drain** is the odd one. Here the upper transistor never switches on, so the pin can pull down but it can't push up. Send a 1 and it simply lets go. Why would anyone want that? Because then several chips can share one wire: any of them can pull it low, and nobody fights. An outside resistor brings the wire back up. That's how I2C and SMBus work, two popular ways for chips to talk to each other. It's also a way to get 5 V out of a 3.3 V chip, by connecting that resistor to 5 V, as long as the pin is one that tolerates 5 V.
 
-And sometimes it isn't our program that should drive the pin, but another part of the chip, like a timer or the serial port. That's called an **alternate function**. The little gate in the middle of the picture chooses who gets to talk, and ODR no longer has a say. You can still choose push-pull or open-drain, and the speed, just like before.
+And sometimes it isn't our program that should drive the pin, but another part of the chip, like a timer or the serial port. That's called an **alternate function**, and the little gate in the middle of the picture chooses who gets to talk. Somebody isn't happy about that:
+
+::: {.talk}
+**ODR:** I wrote a 1. Why isn't the pin doing what I said?
+
+**Serial port:** Because the pin is mine for now. It's set to alternate function.
+
+**ODR:** But I'm the output data register! Output data is my whole job.
+
+**Serial port:** Your job when the mode says so. Read the four settings bits.
+
+**ODR:** And push-pull or open-drain? Do you get to skip that?
+
+**Serial port:** No, that's chosen just like before. Only the one who does the talking changes.
+:::
 
 Now the top half, the input side. The triangle is a *Schmitt trigger*. Real signals are messy, and it turns them into a clean 0 or 1, which we read from IDR. It keeps listening in output mode too (that's the purple line in the picture), so you can check what the pin is really doing. Other parts of the chip can listen here as well. That's how the serial port hears what your computer sends: its receiving pin is simply an input.
 
@@ -48,6 +62,15 @@ Last, there's **analog**. For measuring a voltage, a clean 0 or 1 is no use to u
 
 One thing the picture leaves out: each pin also has two tiny protection diodes, which catch voltages that are a little too high or too low.
 
+::: {.pencil}
+Two puzzles. (a) A button connects the pin to 3.3 V when you press it. Which mode? (b) Somebody wires an LED the other way, from the pin to 0 V. Which output mode lights it, and with a 1 or a 0?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+(a) Input with the pull-down, so the pin rests at 0 and reads 1 when pressed. That needs a 0 in ODR. (b) Push-pull, and a 1. Open-drain can't push up, so the LED would stay dark.
+::::
+:::
+
 ::: {.danger}
 Those diodes are not superheroes. Never connect a motor straight to a pin! At best it won't turn, and at worst you'll burn the chip. Pins give the orders, and a driver circuit does the heavy lifting.
 :::
@@ -56,13 +79,15 @@ Those diodes are not superheroes. Never connect a motor straight to a pin! At be
 
 Before writing any code, we always check the schematic. There we find 3.3 V, a 1K resistor called R12, then DS0, and then a wire with the name LED0. And next to the chip, the same name shows up at PB5. Same name, same wire, as we saw in @sec-minimal-system. The board's other LED, DS1, goes to PE5 in the same way, with its own resistor, R14.
 
+Before you touch the picture, make a bet. To light DS0, do we make PB5 high or low?
+
 ::: {#fig-led-circuit}
 {{< include ../diagrams/_led-circuit.qmd >}}
 
 The LED gets its 3.3 V from the board. The pin decides whether current can flow.
 :::
 
-Play with @fig-led-circuit for a moment. Did you expect it the other way round? Many people do. The LED sits between 3.3 V and our pin, so current only flows when the pin is **low**. Low means on, high means off.
+Now play with @fig-led-circuit. Did you bet on high? Surprise! The LED sits between 3.3 V and our pin, so current only flows when the pin is **low**. Low means on, high means off.
 
 If you have a different board, no problem. Find the LED in your schematic, change the pin and the level, and everything else stays the same.
 
@@ -79,7 +104,7 @@ In `main.c` we also give our pin a name, so nobody has to remember that DS0 is o
 #define LED0_PIN 5
 ```
 
-Now the first real line. It's also the one everybody forgets at least once.
+Now the first real line. It's small, and it's very easy to forget.
 
 ```{.c include="../../examples/08-first-led/main.c" snippet="clock" dedent=4}
 ```
@@ -91,7 +116,16 @@ Next, we tell PB5 what it should be. Every pin gets four bits in a settings regi
 ```{.c include="../../examples/08-first-led/main.c" snippet="pin" dedent=4}
 ```
 
-That `0x3` means push-pull output, up to 50 MHz. The speed is how fast the pin is *able* to switch, and you can choose 2, 10, or 50 MHz. Faster uses more power, so in a battery project you'd pick a slow one. An LED really doesn't care.
+::: {.pencil}
+Your turn to count. Which register and which four bits belong to PB7? And to PB9?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+PB7 is in CRL, bits 28 to 31, because 4 × 7 = 28. PB9 is in CRH, which starts counting at pin 8 again. So it's the second group there, bits 4 to 7.
+::::
+:::
+
+That `0x3` means push-pull output, up to 50 MHz. The speed is how fast the pin is *able* to switch, and you can choose 2, 10, or 50 MHz. Faster uses more power, so in a battery project you'd pick a slow one. An LED really doesn't care. (You choose a speed in the same way when another part of the chip drives the pin.)
 
 And now, the moment we've been waiting for. One line turns the light on:
 
@@ -142,18 +176,25 @@ Our whole program fits in 232 bytes. (Remember the three groups from @sec-projec
 Nothing? First check that line with the clock. Then check that you used bit 16 + 5, not bit 5, to turn the light on. And if a debugger powers your board, plug in USB2 as well. Without it, ours didn't start the program after a reset.
 :::
 
-## Before you run it, take a guess
+::: {.recap}
+- A pin does what its four settings bits say: CRL for pins 0 to 7, CRH for 8 to 15.
+- Push-pull drives both ways, open-drain only pulls down, and an input needs a pull-up or pull-down to rest somewhere.
+- The speed is how fast a pin is able to switch. An LED doesn't care.
+- Our LEDs hang from 3.3 V, so low is on.
+:::
+
+## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## What happens if you delete the line that turns on the clock?
+## What if you delete the two lines that set up PB5?
 
-Nothing, and that's the nasty part. The program runs, it writes to all the right addresses, and port B simply isn't listening. The LED stays dark.
+The LED stays dark. PB5 is still a floating input, the way it woke up. Writing to BSRR changes ODR all right, but nobody lets ODR drive the pin.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## What if both delays were 100 times shorter?
+## You delete only the second `delay`, the one after the light goes off. What do you see?
 
-The LED would blink about 140 times per second, too fast for your eyes. You'd see a steady light, a bit dimmer than before.
+A light that just seems to be on. PB5 goes high, and straight away the loop comes round and pulls it low again. The dark moment is far too short for your eyes.
 :::
 
 ## Can you spot the bug?

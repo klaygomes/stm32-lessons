@@ -30,7 +30,13 @@ It also means that it needs the crystal and the big clocks to be alive. If they 
 
 It has one more trick, and it's a lovely one. Just before it bites, in the very last step, it can ring a bell. ST calls that the *early wakeup interrupt*. You have less than a millisecond, and then it's over.
 
-What do you do with your last millisecond? Some people quickly feed the dog in there, and then everything goes on. But you know from the last chapter why that's a bad idea. A handler still runs when the rest of the program is long dead. It's much better to use it for last words: switch off the motor, save an important number, or tell somebody what happened.
+::: {.questions}
+Can't I just feed it in there, and carry on?
+:   You can. But you know from the last chapter why that's a bad idea: a handler still runs when the rest of the program is long dead.
+
+Then what's a millisecond good for?
+:   For last words. Switch off the motor, save an important number, or tell somebody what happened.
+:::
 
 ## Setting it up
 
@@ -49,12 +55,17 @@ Copy your project from @sec-watchdog and call it `window-watchdog`. The old dog 
 #define WINDOW_OPENS 0x5F
 ```
 
-And here's the function that starts it all. Compare it with the other dog. This one lives on a road, so it needs a clock:
+And here's the function that starts it all:
 
+:::: {.code-notes}
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="start"}
 ```
 
-First we cross out any old note, and then we allow it to ring. The bell gets priority 0, the highest there is. When you only have a millisecond, you can't stand in line.
+1. `RCC_APB1PeriphClockCmd` The other dog had a clock of its own. This one lives on a road, so we have to switch its clock on.
+2. `WWDG_Enable(FULL)` Counter to the top, and off it goes. Just like the other one, only a reset stops it.
+3. `WWDG_ClearFlag` Cross out any old note first. *Then* we allow it to ring.
+4. `PreemptionPriority = 0` The highest there is. When you only have a millisecond, you can't stand in line.
+::::
 
 Feeding it means putting the counter back to the top:
 
@@ -87,9 +98,16 @@ Help!
 The window dog bit me.
 ```
 
-Can you tell which one was which? When we were too late, there was still time for a "Help!". When we were too early, it just bit, without any warning.
+::: {.pencil}
+Two bites, and they don't look the same. Which key did we press first, and which one second?
 
-And DS0 lights up for half a second at every start, so you can see a reset from across the room, even without the cable. DS1 changes with every feeding. At 40 milliseconds that's so fast that it only seems to shimmer.
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+First KEY_UP. That was too early, and it just bit, without any warning. Then KEY1. That was too late: the counter had time to come down to 64, the bell rang, and there was one last "Help!".
+::::
+:::
+
+And DS0 lights up for half a second at every start, so you can see a reset from across the room, even without the cable. DS1 changes with every feeding. At 40 milliseconds that's so fast that it just flickers nervously.
 
 ::: {.mascot .broccoli}
 It bites all the time, even when you don't touch anything? Then something in your loop has changed its rhythm. A few long `printf`s are enough! Six lines with 40 letters take 21 milliseconds, and 40 plus 21 is too late. Work out how long one round takes, and look at the picture again.
@@ -105,6 +123,13 @@ It bites all the time, even when you don't touch anything? Then something in you
 | Rings before it bites | No | Yes, if you like |
 
 For nearly everything you build, take the independent one. It's simple, and it survives when the crystal doesn't. Take the window dog when the *rhythm* matters, or when you need those last words.
+
+::: {.recap}
+- The counter starts at 127 at most, and the dog bites at 63. You choose the number where the window opens.
+- Its clock comes from APB1, and about 58 milliseconds is all the patience it has.
+- It can ring a bell just before it starves. Use that for last words, not for food.
+- It only counts while the big clocks run. The simple dog has a clock of its own.
+:::
 
 ## Before you go on, take a guess
 
@@ -142,7 +167,7 @@ It's *too fast*. The loop takes less than a microsecond, so the food arrives whi
 ## Your turn
 
 1. Work out the window in milliseconds for `WWDG_Prescaler_4`. Then change `work` so that the dog stays happy.
-2. Move the food into the handler, like many programs on the internet do. Then build in a `while (1) { }` that you can reach with a button. Does the dog still help you?
+2. Move the food into the handler. Then build in a `while (1) { }` that you can reach with a button. Before you press it, write down what you think the serial window will show.
 3. Give your program better last words. How many letters can you get out before it bites?
 
 ## What we changed from the original {.unnumbered}

@@ -137,7 +137,7 @@
     - goal: "Change the system clock yourself and see the LED blink slower, staying within 72 MHz"
       where: "Turn it down yourself"
     - goal: "Turn peripheral clocks on with the right library function"
-      where: "What's in the clock drawer?"
+      where: "Who else is listening?"
 13-bit-band:
   subject: "Bit-banding, changing one bit at a time"
   goals:

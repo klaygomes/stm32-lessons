@@ -16,7 +16,11 @@ Think of a race. In the old days, somebody stood at the finish line with a stopw
 
 Today, the runner breaks a beam of light, and the clock takes a picture of itself. Nobody has to react, so nobody can be late.
 
-*Input capture* is the beam of light. The timer counts, all the time. When the pin changes, the channel copies the counter into a register of its own, `CCR1` for the first channel. That takes no time at all. *Then* it rings the bell, and your program can pick up the note whenever it gets there. Even if it's a bit late, the number on it is right.
+::: {.think}
+You could do it with what you know already: the pin rings an interrupt, as in @sec-external-interrupts, and the handler looks at the counter. What could make that number too late?
+:::
+
+*Input capture* is the beam of light. The timer counts, all the time. When the pin changes, the channel copies the counter into a register of its own, `CCR1` for the first channel. No program has to run for that. *Then* it rings the bell, and your handler can pick up the note whenever it gets there. Even if it's held up by something else, the number on the note is right.
 
 ## Two notes and a subtraction
 
@@ -65,16 +69,35 @@ Last, the bells. There are two reasons to ring this time. `CC1` is a new note on
 
 ## Who rang, and what now?
 
-Here's the handler. It looks long, but it does only two things:
+Here's the handler. It looks long, but it does only two things: it counts the rounds, and it takes notes.
 
+:::: {.code-notes}
 ```{.c include="../../examples/25-input-capture/capture.c" snippet="handler"}
 ```
 
-First we look at both bells, in one single glance. (`SR` is the timer's status register. If we asked for one after the other, something could happen in between.) If the counter has started over, we count one more round. And if there's a new note, we work out what time it is: all the rounds so far, and the ticks on top. (Reading the note with `TIM_GetCapture1` also crosses it out.)
+1. `TIM5->SR` `SR` is the timer's status register. We look at both bells in one single glance. If we asked for one after the other, something could happen in between.
+2. `rounds * 65536 + ticks` What time is it really? All the rounds so far, and the ticks on top. (Picking up the note, just above, also crossed it out.)
+3. `if (is_high)` The pin has come down, so we subtract. If the main program hasn't picked up the last result yet, we leave that one there.
+4. `TIM_ICPolarity_Falling` Now wait for the *other* direction. (The *OC* in the name stands for output compare. The function is made for the other job, but it flips the same switch.)
+::::
 
-Then it depends. If the pin has just gone up, we remember the time as `start`. If it has come down, we subtract, and we're done. If the main program hasn't picked up the last result yet, we leave it there, so nothing gets lost. And each time, we tell the channel to wait for the *other* direction next. (The function for that is called `TIM_OC1PolarityConfig`, with *OC* for output compare. It's really made for the other job, but it flips the same switch.)
+And the three lines with 32768? They're for a very rare moment: the counter starts over at almost the same instant in which the pin changes. Then both bells ring together.
 
-What are those three lines in the middle, with 32768? That's for a very rare moment. Imagine the counter starts over at almost the same instant in which the pin changes. Then both bells ring together, and we can't tell which one came first. But we can guess it from the number on the note. If it's a big one, it was written *before* the start of the new round, and we've counted one round too many. It hardly ever happens. But "hardly ever" is exactly the kind of bug that you never find again.
+::: {.talk}
+**Update:** I rang! The counter has started over. Add one round.
+
+**CC1:** I rang too. But did I write my note before you, or after?
+
+**Update:** Does it matter? We're here together.
+
+**CC1:** It matters by 65,536 microseconds.
+
+**Update:** Fine. So how do we tell?
+
+**CC1:** Look at my number. A small one, like 3, was written after you, and all is well. A huge one, like 65,533, was written before you, so we've counted one round too many.
+:::
+
+It hardly ever happens. But "hardly ever" is exactly the kind of bug that you never find again.
 
 ## How fast are you?
 
@@ -92,7 +115,7 @@ Press KEY_UP.
 68004 microseconds
 ```
 
-That last one is 68 milliseconds. Can your finger beat it?
+That last one is 68 milliseconds. How short can your finger make it?
 
 You might also see a few very small numbers now and then, like 40 or 300 microseconds. Nobody is that fast! That's the little lie from @sec-buttons. For the first time, you can see your button bounce. (The original guide has a picture of its serial window, with 70, 48, and 993,242 microseconds in it. Now you know what the first two were.)
 
@@ -107,6 +130,13 @@ No numbers at all? Check the last line, `TIM_Cmd`, then the name of the handler,
 You'd be surprised how many things in the world talk in pulses. A distance sensor sends a pulse that's as long as the way to the wall. And on a fan or a motor there's often a wire that gives one pulse for each turn, so you can find out how fast it's running.
 
 And of course, you can measure what another timer makes. That's the first exercise.
+
+::: {.recap}
+- The hardware copies the counter at the edge, so a busy program doesn't spoil the number.
+- A channel waits for one direction at a time. The handler flips it after every edge.
+- Divide 72 MHz by 72, and one tick is one microsecond.
+- Two bells share one handler, and it looks at both in one glance.
+:::
 
 ## Before you go on, take a guess
 
@@ -143,13 +173,13 @@ It doesn't count the rounds. In one second, the counter starts over 15 times, an
 
 ## Your turn
 
+::: {.danger}
+Don't press KEY_UP while the wire for the first exercise is in place. The button would connect PB5 straight to 3.3 V, and that can burn the pin.
+:::
+
 1. Measure your breathing LED. Let TIM3 make its PWM, as in @sec-pwm, take a wire, connect PB5 to PA0, and print how long the pulses are. Can you see them grow and shrink? (When the light is almost off or almost at its brightest, you may see odd numbers. Then the pulse was over before we could turn around.)
 2. Make a game of it. The board says "press for exactly one second", and then it tells you how far off you were.
 3. Measure the pauses instead of the presses.
-
-::: {.danger}
-Don't press KEY_UP while the wire from the first exercise is in place. The button would connect PB5 straight to 3.3 V, and that can burn the pin.
-:::
 
 ## What we changed from the original {.unnumbered}
 

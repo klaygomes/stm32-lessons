@@ -16,6 +16,15 @@ That's the job of the **ADC**, the *analog to digital converter*. It looks at a 
 
 The ADC plays the same game with the voltage. Is it more than half of 3.3 V? Yes? Then is it more than three quarters? Each answer is one bit, 1 for yes and 0 for no. After twelve questions, it has a number with twelve bits.
 
+::: {.pencil}
+You're the ADC. There are 2.0 volts on the pin. Play the first three questions. Which three bits do you get?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+More than 1.65 V? Yes, 1. More than 2.475 V, three quarters? No, 0. So try halfway between: more than 2.06 V? No, 0. You've got `100`, and the voltage is somewhere between 1.65 and 2.06 V. Nine questions to go.
+::::
+:::
+
 ::: {#fig-adc-lab}
 {{< include ../diagrams/_adc-lab.qmd >}}
 
@@ -30,7 +39,7 @@ And how quick is it? It could be done in a bit more than a millionth of a second
 
 But before the guessing can start, the ADC has to get hold of the voltage. It has a tiny bucket inside, just like the one from @sec-touch-key. It connects it to the pin for a moment, lets it fill, and then closes the door. *Then* it plays its game, with what's in the bucket.
 
-If the voltage comes through a thin straw, the bucket needs longer to fill. If you close the door too early, you measure something wrong. So you can choose how long it stays open, from 1.5 beats of the ADC's clock up to 239.5. We're not in a hurry, so we take the longest.
+If the voltage comes through a thin straw, the bucket needs longer to fill. If you close the door too early, you measure something wrong. So you can choose how long it stays open, from 1.5 beats of the ADC's clock up to 239.5. After the door has closed, the guessing takes another 12.5 beats. We're not in a hurry, so we leave the door open as long as we can.
 
 We've seen how much that matters. When the cap on J8 still connected PA1 to the touch pad, we measured that. The pad goes to 3.3 V, through its one million ohms, so you'd expect the full number, 4095. We got 3728. Even 239.5 beats weren't enough for such a thin straw!
 
@@ -79,12 +88,15 @@ No two chips are exactly the same, and each ADC is a little bit off in its own w
 
 ## Take a measurement
 
+:::: {.code-notes}
 ```{.c include="../../examples/28-adc/adc.c" snippet="measure"}
 ```
 
-First we say which channel, and how long the door stays open. (The `1` in between means that this channel is the first on the list. Such a list can have up to 16 entries, in any order you like. Ours has only one.) Then we start, wait for the flag `EOC`, *end of conversion*, and pick up the number. Reading it also takes the flag down.
-
-And we do that 16 times and take the average. Why? Because there's always a bit of noise on a wire. When we measured a perfectly steady voltage 2000 times, the numbers danced between 2043 and 2056. With the average, they stand still.
+1. `ADC_RegularChannelConfig` Which channel, and how long the door stays open. The `1` means "first on the list". Such a list can have up to 16 entries, in any order you like. Ours has only one.
+2. `ADC_FLAG_EOC` We've said go, and now we wait for `EOC`, *end of conversion*.
+3. `ADC_GetConversionValue` Pick up the number. Reading it also takes the flag down.
+4. `sum / 16` Why measure 16 times? There's always some noise on a wire. We measured a perfectly steady voltage 2000 times, and the numbers danced between 2043 and 2056. The average hardly moves.
+::::
 
 ::: {.mascot .cauliflower}
 There's also a second list, for channels that are allowed to push in, like an interrupt. They're called *injected* channels. And there's a guard who can call you when the voltage leaves a certain range. The ADC can even send an interrupt when it's done, so that you don't have to stand there and wait. You may never need any of this, but now you know that it exists.
@@ -112,7 +124,13 @@ Turning the knob doesn't change anything? Check the cap on J8, it's the two pins
 
 ## Is your ruler right?
 
-Here's something that surprised us. We've been saying "3.3 V" all the time, and our program believes it. But is it true? The ADC can't tell. For the ADC, 4095 simply means "as much as my own supply", whatever that is. It's like measuring with a ruler that somebody might have stretched.
+Here's something that surprised us. We've been saying "3.3 V" all the time, and our program believes it.
+
+::: {.think}
+Suppose your supply is really only 3.0 V, and you measure exactly half of it. Which number comes out of the ADC? And what does our program print?
+:::
+
+The ADC can't tell that anything is wrong. For the ADC, 4095 simply means "as much as my own supply", whatever that is. It's like measuring with a ruler that somebody might have stretched.
 
 That's what channel 17 is for. Deep inside the chip there's a small voltage that's always the same, about 1.2 V, no matter how high the supply is. If you measure that, you can work out how long your ruler really is. Put these lines in `main`, right after `ADC1_Init();`:
 
@@ -121,9 +139,18 @@ ADC_TempSensorVrefintCmd(ENABLE);
 delay_ms(1);
 uint32_t reference = ADC1_Measure(ADC_Channel_17);
 float supply = 1.2f * 4096 / reference;
+printf("%lu, so my ruler is %.2f V long\r\n", reference, supply);
 ```
 
 We got 1556, and that makes **3.16 V**, not 3.3! So everything that our program prints is about 4 percent too high. For a knob, who cares. But if you want to measure a battery, that's the difference between "still fine" and "nearly empty". (To be fair, the 1.2 V aren't perfect either. ST promises something between 1.16 and 1.24.)
+
+::: {.recap}
+- Twelve yes-or-no questions give a number from 0 to 4095.
+- Those 4096 steps stretch from ground to the supply voltage, whatever that really is.
+- The bucket inside needs time to fill, so we keep the door open for 239.5 beats.
+- Let the ADC calibrate itself after you switch it on.
+- Nothing above 3.3 V on the pin, ever.
+:::
 
 ## Before you go on, take a guess
 
@@ -160,7 +187,7 @@ In our program, the 3.3 comes first. That makes it a calculation with decimals f
 
 1. Let the knob control how fast DS0 blinks.
 2. Build a little voltage bar in your serial window. The higher the voltage, the more `#` in a row.
-3. Measure your ruler with channel 17, and use the result instead of 3.3. How much does your board really have?
+3. Print two voltages in every round, one with 3.3 and one with your own `supply`. Turn the knob. Where is the gap between them biggest, and why there?
 
 ## What we changed from the original {.unnumbered}
 

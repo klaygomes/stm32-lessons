@@ -12,7 +12,7 @@ Every point in the original, and where it went.
 | 16 | For the M3 core, refer to the Cortex-M3 Definitive Guide | kept | When you want to know more |
 | 16 | Later chapters also say which documents to consult, among other hints | kept | When you want to know more |
 | 16 | Writing style, part 1: introduction to the peripheral, including its internal block diagram and the like | kept | How a chapter works |
-| 16 | Writing style, part 2: steps to configure the peripheral (using the Standard Peripheral Library) | kept | How a chapter works |
+| 16 | Writing style, part 2: steps to configure the peripheral (using the Standard Peripheral Library) | kept | How a chapter works: the steps; the library isn't named there, since the reader hasn't met it |
 | 16 | Writing style, part 3: explanation of the hardware | kept | How a chapter works |
 | 16 | Writing style, part 4: analysis of the software | kept | How a chapter works |
 | 16 | Writing style, part 5: the experiment result (what you observe) | kept | How a chapter works |

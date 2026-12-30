@@ -18,11 +18,19 @@ Let's see who does what before we install anything.
 From an idea to a running program. Pick a tool to see what it does.
 :::
 
-You already have the last one, stm32flash, from @sec-your-board. So three are missing: an editor, a compiler, and make.
+You already have one of them, stm32flash, from @sec-your-board. So three are missing: an editor, a compiler, and make.
 
 The compiler in @fig-tool-road has quite a name: `arm-none-eabi-gcc`. Every piece of it means something. **arm** is the kind of processor it makes programs for. **none** means that there's no operating system on it, no Windows and no Linux. **eabi** is a set of rules that lets pieces of a program fit together. And **gcc** is the compiler itself, one of the most used in the world.
 
 Your computer may have a compiler already, but that one makes programs for your computer. We need one that *runs* on your computer and makes programs for a different chip.
+
+::: {.questions}
+Isn't there one program with a big button that does everything?
+:   There are some. But a button hides the steps, and when something breaks, you want to know which step it was.
+
+I already have a favorite editor. Can I keep it?
+:   Of course. An editor only saves text, and the compiler doesn't care who typed it.
+:::
 
 ## Install them
 
@@ -38,7 +46,7 @@ brew install --cask visual-studio-code
 
 The first one asks for your computer's password. Nothing appears while you type it, and that's normal.
 
-Now type `make --version`. If you see a version number, you have it already. If your Mac offers to install the "command line developer tools" instead, say yes.
+`make` comes with Apple's own developer tools. If your Mac offers to install the "command line developer tools" when we try it in a moment, say yes.
 
 ## Linux
 
@@ -77,7 +85,7 @@ make --version
 Each of them should answer with a few lines about itself. The version numbers don't have to be the same as anybody else's, and there's no need to chase the newest one either. A tool you know is worth more than a tool that's new.
 
 ::: {.mascot .broccoli}
-"Command not found" or "not recognized"? Close the terminal and open a new one first. (If you're using the one inside Visual Studio Code, close that program completely.) That's all it takes most of the time. If it still doesn't work, run the install command again and read its last lines. That's usually where it tells you what went wrong.
+"Command not found" or "not recognized"? Close the terminal and open a new one first. (If your terminal lives inside another program, close that whole program.) That's all it takes most of the time. If it still doesn't work, run the install command again and read its last lines. That's usually where it tells you what went wrong.
 :::
 
 ## Let the compiler show off
@@ -91,11 +99,24 @@ int answer(void)
 }
 ```
 
-This isn't a whole program, but it's enough for the compiler. Visual Studio Code has a terminal of its own (Terminal, then New Terminal), and it opens right in your folder. Type this there:
+This isn't a whole program, but it's enough for the compiler.
 
+::: {.think}
+This function multiplies 6 by 7. Before you go on: what do you think the chip will have to do, and in how many steps?
+:::
+
+Visual Studio Code has a terminal of its own (Terminal, then New Terminal), and it opens right in your folder. Type this there:
+
+:::: {.code-notes}
 ```bash
 arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -Os -S answer.c -o -
 ```
+
+1. `-mcpu=cortex-m3` Which processor we have. This is the one that matters, and the reason why the same tools work for hundreds of different chips.
+2. `-mthumb` The kind of instructions our processor understands.
+3. `-Os` "Make the program small, please."
+4. `-S` Show us the result as text. With `-o -`, it lands on the screen.
+::::
 
 You'll get a page full of lines, most of them starting with a dot or an @. You can ignore those. Look for these two:
 
@@ -108,10 +129,8 @@ That's your function, in the language of our chip. The first line says "put 42 i
 
 But where's the multiplication? There isn't one! The compiler worked it out by itself, here on your computer, so the chip doesn't have to. It will do little favors like this all the time.
 
-The most important part of that command is `-mcpu=cortex-m3`. It tells the compiler which processor we have. That's all it needs to know for now, and it's the reason why the same tools work for hundreds of different chips.
-
 ::: {.mascot .cauliflower}
-The other options? `-mthumb` picks the kind of instructions our processor understands, `-Os` asks for a small program, `-S` shows us the result as text, and `-o -` puts it on the screen. You don't have to remember any of them.
+You don't have to remember any of those options. Soon enough, something else will type them for you.
 :::
 
 ## Two good habits
@@ -120,6 +139,13 @@ These two will save you a lot of trouble:
 
 - **Keep your folder names simple.** Use plain letters, digits, and dashes, and no spaces or accents. `stm32/first-test` is fine, `My Projects/Lição 1` is asking for trouble. Some tools trip over such names, and their complaints won't tell you why.
 - **Put everything for this course in one folder.** Then you always know where you are.
+
+::: {.recap}
+- You write in an editor, the compiler translates, `stm32flash` delivers, and make types the long commands.
+- `arm-none-eabi-gcc` runs on your computer and makes programs for our chip.
+- `--version` is the quickest way to ask a tool whether it's there.
+- Plain folder names, and one folder for the whole course.
+:::
 
 ## Before you go on, take a guess
 
@@ -130,9 +156,9 @@ These two will save you a lot of trouble:
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Why can't we just use the compiler that came with the computer?
+## And if the function were `int answer(int x)`, returning `6 * x`?
 
-It would make a perfectly good program for the wrong processor. Our chip wouldn't understand a word of it.
+Then the compiler can't work it out beforehand, because nobody knows `x` yet. So this time there are instructions that do the math on the chip, while the program runs.
 :::
 
 ## Can you spot the bug?
@@ -158,7 +184,7 @@ There's no semicolon after the 7. The compiler even tells you where to look: lin
 ## Your turn
 
 1. Change the numbers in `answer.c` and see how the result changes.
-2. Leave out `-Os` and run the command again. How many lines does your function have now? (Without it, the compiler doesn't bother to look for the short way.)
+2. Leave out `-Os` and run the command again. How many lines does your function have now? (Guess first: more, or fewer?)
 3. Break the file on purpose: remove a bracket, or misspell `return`. Read what the compiler says. It's good to have seen a few of these before you meet them by accident.
 
 ## What we changed from the original {.unnumbered}

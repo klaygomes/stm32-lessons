@@ -18,16 +18,31 @@ Does that sound like magic? Then have a look at this. On top there's the line yo
 One job, three ways to look at it. Pick another job at the top.
 :::
 
-See? No magic, just registers with nicer names. Sometimes the library takes a slightly different road than you did. To make a pin low, it uses BRR, a register that can do only that: write a 1, and the pin goes low. And for an output, you fill in a little form first, a struct called `pin` here, and then hand it over.
+See? No magic, just registers with nicer names. Sometimes the library takes a slightly different road than you did. To make a pin low, it uses BRR, a register that can do only that: write a 1, and the pin goes low. And for an output, you fill in a little form first, a struct called `pin` here, and then hand it over. (And a name like `GPIO_Pin_5` isn't just the number 5. It's a number with a single 1 in bit 5.)
 
 That's why you did it the hard way first: from now on, whenever one of these functions acts strange, you can open it up and you'll understand what you see.
 
 So why bother? Mostly for the you of next month, who has to read all this again. `GPIO_ResetBits(GPIOB, GPIO_Pin_5)` tells you what it does. `1u << 21` makes you count. And when your LED moves to another pin, you change two words, not a row of numbers.
 
-It isn't free, of course. Your program gets a bit bigger and a bit slower, because every function takes some room and some time. For most projects you'll never notice. When every byte counts, you can always go back to the registers, or mix the two. The chip doesn't mind.
+::: {.pencil}
+Now you talk library. Write the line that turns DS1 *on*. (DS1 is on PE5, remember?)
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+`GPIO_ResetBits(GPIOE, GPIO_Pin_5);`. If "reset" for *on* felt wrong for a second, good! Our LEDs still light up on low.
+::::
+:::
 
 ::: {.mascot .romanesco}
 You'll read on the internet that this library is old, and that's true. ST now recommends a newer one called HAL, together with a program that writes part of the code for you. It's much bigger, though, and hides a lot more. This one is thin enough to see through, so it's a good one to learn with. If you move on to HAL one day, you'll know what's going on underneath.
+:::
+
+::: {.questions}
+What's the catch?
+:   Your program gets a bit bigger and a bit slower, because every function takes some room and some time. For most projects you'll never notice.
+
+Once I use the library, am I stuck with it?
+:   Not at all. When every byte counts, go back to the registers, or mix the two in one program. The chip doesn't mind.
 :::
 
 ## Speaking the same language
@@ -80,6 +95,7 @@ On Windows, you can open the help file, the one that ends in `.chm`. Go to *Modu
 
 But there's a way that works everywhere, and to be honest, it's the better one: look into the kitchen. The help file was made from the comments in the `.c` files, so everything is there, too. Open `stm32f10x_gpio.c` in your editor, search for `GPIO_ResetBits`, and you'll find this:
 
+:::: {.code-notes}
 ```c
 /**
   * @brief  Clears the selected data port bits.
@@ -98,10 +114,24 @@ void GPIO_ResetBits(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
 }
 ```
 
-They're all written up like this. `@brief` says what it does, each `@param` tells you what it wants from you, and `@retval` is what you get back (here, nothing). The two lines with `assert_param` can check that you didn't hand it any nonsense, but only if you switch that on. Normally they do nothing at all. And then there's the actual work, in one line, and you've already met it at the top of this chapter.
+1. `@brief` What it does, in one line. Read this first.
+2. `@param  GPIOx` What it wants from you, one of these lines for each thing. `@retval` is what you get back: nothing, this time.
+3. `assert_param(IS_GPIO_ALL_PERIPH` A check that you didn't hand it nonsense. Normally it does nothing at all, unless you switch it on.
+4. `GPIOx->BRR` The actual work, one line. Met it already, didn't you?
+::::
+
+Nearly every function in there is written up like this. Once you've read one, you can read them all.
 
 ::: {.mascot .broccoli}
 Looking for a function, but you don't know its name? Open the `.h` file of that part and scroll to the very end. There's a list of all its functions, and most of the names explain themselves.
+:::
+
+::: {.recap}
+- The library is plain registers underneath, with names you can read.
+- CMSIS is the agreement that makes chips from different makers feel alike.
+- Your program asks for `stm32f10x.h`, and that one brings in the rest.
+- `gpio`, `rcc`, `tim`: the end of a file name says which part of the chip it's about.
+- Can't remember a function? Look it up in the `.h` or `.c` file. That's what they're there for.
 :::
 
 ## Before you go on, take a guess
@@ -109,13 +139,13 @@ Looking for a function, but you don't know its name? Open the `.h` file of that 
 ::: {.callout-tip collapse="true" icon="false"}
 ## What does `GPIO_SetBits(GPIOB, GPIO_Pin_5 | GPIO_Pin_6)` do?
 
-It makes both pins high, in one go. Each `GPIO_Pin_...` is a number with a single 1 in it, so you can put several of them together with `|`. The comment calls that "any combination".
+It makes both pins high, in one go. You can join as many `GPIO_Pin_...` names as you like with `|`. The comment calls that "any combination".
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## After `GPIO_ResetBits(GPIOB, GPIO_Pin_5)`, is DS0 on or off?
+## Does `GPIO_SetBits(GPIOB, GPIO_Pin_5)` disturb the other 15 pins of port B?
 
-On! (If PB5 is an output, that is.) The library has nicer names, but it can't change the wiring of your board. Low still means on.
+Not at all. It writes to BSRR, and there the zeros do nothing.
 :::
 
 ## Can you spot the bug?

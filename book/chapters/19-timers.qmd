@@ -44,11 +44,19 @@ Play with the numbers. How do you get exactly one second?
 Two numbers decide how often it rings. Each red dot is a ring.
 :::
 
-Have a close look at PSC and ARR in there. They're both one smaller than what you chose! You've seen the reason for one of them already, in @sec-systick: the zero counts, too. From 0 to 4999, that's 5000 ticks. And with the prescaler it's the same story. A 0 has to mean "let everything through", because you can't divide by zero. So 0 divides by 1, 1 divides by 2, and 7199 divides by 7200.
+Have a close look at PSC and ARR in there. They're both one smaller than what you chose!
+
+::: {.questions}
+Why one smaller for ARR?
+:   The zero counts, too, as you saw in @sec-systick. From 0 to 4999, that's 5000 ticks.
+
+And why for the prescaler?
+:   Because you can't divide by zero, so a 0 has to mean "let everything through". 0 divides by 1, 1 divides by 2, and 7199 divides by 7200.
+:::
 
 If you'd like it as a formula: **time = divider × ticks ÷ 72,000,000**.
 
-For 7200 and 5000 that's half a second. And where do the 72 million come from? TIM4 lives on APB1, the slow road with its 36 MHz. But do you remember the gift from @sec-clocks? Its timers get double.
+And where do the 72 million come from? TIM4 lives on APB1, the slow road with its 36 MHz. But do you remember the gift from @sec-clocks? Its timers get double.
 
 Most of the time you'll count up. Counting down takes just as long. *Up and down again* is for motors and lamps, and we won't need it for a while. (It's one tick shorter each time, if you look closely.)
 
@@ -95,7 +103,7 @@ void TIM4_Init(uint32_t divide_by, uint32_t ticks)
 ```{.c include="../../examples/19-timers/timer.c" snippet="handler"}
 ```
 
-Why does it ask first who's there? Because a timer has only one bell for many things. It can also ring when one of its channels has something to say. We've only given it one reason to ring, so we don't really need to ask, but it's a good habit.
+Why does it ask first who's there? A timer has only one bell for many things, and it can also ring when one of its channels has something to say. We've only given it one reason to ring, so we don't really need to ask. It's a good habit, though.
 
 ## Two lights, two speeds
 
@@ -111,10 +119,21 @@ Then throw out everything in `main.c`, ask for `delay.h`, `led.h`, and `timer.h`
 
 Look at that. The loop takes care of DS0, and it knows nothing about DS1. `make flash-usb`, and both of them blink, each at its own speed.
 
+::: {.think}
+TIM4 rings while `main` is in the middle of `delay_ms(200)`. The chip drops everything and runs to the handler. Does DS0 now blink late? Remember who does the counting in `delay_ms`.
+:::
+
 We measured it on our board. DS0 changes every 200.1 milliseconds, because `delay_ms` is always a tiny bit late. And DS1? Every 500.0. The timer doesn't care what your program is doing. It just counts.
 
 ::: {.mascot .broccoli}
 DS1 doesn't blink? Check the clock first, and that it says `APB1` twice in that line. Then check the name of the handler. And if DS0 stands still and DS1 only glows a little, your handler isn't crossing out the note.
+:::
+
+::: {.recap}
+- PSC slows the beat down, CNT counts the ticks, and ARR says where to start over.
+- PSC and ARR each hold one less than the number you mean.
+- The recipe: clock, form, bell, start, handler.
+- Once it's running, the timer counts on its own, whatever `main` is doing.
 :::
 
 ## Before you go on, take a guess
@@ -147,7 +166,7 @@ The counter only goes up to 65,535, and 72,000 doesn't fit into its 16 bits. Wha
 
 ## Your turn
 
-1. Let DS1 change once per second. Which numbers do you take? There's more than one answer.
+1. Let DS1 change only every three seconds. Which numbers do you take? There's more than one answer.
 2. Use TIM3 instead of TIM4. How many words do you have to change?
 3. Give DS0 a timer of its own as well, so that `main` ends with an empty loop. Your chip is doing two things at once now, and your program does nothing at all!
 

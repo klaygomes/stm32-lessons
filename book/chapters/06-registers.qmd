@@ -28,6 +28,12 @@ Now pick the block at the bottom and look at address 0. That's a mirror: it give
 
 The peripherals aren't all in one heap. Each one lives along one of the three roads we saw in @sec-the-chip: APB1, APB2, or AHB. You'll need to know which road a peripheral is on when you give it a clock, and [this table]{manual="3.3"} in ST's manual tells you.
 
+The chip's pins come in groups of 16 called **ports**, named A to G. PB5 is pin 5 of port B. The hardware that runs them is called GPIO, short for *general purpose input/output*.
+
+::: {.think}
+Write a number into RAM, and a number in memory changes. Nothing else happens. So how could writing a number ever change the voltage on one of the chip's legs?
+:::
+
 ## So, what is a register?
 
 Here comes the answer. In the peripheral block, the houses don't store ordinary data. Behind each one there's a piece of hardware, listening. Write a number to `0x40010C10`, for example, and you can make a pin change its voltage.
@@ -46,7 +52,18 @@ Where does a number like `0x40010C10` come from? You can work it out yourself, a
 Every register address is a sum of four numbers.
 :::
 
-Try a few in @fig-address. GPIOB is on the APB2 bus, which starts at `0x40010000`. Peripherals on the AHB bus, like RCC, are counted from `0x40020000` instead. Every port has the same registers in the same order, and each port starts `0x400` after the one before. So once you know where a port begins, you know them all. The start of a bus or a peripheral is called its *base address*, and the distance from there is called the *offset*.
+GPIOB is on the APB2 bus, which starts at `0x40010000`. Peripherals on the AHB bus, like RCC (the part that hands out the clocks), are counted from `0x40020000` instead. Every port has the same registers in the same order, and each port starts `0x400` after the one before. So once you know where a port begins, you know them all. The start of a bus or a peripheral is called its *base address*, and the distance from there is called the *offset*.
+
+::: {.pencil}
+Where is GPIOD_CRH? GPIOB starts at `0x40010C00`, the ports come one after another, and CRH is the second register of a port. Add it up on paper first.
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+`0x40011404`. Port B starts at `0x40010C00`, so C is at `0x40011000` and D at `0x40011400`. CRH comes 4 bytes later.
+::::
+:::
+
+Now try some others in @fig-address.
 
 ## Reading a page of the manual
 
@@ -74,7 +91,7 @@ Let's say we want pin 5 of port B to go low. We have the address, and from the m
 
 What a mouthful! Let's read it slowly. To the compiler, `0x40010C10` is just a number. The part in parentheses says "no, this is the address of a 32-bit value". The `*` in front says "go there". And then we write our number.
 
-And `volatile`? It tells the compiler that this isn't ordinary memory, and that every single read and write counts. Without it, the compiler may decide that some of them are a waste of time, and skip them.
+And `volatile`? It tells the compiler that this isn't ordinary memory, and that every single read and write counts.
 
 A small confession: on its own, this line won't move the pin yet. Port B is still asleep, and pin 5 doesn't know that it's supposed to be an output. Both are a matter of writing to a few more registers, in exactly the same way.
 
@@ -83,6 +100,14 @@ Reading works the same way. Once the port is awake, this tells us what its pins 
 ```c
 unsigned int pins = *(volatile unsigned int *)0x40010C08;
 ```
+
+::: {.questions}
+Why would the compiler skip anything that I wrote?
+:   To save work. If you write to an ordinary variable twice, without looking in between, nobody can tell that the first write happened. So it may drop it. With a pin, that first write might have been a blink!
+
+So is a register just a variable with a funny address?
+:   In C, it looks like one. But the hardware behind it decides what happens. BSRR only listens, for example: you can write to it, but don't count on reading anything back.
+:::
 
 ## Giving things names
 
@@ -146,6 +171,14 @@ Structs and pointers still a bit foggy? That's fine. The simple names do the sam
 :::
 
 So, can you explain to your friend what a register is now?
+
+::: {.recap}
+- Flash, RAM and hardware all have addresses on the same long street.
+- A register is four bytes of that street with hardware behind them.
+- Its address is a sum: start of the bus, plus the port, plus the offset.
+- `volatile` keeps the compiler from skipping a read or a write.
+- In C, you can give a register a name, or lay a struct over a whole port.
+:::
 
 ## Before you go on, take a guess
 

@@ -50,7 +50,11 @@ Second, we switch both LEDs off:
 ```{.c include="../../examples/11-library-led/led.c" snippet="off" dedent=4}
 ```
 
-Off, before the pins are even outputs? It looks strange, but there's a good reason. After a reset, all the bits in ODR are 0. So in the moment when a pin becomes an output, it goes low, and low means on. Our LEDs would flash every time the board starts. This way the 1 is already waiting there. With an LED it hardly matters, because the flash is far too short to see. With a motor, you'd be glad you thought of it.
+::: {.think}
+Off, before the pins are even outputs? Isn't that like switching off a lamp before you've plugged it in? What could go wrong the other way round?
+:::
+
+It looks strange, but there's a good reason. After a reset, all the bits in ODR are 0. So in the moment when a pin becomes an output, it goes low, and low means on. Our LEDs would flash every time the board starts. This way the 1 is already waiting there. With an LED it hardly matters, because the flash is far too short to see. With a motor, you'd be glad you thought of it.
 
 And third, we tell the pins what they should be:
 
@@ -71,6 +75,14 @@ The form on top, and the settings of all 16 pins of port B below. They all start
 
 Those are the four bits per pin that you worked out by hand in @sec-first-led, and the function even picks CRL or CRH for you. Try an input, and the speed disappears, because only an output has one. And pull-up and pull-down look exactly the same down there. The difference is in ODR, and `GPIO_Init` takes care of that one, too.
 
+::: {.questions}
+Could we set up both LEDs with one single `GPIO_Init`?
+:   Not these two. A form can name several pins, joined with `|`, but you hand it in at one port at a time, and ours sit on port B and port E. If they were PB5 and PB6, once would do.
+
+And if two pins on one port want different modes?
+:   Then you hand in the form twice. One form, one mode and one speed for every pin named on it.
+:::
+
 ## And main? Three lines
 
 First, tell make about the new file. In the `Makefile`, add it to the first line of the list:
@@ -78,8 +90,13 @@ First, tell make about the new file. In the `Makefile`, add it to the first line
 ```{.makefile include="../../examples/11-library-led/Makefile" start-line=5 end-line=5}
 ```
 
-Then comes `main.c`:
+Then comes `main.c`, and this one you can write yourself.
 
+::: {.pencil}
+Three jobs: get the LEDs ready, switch DS0 on, and then stay there forever. Which lines do you need, and what goes at the top?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
 ```c
 #include "led.h"
 
@@ -93,9 +110,11 @@ int main(void)
 }
 ```
 
-Get the LEDs ready, make the pin of DS0 low, done. There's no `#include "stm32f10x.h"` anymore, because `led.h` asks for it already.
+No `#include "stm32f10x.h"` this time, because `led.h` asks for it already. And it's `ResetBits` for *on*, you old hand.
+::::
+:::
 
-Type `make flash-usb`, and DS0 lights up and stays on. No registers, no shifting, and not a single number.
+Put that into `main.c`, type `make flash-usb`, and DS0 lights up and stays on. No registers, no shifting, and not a single number.
 
 ## Make it blink again
 
@@ -125,20 +144,27 @@ Does it say "undefined reference to `LED_Init`"? Then make doesn't know about `l
 | `GPIO_ReadOutputDataBit` | What did *we* tell this pin to be? | ODR |
 | `GPIO_ReadOutputData` | The same, for all 16 pins | ODR |
 
-You'll rarely need `GPIO_WriteBit` and `GPIO_Write`. And be a bit careful with the second one. It really means *all* 16, so if something else is connected to the same port, it gets a new value as well.
+You'll rarely need `GPIO_WriteBit` and `GPIO_Write`. And be a bit careful with `GPIO_Write`. It really means *all* 16, so if something else is connected to the same port, it gets a new value as well.
+
+::: {.recap}
+- The LEDs live in `led.h` and `led.c`, and the next project just copies them.
+- Port, pin and clock have names in one place, so a new board means changing a few lines.
+- Clock first, then fill in the form, then hand it to `GPIO_Init`.
+- An LED that's already "off" in ODR doesn't flash when its pin becomes an output.
+:::
 
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You move DS0's wire to pin 3 of port D. How many files do you have to change?
+## You move DS0's wire to pin 3 of port D. In `led.h` you change the port and the pin, and forget `LED0_CLOCK`. What happens?
 
-One, `led.h`. The port becomes `GPIOD`, the pin becomes `GPIO_Pin_3`, and the clock becomes `RCC_APB2Periph_GPIOD`. The third one is easy to forget!
+DS0 stays dark. `LED_Init` still switches on the clock of port B, and port D never gets one. No error, no warning.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Could we set up both LEDs with one single `GPIO_Init`?
+## Right after `LED_Init()`, what does `GPIO_ReadOutputDataBit(LED0_PORT, LED0_PIN)` give you?
 
-No. You can write several pins into a form, but you hand it in at one port at a time. Ours are on port B and port E, so we have to go twice. If they were PB5 and PB6, then once would do.
+A 1. It tells you what *we* asked the pin to be, and `LED_Init` set it high to keep DS0 off.
 :::
 
 ## Can you spot the bug?
@@ -149,6 +175,9 @@ It builds without a warning, and `LED_Init` gets called. But DS1 doesn't care, w
 void LED_Init(void)
 {
     RCC_APB2PeriphClockCmd(LED0_CLOCK | LED1_CLOCK, ENABLE);
+
+    GPIO_SetBits(LED0_PORT, LED0_PIN);
+    GPIO_SetBits(LED1_PORT, LED1_PIN);
 
     GPIO_InitTypeDef pin;
     pin.GPIO_Mode  = GPIO_Mode_Out_PP;

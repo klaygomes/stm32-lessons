@@ -24,6 +24,15 @@ Move the last slider to let the time pass. The line shows the number SysTick is 
 
 Did you see that LOAD is always one less than the number of beats? That's because the start needs a beat, too. The first one only puts 143 into the counter, and then it takes 143 more to get down to 0. If you forget the minus one, nothing breaks. You're only one beat late, every time.
 
+::: {.pencil}
+Your chip runs at 24 MHz today, and you want to wait 10 microseconds. What goes into LOAD?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+24 beats in each microsecond, times 10, is 240. Take one off: 239. Did you stop at 240? Then you're one beat late.
+::::
+:::
+
 ## Four registers, and you can ignore one
 
 You'd expect a long list of settings now. There isn't one:
@@ -53,9 +62,9 @@ In `delay.c`, after `#include "delay.h"`, comes the one that does the work:
 ```{.c include="../../examples/14-systick/delay.c" snippet="us"}
 ```
 
-The long names at the end come from ARM's file. `SysTick_CTRL_ENABLE_Msk` is simply a number with a single 1 in it, at the place of the `ENABLE` bit. (*Msk* is short for *mask*.)
+Read it slowly, it's just the kitchen timer again. We turn it to the right number (minus one, remember), clear what's left from the last time, and switch it on, with every beat counting. Then we stand next to it and stare at the flag. When it goes up, we switch the timer off.
 
-Read it slowly, it's just the kitchen timer again. We turn it to the right number, clear what's left from the last time, and switch it on, with every beat counting. Then we stand next to it and stare at the flag. When it goes up, we switch the timer off.
+The long names at the end come from ARM's file. `SysTick_CTRL_ENABLE_Msk` is simply a number with a single 1 in it, at the place of the `ENABLE` bit. (*Msk* is short for *mask*.)
 
 The nice part is `SystemCoreClock / 1000000`. You've met that variable in @sec-clocks: it holds the speed of the chip, and `run_from_crystal` keeps it up to date. So if you change the clock that way one day, all your waits stay right. No more counting sheep!
 
@@ -80,7 +89,11 @@ In `main.c`, throw out the old `delay` function (it has earned its rest), and as
 
 `make flash-usb`, and the light jumps from DS0 to DS1 and back, exactly once per second.
 
-Exactly? We didn't want to just say that, so we measured it, with a counter inside the processor:
+::: {.think}
+Exactly? If you ask for 1 microsecond, do you think you'll get 1 microsecond? What else has to happen, besides the counting?
+:::
+
+We didn't want to just promise it, so we measured the waits, with a counter inside the processor:
 
 | We asked for | We got |
 |---|---|
@@ -89,18 +102,25 @@ Exactly? We didn't want to just say that, so we measured it, with a counter insi
 | `delay_us(1000)` | 1000.8 microseconds |
 | `delay_ms(500)` | 500.45 milliseconds |
 
-It's always a little bit late, because calling the function and setting everything up takes time as well, a bit less than a microsecond. For half a second, that's nothing. But for a single microsecond, it's nearly double! So for very short waits, don't trust it too much.
+It's always a little bit late, because calling `delay_us` and setting everything up takes time as well, a bit less than a microsecond each time. (`delay_ms(500)` calls it 500 times, and that's where the extra 0.45 milliseconds come from.) For half a second, that's nothing. But for a single microsecond, it's nearly double! So for very short waits, don't trust it too much.
 
 ::: {.mascot .romanesco}
 While the chip is waiting like this, it does nothing else. It stands in front of the oven and stares. For our lights that's perfectly fine, just keep it in mind when your programs get bigger.
 :::
 
+::: {.recap}
+- SysTick counts down from LOAD, one step per beat, and raises a flag when it reaches zero.
+- LOAD is the number of beats minus one.
+- `SystemCoreClock` tells the delays how fast the chip is running.
+- While it waits, the chip does nothing else.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You slow the chip down to 36 MHz with `run_from_crystal`. How long does `delay_ms(500)` take now?
+## You slow the chip down to 36 MHz, but `SystemCoreClock` still says 72000000. How long does `delay_ms(500)` take?
 
-Still half a second. `run_from_crystal` tells `SystemCoreClock` about the new speed, and `delay_us` counts to 36 instead of 72 for each microsecond.
+A whole second. `delay_us` still counts 72 beats for each microsecond, but now each beat takes twice as long.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

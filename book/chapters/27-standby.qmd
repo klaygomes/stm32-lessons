@@ -28,6 +28,10 @@ In **stop mode**, all the fast clocks stop, and with them nearly everything in t
 
 And in **standby**, the lights go out for real. Even the power for the RAM is cut. When it wakes up, it has forgotten everything, and starts at the beginning, like after a reset. Only a small corner stays on: the calendar, the independent watchdog, and one pin that listens.
 
+::: {.mascot .romanesco}
+The independent watchdog never sleeps. If you've started it, it goes on getting hungry in standby, and it will wake you up with a bite.
+:::
+
 How much is it? These are ST's numbers for a smaller chip of the same family. Ours needs a bit more, but the picture is the same:
 
 | | Current | A pair of AA batteries lasts |
@@ -52,16 +56,23 @@ Copy your project from @sec-printf and call it `standby`. We need two new files 
 
 And in `standby.c`, after `#include "standby.h"`, there's the way into bed. It's really short:
 
+:::: {.code-notes}
 ```{.c include="../../examples/27-standby/standby.c" snippet="enter"}
 ```
 
-The part of the chip that looks after the power is called **PWR**, and like everybody else, it needs a clock first. Then we say who may wake us. `PWR_WakeUpPinCmd` makes PA0 listen, all night long, for a step from low to high. And do you remember that KEY_UP is the only button that goes to 3.3 V, and that I said we'd get to the reason later? This is it. It's the wake-up button!
-
-Before we close our eyes, we cross out the old wake-up note. If it were still there from last time, the chip would wake up again at once. And then, good night. That function never comes back.
+1. `RCC_APB1PeriphClockCmd` The part of the chip that looks after the power is called **PWR**, and like everybody else, it needs a clock first.
+2. `PWR_WakeUpPinCmd` Who may wake us? PA0 listens all night for a step from low to high. KEY_UP is the only button that goes to 3.3 V, remember? We said we'd get to the reason later. It's the wake-up button!
+3. `PWR_ClearFlag` Cross out the old wake-up note. If it were still there from last time, the chip would wake up again at once.
+4. `PWR_EnterSTANDBYMode` And then, good night. We never come back from this line.
+::::
 
 ## Good morning, who was that?
 
-When the chip wakes up, it has forgotten everything. It starts at `Reset_Handler`, as always, and `main` begins from the top. So how can your program know that it was asleep, and not just switched on?
+When the chip wakes up, it has forgotten everything. It starts at `Reset_Handler`, as always, and `main` begins from the top.
+
+::: {.think}
+Every variable is gone. So how could your program ever know that it was asleep, and not just switched on?
+:::
 
 PWR belongs to the small corner where the light stays on. It keeps two notes for us. `PWR_FLAG_SB` says "you were in standby", and `PWR_FLAG_WU` says "it was the pin that woke you". This function goes into `standby.c`, too:
 
@@ -115,14 +126,33 @@ Your debugger can't reach the board anymore? Don't worry, you haven't broken it.
 
 ## Sleep well, but not too deep
 
-So why would you ever take one of the other two? Because forgetting everything isn't always nice. And because standby can only be woken by that one pin, by the calendar, by a reset, or by the watchdog.
+So why would you ever take one of the other two? Stop has an answer.
 
-A remote control is perfect for standby. You press a button, it wakes up, sends its signal, and sleeps again. It has nothing to remember. But a bicycle computer that forgets how far you've gone, each time you stop at a red light? That one should take stop mode.
+::: {.talk}
+**Standby:** I use ten times less than you. Why would anybody pick you?
+
+**Stop:** Because when I wake up, I still know what I was doing.
+
+**Standby:** Knowing things costs power.
+
+**Stop:** Tell that to a bicycle computer that forgets how far you've gone at every red light.
+
+**Standby:** All right, take that one. But a remote control is mine. Button, signal, sleep. Nothing to remember.
+
+**Stop:** Yours. And who's allowed to wake you?
+
+**Standby:** My one pin, the calendar, a reset, or the watchdog.
+
+**Stop:** I'm easier. Any pin that can ring an interrupt will do.
+:::
 
 And if you just have a moment to spare between two interrupts, there's a single instruction for that, `__WFI();`. It means *wait for interrupt*, and it's the light sleep. You can write it into any empty loop.
 
-::: {.mascot .romanesco}
-The independent watchdog never sleeps. If you've started it, it goes on getting hungry in standby, and it will wake you up with a bite.
+::: {.recap}
+- Sleep stops only the processor. Stop halts the fast clocks but keeps the RAM. Standby switches off even the RAM.
+- After standby, your program starts from the top, and `PWR_FLAG_SB` tells it that it was asleep.
+- A step from low to high on PA0, your KEY_UP, wakes it.
+- Let the last letter leave before you close your eyes.
 :::
 
 ## Before you go on, take a guess
@@ -130,7 +160,7 @@ The independent watchdog never sleeps. If you've started it, it goes on getting 
 ::: {.callout-tip collapse="true" icon="false"}
 ## You hold KEY_UP down while the board is falling asleep. Does it wake up again right away?
 
-It should sleep on. The pin is listening for a step from low to *high*, and if it's high already, there's no step. You have to let go and press again. (The manual warns that switching on the listening pin while it's high counts as a step, too. But we cross out that note right afterwards. Now you know why those two lines are in this order!)
+It should sleep on. The pin is listening for a step from low to *high*, and if it's high already, there's no step. You have to let go and press again. (The manual warns that switching on the listening pin while it's high counts as a step, too. But we cross out that note afterwards, and ST's function does it once more.)
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -145,7 +175,9 @@ Somebody wants to save power, and be extra careful at the same time. But their b
 
 ```c
 IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable);
-IWDG_SetReload(10);
+IWDG_SetPrescaler(IWDG_Prescaler_64);
+IWDG_SetReload(1280 * 40 / 64 - 1);
+IWDG_ReloadCounter();
 IWDG_Enable();
 Standby_Enter();
 ```
@@ -153,13 +185,13 @@ Standby_Enter();
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-They start the watchdog right before going to bed. But the dog doesn't sleep! In less than half a second it's hungry, nobody feeds it, and it bites. That's a reset, and everything starts from the beginning.
+They start the watchdog right before going to bed. But the dog doesn't sleep! After about a second and a quarter it's hungry, nobody feeds it, and it bites. That's a reset, and everything starts from the beginning.
 :::
 
 ## Your turn
 
 1. Build a night light. Press KEY_UP, DS0 and DS1 come on for ten seconds, and then everything sleeps again.
-2. Let the watchdog be your alarm clock, on purpose. Start it with a few seconds of patience before you go into standby. How often does your board wake up now? (That's a real trick, and it's used a lot. We tried it, and it works nicely.)
+2. Make it a patient sleeper. While it counts down, every press of KEY0 starts the count at 5 again.
 3. Read about the other two modes [in the manual]{manual="5.3"}, and try `__WFI();` in the empty loop of a program with a timer. Does DS1 still blink? (Use `make flash-usb` to get out of this one again. A chip that naps in every free moment is hard to catch for a debugger.)
 
 ## What we changed from the original {.unnumbered}

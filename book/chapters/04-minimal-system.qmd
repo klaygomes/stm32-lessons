@@ -25,7 +25,7 @@ The parts of the board this chapter is about.
 
 ## Food: the power supply
 
-Volts (V) tell you how hard the electricity is pushing. The chip wants between 2.0 and 3.6 of them, and nearly everybody gives it 3.3 V. Too little and it won't run. Too much and it burns out, so this is one place where it pays to be careful.
+Volts (V) tell you how hard the electricity is pushing. The chip wants between 2.0 and 3.6 of them, and we give it 3.3 V. Too little and it won't run. Too much and it burns out, so this is one place where it pays to be careful.
 
 But USB gives us 5 V. That's why there's a small part on the board called a *regulator*, V1. It takes the 5 V and makes a steady 3.3 V out of it.
 
@@ -41,17 +41,44 @@ USB2, USB1, or the round socket for a 5 V power supply: pick whichever plug you 
 The round socket needs exactly 5 V, with plus on the inside of the plug. Many power supplies with the same plug give 9 or 12 V, and that goes straight to the USB ports too, even with the switch off. It can destroy the board, and perhaps the computer connected to it. If you're not sure, just use USB.
 :::
 
-Did you notice something in @fig-power? The USB to serial chip gets its power *before* the switch. So your computer can see the board even when it's switched off. If the port is there but nothing works, have a look at the switch!
+Did you notice something in @fig-power? The USB to serial chip gets its power *before* the switch. Hold on to that thought.
 
 ## A heartbeat: the clock
 
-In @sec-the-chip we said that a clock is a steady beat that everything in the chip moves to. The STM32 has clocks of its own inside, but they're not very precise. For most projects we'd rather have a **crystal**: a thin slice of quartz that vibrates at exactly the same speed all the time.
+In @sec-the-chip we said that a clock is a steady beat that everything in the chip moves to. The STM32 has clocks of its own inside. So why did somebody solder another one next to it? It's a **crystal**, a thin slice of quartz that vibrates, and the two of them don't quite agree:
 
-Can you find Y1 on your board? It's beating 8 million times per second (8 MHz), and you'll never hear a thing. That's a popular choice, because the chip can easily multiply it up to its full speed of 72 MHz. It's connected to two pins of the chip, OSC_IN and OSC_OUT (pins 23 and 24). When the chip wakes up, it always begins with its own built-in clock. A program can then switch to the crystal.
+::: {.talk}
+**Inside clock:** I'm built in. No extra parts, and I'm beating as soon as the chip wakes up.
+
+**Crystal:** Beating how fast, exactly?
+
+**Inside clock:** Eight million times a second. Roughly.
+
+**Crystal:** *Roughly.* I hit my number far more closely than you do.
+
+**Inside clock:** And you need two pins, extra parts, and a moment to start swinging.
+
+**Crystal:** All true. So who does a program want when timing matters?
+
+**Inside clock:** ...You. But the chip still starts with me.
+:::
+
+Can you find Y1 on your board? Once a program switches it on, it beats 8 million times per second (8 MHz), and you'll never hear a thing. That's a popular choice, because the chip can easily multiply it up to its full speed of 72 MHz. It's connected to two pins of the chip, OSC_IN and OSC_OUT (pins 23 and 24). Once your program is running, it can switch over to the crystal.
 
 A crystal needs a little help to swing nicely. That's what the two small *capacitors* next to it are for, C28 and C29. A capacitor is like a tiny bucket for electricity: it fills up, and it empties again. How big they have to be depends on the crystal. It's measured in picofarads (pF), usually somewhere between 10 and 33, and here it's 22.
 
-There's a second, slower crystal, Y2, with 32,768 beats per second. That's a funny number, until you notice that you get exactly 1 when you halve it fifteen times. So it's perfect for counting seconds. The chip uses it to keep the time, even when the rest is asleep. It has two little capacitors as well, C26 and C27.
+There's a second, slower crystal, Y2, with 32,768 beats per second.
+
+::: {.pencil}
+What a funny number! Start with 32,768 and keep halving it. How many times until you get 1? And why would somebody who builds clocks love that?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+Fifteen times, and you land exactly on 1. Electronics is very good at counting in twos, so this crystal can be divided down to exactly one tick per second.
+::::
+:::
+
+The chip uses this crystal to keep the time, even when the rest is asleep. It has two little capacitors as well, C26 and C27.
 
 All these connections are drawn in the board's *schematic*, a kind of map of its wires. When you read one, look for the names on the wires. If two wires have the same name, they're connected, even when no line is drawn between them. The crystal's wire and pin 23 of the chip are both called OSC_IN, so they're the same wire.
 
@@ -69,10 +96,14 @@ The reset circuit. Press the button, or switch on the power, and see what the vo
 
 This little circuit does two jobs:
 
-- **The button.** Normally, R19 holds the line at 3.3 V. It's a *resistor*, a part that lets only a little electricity through. Press the button and you connect it to 0 V instead, so the chip stops. Let go, and it starts from the beginning.
+- **The button.** Normally, R19 holds the line at 3.3 V. It's a *resistor*, a part that lets only a little electricity through. Press the button and you connect it to 0 V (that's GND) instead, so the chip stops. Let go, and it starts from the beginning.
 - **The first moment.** When the power comes on, the capacitor C32 is empty, and an empty capacitor holds the line down. It needs about a thousandth of a second to fill up through the resistor. In that short time, the power can settle down, and then the chip wakes up by itself. (The chip has a guard of its own, too. It waits until the power is high enough, and then a few thousandths of a second more, to be on the safe side.)
 
 So every time you switch the board on, it does a reset, and you don't have to press anything.
+
+::: {.think}
+Suppose somebody swaps C32 for a capacitor ten times as big. Would you notice anything when you switch on? What about when you let go of RST?
+:::
 
 ## Where do I start?
 
@@ -82,7 +113,7 @@ Now the chip is awake. But where should it begin? There are three places to choo
 - **The bootloader**, a small program that ST puts into every chip at the factory. It waits at the serial port for a new program and writes it into flash. That's how we loaded one in @sec-your-board.
 - **RAM**, the memory that forgets everything when the power goes off. You'll probably never need this one, but it's handy for some tests.
 
-The chip decides between them by looking at two pins, BOOT0 and BOOT1, and it only looks at the moment it starts:
+The chip decides between them by looking at two pins, BOOT0 and BOOT1. BOOT0 low means flash. BOOT0 high and BOOT1 low means the bootloader, and both high means RAM.
 
 ::: {#fig-boot}
 {{< include ../diagrams/_boot.qmd >}}
@@ -120,6 +151,13 @@ If your debugger has a different plug, turn the board around. The right pins are
 A debugger can also press reset for you, if its reset wire is connected to pin 15 of that connector. If your new program only starts after you press the button, check that wire.
 :::
 
+::: {.recap}
+- The chip needs 2.0 to 3.6 V. A regulator makes 3.3 V out of 5 V, and the round socket must never get more than 5 V.
+- Y1 gives a precise beat of 8 MHz, and the little Y2 is for counting seconds.
+- NRST low: the chip stands still. NRST high: your program starts from the top.
+- With both caps on GND, the chip runs your program from flash.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -137,8 +175,8 @@ The power switch is off. The USB to serial chip gets its power before the switch
 ## Your turn
 
 1. Find the parts of @fig-minimal-parts on your own board. Can you also find the little capacitors, C26 to C29? (Friendly tip: they're right next to their crystals.)
-2. Hold the RST button down for a while. What does your program do? And what does it do when you let go?
-3. Try the first question for real. Switch the board off and look for the cap that joins BT0 and GND. Pull it off and put it on BT0 and 3.3V instead, one step up. Switch on: is your program still running? Then switch off, put the cap back, and switch on again.
+2. You're going to hold the RST button down. Before you do, say what each light will do, DS0 and the power light. Then try it.
+3. Now make your program disappear, and bring it back! Switch the board off. Move the cap that joins BT0 and GND, so that it joins BT0 and 3.3V, one step up, and leave the other cap alone. Switch it on again. Where's your blinking light? Then switch it off, put the cap back, and switch it on.
 
 ## What we changed from the original {.unnumbered}
 
@@ -149,4 +187,4 @@ This chapter follows chapter 4 of the original guide (PDF pages 38 to 45), with 
 - It says the board uses the reset button, not the automatic reset. But the circuit it shows does both.
 - It doesn't mention that the round socket must get exactly 5 V, or that you should use only one source at a time. We read that from the schematic.
 - It says RTS alone puts the board into loading mode. DTR has to help, because the chip only looks at BOOT0 when it starts.
-- We put the power supply first, and we explain the ugly command from chapter 2, which is ours.
+- We put the power supply first, and we explain the ugly command from @sec-your-board, which is ours.

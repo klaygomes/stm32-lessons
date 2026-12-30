@@ -37,13 +37,17 @@ Now to the lie. You press a button once. But metal is springy, and when two piec
 
 You'd never notice. But for the chip, 10 milliseconds are an eternity. It looks at the pin again and again, and sees: pressed, not pressed, pressed, not pressed, pressed. "Wow, somebody is in a hurry", it thinks, and counts them all.
 
+::: {.think}
+You can't stop the metal from bouncing. But you can change how your program looks at it. All you have is `delay_ms` and your two eyes on the pin. What would *you* do?
+:::
+
 ::: {#fig-bounce}
 {{< include ../diagrams/_bounce.qmd >}}
 
 One press, seen up close. Each dot is a press that the chip believes in.
 :::
 
-The way out is simple: don't believe everything right away. Look at the button, wait a moment, and look again. If both looks say the same, it's true. If they don't, it was only a bounce, and you forget about it. Move the slider until the chip gets it right! This press here is fine with 3 milliseconds. The next one may bounce a bit longer, so we'll take 10 and sleep well.
+Here's the way out: don't believe everything right away. Look at the button, wait a moment, and look again. If both looks say the same, it's true. If they don't, it was only a bounce, and you forget about it. Move the slider until the chip gets it right! This press here is fine with 3 milliseconds. The next one may bounce a bit longer, so we'll take 10 and sleep well.
 
 This is called *debouncing*. You can also do it with a few extra parts next to the button, but then you'd have to buy them for every button. Ten milliseconds of waiting cost nothing.
 
@@ -82,14 +86,26 @@ It goes from top to bottom, and the first one wins. So if you press KEY_UP and K
 
 And here's the function that you'll really use:
 
+:::: {.code-notes}
 ```{.c include="../../examples/16-buttons/key.c" snippet="scan"}
 ```
 
-The beginning is what you've just seen: look, wait, look again, and forget it if the two don't agree.
+1. `static int is_held` A variable inside a function is usually gone when the function ends. With `static` in front, it stays, and next time it still has its value. (Same word as above, different meaning. Whoever invented C must have been short of words.)
+2. `key != which_key()` Look, wait 10 ms, look again. Two different answers? That was a bounce, forget it.
+3. `key == NO_KEY` All buttons are up, so we're ready for a new press.
+4. `is_held && !repeat` "I've told you about this one already."
+::::
 
-But then there's something else. A quick press takes about a tenth of a second, and in that time the loop comes by ten times! Without any help, it would count ten presses. So the function remembers, in `is_held`, that it has already told you about this one. It won't say it again until all the buttons are up.
+Why do we need `is_held` at all? The debouncing is done, isn't it?
 
-Usually, a variable inside a function is gone when the function ends. With `static` in front, it stays, and next time it's still what it was. (Yes, it's the same word as above, and it means something else here. Whoever invented C must have been short of words.)
+::: {.pencil}
+You hold KEY1 down for half a second, and the loop calls `KEY_Scan(0)` every 10 ms. How often does it answer `KEY1_PRESSED`? And what if `is_held` didn't exist?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+Once, the very first time. After that, `is_held` is 1, and you get `NO_KEY`. Without it you'd get about 50 presses, one every 10 ms. Even a quick tap of a tenth of a second would count as ten!
+::::
+:::
 
 Sometimes you *do* want to hear it again and again, for example when you hold a button to turn up the volume. Then you call `KEY_Scan(1)`.
 
@@ -112,7 +128,14 @@ And what's that at the end? It lets DS0 blink all the time, as a heartbeat. Each
 Type `make flash-usb`, and press away!
 
 ::: {.mascot .broccoli}
-DS0 blinks, but one button doesn't do anything? Check its pin and its port in `key.h`. And if none of them does anything while DS0 blinks happily, then one button looks pressed all the time, and `KEY_Scan` is waiting for it to come up. In that case, look for a mix-up of `IPU` and `IPD`.
+DS0 blinks, but one button doesn't do anything? Check its pin and its port in `key.h`. And if none of them does anything while DS0 blinks happily, have a slow, hard look at `KEY_Init`.
+:::
+
+::: {.recap}
+- KEY_UP reads high when pressed, so it gets a pull-down. The other three read low, so they get a pull-up.
+- Buttons bounce. Look, wait 10 ms, and look again.
+- `KEY_Scan(0)` reports a press once. `KEY_Scan(1)` keeps reporting while you hold.
+- A blinking DS0 tells you that your loop is still going round.
 :::
 
 ## Before you go on, take a guess

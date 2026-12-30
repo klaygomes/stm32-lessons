@@ -42,9 +42,9 @@ Every point in the original, and where it went.
 | 81 | Two protection diodes guard against too high or too low voltage on the pin | kept | What's inside a pin? |
 | 81 | Above VDD_FT or VDD the upper diode conducts and absorbs the high voltage | dropped | The tip is that they catch wrong voltages; the diode details are not needed yet |
 | 81 | Below VSS the lower diode conducts, so abnormal voltage does not burn the chip | dropped | The tip is that they catch wrong voltages; the diode details are not needed yet |
-| 81 | Warning: the diodes do not make the pin able to do anything. A motor wired directly will not turn or will burn the chip | kept | Romanesco note |
-| 81 | High power loads need a power driver and isolation circuit | kept | Romanesco note |
-| 81 | STM32 pins are for control, not for driving loads | kept | Romanesco note |
+| 81 | Warning: the diodes do not make the pin able to do anything. A motor wired directly will not turn or will burn the chip | kept | What's inside a pin?, warning box |
+| 81 | High power loads need a power driver and isolation circuit | kept | What's inside a pin?, warning box |
+| 81 | STM32 pins are for control, not for driving loads | kept | What's inside a pin?, warning box |
 | 81 | Pull-up and pull-down each have a switch that sets the pin's default level | kept | What's inside a pin? |
 | 81 | Pull-up on: default high. Pull-down on: default low. This removes the undefined state | kept | What's inside a pin? |
 | 81 | Both switches off is floating mode: the pin voltage is undefined | kept | What's inside a pin? |

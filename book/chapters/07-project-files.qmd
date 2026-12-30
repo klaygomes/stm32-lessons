@@ -44,7 +44,23 @@ Not much to see yet. The three lines around the empty space are a kind of doorma
 
 Now it gets interesting. You'd think a program starts with `main`. It doesn't!
 
-Think of your chip in the moment the power comes on. RAM is full of random garbage. Nobody has prepared anything. And if you wrote `int lives = 3;` somewhere, that 3 is still sitting in flash, because RAM forgets everything when it's switched off. Somebody has to clean up before `main` can walk in and find things as it expects them:
+Say you wrote `int lives = 3;` somewhere. Where should that 3 live?
+
+::: {.talk}
+**Flash:** With me. I don't forget when the power goes off.
+
+**RAM:** With *me*. The program will want to take lives away, and it can't just write into you.
+
+**Flash:** And what have you got when the chip wakes up?
+
+**RAM:** ...Garbage. Completely random.
+
+**Flash:** Then I'll keep the 3, and somebody carries it over to you before `main` starts.
+
+**RAM:** Somebody? Who?
+:::
+
+That somebody is this file. It cleans up, so that `main` can walk in and find things as it expects them:
 
 ::: {#fig-wake-up}
 {{< include ../diagrams/_wake-up.qmd >}}
@@ -59,10 +75,15 @@ The file starts by introducing a few names. They belong to addresses that somebo
 
 And here's the function that does all the work, `Reset_Handler`. It's shorter than you'd expect:
 
+:::: {.code-notes}
 ```{.c include="../../examples/07-empty-project/startup.c" snippet="reset"}
 ```
 
-Two small loops: the first one copies the starting values from flash to RAM, the second one fills the rest with zeros. Then it calls `main`. And in case `main` ever comes back, there's one more endless loop to catch it.
+1. `from = &_data_load` This is where the starting values wait, in flash.
+2. `*to++ = *from++` The first loop carries them over to RAM, four bytes at a time.
+3. `*to++ = 0` The second loop fills the other variables with zeros. No more garbage.
+4. `main();` Only now is it your turn. And if `main` ever comes back, the endless loop below catches it.
+::::
 
 But how does the chip know that it should start *here*? It's surprisingly simple. In @sec-minimal-system we saw that the chip starts in flash. There, it always reads two numbers: the first one says where the *stack* begins, the notepad a program uses while it works. The second one is the address where the code starts. So we just have to put the right two numbers at the very beginning:
 
@@ -121,7 +142,16 @@ And then the heart of it, the *rules*. They make two files: `main.elf`, the fini
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=14 end-line=19}
 ```
 
-A rule is like a line in a recipe book. Before the colon there's what you want to make, after it what you need for that, and below it how it's done. So when you ask for `main.bin`, make sees that it needs `main.elf` first, and for that one it needs our four files. And if none of them has changed since the last time, it doesn't do anything at all. (When you add a `.c` file of your own one day, put its name into that rule, in both lines.)
+A rule is like a line in a recipe book. Before the colon there's what you want to make, after it what you need for that, and below it how it's done. So when you ask for `main.bin`, make sees that it needs `main.elf` first, and for that one it needs our four files. And if none of those has changed since the last time, it doesn't do anything at all. (When you add a `.c` file of your own one day, put its name into that rule, in both lines.)
+
+::: {.pencil}
+You've built the project. Then you open the `Makefile`, change `-Og` to `-Os`, save it, and type `make`. What happens?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+Nothing! make says that `main.bin` is up to date. The `Makefile` itself isn't on the list of things that `main.elf` needs, so make doesn't care that you changed it. Type `make clean`, then `make`, and your change counts.
+::::
+:::
 
 The last few are for sending the program to the board and for tidying up:
 
@@ -131,7 +161,7 @@ The last few are for sending the program to the board and for tidying up:
 That's the long command from @sec-your-board, and you'll never have to type it again. `make flash-usb` is enough.
 
 ::: {.mascot .broccoli}
-Careful with the spaces in this file. The lines below a rule must start with a real *tab*, not with spaces. If make says "missing separator", that's what happened, and the number tells you the line. Everybody falls for this one at least once.
+Careful with the spaces in this file. The lines below a rule must start with a real *tab*, not with spaces. If make says "missing separator", that's what happened, and the number tells you the line. It's a sneaky one, because you can't see the difference.
 :::
 
 ## Build it
@@ -167,6 +197,13 @@ No! That's your program. You told the chip to do nothing, and it's doing exactly
 
 Got a debugger lying around? Its moment has come: `make flash` uses that one instead, over the two wires of SWD, and restarts the chip right away. It has to be one that speaks *CMSIS-DAP*, like many cheap ones do, and you'll need a tool called OpenOCD (`brew install open-ocd`, `sudo apt install openocd`, or `scoop install openocd`).
 
+::: {.recap}
+- A program on a chip never ends, so `main` has its endless loop.
+- `startup.c` gets RAM ready, and only then calls `main`.
+- `linker.ld` says where flash and RAM are, and what goes into each.
+- `make` builds, and `make flash-usb` sends the result to the board.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -186,7 +223,7 @@ Nothing bad. `main` comes to its end and goes back to where it was called from, 
 This time make gets quite upset. Between a lot of long file names, it says this. What went wrong?
 
 ```text
-startup.c:18: undefined reference to `main'
+startup.c:20:(.text+0x28): undefined reference to `main'
 collect2: error: ld returned 1 exit status
 ```
 

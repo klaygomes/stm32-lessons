@@ -26,10 +26,14 @@ Now `main.c`. It still does nothing, but now it does nothing with a library:
 
 The library isn't one big thing that you switch on. It's a pile of `.c` files, and we tell the compiler which ones we'd like. So open your `Makefile`, and put this at the very top:
 
+:::: {.code-notes}
 ```{.makefile include="../../examples/10-library-project/Makefile" start-line=1 end-line=8}
 ```
 
-The first three lines are only there to save us some typing, because ST really likes long folder names. Then come the files (`+=` just means "and this one, too"): our own two, the one where `SystemInit` lives, and two from the library. We'll need those two nearly every time, because every part of the chip wants a clock (`rcc`), and nearly everything you do ends up at a pin (`gpio`).
+1. `LIBRARY =` This line and the next two only save typing. ST really likes long folder names.
+2. `system_stm32f10x.c` The one where `SystemInit` lives. (`+=` just means "and this one, too".)
+3. `stm32f10x_rcc.c` This one and `gpio` nearly always come along: every part of the chip wants a clock, and nearly everything you do ends up at a pin.
+::::
 
 Will you use a timer one day? Then you add a line for `stm32f10x_tim.c`, and that's it. You could also add all of them right now, and it would still work. But then the compiler has to read all of them, and your program gets bigger for nothing.
 
@@ -76,6 +80,10 @@ Keep this in mind when you bring an old program into a library project. Everythi
 :::
 
 ## Build it
+
+::: {.think}
+The empty project weighed 136 bytes. This `main` still does nothing at all. What do you think this one will weigh?
+:::
 
 ```bash
 make
@@ -136,9 +144,23 @@ You don't have to learn any of this by heart. You can build almost anything with
 
 At the top of ST's file, there are two sizes: 1 KB for the *stack*, and 512 bytes for the *heap*. You know the stack, the notepad of your program. Each time you call a function, it takes a bit of it for its own variables, and when it's done, it hands that bit back.
 
-The heap is for something else. Sometimes you don't know how much memory you'll need until the program is running. Then you can ask for a piece, with a function called `malloc`, and it comes from the heap. But this time nobody cleans up after you. You keep it until you give it back yourself.
+The heap is for something else. The two share the same RAM, and they run it very differently:
 
-The stack grows down, and the heap grows up:
+::: {.talk}
+**Stack:** A function gets called, I hand it some room. It returns, I take the room back. Tidy!
+
+**Heap:** I'm the part of RAM you ask for while the program runs, with `malloc`. That's for when you only find out then how much you need.
+
+**Stack:** And who cleans up after you?
+
+**Heap:** Nobody. It's yours until you give it back.
+
+**Stack:** I grow down, you grow up. What if we meet?
+
+**Heap:** When I've nothing left to give, `malloc` says so. And you?
+
+**Stack:** I... don't say anything. I just keep going.
+:::
 
 ::: {#fig-stack-heap}
 {{< include ../diagrams/_stack-heap.qmd >}}
@@ -146,22 +168,29 @@ The stack grows down, and the heap grows up:
 RAM, seen from the side. Call a few functions, ask for some memory, and watch the two get closer.
 :::
 
-`malloc` at least tells you when there's nothing left to give. The stack doesn't. When it gets too big, there's no error message. It quietly writes over whatever comes next, and your program begins to act as if it were haunted. Or it ends up in `HardFault_Handler`, one of those functions that simply stop. So if everything works fine for a while and then crashes for no reason, think of the stack first. A big list *inside* a function is often the culprit.
+The stack's silence is the dangerous part. When the stack gets too big, there's no error message. It quietly writes over whatever comes next, and your program begins to act as if it were haunted. Or you get a *hard fault*, and land in one of those functions that simply stop. So if everything works fine for a while and then crashes for no reason, think of the stack first. A big list *inside* a function is often the culprit.
 
 In a project that uses ST's file, you'd then make `Stack_Size` bigger. In ours, there's no number to change. We don't have a heap, so the stack may use all the RAM that your variables leave free.
 
-## Before you go on, take a guess
-
-::: {.callout-tip collapse="true" icon="false"}
-## You want to use a timer from the library. Which file do you have to touch, `main.c` or the `Makefile`?
-
-Both. In the `Makefile`, you add `stm32f10x_tim.c` to the list. In `main.c`, you call its functions. You don't need another `#include`, because the shopping list has all the `.h` files on it already.
+::: {.recap}
+- One copy of the library sits next to your projects, and each project only brings its own shopping list.
+- Two `-D` words in the Makefile say which chip you have, and switch the library on.
+- `SystemInit` moves the chip from 8 MHz to 72 MHz before `main` starts.
+- The stack never warns you. Think of it first when a program crashes for no reason.
 :::
+
+## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Why is there a 4 below `data` now?
 
 Somewhere there's a variable with a starting value. It's called `SystemCoreClock`, it lives next to `SystemInit`, and it holds the speed of the chip: 72000000. An empty project has no such thing, so there it was 0.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You delete the line `SystemInit();` from `startup.c`. What does `SystemCoreClock` say then?
+
+Still 72000000, and now that's a lie. The program builds and runs, but the chip stays at its lazy 8 MHz. Nobody told the variable.
 :::
 
 ## Can you spot the bug?
@@ -182,7 +211,7 @@ The file with the function in it. The compiler was happy, because `TIM_Cmd` is o
 ## Your turn
 
 1. Send the unused functions home. Add `-ffunction-sections` to the end of the `CFLAGS` line, and `-Wl,--gc-sections` to the end of the `LDFLAGS` line. Then type `make clean` and `make`. How many bytes are left? (We got from 2284 down to 420.)
-2. Make a copy of your new project, and put `main.c` and `registers.h` from @sec-first-led into it. Type `make clean` before you build it, so make can't mistake the old program for the new one. What does DS0 do now, and why?
+2. Make a copy of your new project, and put `main.c` and `registers.h` from @sec-first-led into it. That LED changed a bit more than once per second. Work out how fast it should go now, then type `make clean`, build it, and look. (`make clean` makes sure that make can't mistake the old program for the new one.)
 3. Open `startup_stm32f10x_hd.s` and look for `HardFault_Handler`. Can you read what it does?
 
 ## What we changed from the original {.unnumbered}

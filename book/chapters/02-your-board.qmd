@@ -32,7 +32,7 @@ Take your micro-USB cable, connect USB2 to your computer, and flip the power swi
 
 There's just one little problem. Your computer talks USB on this cable, and the microcontroller expects something much simpler, called *serial*. So the board has an interpreter sitting in between, a chip called CH340. Your computer never notices. It thinks it's talking to a serial port.
 
-Let's see if the two have found each other:
+Let's see if the two have found each other. For that you need a *terminal*, a window where you type commands instead of clicking. We'll use it a lot, so it's good to know where yours is.
 
 | Your computer | How to look | What you should see |
 |---|---|---|
@@ -40,14 +40,12 @@ Let's see if the two have found each other:
 | Linux | Open a terminal and type `ls /dev/ttyUSB*` | something like `/dev/ttyUSB0` |
 | Windows | Right-click the Start button, choose Device Manager, and open "Ports" | something like `USB-SERIAL CH340 (COM3)` |
 
-(A *terminal* is a window where you type commands instead of clicking. We'll use it a lot, so it's good to know where yours is.)
-
 If there's more than one, unplug the board, look again, and see which one is gone. That's yours.
 
 Your number at the end will probably be a different one. Write it down, we'll need it in a minute.
 
 ::: {.mascot .broccoli}
-Nothing there? Try another cable first. Many USB cables can only charge, and they look just like the good ones. Then check the switch, and that you're in USB2. If your computer asks whether to allow the new device, say yes. On Windows you may need a driver: look for "CH341SER" on the site of its maker, [WCH](https://www.wch-ic.com), and install it with the board plugged in.
+Nothing there? Try another cable first. Many USB cables can only charge, and they look just like the good ones. Then make sure that you're in USB2. If your computer asks whether to allow the new device, say yes. On Windows you may need a driver: look for "CH341SER" on the site of its maker, [WCH](https://www.wch-ic.com), and install it with the board plugged in.
 :::
 
 ## Check the little yellow caps
@@ -60,7 +58,16 @@ Before we load a program, look for two groups of pins with small yellow caps on 
 This is how the two groups of jumpers should look.
 :::
 
-**P4** connects the translator to the microcontroller. **BOOT** decides what the microcontroller does when it starts, and with both caps on GND, it runs your program. The board comes from the factory like this, so usually there's nothing to do. But if somebody else has played with your board, compare it with @fig-jumpers.
+**P4** connects the translator to the microcontroller. **BOOT** decides what the microcontroller does when it starts, and with both caps on GND (the board's 0 V, also called *ground*), it runs your program. The board comes from the factory like this, so usually there's nothing to do. But if somebody else has played with your board, compare it with @fig-jumpers.
+
+::: {.pencil}
+A friend borrows your board and pulls off both caps on P4. You plug in the cable and switch on. Will your computer still find the port? And will a new program reach the chip?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+Yes, and no. The translator sits on the USB side of those caps, so your computer finds it as usual. But the way from the translator to the microcontroller is cut, so whatever you send stops right there.
+::::
+:::
 
 ## Load a program
 
@@ -107,17 +114,32 @@ Now look at the board, right in the middle of the bottom edge, where it says LED
 "Failed to open port" means the name of the port is wrong, another program is using it, or (on Linux) you don't have permission yet. "Failed to init device" means the port is fine but the chip doesn't answer, so check the jumpers and the power switch. And if it starts but fails halfway, go slower and change `115200` to `57600`.
 :::
 
+::: {.questions}
+What happened to the program that was on it before?
+:   It's gone. The new one took its place.
+
+What if I load a really bad program? Is the board ruined?
+:   No. The part of the chip that listens for new programs was put there at the factory, and `stm32flash` can't write over it. Load a good program, and you're back.
+:::
+
 ## There's another way in
 
 Did you see the big gray connector on the left? It's for a *debugger*, a small box you can buy separately. A debugger can load programs too, but its real talent is that it can stop the chip at any moment and look inside while your program runs.
 
 You can do this whole course without one. But if you happen to have one lying around, don't give it away. One day, when a program drives you mad, it'll be your best friend.
 
+::: {.recap}
+- Three things to know today: the microcontroller, USB2, and the power switch.
+- USB2 goes through a translator, the CH340, so your computer sees a serial port. Write down its name.
+- Two caps on P4, and both BOOT caps on GND.
+- `stm32flash` with `-w` writes a program, and `-v` checks that it arrived.
+:::
+
 ## Your turn
 
 1. Play "Can you find it?" in @fig-board-map. How many can you get on the first try? (Friendly tip: many parts have a name printed next to them.)
 2. Press the white button. What happens to the light, and why do you think that is?
-3. Turn the power off and on again. Is your program still there?
+3. While DS0 is blinking, knock on the door again, with the command without `-w`. Watch the light. What happens to it, and why?
 
 ## What we changed from the original {.unnumbered}
 

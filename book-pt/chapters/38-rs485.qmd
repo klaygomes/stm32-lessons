@@ -1,0 +1,228 @@
+---
+description: "Sua placa na cozinha, a outra lá no galpão, e um quilômetro de cabo no meio. Será que elas ainda se entendem?"
+---
+
+# RS485, para quando o fio fica comprido {#sec-rs485}
+
+A porta serial é uma beleza, desde que as duas pontas estejam na mesma mesa. Mas e se o termômetro ficar no galpão e você na cozinha? Ou se for numa fábrica, no meio de vinte motores enormes?
+
+Fio comprido dá uma antena e tanto. Pega ruído de tudo quanto é motor, lâmpada e celular, e quem está na outra ponta não sabe mais o que é 1 e o que é 0.
+
+É aí que entra o **RS485**. Ele é de 1983 e continua firme em elevador, em sistema de energia solar, em iluminação de palco e em mais fábrica do que dá para contar. Aguenta mais de um quilômetro de cabo. E o truque é tão simples que dá vontade de bater palma.
+
+## Dois fios valem mais que um
+
+Pegue *dois* fios e torça um no outro. Agora mande a mesma coisa pelos dois, só que de ponta-cabeça no segundo. Quando o **A** sobe, o **B** desce.
+
+E o ruído? Ele acerta os dois fios, e como um está grudado no outro, acerta os dois do mesmo jeito. Se um motor empurra o A um volt para cima, empurra o B um volt também. O receptor nem pergunta "em que altura está?". Ele só quer saber **qual dos dois está mais alto**. Se é o A, é um 1. Se é o B, é um 0. E um empurrão que pega os dois não muda a resposta!
+
+::: {#fig-pair-lab}
+{{< include ../diagrams/_pair-lab.qmd >}}
+
+Aumente o ruído, primeiro com um fio só, depois com um par.
+:::
+
+::: {.pencil}
+O A está em 2,5 volts e o B em 0,5. Aí alguém liga um motorzão, que empurra os dois fios 3 volts para cima. O que o receptor lê agora, 1 ou 0?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Continua sendo 1. Agora o A está em 5,5 volts e o B em 3,5, uns números bem esquisitos. Mas o A continua mais alto que o B, e ninguém pediu mais que isso.
+::::
+:::
+
+O RS485 não dá palpite nenhum sobre o que você manda. Podem ser os bytes de sempre, saindo da porta serial de sempre. A gente só troca os fios, e para isso a sua placa tem um tradutorzinho (um *transceiver*), o **MAX3485**. (Na sua pode estar escrito SP3485. É o irmão gêmeo dele.)
+
+## Que nem walkie-talkie
+
+Só que a gente gastou os dois fios com um sentido só. E o outro lado, responde por onde?
+
+Pelos mesmos dois fios, mas não ao mesmo tempo. É como no walkie-talkie: aperta o botão para falar, solta para ouvir. Se os dois apertam juntos, ninguém entende nada. (O nome disso é *half duplex*. Quando os dois podem falar ao mesmo tempo, como no telefone, é *full duplex*.)
+
+O nosso botão é o pino **PD7**. Com o PD7 em nível alto, o tradutor fala. Em nível baixo, ele escuta. E é em nível baixo que ele deve ficar quase o tempo todo, porque enquanto a gente segura o botão, ninguém mais consegue dar um pio.
+
+E não precisa parar em dois, viu? O tradutorzinho tem força para uma linha com 32. Aí, em geral, um faz as perguntas e os outros só respondem quando chega a vez.
+
+::: {.think}
+Imagine 32 placas penduradas nos mesmos dois fios, e uma delas com um bug: ela nunca solta o botão. O que acontece com as outras 31?
+:::
+
+## O que você vai precisar desta vez
+
+Para testar de verdade, tem que ter alguém do outro lado:
+
+- outra placa igual à sua, ou
+- um adaptador de USB para RS485, para o computador. Costuma ser baratinho.
+
+Depois, dois fios. Eles vão no conector verde, do lado da entrada de rede. **A vai no A, e B vai no B.** Nada de cruzar, isto aqui não é TX e RX! (Tem fabricante de adaptador que pensa diferente e troca as duas letras. Se só chegar lixo, inverta os fios. Não estraga nada.)
+
+::: {#fig-rs485-parts}
+:::: {.board-photo show="6 11"}
+::::
+
+O conector dos dois fios e os jumpers que decidem quem fica com a porta serial.
+:::
+
+E falta um detalhe. A segunda porta serial, a USART2, é dividida entre o RS485 e um daqueles conectores RS232 grandões e antigos. Quem decide com quem ela fica são os jumpers do **P6**. Desligue a placa e coloque as duas pecinhas no lado marcado **485**, ligando `485R` com `PA3R` e `485T` com `PA2T`.
+
+::: {.callout-note}
+## Não deu para testar tudo
+Aqui a gente não tem uma segunda placa, nem adaptador. Então ligamos a porta serial nela mesma, por dentro do chip, e tudo o que mandamos voltou, letra por letra. O programa faz o serviço dele. Mas o tradutor, os jumpers e os dois fios ainda estão esperando alguém testar. Que tal ser você?
+:::
+
+## Falar e escutar
+
+Faça uma cópia do seu projeto do @sec-printf e chame de `rs485`. Este é o `rs485.h`:
+
+```{.c include="../../examples/38-rs485/rs485.h"}
+```
+
+O `rs485.c` começa incluindo o `bits.h` e o `rs485.h`, e dá um nome para o botão (`TALK` é "falar" em inglês):
+
+```{.c include="../../examples/38-rs485/rs485.c" snippet="talk"}
+```
+
+Logo abaixo, crie as duas variáveis, do jeitinho que você fez com a `line` lá no @sec-usart. Aí vem a `RS485_Init`, que começa pelos pinos:
+
+```{.c include="../../examples/38-rs485/rs485.c" snippet="pins" dedent=4}
+```
+
+A USART2 mora no APB1, e não no APB2 como a irmã mais velha. E repare que a gente solta o botão antes de fazer qualquer outra coisa.
+
+O resto da `RS485_Init` é cópia da `USART1_Init`. Onde estiver `USART1`, escreva `USART2`, e use `USART2_IRQn` para a campainha. (Se quiser comparar, o arquivo inteiro está [junto com os nossos exemplos](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
+
+Agora vem o mais importante: apertar o botão, falar a frase e soltar.
+
+:::: {.code-notes}
+```{.c include="../../examples/38-rs485/rs485.c" snippet="send"}
+```
+
+1. `TALK = 1` Aperte o botão. Daqui em diante, os fios são nossos.
+2. `USART_FLAG_TXE` Antes de cada letra, a gente consulta esta flag.
+3. `USART_FLAG_TC` E bem no final, consulta esta outra. Ué, por que não a mesma?
+4. `TALK = 0` Solte, rápido! Pode ter alguém querendo responder.
+::::
+
+Duas flags que parecem fazer o mesmo serviço. Vamos ver o que elas acham disso:
+
+::: {.talk}
+**TXE:** Manda a próxima! Minha sala de espera tá vazia.
+
+**TC:** A sua sala, sim. Só que a letra que acabou de sair dela ainda tá indo pra porta, um bit de cada vez.
+
+**TXE:** E daí? Eu já posso ir pegando a próxima. É por isso que aqui o negócio anda.
+
+**TC:** E quando não tiver próxima?
+
+**TXE:** Aí não sobra ninguém na minha sala e eu fico à toa. Não dá pra soltar o botão logo?
+
+**TC:** E cortar a última letra no meio? Nem pensar. Quem diz que acabou sou *eu*, e só depois que o último bit for embora.
+:::
+
+(A propósito, `TC` vem de *transmission complete*, transmissão completa.)
+
+Para escutar, é igualzinho ao que a gente fez no @sec-usart, agora com o 2:
+
+```{.c include="../../examples/38-rs485/rs485.c" snippet="listen"}
+```
+
+## Alguém na escuta?
+
+O nosso programa é um walkie-talkie de verdade. O que você digita no computador sai pelo fio comprido. E o que chega por ele aparece na sua tela:
+
+```{.c include="../../examples/38-rs485/main.c" snippet="main"}
+```
+
+No `main.c`, inclua o `rs485.h`, e no `Makefile`, acrescente o `rs485.c`.
+
+Na janela serial, o programa fala inglês. A primeira frase quer dizer "digite alguma coisa que eu mando pelo fio comprido". Depois, `me:` marca o que você mandou, e `them:`, o que veio do outro lado.
+
+Se você tiver duas placas, grave o mesmo programa nas duas e saia digitando. Se tiver o adaptador, abra uma segunda janela serial para ele, com **9600** em vez de 115200. É devagar, mas em fio comprido devagar é bom. E não confunda as duas portas: uma é a sua placa, a outra é o adaptador.
+
+::: {.mascot .broccoli}
+Só chega lixo? Então os dois lados não estão na mesma velocidade, ou o A e o B estão cruzados. Não chega nada? Antes de tudo, olhe os jumpers do P6.
+:::
+
+::: {.mascot .romanesco}
+O PD7 faz um bico por fora: ele também está ligado no reset do chip de rede. Ou seja: RS485 e rede ao mesmo tempo, não dá.
+:::
+
+## Fio comprido faz eco
+
+Quem grita na montanha ouve a própria voz voltando. No fim de um fio comprido, um sinal faz a mesma coisa! Ele bate na ponta, volta correndo e atrapalha os próximos bits.
+
+Um resistor de 120 ohms em cada ponta engole o eco. A sua placa já vem com um, o R35. Então, numa linha comprida com muita gente, só as duas placas das pontas deveriam ficar com o resistor. (Na nossa placa ele é soldado. Se um dia você montar uma fila enorme de Z500, as do meio vão ter que perder o delas.) E tem que ser uma fila mesmo, não uma estrela, porque cada ponta solta inventa o próprio eco.
+
+Tem mais dois resistores, o R30 e o R34. O tempo todo, eles puxam o A um pouquinho para cima e o B um pouquinho para baixo. Quem está com o botão apertado puxa com muito mais força que eles. Mas quando ninguém está apertando, eles não deixam a linha solta no ar. Senão, todo mundo ia ouvir fantasma.
+
+::: {.questions}
+Serve qualquer par de fios que eu achar na gaveta?
+:   Para um ou dois metros em cima da mesa, serve. Para ir longe, pegue um cabo de par trançado. Um cabo de rede velho é perfeito, porque já vem com quatro pares.
+
+Dois fios bastam mesmo?
+:   Na sua mesa, com os dois lados pendurados no mesmo computador, sim. O receptor aguenta um empurrão de alguns volts, uns sete, mas não qualquer empurrão. Entre dois prédios, o "0 volt" de um lado pode não ser o "0 volt" do outro. Aí o pessoal passa um terceiro fio ligando os dois terras, ou compra um tradutor que mantém os dois lados separados.
+
+Se é tão bom, por que não usar em tudo?
+:   Porque na sua mesa quase não tem ruído, e aí o tradutor e o botão dele só dão trabalho à toa. Uma porta serial comum dá conta.
+:::
+
+::: {.recap}
+- Dois fios trançados levam o mesmo sinal, um deles invertido. Se o A está mais alto, é 1. Se é o B, é 0. E ruído que acerta os dois não muda isso.
+- Os dois sentidos dividem os mesmos fios. Aperte o botão para falar (PD7 em nível alto) e solte para escutar (PD7 em nível baixo).
+- O RS485 só cuida dos fios. O que dizer, e de quem é a vez, quem resolve é o seu programa.
+- Um resistor de 120 ohms em cada ponta da linha, e nenhum no meio.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## O que acontece se você cruzar o A com o B?
+
+Todo 1 vira 0, e todo 0 vira 1. Não estraga nada, mas o que chega é puro lixo.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Quanto tempo leva para dizer "hello" a 9600?
+
+Uns 7 milissegundos. São sete letras, contando as duas invisíveis do final, e cada uma leva dez bits. Dá 70 bits, e num segundo cabem 9600.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Alguém da sua turma escreveu a própria versão e mandou uma palavrinha só: `send("hello")`. Do outro lado chega só `hel`, às vezes com um símbolo estranho atrás. Cadê o resto?
+
+```c
+void send(const char *text)
+{
+    TALK = 1;
+    while (*text) {
+        while (USART_GetFlagStatus(USART2, USART_FLAG_TXE) == RESET) {
+        }
+        USART_SendData(USART2, *text++);
+    }
+    TALK = 0;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Soltaram o botão cedo demais. Depois do último `USART_SendData`, uma letra ainda está saindo e outra está sentada na sala de espera. Faltavam uns 2 milissegundos, e para um processador isso é uma eternidade. Com o botão solto, nenhuma das duas chega do outro lado.
+
+É por isso que a gente espera o `TC`. É um erro fácil de cometer, porque numa porta serial comum ninguém ia nem perceber.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Deixe o outro lado comandar o seu DS1: "liga" acende, "desliga" apaga. (Uma dica de amigo: a `strcmp`, da `string.h`, compara dois textos e devolve 0 quando eles são iguais.)
+2. Dê um número para cada placa, e faça com que ela só responda se a mensagem começar com esse número.
+3. Ainda sem ninguém do outro lado? Então faça as contas: quanto tempo a sua placa segura o botão para uma mensagem de 100 letras a 9600? E a 115200?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 38 do guia original (páginas 448 a 459 do PDF), com algumas diferenças:
+
+- Lá, a placa devolve o que recebeu quando você aperta o KEY_UP, e só aceita mensagens com exatamente cinco letras. A gente fez um walkie-talkie.
+- Lá, uma pausa de 10 ms marca o fim da mensagem. Aqui, a gente espera o Enter.
+- O guia diz que, numa linha parada, a diferença entre A e B é sempre maior que 2 V. Com os resistores desta placa, fica em torno de meio volt, e isso basta.
+- O adaptador de lá é para uma porta RS232 antiga. O seu provavelmente é USB.

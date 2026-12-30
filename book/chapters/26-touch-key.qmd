@@ -44,7 +44,11 @@ Copy your project from @sec-input-capture and call it `touch-key`. The capture f
 ```{.c include="../../examples/26-touch-key/touch.h"}
 ```
 
-How do you measure the bucket? First you empty it. The pin becomes an output and goes low, and everything runs out. Then you let go. The pin becomes a floating input, so it only listens, and now the resistor fills the bucket, all alone. And the timer writes down when the pin goes from low to high.
+::: {.think}
+You've got a bucket that you can't see, and you want to know how long it takes to fill. Where would you even start?
+:::
+
+With an empty one! The pin becomes an output and goes low, and everything runs out. Then you let go. The pin becomes a floating input, so it only listens, and now the resistor fills the bucket, all alone. And the timer writes down when the pin goes from low to high.
 
 So the pin changes its job all the time, and that gets a small function. `touch.c` starts like this:
 
@@ -82,9 +86,13 @@ But the last part is new, and it's the clever one:
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="learn" dedent=4}
 ```
 
-How long does it take *without* a finger? That's different on every board. It even changes a little with the weather. So we don't write a number into the program. We let the board find out by itself, right after the start, when nobody is touching it yet. It measures 16 times and takes the average.
+::: {.questions}
+Why not just write 1480 into the program?
+:   Because it's different on every board. It even changes a little with the weather. So we let the board find out by itself, right after the start. It measures 16 times and takes the average.
 
-(So don't touch the pad while you switch the board on! It would think that your finger is part of the furniture.)
+And if I'm touching the pad while it starts?
+:   Then it thinks your finger is part of the furniture. Hands off while you switch it on!
+:::
 
 ## Is that a finger?
 
@@ -95,7 +103,7 @@ Now it's easy. We measure, and compare:
 
 If it takes at least a quarter longer than usual, somebody's there. And like with the real buttons, we only want to hear about it once. So a touch only counts when it has been quiet for at least three measurements before.
 
-Where does that quarter come from? We tried it. This is what our pad said:
+Why a quarter, and not some other number? This is what our pad said:
 
 | | Ticks |
 |---|---|
@@ -103,7 +111,16 @@ Where does that quarter come from? We tried it. This is what our pad said:
 | A quick tap | about 2400 |
 | A finger resting on it | about 3550, up to 4900 |
 
-A tap is less than a resting finger, because the finger doesn't lie as flat. We recorded 20 touches of a real finger, and let the program count them. At first we asked for half as much again, and it missed 4 of them. With a quarter, it got all 20.
+A tap is less than a resting finger, because the finger doesn't lie as flat.
+
+::: {.pencil}
+Our first try was to ask for half as much again. A tap is about 2400, so that sounds safe. But we recorded 20 touches of a real finger, and it missed 4 of them! Where was that line, in ticks? Where is the line with a quarter? And how can both things be true?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+Half as much again is 2220, and a quarter more is 1850. "About 2400" is only the middle of many taps, and some of them stay below 2220. At 1850, the program got all 20, and that's still well above the 1600 that an empty pad never passed.
+::::
+:::
 
 And when you hold your finger just *above* the pad? Nothing. We tried that too, and you really have to touch it.
 
@@ -125,7 +142,14 @@ Hey, that tickles!
 DS1 changes each time. Try it with a gloved hand, with a pencil, with a spoon. What does your board believe is a finger?
 
 ::: {.mascot .broccoli}
-It says "Untouched: 65535 ticks"? Then the pin never went high, and the pad isn't connected. Check the cap on J8. And if it hardly ever feels you, you probably had your finger on the pad when it started. Take it off, and press the reset button.
+It says "Untouched: 65535 ticks", or some very small number? Then the pad isn't connected. Check the cap on J8. And if it hardly ever feels you, you probably had your finger on the pad when it started. Take it off, and press the reset button.
+:::
+
+::: {.recap}
+- The pad and the metal around it make a tiny bucket, and your finger makes it bigger. So it fills more slowly.
+- R25 fills it through one million ohms, slowly enough for TIM5 to time it at 72 MHz.
+- The pad only reaches PA1 with the cap on J8 between `P_T` and `ADC`.
+- The board learns the untouched time at the start. A quarter more means a finger.
 :::
 
 ## Before you go on, take a guess
@@ -144,20 +168,24 @@ The spoon. Metal conducts, so through the spoon, the pad still feels you. Plasti
 
 ## Can you spot the bug?
 
-This version of the measuring function always returns 65535, as if there were no cap on J8. But there is one! What did they do wrong?
+This version of the measuring function always returns 65535, as if there were no cap on J8. But there is one! What did they do wrong? (The waiting loop after these lines is the same as ours.)
 
 ```c
 GPIO_ResetBits(GPIOA, GPIO_Pin_1);
 set_pin(GPIO_Mode_Out_PP);
-set_pin(GPIO_Mode_IPU);
+delay_ms(1);
+
 TIM_SetCounter(TIM5, 0);
 TIM_ClearFlag(TIM5, TIM_FLAG_CC2);
+set_pin(GPIO_Mode_IN_FLOATING);
 ```
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-They let go first, and get the stopwatch ready afterwards. And `IPU` makes it worse: it switches on the chip's own pull-up resistor, and that's a much thicker straw than ours. When we tried it, the bucket was full in less than 2 microseconds. By the time they cross out the old note, the new one is already there, and gets crossed out as well. Then they wait for a runner who has long gone home.
+They cross out only one of the two notes. The counter goes all the way round every 0.91 milliseconds, and it has been running since `Touch_Init`. So the `TIM_FLAG_Update` note, "I've gone round", is already up.
+
+The loop takes its first look right away. No capture yet, because the bucket needs about 20 millionths of a second. But there's that old note, so the function thinks it has waited a whole round, and gives up. Every single time.
 :::
 
 ## Your turn

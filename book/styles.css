@@ -73,6 +73,7 @@ div.sourceCode, div.sourceCode pre.sourceCode { border: 0; background: var(--cod
 div.sourceCode { margin-block: 1.75rem; border-radius: 0.75rem; box-shadow: var(--shadow-lift); }
 div.sourceCode pre.sourceCode { padding: 1rem 1.25rem; font-size: 0.875rem; line-height: 1.65; }
 code { font-variant-ligatures: none; }
+div.sourceCode code.sourceCode { overflow-wrap: anywhere; }
 div.sourceCode code.sourceCode, div.sourceCode code.sourceCode span { color: #d5dedc; font-style: normal; line-height: 1.65; }
 div.sourceCode code.sourceCode span.co { color: #a3b1b1; }
 div.sourceCode code.sourceCode span.pp, div.sourceCode code.sourceCode span.bu { color: #e0ad1c; }

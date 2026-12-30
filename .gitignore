@@ -27,3 +27,7 @@ stm32f10x_conf.h
 /book-pt/theme.scss
 /book-pt/manual.json
 /book-pt/registers.yml
+/book-pt/goals.yml
+/book-pt/_book/
+/book-pt/.quarto/
+/book-pt/build.log

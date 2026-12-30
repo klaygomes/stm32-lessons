@@ -105,8 +105,8 @@ Every point in the original, and where it went.
 | 34 | AHB/APB bridges: two of them give synchronous connections between the AHB and the two APB buses | kept | The roads inside, as small bridges |
 | 34 | APB1 is limited to 36 MHz; APB2 runs at full speed, up to 72 MHz | kept | The roads inside |
 | 34 | For the address map of the peripherals on each bridge, see the memory map chapter of the STM32F1xx reference manual (Chinese edition) | kept | Manual link in The roads inside |
-| 34 | After every reset all peripherals except SRAM and FLITF are off | kept | Romanesco note, corrected in What we changed |
-| 34 | Warning: before using a peripheral you must turn on its clock by setting RCC_AHBENR (incomplete: it is RCC_AHBENR, RCC_APB2ENR or RCC_APB1ENR, depending on the bus) | kept | Romanesco note, corrected in What we changed |
+| 34 | After every reset all peripherals except SRAM and FLITF are off | kept | The roads inside, corrected in What we changed |
+| 34 | Warning: before using a peripheral you must turn on its clock by setting RCC_AHBENR (incomplete: it is RCC_AHBENR, RCC_APB2ENR or RCC_APB1ENR, depending on the bus) | kept | The roads inside, corrected in What we changed |
 | 34 | The STM32F1 clock system is fairly complex and is covered on its own in a later experiment chapter | dropped | We do not point ahead |
 | 34 | What the STM32 can be used for depends on its internal resources. It has very many communication interfaces, so it can talk to any module that has the same interface | kept | What can you build with it? |
 | 34 | USART examples: ESP8266 Wi-Fi module, GSM module, Bluetooth module, GPS module, fingerprint recognition module, IoT module, serial (UART controlled) display | kept | What can you build with it? |

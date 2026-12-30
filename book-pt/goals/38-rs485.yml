@@ -1,0 +1,11 @@
+38-rs485:
+  subject: "Comunicação serial half duplex por RS485"
+  goals:
+    - goal: "Explicar por que um par de fios sobrevive a um ruído que um fio sozinho não aguenta"
+      where: "Dois fios valem mais que um"
+    - goal: "Dizer o que significa half duplex, e quem pode falar quando"
+      where: "Que nem walkie-talkie"
+    - goal: "Ligar o A, o B e os jumpers do P6 ao computador ou a uma segunda placa"
+      where: "O que você vai precisar desta vez"
+    - goal: "Mandar e receber pela USART2, e trocar entre falar e escutar na hora certa"
+      where: "Falar e escutar"

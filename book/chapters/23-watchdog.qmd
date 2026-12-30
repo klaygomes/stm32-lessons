@@ -32,9 +32,18 @@ The line is the patience it has left. Every red dot is a bite.
 
 Did you play with the last slider? That's the catch. LSI isn't a precise clock at all. It *should* be 40 kHz, but it can be anything between 30 and 60, and it's different on every chip. We measured ours: we asked for 1280 milliseconds, and it bit after about 1250. On another board, it could be 900.
 
+::: {.pencil}
+You divide by 32 and count from 1249. On paper, how patient is that dog? And how patient is it on a chip where LSI runs at 30 kHz, or at 60?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+1250 times 32 beats is 40,000 beats, so on paper it's exactly one second. At 30 kHz it's 1.33 seconds, and at 60 kHz only 0.67. If you were feeding it every 900 milliseconds, that last chip would bite you.
+::::
+:::
+
 So be generous. If your loop takes a second, don't give the dog 1.1 seconds of patience. Give it three.
 
-The counter has 12 bits, so 4095 is the biggest number. With the biggest divider, 256, that makes 26 seconds. No dog is more patient than that.
+The counter has 12 bits, so 4095 is the biggest number. With the biggest divider, 256, that makes 26 seconds, on paper. A slow LSI stretches it to 35, a fast one cuts it to 17.
 
 ## Five short lines
 
@@ -50,7 +59,18 @@ And in `watchdog.c`, after its `#include "watchdog.h"`, this is all there is:
 
 The settings are locked, so a program that has gone wild can't change them by accident. The first line opens the lock. Then come the divider and the number to count from. (40 beats in each millisecond, divided by 64, and minus one, because the zero counts, too.) Then we fill its bowl for the first time, and let it go.
 
-And that last line is final. Once it's running, **there's no way to stop it**. No function, no register, nothing. Only a reset gets rid of it, and if your program starts it again after the reset, it's back. It has to be like that. What good is a watchdog that a broken program can switch off?
+And that last line is final. You may want to ask about it.
+
+::: {.questions}
+How do I switch it off again?
+:   You don't. No function, no register, nothing. Only a reset gets rid of it.
+
+And after the reset?
+:   It's gone, until your program starts it again. So if you don't need a dog, don't start one.
+
+Isn't that a bit harsh?
+:   It has to be like that. What good is a watchdog that a broken program can switch off?
+:::
 
 Feeding it is one line:
 
@@ -93,18 +113,37 @@ What if you stop your program with a debugger, to have a look around? The chip c
 
 ## Where do you put the food?
 
-There's one mistake that nearly everybody makes sooner or later. It's so tempting to feed the dog from a timer interrupt! It comes regularly, all by itself, and you never have to think of it again.
+There's one mistake that's very easy to make. Your program has a timer that rings all by itself, as regular as can be. Why not let *it* do the feeding? Listen to the two of them.
 
-But think it through. Your main program is stuck. And the timer? It doesn't care. It goes on ringing, the handler goes on feeding, and the dog sits there, fat and happy, while your tomatoes cook.
+::: {.talk}
+**Timer:** Give me the food. I ring every 100 milliseconds, on the dot. You'll never forget it again.
+
+**Main loop:** And if I get stuck?
+
+**Timer:** Stuck? I wouldn't notice. I interrupt you, do my bit, and off I go.
+
+**Main loop:** So what happens to the dog?
+
+**Timer:** Fat and happy. Never felt better!
+
+**Main loop:** While I go round in circles, and the tomatoes cook.
+:::
 
 So feed it in one place, in the main loop, after all the important work is done. The food has to be proof that your program is really alive.
+
+::: {.recap}
+- The watchdog counts down, and at 0 it resets the chip. Feeding it puts your number back.
+- It runs on LSI, which can be anything from 30 to 60 kHz. Be generous.
+- Once it's started, only a reset stops it.
+- Feed it in one place, in the main loop, after the real work.
+:::
 
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You remove the dog from your program and flash it again. Does it still bite?
+## You press KEY_UP and don't let go. Does the dog stay happy?
 
-No. Flashing ends with a reset, and that sends the dog to sleep. If the new program doesn't start it, it stays there.
+No. You get one "Yum.", and a moment later it bites anyway. `KEY_Scan(0)` reports a press only once, however long you hold it. After the restart, the program sees your finger as a new press, so you get another "Yum.", and then another bite.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -134,7 +173,7 @@ IWDG_Enable();
 ## Your turn
 
 1. Give the dog three seconds of patience. Count along when it bites. How precise is the LSI in *your* chip?
-2. Let the loop feed it in every round, like in a real program. Then build in a disaster: when you press KEY0, the program gets stuck in `while (1) { }`. What happens?
+2. Let the loop feed it in every round, like in a real program. Then build in a disaster: when you press KEY0, the program gets stuck in `while (1) { }`. Time it: how long after your press does the board start again? Is it the same every time?
 3. Count the bites. (A normal variable forgets everything at each reset, because `startup.c` cleans up. This one is a real puzzle! The chip has a few [backup registers]{manual="6.1"} that remember, but they're locked, and you'll have to find the key in the manual.)
 
 ## What we changed from the original {.unnumbered}

@@ -40,7 +40,7 @@ SYSCLK, the *system clock*, is the heart itself. It can come from three places: 
 
 Then it goes out to the three roads from @sec-the-chip. Two of them get the full speed, but APB1 only goes up to 36 MHz, so it gets half. (Which one was the slow one again? Here's a little trick: 2 is more than 1, so APB2 is faster than APB1.)
 
-Did you see what the timers on the slow road do? They still get 72 MHz. That's not a mistake. When a side road is slowed down, its timers get double the speed of the road. It's a gift from ST, and it confuses everybody at least once.
+Did you see what the timers on the slow road do? They still get 72 MHz. That's not a mistake. When a side road is slowed down, its timers get double the speed of the road. It's a gift from ST, and a confusing one.
 
 ## Who else is listening?
 
@@ -73,7 +73,25 @@ You could open `system_stm32f10x.c` now and read it. It's long, because it's wri
 
 You can change a wheel on a car, but please not while you're driving. That's why there's so much waiting in there: we may only step over to a new clock when it's running nicely.
 
-And the flash? It's quite a bit slower than the processor. At 72 MHz, the processor would like the next instruction long before the flash has found it. So `SystemInit` tells the processor to wait two beats each time. It's one line, and if you forget it, the chip reads nonsense and crashes. This is also why the blinking program from @sec-first-led gets only about seven times faster in a library project, and not nine.
+And step 3, what's that about? The flash and the processor don't quite agree:
+
+::: {.talk}
+**Processor:** Next instruction, please! I've got 72 million beats a second to fill.
+
+**Flash:** And I can't find things that fast. You'll have to wait for me.
+
+**Processor:** How long?
+
+**Flash:** Two extra beats every time I go and fetch. Luckily I bring you several instructions at once.
+
+**Processor:** *Extra* beats? Then I won't be nine times faster than before!
+
+**Flash:** You won't. At 8 MHz you never had to wait. That's why your blinking program from @sec-first-led gets only about seven times faster in a library project.
+
+**Processor:** And if I just don't wait?
+
+**Flash:** You read nonsense and crash. `SystemInit` sets up the waiting in one line. Be grateful.
+:::
 
 At the end you have SYSCLK, AHB, and APB2 at 72 MHz, and APB1 at 36. These are the numbers to keep in your head, because from now on, nearly everything starts there.
 
@@ -88,16 +106,23 @@ Copy your project from @sec-library-led and call it `clocks`. In `main.c`, put t
 
 It looks long, but you know this story by now. `RCC_DeInit` goes back to HSI and clears the settings. We start the crystal and wait for it. If it doesn't come, we give up, and the chip simply stays at 8 MHz. Then come the three roads, then the PLL, with some more waiting. Then we switch over, and that `0x08` is just the chip's way of saying "yes, I'm on the PLL now".
 
-The last line is for the others. ST keeps the current speed in a variable called `SystemCoreClock`, and some functions look at it. `SystemCoreClockUpdate` puts the new number in there. (If we gave up early because of the crystal, it still says 72 million. In a real product, you'd want to take care of that.)
+The last line is for the others. ST keeps the current speed in a variable called `SystemCoreClock`, and some functions look at it. `SystemCoreClockUpdate` puts the new number in there. If we gave up early because of the crystal, it still says 72 million, and in a real product you'd want to take care of that.
 
-(And the flash? `SystemInit` has set that up for 72 MHz already. For anything slower, it's more patient than it has to be, but that does no harm.)
+And the flash? `SystemInit` has set that up for 72 MHz already. For anything slower, it's more patient than it has to be, but that does no harm.
 
 Now call it at the beginning of `main`:
 
 ```{.c include="../../examples/12-clocks/main.c" snippet="main" dedent=4}
 ```
 
-What comes out of that? Half of the crystal is 4 MHz, and 9 times 4 is 36. That's half of what we had. The `delay` still counts to three million, but each step takes twice as long now.
+::: {.pencil}
+Before you flash it: what's SYSCLK with that call? And the `delay` still counts to three million, so what happens to your LED?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+Half of the crystal is 4 MHz, and 9 times 4 is 36. That's half of what we had, so each step of the count takes twice as long, and DS0 blinks half as fast.
+::::
+:::
 
 Type `make flash-usb` and look at DS0. You can really see it! We measured a few, and it's just as slow as you'd expect:
 
@@ -111,7 +136,10 @@ Type `make flash-usb` and look at DS0. You can really see it! We measured a few,
 Nobody stops you from writing `RCC_PLLMul_16`. That would be 128 MHz, and the library won't say a word. Please don't. Above 72 MHz, ST doesn't promise anything: the chip may crash, or it may do something wrong and not tell you.
 :::
 
-Why would you ever want to be slower? Mostly to save power. A slower heart eats less, and a small device with a battery is often happy with 24 MHz, or even 8.
+::: {.questions}
+Why would I ever want to be slower?
+:   Mostly to save power. A slower heart eats less, and a small device with a battery is often happy with 24 MHz, or even 8.
+:::
 
 ## What's in the clock drawer?
 
@@ -120,6 +148,12 @@ There are more than thirty functions in `stm32f10x_rcc.c`, and the first time yo
 Some switch the clock of one part on or off, like `RCC_APB2PeriphClockCmd`. Some do the same to a clock itself, like `RCC_HSICmd`, `RCC_LSICmd`, `RCC_PLLCmd`, or `RCC_RTCCLKCmd`. They all want to hear `ENABLE` or `DISABLE` from you.
 
 The ones that end in `Config` are the choices: which clock to take, and what to multiply or divide it by. The ones with `Get` in the middle are questions, like "which clock are we on?" or "is it ready yet?". And then there are `RCC_APB1PeriphResetCmd` and `RCC_APB2PeriphResetCmd`. They give one part of the chip a fresh start, as if you'd pressed reset for that part only.
+
+::: {.recap}
+- Two clocks live in the chip (HSI, LSI), two beat on crystals (HSE, LSE), and the PLL multiplies.
+- SYSCLK is the heart, and three roads carry its beat away.
+- Changing speed means: go to a safe clock, start the new one, wait, and only then switch.
+:::
 
 ## Before you go on, take a guess
 
@@ -130,9 +164,9 @@ The ones that end in `Config` are the choices: which clock to take, and what to 
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## The chip runs at 36 MHz, and APB1 gets all of it. How fast are its timers?
+## The chip runs at 72 MHz, and you give APB1 only a quarter. How fast are its timers?
 
-36 MHz. The gift only comes when the road is slowed down. If APB1 gets everything, then the timers get the same as the road, and nothing on top.
+36 MHz. The road runs at 18, and its timers get double the speed of the road.
 :::
 
 ## Can you spot the bug?

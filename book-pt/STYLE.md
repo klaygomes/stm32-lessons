@@ -22,6 +22,18 @@ Imagine alguém que entende do assunto, sentado ao seu lado na bancada, com um c
 | "Tenha uma brincadeira com a figura" | "Mexa na figura à vontade" |
 | "Faz sentido?" depois de cada parágrafo | Só quando a dúvida é real |
 
+Do primeiro leitor brasileiro desta edição:
+
+- Diga o que um programador diz. Um arquivo *inclui* outro, não "pede" outro.
+- Um imperativo só: "aperte, solte, pegue, olhe". "Aperta, solta" é das conversas entre as peças.
+- "O seu" pode ser de quem lê ou da peça. Na dúvida, dê o nome da coisa: "ficar com o resistor".
+- Mantenha gênero e número do começo ao fim da passagem, e não troque "a gente" por "nós" no meio da frase.
+- "Não sabe mais", e não "já não sabe". "Já vem com", e não "vem logo com".
+- Pergunta sem verbo do inglês ganha o verbo de volta: "Ou se for numa fábrica?"
+- Capítulo é um lugar: "igual ao que a gente fez no @sec-x", não "igual ao @sec-x".
+- Mesmo quando a peça ganha um apelido carinhoso, o nome que se procura na internet aparece uma vez, em itálico.
+- O que quem lê escreve no próprio programa pode estar em português ("liga", "desliga").
+
 ## O que não muda
 
 - Código, nomes de arquivos, de pinos, de registradores, comandos, o que o programa imprime. Os programas são os mesmos nas duas edições, e foram testados assim. Quando o texto cita algo em inglês que aparece na tela, explique o sentido na primeira vez.
@@ -75,6 +87,11 @@ Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma 
 | file, folder | arquivo, pasta | ficheiro |
 | screen, touch screen | tela, tela de toque | ecrã |
 | SD card | cartão SD | |
+| noise | ruído | barulho |
+| receiver, sender | receptor, quem manda | |
+| twisted pair | par trançado | |
+| network socket | entrada de rede | |
+| adapter | adaptador | |
 | temperature / light sensor | sensor de temperatura / de luz | |
 | watchdog; feed the dog | watchdog, o cão de guarda; dar comida ao cachorro | |
 | low-power, standby | baixo consumo, standby | |
