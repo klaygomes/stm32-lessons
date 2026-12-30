@@ -1,0 +1,84 @@
+# Como escrevemos em português
+
+The English edition is the source of facts, structure, and order (`../book/STYLE.md` applies here too). This page is about the voice in Brazilian Portuguese.
+
+## A voz
+
+Imagine alguém que entende do assunto, sentado ao seu lado na bancada, com um café na mão. Fala com "você", ri dos próprios erros e nunca faz você se sentir burro.
+
+- Reescreva, não traduza. Leia o parágrafo em inglês, feche os olhos e conte aquilo para um amigo. Se a frase denuncia o inglês, comece de novo.
+- Português do Brasil, falado mas correto: "a gente" e "nós" podem conviver, "pra" só dentro das conversas entre as peças. Sem gíria regional ou que envelhece rápido.
+- Nada de tom de manual ("Neste capítulo, veremos...") nem de propaganda ("Incrível!").
+- Evite gerundismo, voz passiva e fileiras de "seu/sua". Português usa menos possessivos e menos pronomes que o inglês.
+- Uma piada que não funciona em português vira outra piada, ou nada. O fato fica.
+- Não atribua gênero a quem lê: "Tudo pronto?", e não "Está pronto?".
+- Sem travessão. Títulos com maiúscula só no início.
+- Unidades e números à brasileira no texto: 3,3 V, 2.000 vezes. No código, e nos valores que o leitor vê na tela, fica como o programa mostra.
+
+| Tradução | Gente falando |
+|---|---|
+| "Você pode estar se perguntando sobre os bits" | "E aqueles bits ali, servem pra quê?" |
+| "Isso é realmente tudo o que PWM é" | "PWM é só isso" |
+| "Tenha uma brincadeira com a figura" | "Mexa na figura à vontade" |
+| "Faz sentido?" depois de cada parágrafo | Só quando a dúvida é real |
+
+## O que não muda
+
+- Código, nomes de arquivos, de pinos, de registradores, comandos, o que o programa imprime. Os programas são os mesmos nas duas edições, e foram testados assim. Quando o texto cita algo em inglês que aparece na tela, explique o sentido na primeira vez.
+- Comentários em blocos de código escritos dentro do capítulo são traduzidos. Os dos programas incluídos ficam em inglês.
+- Links, referências `@sec-` e `@fig-`, `manual="..."`, includes, a ordem das seções e dos blocos. `check_translation.py` compara tudo isso.
+- Os títulos fixos levam a âncora em inglês:
+
+| Inglês | Português |
+|---|---|
+| Before you go on, take a guess | `## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}` |
+| Before you run it, take a guess | `## Antes de rodar, dê um palpite {#before-you-run-it-take-a-guess}` |
+| Can you spot the bug? | `## Achou o bug? {#can-you-spot-the-bug}` |
+| Your turn | `## Agora é com você {#your-turn}` |
+| What we changed from the original | `## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}` |
+| Show me (callout) | `## Mostra aí` |
+| Check your answer (callout) | `## Confira` |
+| We couldn't try all of this | `## Não deu para testar tudo` |
+
+## Palavras
+
+Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma vez, em itálico, quando ajuda a procurar na internet.
+
+| Inglês | Aqui | Não |
+|---|---|---|
+| board | placa | tabuleiro |
+| chip, microcontroller | chip, microcontrolador | |
+| pin | pino | |
+| register | registrador | registro, registo |
+| timer | timer | cronômetro (só na comparação) |
+| interrupt, the bell | interrupção, a campainha | |
+| clock | clock | relógio (só para data e hora, ou na comparação) |
+| duty cycle | duty cycle (ciclo de trabalho, na primeira vez) | |
+| high, low (pin) | nível alto, nível baixo; "em 1", "em 0" | |
+| input, output | entrada, saída | |
+| pull-up, pull-down, push-pull, open-drain | iguais | |
+| button, key | botão | chave |
+| cap, jumper cap | jumper, "a pecinha do jumper" | boné, tampa |
+| wire, cable | fio, cabo | |
+| header (pins) | barra de pinos | cabeçalho |
+| header file | arquivo `.h` | |
+| struct, array, string | struct, vetor (*array*), texto (*string*) | |
+| library | biblioteca | livraria |
+| to flash, load a program | gravar | flashear, piscar |
+| to run | rodar | correr |
+| build, compile | compilar | construir |
+| flag | flag | bandeira (só na comparação) |
+| buffer, waiting room | buffer, sala de espera | |
+| rising / falling edge | borda de subida / de descida | |
+| serial port, serial window | porta serial, janela serial | |
+| debugger | depurador | |
+| file, folder | arquivo, pasta | ficheiro |
+| screen, touch screen | tela, tela de toque | ecrã |
+| SD card | cartão SD | |
+| temperature / light sensor | sensor de temperatura / de luz | |
+| watchdog; feed the dog | watchdog, o cão de guarda; dar comida ao cachorro | |
+| low-power, standby | baixo consumo, standby | |
+| remap | remapear, remapeamento | |
+| chapter, section | capítulo, seção | |
+
+Os três vegetais não mudam de nome: romanesco, brócolis, couve-flor.

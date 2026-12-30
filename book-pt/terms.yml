@@ -1,0 +1,1046 @@
+DS0:
+  kind: board
+  tip: "Um dos dois LEDs que a placa deixa para a gente usar. Está ligado no pino PB5 e acende quando o pino está em nível baixo."
+DS1:
+  kind: board
+  tip: "O outro LED que a placa deixa para a gente. Está ligado no pino PE5 e também acende com o pino em nível baixo."
+buzzer:
+  kind: board
+  tip: "A pecinha redonda que apita. Quem comanda é o pino PB8, por meio de um transistor."
+USB2:
+  kind: board
+  tip: "A porta micro-USB que a gente usa para alimentar a placa, gravar o programa e trocar mensagens pela serial."
+Z500:
+  kind: board
+  tip: "A placa deste curso, fabricada pela PRECHIN."
+STM32F103:
+  kind: chip
+  tip: "A família do microcontrolador da nossa placa."
+STM32F103ZET6:
+  kind: chip
+  tip: "O microcontrolador exato da nossa placa, com 512 KB de flash e 64 KB de RAM."
+PB5:
+  kind: chip
+  tip: "Pino 5 da porta B. Na nossa placa ele está ligado no LED DS0."
+PB6:
+  kind: chip
+  tip: "Pino 6 da porta B. Na Z500 ele é a linha de clock do I2C."
+PB8:
+  kind: chip
+  tip: "Pino 8 da porta B. Na nossa placa é ele que manda no buzzer."
+PA7:
+  kind: chip
+  tip: "Pino 7 da porta A. O canal 2 do TIM3 sai por aqui, a não ser que a gente faça o remapeamento."
+  manual: "9.3.7"
+PC7:
+  kind: chip
+  tip: "Pino 7 da porta C. Com o remapeamento completo, é por aqui que sai o canal 2 do TIM3."
+  manual: "9.3.7"
+TIM1:
+  kind: chip
+  tip: "Um timer avançado. Sem o bit MOE, o PWM dele não sai."
+  manual: "14.1"
+TIM3:
+  kind: chip
+  tip: "Um timer de uso geral com quatro canais."
+  manual: "15.1"
+TIM4:
+  kind: chip
+  tip: "Um timer de uso geral com quatro canais, igualzinho ao TIM3."
+  manual: "15.1"
+TIM6:
+  kind: chip
+  tip: "Um timer básico. Contar ele conta, mas não tem saída nenhuma."
+  manual: "17.1"
+TIM7:
+  kind: chip
+  tip: "Um timer básico. Contar ele conta, mas não tem saída nenhuma."
+  manual: "17.1"
+TIM8:
+  kind: chip
+  tip: "Um timer avançado, como o TIM1."
+  manual: "14.1"
+ARR:
+  kind: chip
+  tip: "Registrador de recarga automática: o número em que o timer recomeça do zero."
+  manual: "15.4.12"
+CCR2:
+  kind: chip
+  tip: "Registrador de comparação do canal 2: o número que define quanto tempo o LED fica aceso."
+  manual: "15.4.14"
+CCMR1:
+  kind: chip
+  tip: "É onde se escolhe o que os canais 1 e 2 fazem, por exemplo o modo PWM 1."
+  manual: "15.4.7"
+CCER:
+  kind: chip
+  tip: "Liga cada saída do timer e diz se ativo quer dizer nível alto ou nível baixo."
+  manual: "15.4.9"
+AFIO:
+  kind: chip
+  tip: "A parte do chip que liga pinos a interrupções e muda sinais de um pino para outro."
+  manual: "9.4"
+MOE:
+  kind: chip
+  tip: "Habilitação da saída principal (main output enable): a chave geral das saídas do TIM1 e do TIM8."
+  manual: "14.4.18"
+RM0008:
+  kind: idea
+  tip: "O manual de referência da ST para essa família de chips. Todos os registradores estão explicados lá."
+PWM:
+  kind: idea
+  tip: "Modulação por largura de pulso: ligar e desligar um pino tão depressa que ele passa a agir como um meio-termo."
+  manual: "15.3.9"
+modo PWM 1:
+  kind: idea
+  tip: "A saída fica ativa enquanto o contador está abaixo do número de comparação."
+  manual: "15.3.9"
+duty cycle:
+  kind: idea
+  tip: "A fatia de cada ciclo em que a saída fica ligada."
+remapeamento:
+  kind: idea
+  tip: "Levar um sinal de dentro do chip para outro pino."
+  manual: "9.3.7"
+remapear:
+  kind: idea
+  tip: "Levar um sinal de dentro do chip para outro pino."
+  manual: "9.3.7"
+GPIO:
+  kind: idea
+  tip: "Entrada e saída de uso geral: um pino que faz o que a gente mandar."
+  manual: "9.1"
+PB2:
+  kind: chip
+  tip: "Pino 2 da porta B. Enquanto o chip está ligando, ele é o BOOT1."
+  manual: "3.4"
+PB3:
+  kind: chip
+  tip: "Pino 3 da porta B. Quando o chip liga, o depurador pode usar este pino."
+  manual: "9.3.5"
+PB4:
+  kind: chip
+  tip: "Pino 4 da porta B. Quando o chip liga, o depurador pode usar este pino."
+  manual: "9.3.5"
+PA0:
+  kind: chip
+  tip: "Pino 0 da porta A. Na Z500 é ele que escuta o botão KEY_UP."
+PA13:
+  kind: chip
+  tip: "A linha de dados do depurador (SWDIO)."
+  manual: "9.3.5"
+PA14:
+  kind: chip
+  tip: "A linha de clock do depurador (SWCLK)."
+  manual: "9.3.5"
+PA15:
+  kind: chip
+  tip: "O último pino da porta A. Quando o chip liga, o depurador pode usar este pino."
+  manual: "9.3.5"
+PC14:
+  kind: chip
+  tip: "Um dos dois pinos do cristal do clock lento."
+  manual: "7.2.4"
+PC15:
+  kind: chip
+  tip: "Um dos dois pinos do cristal do clock lento."
+  manual: "7.2.4"
+PE5:
+  kind: chip
+  tip: "Pino 5 da porta E. Na nossa placa ele está ligado no LED DS1."
+NRST:
+  kind: chip
+  tip: "O pino de reset. É só puxar para nível baixo que o chip começa tudo de novo."
+  manual: "7.1.1"
+BOOT0:
+  kind: chip
+  tip: "Em nível baixo quando o chip liga: roda o nosso programa. Em nível alto: fica esperando uma gravação, ou roda direto da RAM se o BOOT1 também estiver alto."
+  manual: "3.4"
+BOOT1:
+  kind: chip
+  tip: "Faz dupla com o BOOT0 para escolher de onde o chip começa. Divide o pino PB2."
+  manual: "3.4"
+VDD:
+  kind: chip
+  tip: "A alimentação de 3,3 V do chip."
+VSS:
+  kind: chip
+  tip: "O terra, ou 0 V."
+OSC_IN:
+  kind: chip
+  tip: "Um dos dois pinos do cristal do clock rápido."
+  manual: "7.2.1"
+OSC_OUT:
+  kind: chip
+  tip: "Um dos dois pinos do cristal do clock rápido."
+  manual: "7.2.1"
+GPIOB:
+  kind: chip
+  tip: "Porta B: o bloco que controla os pinos de PB0 a PB15."
+ODR:
+  kind: chip
+  tip: "Registrador de dados de saída: um bit para cada pino, 1 para nível alto e 0 para nível baixo."
+  manual: "9.2.4"
+IDR:
+  kind: chip
+  tip: "Registrador de dados de entrada: o que cada pino está lendo neste momento."
+  manual: "9.2.3"
+BSRR:
+  kind: chip
+  tip: "Registrador de ligar e desligar bits (set/reset): põe um pino em 1 ou em 0 sem encostar nos outros."
+  manual: "9.2.5"
+CRL:
+  kind: chip
+  tip: "A configuração dos pinos 0 a 7 de uma porta, quatro bits para cada um."
+  manual: "9.2.1"
+CRH:
+  kind: chip
+  tip: "A configuração dos pinos 8 a 15 de uma porta, quatro bits para cada um."
+  manual: "9.2.2"
+RCC:
+  kind: chip
+  tip: "Controle de reset e clock: a parte que distribui os clocks."
+  manual: "7.2"
+RCC_APB2ENR:
+  kind: chip
+  tip: "Os interruptores de clock de tudo que está no barramento APB2, inclusive as portas GPIO."
+  manual: "7.3.7"
+APB2:
+  kind: chip
+  tip: "A estrada rápida dentro do chip, onde as portas GPIO estão ligadas."
+  manual: "3.1"
+AHB:
+  kind: chip
+  tip: "A estrada principal dos periféricos dentro do chip. O RCC e o DMA ficam nela, e é dela que saem o APB1 e o APB2."
+  manual: "3.1"
+ADC:
+  kind: chip
+  tip: "Conversor analógico-digital: transforma uma tensão em número."
+  manual: "11.1"
+DAC:
+  kind: chip
+  tip: "Conversor digital-analógico: transforma um número em tensão."
+  manual: "12.1"
+I2C:
+  kind: idea
+  tip: "Um jeito de vários chips conversarem usando só dois fios, que todos dividem."
+  manual: "26.1"
+RAM:
+  kind: idea
+  tip: "Memória rápida que esquece tudo quando a energia acaba."
+R12:
+  kind: board
+  tip: "O resistor de 1K que protege o DS0 de corrente demais."
+LED0:
+  kind: board
+  tip: "O nome, no esquemático, do fio que vai do DS0 ao PB5."
+push-pull:
+  kind: idea
+  tip: "Uma saída que empurra o pino para os dois lados: sobe até 3,3 V e desce até 0 V."
+  manual: "9.1.8"
+open-drain:
+  kind: idea
+  tip: "Uma saída que só sabe puxar o pino para baixo, ou soltar."
+  manual: "9.1.8"
+pull-up:
+  kind: idea
+  tip: "Um resistor fraco ligado em 3,3 V, para que um pino solto leia 1."
+  manual: "9.1.7"
+pull-down:
+  kind: idea
+  tip: "Um resistor fraco ligado em 0 V, para que um pino solto leia 0."
+  manual: "9.1.7"
+FT:
+  kind: idea
+  tip: "Tolerante a cinco volts (five-volt tolerant): o pino aguenta 5 V quando é entrada."
+R14:
+  kind: board
+  tip: "O resistor de 1K que protege o DS1 de corrente demais."
+APB1:
+  kind: chip
+  tip: "A estrada mais lenta dentro do chip. É nela que o TIM3 e o TIM4 estão ligados."
+  manual: "3.1"
+LCKR:
+  kind: chip
+  tip: "Registrador de trava: congela a configuração de uma porta até o próximo reset."
+  manual: "9.2.7"
+BRR:
+  kind: chip
+  tip: "Registrador de zerar bits: coloca pinos em nível baixo, igual à metade de cima do BSRR."
+  manual: "9.2.6"
+GPIOB_BSRR:
+  kind: chip
+  tip: "O registrador de set/reset da porta B, no endereço 0x40010C10."
+  manual: "9.2.5"
+GPIOC_BSRR:
+  kind: chip
+  tip: "O registrador de set/reset da porta C, no endereço 0x40011010."
+  manual: "9.2.5"
+GPIOE_ODR:
+  kind: chip
+  tip: "O registrador de saída da porta E."
+  manual: "9.2.4"
+FSMC:
+  kind: chip
+  tip: "A parte do chip que liga uma memória extra ou uma tela."
+DMA:
+  kind: chip
+  tip: "Um ajudante que leva dados de um lado para outro sem incomodar o processador."
+SDIO:
+  kind: chip
+  tip: "A parte do chip que conversa com cartões SD."
+  manual: "22.1"
+STM32:
+  kind: chip
+  tip: "Uma família grande de microcontroladores feitos pela ST."
+CH340:
+  kind: board
+  tip: "O intérprete entre o USB do computador e a porta serial do chip. Fica logo atrás do USB2."
+P4:
+  kind: board
+  tip: "Os jumpers que ligam o CH340 ao microcontrolador. Ficam logo acima do CH340."
+GND:
+  kind: idea
+  tip: "Terra: o lado dos 0 V, que tudo na placa compartilha."
+STM32F103ZE:
+  kind: chip
+  tip: "O nosso chip sem os dois últimos caracteres, que dizem como ele é encapsulado e quanto calor aguenta."
+CAN:
+  kind: idea
+  tip: "Um jeito robusto de aparelhos conversarem por dois fios, inventado para carros."
+  manual: "24.1"
+SPI:
+  kind: idea
+  tip: "Um jeito rápido de chips conversarem entre si, geralmente com quatro fios."
+  manual: "25.1"
+PLL:
+  kind: chip
+  tip: "A parte que multiplica um clock lento e faz dele um clock rápido."
+  manual: "7.2.3"
+RCC_AHBENR:
+  kind: chip
+  tip: "Os interruptores de clock das partes que estão no barramento AHB, como o DMA."
+  manual: "7.3.6"
+STM32F103C8T6:
+  kind: chip
+  tip: "Um primo menor do nosso chip, com 48 pinos e 64 KB de flash. Aparece em muita placa barata."
+GPS:
+  kind: idea
+  tip: "Descobre onde você está com a ajuda de satélites."
+SWD:
+  kind: chip
+  tip: "O jeito de o depurador conversar com o chip usando dois fios: um para os dados e outro para o clock."
+  manual: "31.3"
+JTAG:
+  kind: chip
+  tip: "O jeito mais antigo de o depurador conversar com o chip. Precisa de mais fios que o SWD."
+  manual: "31.3"
+periférico:
+  kind: idea
+  tip: "Uma parte do chip que trabalha ao lado do processador, como um timer ou uma porta serial."
+periféricos:
+  kind: idea
+  tip: "Partes do chip que trabalham ao lado do processador, como timers e portas seriais."
+SDRAM:
+  kind: idea
+  tip: "Um tipo de memória barata para quando se precisa de muito espaço, por exemplo para guardar uma imagem."
+V1:
+  kind: board
+  tip: "O regulador que transforma 5 V em 3,3 V. Fica à esquerda do buzzer."
+Y1:
+  kind: board
+  tip: "O cristal de 8 MHz, aquela peça oval e brilhante logo abaixo do microcontrolador."
+Y2:
+  kind: board
+  tip: "O cristal de 32.768 Hz, um tubinho prateado abaixo do microcontrolador."
+C28:
+  kind: board
+  tip: "Um dos dois capacitores pequenos que ajudam o cristal principal a oscilar."
+C29:
+  kind: board
+  tip: "Um dos dois capacitores pequenos que ajudam o cristal principal a oscilar."
+C32:
+  kind: board
+  tip: "O capacitor que segura a linha de reset em nível baixo por um instante quando a energia chega."
+R19:
+  kind: board
+  tip: "O resistor que mantém a linha de reset em 3,3 V."
+RST:
+  kind: board
+  tip: "O botão branco. É só apertar que o chip começa tudo de novo."
+J3:
+  kind: board
+  tip: "Seis pinos com 5 V e terra, para ligar peças suas."
+J4:
+  kind: board
+  tip: "Seis pinos com 3,3 V e terra, para ligar peças suas."
+USB1:
+  kind: board
+  tip: "A porta micro-USB de cima. Ela pode alimentar a placa, e o microcontrolador pode usá-la para virar um dispositivo USB."
+RTS:
+  kind: board
+  tip: "Uma linha que sobra no chip conversor de USB para serial. Nesta placa ela controla o BOOT0."
+DTR:
+  kind: board
+  tip: "Uma linha que sobra no chip conversor de USB para serial. Nesta placa ela controla a linha de reset."
+PA9:
+  kind: chip
+  tip: "Pino 9 da porta A. É por aqui que a primeira porta serial envia."
+PA10:
+  kind: chip
+  tip: "Pino 10 da porta A. É por aqui que a primeira porta serial escuta."
+SWDIO:
+  kind: chip
+  tip: "O fio de dados de um depurador. Usa o pino PA13."
+  manual: "31.3"
+SWCLK:
+  kind: chip
+  tip: "O fio de clock de um depurador. Usa o pino PA14."
+  manual: "31.3"
+C26:
+  kind: board
+  tip: "Um dos dois capacitores pequenos que ajudam o cristal de relógio a oscilar."
+C27:
+  kind: board
+  tip: "Um dos dois capacitores pequenos que ajudam o cristal de relógio a oscilar."
+BT0:
+  kind: board
+  tip: "O nome do BOOT0 escrito na placa, ao lado dos jumpers amarelos."
+BT1:
+  kind: board
+  tip: "O nome do BOOT1 escrito na placa, ao lado dos jumpers amarelos."
+CMSIS:
+  kind: idea
+  tip: "O acordo entre a ARM e os fabricantes de chips sobre nomes e funções básicas, para os programas ficarem parecidos em todo chip Cortex."
+HAL:
+  kind: idea
+  tip: "A biblioteca mais nova da ST. Faz mais coisas por você, e também esconde mais coisas de você."
+PB0:
+  kind: chip
+  tip: "Pino 0 da porta B."
+SystemInit:
+  kind: chip
+  tip: "A função que arruma o clock. Na biblioteca da ST, ela leva o nosso chip de 8 para 72 MHz."
+heap:
+  kind: idea
+  tip: "A parte da RAM que um programa pode pegar emprestada enquanto roda. Tudo que pegou, ele tem que devolver."
+assembly:
+  kind: idea
+  tip: "A linguagem mais próxima do processador. Cada linha é um passinho."
+GPIOD:
+  kind: chip
+  tip: "Porta D: o bloco que controla os pinos de PD0 a PD15."
+HSI:
+  kind: chip
+  tip: "O clock rápido que fica dentro do chip, de 8 MHz. É sempre com ele que o chip começa."
+  manual: "7.2.2"
+HSE:
+  kind: chip
+  tip: "O clock que vem do cristal rápido da placa, o Y1, de 8 MHz."
+  manual: "7.2.1"
+LSI:
+  kind: chip
+  tip: "O clock lento que fica dentro do chip, de uns 40 kHz."
+  manual: "7.2.5"
+LSE:
+  kind: chip
+  tip: "O clock que vem do cristal lento da placa, o Y2, de 32,768 kHz."
+  manual: "7.2.4"
+SYSCLK:
+  kind: chip
+  tip: "O clock do sistema. Quase tudo no chip pega o ritmo daqui."
+  manual: "7.2.6"
+HCLK:
+  kind: chip
+  tip: "A batida da estrada AHB, e do próprio processador."
+PCLK1:
+  kind: chip
+  tip: "A batida do APB1, a estrada secundária lenta. No máximo 36 MHz."
+PCLK2:
+  kind: chip
+  tip: "A batida do APB2, a estrada secundária rápida. No máximo 72 MHz."
+MCO:
+  kind: chip
+  tip: "Deixa o chip mandar um dos seus clocks para fora pelo pino PA8."
+  manual: "7.2.10"
+RTC:
+  kind: chip
+  tip: "O relógio de tempo real: um calendário que continua andando enquanto o resto dorme."
+  manual: "18.1"
+PA8:
+  kind: chip
+  tip: "Pino 8 da porta A. O chip pode mandar para cá um dos seus clocks, ou o PWM do TIM1. Na Z500, daqui sai um filtro que vai até o J9."
+USART2:
+  kind: chip
+  tip: "Uma das portas seriais do chip. Mora no APB1."
+APB2ENR:
+  kind: chip
+  tip: "O registrador com os interruptores de clock de tudo que está no barramento APB2. Ele faz parte do RCC."
+  manual: "7.3.7"
+SysTick:
+  kind: chip
+  tip: "Um timer pequeno e simples dentro do próprio processador. Conta para baixo até zero e começa de novo."
+LOAD:
+  kind: chip
+  tip: "O número de partida do SysTick. Tem espaço para 24 bits, então vai até 16.777.215."
+VAL:
+  kind: chip
+  tip: "O número em que o SysTick está agora."
+CTRL:
+  kind: chip
+  tip: "Os interruptores do SysTick: ligado ou desligado, qual clock, e uma flag que avisa que o tempo acabou."
+CALIB:
+  kind: chip
+  tip: "Um registrador do SysTick com um ajuste de fábrica. A gente não precisa dele."
+Q2:
+  kind: board
+  tip: "O transistor ao lado do buzzer, um S8050. Uma corrente pequena vinda do PB8 deixa uma corrente grande passar pelo buzzer."
+R37:
+  kind: board
+  tip: "Um resistor de 1K entre o PB8 e o transistor. Com ele no caminho, o pino só precisa entregar um pouquinho de corrente."
+R38:
+  kind: board
+  tip: "Um resistor de 10K ligado ao terra. Ele segura o buzzer quieto enquanto ninguém disse ao PB8 o que fazer."
+transistor:
+  kind: idea
+  tip: "Uma torneirinha eletrônica: uma corrente pequena abre, e aí pode passar uma grande."
+PA5:
+  kind: chip
+  tip: "Pino 5 da porta A."
+KEY_UP:
+  kind: board
+  tip: "Um dos quatro botões amarelos. Ele liga o PA0 nos 3,3 V, então apertado quer dizer nível alto."
+KEY0:
+  kind: board
+  tip: "Um dos quatro botões amarelos. Ele liga o PE4 no terra, então apertado quer dizer nível baixo."
+KEY1:
+  kind: board
+  tip: "Um dos quatro botões amarelos. Ele liga o PE3 no terra, então apertado quer dizer nível baixo."
+KEY2:
+  kind: board
+  tip: "Um dos quatro botões amarelos. Ele liga o PE2 no terra, então apertado quer dizer nível baixo."
+PE4:
+  kind: chip
+  tip: "Pino 4 da porta E. Na Z500 é ele que escuta o botão KEY0."
+PE3:
+  kind: chip
+  tip: "Pino 3 da porta E. Na Z500 é ele que escuta o botão KEY1."
+PE2:
+  kind: chip
+  tip: "Pino 2 da porta E. Na Z500 é ele que escuta o botão KEY2."
+NVIC:
+  kind: chip
+  tip: "A parte do processador que decide qual interrupção é atendida, e quando."
+EXTI0:
+  kind: chip
+  tip: "A interrupção de todos os pinos que têm o número 0."
+EXTI1:
+  kind: chip
+  tip: "A interrupção de todos os pinos que têm o número 1."
+EXTI:
+  kind: chip
+  tip: "A parte do chip que fica de olho nos pinos e toca a campainha quando um deles muda."
+EXTI9_5:
+  kind: chip
+  tip: "A interrupção que os pinos de número 5 a 9 dividem."
+EXTI15_10:
+  kind: chip
+  tip: "A interrupção que os pinos de número 10 a 15 dividem."
+PC0:
+  kind: chip
+  tip: "O primeiro pino da porta C."
+PC4:
+  kind: chip
+  tip: "Pino 4 da porta C."
+PSC:
+  kind: chip
+  tip: "Prescaler: só deixa chegar ao contador uma batida a cada tantas. Ele sempre divide por um a mais que o número guardado nele."
+  manual: "15.4.11"
+CNT:
+  kind: chip
+  tip: "O contador em si. Sobe de um em um a cada tique."
+  manual: "15.4.10"
+TIM2:
+  kind: chip
+  tip: "Um timer de uso geral com quatro canais, igualzinho ao TIM3."
+  manual: "15.1"
+TIM5:
+  kind: chip
+  tip: "Um timer de uso geral com quatro canais, igualzinho ao TIM3."
+  manual: "15.1"
+USART1:
+  kind: chip
+  tip: "A primeira porta serial. Na Z500 ela está ligada ao seu computador, passando pelos jumpers P4 e pelo cabo USB."
+  manual: "27.1"
+USART3:
+  kind: chip
+  tip: "Uma das portas seriais do chip. Mora no APB1."
+UART4:
+  kind: chip
+  tip: "Uma das duas portas seriais mais simples. Mora no APB1."
+UART5:
+  kind: chip
+  tip: "Uma das duas portas seriais mais simples. Mora no APB1."
+USART:
+  kind: chip
+  tip: "A parte do chip que envia e recebe bits, um atrás do outro, por um fio serial."
+  manual: "27.1"
+UART:
+  kind: chip
+  tip: "Uma USART sem o S: não consegue usar um fio para o clock. A gente nunca precisa disso mesmo."
+RXNE:
+  kind: chip
+  tip: "Registrador de recepção não vazio: chegou uma letra e ela está esperando por você."
+TXE:
+  kind: chip
+  tip: "Registrador de transmissão vazio: já cabe a próxima letra."
+TC:
+  kind: chip
+  tip: "Transmissão completa: até o último bit já saiu pelo fio."
+RS232:
+  kind: board
+  tip: "Os dois conectores antigos de nove pinos. São portas seriais com tensões bem mais altas."
+CFGR:
+  kind: chip
+  tip: "O registrador com os ajustes de clock: em qual clock a gente roda, e o que é multiplicado ou dividido."
+  manual: "7.3.2"
+IWDG:
+  kind: chip
+  tip: "O watchdog independente. Tem o próprio clock lento e reseta o chip quando ninguém dá comida ao cachorro."
+  manual: "19.1"
+WWDG:
+  kind: chip
+  tip: "O watchdog de janela. Ele reseta o chip se a comida chega tarde demais, e também se chega cedo demais."
+  manual: "20.1"
+CCR1:
+  kind: chip
+  tip: "O registrador de captura e comparação do canal 1. Na captura de entrada, o valor do contador é anotado aqui quando o pino muda."
+  manual: "15.4.13"
+CC1:
+  kind: chip
+  tip: "Captura e comparação no canal 1. A campainha de recado novo."
+GPIOA:
+  kind: chip
+  tip: "Porta A: o bloco que controla os pinos de PA0 a PA15."
+SR:
+  kind: chip
+  tip: "Registrador de status: um bit para cada coisa que já aconteceu."
+  manual: "15.4.5"
+J8:
+  kind: board
+  tip: "A fileira de cinco pinos amarelos ao lado do botão giratório azul. Um jumper ali decide o que vai para o PA1: o botão giratório ou a área de toque."
+P_T:
+  kind: board
+  tip: "O pino do J8 que vai até a área de toque."
+R25:
+  kind: board
+  tip: "Um resistor de um milhão de ohms, entre a área de toque e os 3,3 V."
+RAD:
+  kind: board
+  tip: "O pino do J8 que vai até o botão giratório azul."
+PA1:
+  kind: chip
+  tip: "Pino 1 da porta A. Na Z500 ele vai até os dois pinos do J8 marcados como ADC."
+PWR:
+  kind: chip
+  tip: "A parte do chip que cuida da energia. É ela também que põe o chip para dormir."
+  manual: "5.1"
+PB1:
+  kind: chip
+  tip: "Pino 1 da porta B."
+PC5:
+  kind: chip
+  tip: "Pino 5 da porta C."
+TSVREFE:
+  kind: chip
+  tip: "O bit que acorda o canal 16 (o termômetro) e o canal 17 (a tensão de referência)."
+  manual: "11.12.3"
+LS1:
+  kind: board
+  tip: "O sensor de luz na borda de cima da placa. Mais luz quer dizer menos tensão."
+R26:
+  kind: board
+  tip: "Um resistor de 1K entre o sensor de luz e o PF8."
+R27:
+  kind: board
+  tip: "Um resistor de 47K que puxa a linha do sensor de luz para os 3,3 V."
+PF8:
+  kind: chip
+  tip: "Pino 8 da porta F. Na Z500 ele está ligado no sensor de luz. Para o ADC3, é o canal 6."
+ADC3:
+  kind: chip
+  tip: "O terceiro ADC. Ele alcança pinos da porta F que os outros dois não alcançam."
+  manual: "11.1"
+ADC1:
+  kind: chip
+  tip: "O primeiro dos três ADCs do chip. Tem 16 canais com pino e mais dois dentro do chip."
+  manual: "11.1"
+PA4:
+  kind: chip
+  tip: "Pino 4 da porta A. O primeiro DAC fala por aqui, e o ADC1 pode escutar pelo mesmo pino, no canal 4. Na Z500 ele vai até o pino do J8 marcado como DAC."
+J9:
+  kind: board
+  tip: "Dois pinos à esquerda do J8. O de cima é a saída do filtro de PWM. No verso da placa ele aparece como PDC."
+PDC:
+  kind: board
+  tip: "O nome, no verso da placa, do pino do J9 por onde sai o PWM já alisado."
+R39:
+  kind: board
+  tip: "4,7K, o primeiro canudinho entre o PA8 e o J9."
+R40:
+  kind: board
+  tip: "47K, o segundo canudinho entre o PA8 e o J9."
+C49:
+  kind: board
+  tip: "Um capacitor de 1 nF, o primeiro balde do filtro de PWM."
+C50:
+  kind: board
+  tip: "Um capacitor de 100 pF, o segundo balde do filtro de PWM."
+DMA1:
+  kind: chip
+  tip: "O primeiro dos dois controladores de DMA. Tem 7 canais."
+  manual: "13.3.7"
+DR:
+  kind: chip
+  tip: "Registrador de dados: a porta por onde os dados entram e saem de um periférico."
+M2M:
+  kind: chip
+  tip: "Memória para memória: o DMA copia o mais rápido que consegue, sem esperar ninguém pedir."
+  manual: "13.3.3"
+BKP:
+  kind: chip
+  tip: "Os registradores de backup: 42 caixinhas para recados que a bateria de moeda mantém vivos."
+  manual: "6.1"
+NOTE:
+  kind: chip
+  tip: "O número que o nosso programa deixa num registrador de backup, para saber da próxima vez que o relógio já está andando."
+EEPROM:
+  kind: idea
+  tip: "Uma memória pequena que guarda os bytes mesmo sem energia, e que dá para regravar muitas e muitas vezes."
+SDA:
+  kind: idea
+  tip: "A linha de dados do I2C. Na Z500, ela fica no pino PB7."
+SCL:
+  kind: idea
+  tip: "A linha de clock do I2C. Na Z500, ela fica no pino PB6."
+ACK:
+  kind: idea
+  tip: "O nono bit fica em nível baixo: 'Peguei!'"
+NACK:
+  kind: idea
+  tip: "O nono bit fica em nível alto: 'Não', 'chega', ou simplesmente não tem ninguém ali."
+PB7:
+  kind: chip
+  tip: "Pino 7 da porta B. Na Z500 ele é a linha de dados do I2C."
+DS18B20:
+  kind: board
+  tip: "Um termômetro de três perninhas que conversa por um fio só. Ele não vem na placa, mas tem um soquete esperando por ele."
+J6:
+  kind: board
+  tip: "O soquete de quatro furos na borda de baixo, para um sensor de temperatura."
+PG11:
+  kind: chip
+  tip: "Pino 11 da porta G. Na Z500 ele vai até o soquete do sensor de temperatura."
+R36:
+  kind: board
+  tip: "Um resistor de 10K que puxa para cima o fio do sensor de temperatura."
+DHT11:
+  kind: board
+  tip: "Um sensor de temperatura e umidade. Encaixa no mesmo soquete do DS18B20."
+PB9:
+  kind: chip
+  tip: "Pino 9 da porta B. Na Z500 é ele que escuta o receptor de infravermelho."
+NEC:
+  kind: idea
+  tip: "Um alfabeto muito comum de controle remoto, inventado pela empresa NEC."
+RS485:
+  kind: idea
+  tip: "Um jeito de mandar dados seriais por um par de fios a mais de um quilômetro de distância, mesmo com muito ruído."
+MAX3485:
+  kind: board
+  tip: "O chip que faz a tradução entre a porta serial e o par de fios. Algumas placas vêm com um SP3485, que faz a mesma coisa."
+SP3485:
+  kind: board
+  tip: "A mesma coisa que o MAX3485, só que de outra empresa."
+PD7:
+  kind: chip
+  tip: "Pino 7 da porta D. Na Z500 ele decide se o RS485 fala ou escuta. Também é o reset do chip de rede."
+P6:
+  kind: board
+  tip: "Os jumpers que ligam a segunda porta serial ao RS485 ou a um conector RS232."
+PA3R:
+  kind: board
+  tip: "O pino do P6 que vai até o PA3, onde a USART2 escuta."
+PA2T:
+  kind: board
+  tip: "O pino do P6 que vai até o PA2, por onde a USART2 fala."
+485R:
+  kind: board
+  tip: "O pino do P6 onde o chip de RS485 entrega o que ouviu."
+485T:
+  kind: board
+  tip: "O pino do P6 onde o chip de RS485 recebe o que tem que dizer."
+R35:
+  kind: board
+  tip: "120 ohms entre os dois fios do RS485. Ele engole o eco."
+R30:
+  kind: board
+  tip: "360 ohms. Puxa o fio A do RS485 um pouquinho para cima."
+R34:
+  kind: board
+  tip: "360 ohms. Puxa o fio B do RS485 um pouquinho para baixo."
+TJA1040:
+  kind: board
+  tip: "O chip que faz a tradução entre o microcontrolador e os dois fios do CAN."
+PA11:
+  kind: chip
+  tip: "Pino 11 da porta A. Ou o CAN escuta por aqui, ou o USB1 usa o pino. Quem escolhe são os jumpers do P9."
+PA12:
+  kind: chip
+  tip: "Pino 12 da porta A. Ou o CAN fala por aqui, ou o USB1 usa o pino. Quem escolhe são os jumpers do P9."
+P9:
+  kind: board
+  tip: "Os jumpers que entregam o PA11 e o PA12 ao CAN ou ao conector USB1."
+CRX:
+  kind: board
+  tip: "O pino do P9 onde o chip de CAN entrega o que ouve."
+CTX:
+  kind: board
+  tip: "O pino do P9 onde o chip de CAN recebe o que tem que dizer."
+CANH:
+  kind: board
+  tip: "Um dos dois fios do CAN, aquele que sobe quando alguém diz 0."
+CANL:
+  kind: board
+  tip: "Um dos dois fios do CAN, aquele que desce quando alguém diz 0."
+SJW:
+  kind: chip
+  tip: "Quantas fatias um bit pode ser esticado ou encurtado para não perder o passo com os outros."
+  manual: "24.7.7"
+ABOM:
+  kind: chip
+  tip: "Deixa o CAN voltar sozinho depois de errar demais."
+  manual: "24.9.2"
+FIFO:
+  kind: idea
+  tip: "O primeiro que entra é o primeiro que sai (first in, first out): uma fila."
+ID:
+  kind: idea
+  tip: "Um número que diz quem é alguém, ou o que é alguma coisa."
+LCD:
+  kind: board
+  tip: "A tela colorida que dá para encaixar no soquete comprido no alto da placa."
+TFT:
+  kind: idea
+  tip: "Transistor de película fina (thin-film transistor): uma tela com um transistor minúsculo atrás de cada pontinho."
+CS:
+  kind: idea
+  tip: "Seleção de chip (chip select): 'É com você que eu estou falando.'"
+WR:
+  kind: idea
+  tip: "Fica em nível baixo enquanto a gente escreve alguma coisa."
+RD:
+  kind: idea
+  tip: "Fica em nível baixo enquanto a gente lê alguma coisa."
+RS:
+  kind: idea
+  tip: "Avisa a tela se o próximo número é um comando ou um dado."
+ILI9481:
+  kind: board
+  tip: "Um controlador comum de telas coloridas com 320 x 480 pontos."
+HX8357:
+  kind: board
+  tip: "Outro controlador comum de telas coloridas."
+ASCII:
+  kind: idea
+  tip: "O acordo bem antigo sobre qual número representa qual letra. O 65 é um A."
+SCK:
+  kind: idea
+  tip: "A batida do SPI."
+MOSI:
+  kind: idea
+  tip: "Master out, slave in: o fio por onde o nosso chip fala."
+MISO:
+  kind: idea
+  tip: "Master in, slave out: o fio por onde o outro chip fala."
+PB12:
+  kind: chip
+  tip: "Pino 12 da porta B. Na Z500 ele é o chip select do chip de flash."
+PB13:
+  kind: chip
+  tip: "Pino 13 da porta B, a batida do SPI2."
+PB14:
+  kind: chip
+  tip: "Pino 14 da porta B, por onde o SPI2 escuta."
+PB15:
+  kind: chip
+  tip: "Pino 15 da porta B, por onde o SPI2 fala."
+EN25Q128:
+  kind: board
+  tip: "Um chip de flash com 16 MB. Na sua placa pode ter um igual, só que de outra empresa."
+W25Q128:
+  kind: board
+  tip: "Um chip de flash com 16 MB da empresa Winbond, o mais conhecido do tipo."
+CPOL:
+  kind: idea
+  tip: "Onde a batida do SPI fica quando está parada: em cima ou embaixo."
+  manual: "25.3.1"
+CPHA:
+  kind: idea
+  tip: "Se o SPI olha o dado na primeira ou na segunda borda de cada batida."
+  manual: "25.3.1"
+SPI2:
+  kind: chip
+  tip: "O segundo dos três SPIs do chip. Na Z500 ele conversa com o chip de flash."
+  manual: "25.1"
+PG7:
+  kind: chip
+  tip: "Pino 7 da porta G. Na Z500 ele é o chip select do soquete do rádio."
+XPT2046:
+  kind: board
+  tip: "O chip pequeno no verso de muitas telas, que descobre onde o dedo está apertando."
+MPU6050:
+  kind: board
+  tip: "O sensor de movimento na parte de baixo da placa. Ele sente puxões e giros em três direções, e conversa por I2C."
+DMP:
+  kind: idea
+  tip: "Processador digital de movimento (digital motion processor): um computadorzinho dentro do sensor de movimento."
+IS62WV51216:
+  kind: board
+  tip: "A memória extra da placa, com um megabyte."
+SRAM:
+  kind: idea
+  tip: "A memória comum das variáveis: rápida, e fica vazia quando você desliga a energia."
+NULL:
+  kind: idea
+  tip: "Um ponteiro que não aponta para nada. É o jeito de sempre de dizer 'não tenho nada para te entregar'."
+CMD:
+  kind: idea
+  tip: "O fio das perguntas e respostas entre o nosso chip e um cartão SD."
+CCRCFAIL:
+  kind: chip
+  tip: "Avisa que o checksum da resposta de um cartão veio errado, ou que a resposta veio sem checksum."
+  manual: "22.9.11"
+RXOVERR:
+  kind: chip
+  tip: "Avisa que a sala de espera do SDIO lotou e alguns dados se perderam."
+  manual: "22.9.11"
+FAT:
+  kind: idea
+  tip: "Tabela de alocação de arquivos (file allocation table): um jeito muito antigo e simples de guardar arquivos num disco. Todo computador entende."
+FATFS:
+  kind: idea
+  tip: "FatFs: um código gratuito que sabe tudo sobre arquivos em discos FAT. A gente só precisa entregar os setores para ele."
+GBK:
+  kind: idea
+  tip: "Uma lista chinesa que dá a cada caractere chinês um número de dois bytes. É mais velha que o Unicode."
+MP3:
+  kind: idea
+  tip: "Um jeito de deixar arquivos de música umas dez vezes menores. Ele joga fora o que o ouvido não ia perceber."
+AAC:
+  kind: idea
+  tip: "O irmão mais novo do MP3. Celulares e sites de vídeo usam muito."
+WAV:
+  kind: idea
+  tip: "O arquivo de som mais honesto: uma tabelinha e depois os números, sem truque."
+WAVE:
+  kind: idea
+  tip: "A palavra que aparece no começo de todo arquivo WAV."
+WMA:
+  kind: idea
+  tip: "A resposta da Microsoft ao MP3."
+FLAC:
+  kind: idea
+  tip: "Deixa os arquivos de música menores sem jogar nada fora."
+MIDI:
+  kind: idea
+  tip: "Não tem som nenhum, só as notas: qual tecla, quando e com que força."
+CD:
+  kind: idea
+  tip: "Um disco prateado com 74 minutos de música. Seus pais têm uma estante cheia deles."
+SPI1:
+  kind: chip
+  tip: "O primeiro dos três SPIs do nosso chip. Na Z500, o chip de música está ligado nele."
+  manual: "25.1"
+XCS:
+  kind: board
+  tip: "O chip select do chip de música para ordens e perguntas, no PF7."
+XDCS:
+  kind: board
+  tip: "O chip select do chip de música para a música em si, no PF6."
+DREQ:
+  kind: board
+  tip: "Pedido de dados (data request): o chip de música liga este fio quando quer mais bytes. Fica no PC13."
+PA6:
+  kind: chip
+  tip: "Pino 6 da porta A. Na Z500, é por aqui que o chip de música fala com a gente."
+PC13:
+  kind: chip
+  tip: "Pino 13 da porta C. Na Z500, é aqui que o chip de música avisa que está com fome."
+PE6:
+  kind: chip
+  tip: "Pino 6 da porta E. Na Z500, ele acorda o chip de música."
+PF6:
+  kind: chip
+  tip: "Pino 6 da porta F. Na Z500, é a entrada de música do chip de música."
+PF7:
+  kind: chip
+  tip: "Pino 7 da porta F. Na Z500, é a entrada das ordens do chip de música."
+PCM:
+  kind: idea
+  tip: "Modulação por código de pulso (pulse code modulation): um nome comprido para anotar um som como simples números, um depois do outro."
+ADPCM:
+  kind: idea
+  tip: "Guarda só quanto cada número mudou. Com isso o arquivo fica quatro vezes menor."
+IMA:
+  kind: idea
+  tip: "Um grupo de empresas que combinaram este jeito de deixar arquivos de som menores."
+AGC:
+  kind: idea
+  tip: "Controle automático de ganho (automatic gain control): o cochicho fica mais alto e o grito fica mais baixo, tudo sozinho."
+CTRL_SYNC:
+  kind: idea
+  tip: "É o FatFs perguntando: está tudo gravado no disco mesmo?"
+T9:
+  kind: idea
+  tip: "Texto em 9 teclas: aperte cada tecla uma vez só, e o telefone descobre a palavra que você quer."
+IAP:
+  kind: idea
+  tip: "Programação na própria aplicação (in-application programming): um programa que grava outro programa na flash."
+VTOR:
+  kind: chip
+  tip: "Registrador de deslocamento da tabela de vetores (vector table offset register). Ele diz onde começa a lista das funções de interrupção."
+CRC:
+  kind: idea
+  tip: "Um checksum que percebe quase todo erro. O nosso chip tem uma parte que calcula isso bem depressa."
+  manual: "4.1"
+NAK:
+  kind: idea
+  tip: "É o jeito de o USB dizer: agora não, pergunte de novo daqui a pouco."
+SCSI:
+  kind: idea
+  tip: "Pronuncia-se 'scãzi'. São comandos muito antigos para discos, e todo pendrive ainda usa."
+IP:
+  kind: idea
+  tip: "Protocolo de internet (internet protocol): o envelope com o endereço que vale no mundo inteiro."
+TCP:
+  kind: idea
+  tip: "É como uma ligação telefônica: primeiro o alô, depois cada byte é contado, e nada se perde."
+UDP:
+  kind: idea
+  tip: "É como um cartão-postal: rápido e simples, mas ninguém confere se chegou."
+MAC:
+  kind: idea
+  tip: "O número de uma placa de rede, com seis bytes. Não era para existir dois iguais no mundo."
+ARP:
+  kind: idea
+  tip: "A pergunta 'Quem tem este endereço?', feita para todo mundo que está no cabo."
+DHCP:
+  kind: idea
+  tip: "É assim que um aparelho novo ganha um endereço: ele pede, e o roteador dá um."
+DM9000:
+  kind: board
+  tip: "O chip de rede da Z500. Do cabo ele entende, e o resto fica com a gente."
+KEEPALIVE:
+  kind: idea
+  tip: "Um 'ainda está aí?' curtinho quando a ligação fica em silêncio por um tempo."
