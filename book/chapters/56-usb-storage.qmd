@@ -12,12 +12,16 @@ And the best thing is that the hard part is already done.
 
 ::: {.callout-note}
 ## A real Mac has used it, but not through the cable
-Our second cable is still missing. So we did it like in the last chapter, and connected our code to a computer made of software. It read the whole disk, all 12 MB, and we saved that in a file. A real Mac opened it without any complaint: a disk with the name `PRECHIN`. We copied a file onto it, and sent everything that had changed back through our code. At the end, the flash chip had exactly the same content as the Mac's disk. What's missing is only the wire. If you have one, tell us!
+Our second cable is still missing. So we did it like in the last chapter, and connected our code to a computer made of software. It read the whole disk, all 12 MB, and we saved that in a file. A real Mac opened it without any complaint: a disk with the name `PRECHIN`. We copied a file onto it, and sent everything that had changed back through our code. At the end, the flash chip had exactly the same content as the Mac's disk. What's missing is the wire. And we never had a card, so the second disk hasn't been tried. If you have both, tell us!
 :::
 
 ## The computer does the thinking
 
-You'd think that a USB stick knows something about files. It doesn't! It has no idea what a folder is, or a name, or a date. It only knows sectors, with 512 bytes each. The computer says "give me sector 50", and it gets sector 50. All the rest happens in the computer.
+::: {.think}
+You drag a photo onto a USB stick. What does the stick itself need to know about photos, names, and folders, do you think?
+:::
+
+Nothing at all! It has no idea what a folder is, or a name, or a date. It only knows sectors, with 512 bytes each. The computer says "give me sector 50", and it gets sector 50. All the rest happens in the computer.
 
 So this is FatFs turned around. In @sec-file-system, our *board* knew about files, and asked somebody else for sectors. Now the *computer* knows about files, and we're the somebody else.
 
@@ -70,7 +74,7 @@ You remember the sheet with 4096 bytes that we keep on our desk? Here it is agai
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="use"}
 ```
 
-Is that important? When we wrote the 31 sectors of our file back, one after the other, we only had to erase 6 sheets. Without the desk, it would have been 31.
+Is that important? In our test, copying a file changed 31 sectors. Writing them back erased only 6 sheets. Without the desk, it would have been 31.
 
 ## "I'm a disk, I swear"
 
@@ -146,7 +150,16 @@ Do you see how nice it is that the computer has to wait for us? While we erase a
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="describe"}
 ```
 
-`0x80` means that we can be taken out, like a USB stick. And in `say_size`, there's a trap. The computer doesn't ask *how many* sectors there are. It asks for the number of the *last* one. That's why there's a `- 1`.
+`0x80` means that we can be taken out, like a USB stick. And in `say_size`, there's a trap.
+
+::: {.pencil}
+Our flash disk has 12 times 1024 times 2 sectors, and the first one is number 0. With command `0x25`, the computer doesn't ask *how many* there are. It asks for the number of the *last* one. What do we answer? And what happens if we're off by one?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+24,575, one less than the 24,576 that we have. That's the `- 1`. If you say 24,576, your computer believes that there's one more sector. Sooner or later, the computer asks for that sector, and gets an error.
+::::
+:::
 
 And here, everything comes together:
 
@@ -159,12 +172,17 @@ There are more than a hundred commands in the book. We know a dozen, and that's 
 
 ## Work, work, work
 
-In `main`, we do one order after the other:
+`main` asks for one order after the other. This is `Drive_Work`, from `usb_drive.c`:
 
+:::: {.code-notes}
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="work"}
 ```
 
-The part in the middle is for the unlucky cases. If the computer wants to send us bytes for a command that we don't know, we still have to take them all, and throw them away. And if it's waiting for bytes that will never come, we refuse.
+1. `count != ORDER_SIZE` An order has 31 bytes. Anything else isn't one.
+2. `!(now.direction` The computer wants to send bytes for something that we couldn't do? We still have to take them all, and throw them away.
+3. `USB_Refuse` And if it's waiting for bytes that will never come, we refuse.
+4. `report done` The 13 bytes at the end: did it work, and how much is missing?
+::::
 
 And the start:
 
@@ -185,7 +203,7 @@ After a few seconds, there's a new disk on your computer. If the one from the fa
 Now drag a file onto it! And be patient. Our USB can do a megabyte per second at most, and the flash chip is much slower than that when it's writing.
 
 ::: {.danger}
-**Don't format the disk in the flash chip, and don't use it for things that change all the time.** Each sheet in there can be erased about 100,000 times. That sounds like a lot, but a program that saves something every second gets there in a day. For everyday use, take a card.
+**Don't use the disk in the flash chip for things that change all the time.** Each sheet in there can be erased about 100,000 times. That sounds like a lot, but a program that saves something every second gets there in a bit more than a day. For everyday use, take a card.
 :::
 
 ::: {.mascot .broccoli}
@@ -196,16 +214,23 @@ Now drag a file onto it! And be patient. Our USB can do a megabyte per second at
 Never let two people write on the same disk. If your computer has it open, and your board uses FatFs on it at the same moment, each of them changes the table of contents without telling the other. After a minute, it's a mess. Real cameras know that, and when you plug them in, they stop being a camera.
 :::
 
+::: {.recap}
+- The computer knows about files. We only know sectors of 512 bytes.
+- Every command goes order, bytes, report, inside two mailboxes.
+- We count exactly how many bytes the computer still expects.
+- The sheet goes back into the flash when we're asked to, or when it's quiet.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Our disk has 24,576 sectors. What do we answer to "how big are you?"
+## The computer writes a sector into the flash that's exactly like the one already there. How many sheets do we erase?
 
-24,575, because the counting starts at 0, and it wants the last one. If you say 24,576, your computer believes that there's one more. You won't notice for months, and then the disk is full, and the very last file is broken.
+None! `Disk_Write` compares first, with `memcmp`. Only when something is different, the sheet counts as changed. That's kind to a chip that can only be erased so often.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You copy a file onto the disk, and pull out the cable right away. Is it safe?
+## You copy a file, and right away you pull out the cable, the only one that powers the board. Is it safe?
 
 Maybe not! There are two desks. The computer has one of its own, and often waits a bit before it writes. And our sheet needs another half a second. That's why your computer complains when you don't click on "Eject".
 :::
@@ -231,7 +256,7 @@ Your friend should try to sell it before somebody copies a file onto it.
 
 1. Make the disk read-only. (There's a bit for that in the answer to command `0x1A`, it's `0x80` in the third byte. And don't forget to refuse the writing, too.)
 2. Build a recorder that turns into a USB stick when you plug it in. `USB_is_connected()` tells you when.
-3. Make a disk that doesn't exist! When the computer reads, you make up the sectors yourself. For example, a disk with one file `temperature.txt`, and each time you open it, there's a new number in it.
+3. Let DS0 light up only while the computer is writing. Which function in `usb_drive.c` knows about that?
 
 ## What we changed from the original {.unnumbered}
 

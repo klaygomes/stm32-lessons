@@ -77,9 +77,9 @@ Every point in the original, and where it went.
 | 845 | Code step: copy to the endpoint 1 transmit area, set the count, mark it valid | kept | "I'm a serial port, I swear", Serial_Send |
 | 845 | The callback is run from the USB interrupt code; each send is at most 64 bytes | kept | "I'm a serial port, I swear", Serial_Send |
 | 845 | Code step: reception uses endpoint 3: EP3_OUT_Callback reads the data and length, passes them on, re-enables reception | kept | Something has happened!, USB_Receive |
-| 845 | Code step: USB_To_USART_Send_Data loops over the bytes; bit 14 means 0x0D seen; 0x0A after it sets bit 15, anything else restarts | kept | Say hello, add_to_line |
-| 846 | Without 0x0D, store the byte and count it; restart if the count passes USB_USART_REC_LEN - 1 | kept | Say hello, add_to_line |
-| 846 | Same method as the USART interrupt in the serial chapter; this function plays the role of USART1_IRQHandler | kept | Say hello, add_to_line |
+| 845 | Code step: USB_To_USART_Send_Data loops over the bytes; bit 14 means 0x0D seen; 0x0A after it sets bit 15, anything else restarts | kept | Say hello, collect |
+| 846 | Without 0x0D, store the byte and count it; restart if the count passes USB_USART_REC_LEN - 1 | kept | Say hello, collect |
+| 846 | Same method as the USART interrupt in the serial chapter; this function plays the role of USART1_IRQHandler | kept | Say hello, collect |
 | 846 | Result setup: first install ST's virtual COM port driver, VCP_V1.4.0_Setup.exe on the vendor disc | kept | Say hello; no driver needed today |
 | 846 | Download the program, plug the cable into USB_Slave (warning: not USB_Usart) and set P9 to USB | kept | Say hello |
 | 846 | Figure: board photo showing the USB Slave socket and jumper caps on P9 between PA11 and D-, PA12 and D+ | kept | Say hello |

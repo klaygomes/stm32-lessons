@@ -1,0 +1,217 @@
+---
+description: "Oito perguntas bem-educadas, e um cartãozinho entrega trinta bilhões de lugares para escrever. Veja como se conversa com ele."
+---
+
+# Conversando com um cartão SD {#sec-sd-card}
+
+Já andamos um bocado. Primeiro 256 bytes, depois 16 megabytes. Agora vamos atrás dos *gigabytes*.
+
+Na sua placa tem um encaixe de metal para um **cartão microSD**. Você conhece esses cartões de câmera e de celular velho, e é provável que tenha um esquecido em alguma gaveta de casa. Num desses cabem milhares de fotos. Ou a temperatura do seu quarto, medida a cada segundo, pelos próximos 200 anos.
+
+E o melhor é que dá para tirar. A placa escreve alguma coisa nele, você coloca no computador, e está lá.
+
+::: {.callout-note}
+## Não deu para testar tudo
+Aqui o encaixe estava vazio, não temos cartão. Então o nosso programa diz, com toda a razão, que não tem ninguém ali. Para testar o resto, construímos um cartão de software. Ele era muito exigente: reclamava de toda pergunta errada e de toda ordem errada. Experimentamos um antigo, um pequeno e um grande, escrevemos 64 setores e lemos tudo de volta 500 vezes. É bom, mas não é um cartão de verdade. Conte para a gente como o seu se comporta!
+:::
+
+## O cartão também é um computador
+
+Dá para pensar que um cartão é só um pedaço de memória. Mas lá dentro mora um computadorzinho que cuida dela. Ele decide onde os seus dados vão parar de verdade e muda as coisas de lugar quando um canto fica gasto. Você não vê nada disso.
+
+Por isso a gente não *liga fios* num cartão, a gente *conversa* com ele. Tem um fio para a batida, um para perguntas e respostas, chamado **CMD**, e quatro para os dados. O nosso chip tem uma parte que fala essa língua, o **SDIO**. Ele manda as perguntas, espera as respostas e acrescenta uma conferência (*checksum*) em tudo.
+
+::: {.think}
+Alguém enfiou um cartão no seu encaixe, e vocês nunca se viram. O que você ia querer perguntar antes de ter coragem de ler um byte?
+:::
+
+Toda pergunta tem um número. E antes de ler um único byte, a educação manda passar por uma pequena cerimônia. Os primeiros passos dela têm mais de vinte anos:
+
+::: {#fig-card-lab}
+{{< include ../diagrams/_card-lab.qmd >}}
+
+Acompanhe a conversa. Depois tente com um cartão bem antigo e com o encaixe vazio.
+:::
+
+Por que tanta complicação? Porque ninguém sabe o que você colocou no encaixe! Pode ser um cartão de 64 MB de 2006, ou um de 32 GB da semana passada. Os dois têm que funcionar, e o velho nunca ouviu falar das perguntas novas. Então a gente pergunta, escuta o que volta e, às vezes, presta atenção também no que *não* volta.
+
+## Faça uma pergunta
+
+No cartão, tudo é organizado em *setores* de 512 bytes. Não dá para ler nem escrever menos que isso. No final, a gente quer chegar neste `card.h`:
+
+```{.c include="../../examples/47-sd-card/card.h"}
+```
+
+Faça uma cópia do seu projeto do @sec-printf e chame de `sd-card`. No `card.c`, inclua o `string.h`, o `card.h`, o `delay.h` e o `stm32f10x.h`. Primeiro damos nomes às perguntas, porque não há quem decore tanto número:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="names"}
+```
+
+Logo abaixo, mais umas coisas que vamos precisar: quais flags querem dizer problema, quanto tempo a gente topa esperar e o que já descobrimos sobre o cartão.
+
+```c
+#define ALL_FLAGS       0x00C007FF
+#define ERRORS          (SDIO_FLAG_DTIMEOUT | SDIO_FLAG_DCRCFAIL | SDIO_FLAG_RXOVERR | SDIO_FLAG_TXUNDERR | SDIO_FLAG_STBITERR)
+#define STATE           0x1F00
+#define READY           0x0900
+#define PATIENCE        0xFFFFFF
+
+static card_kind kind;
+static uint32_t my_number;
+static uint32_t sector_count;
+```
+
+Os seis pinos são entregues ao SDIO numa função chamada `pins_init`. A placa já tem resistores que puxam as linhas para cima:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="pins" dedent=4}
+```
+
+A batida pode ser lenta ou rápida. Todo cartão começa devagar, com no máximo 400.000 batidas por segundo. Depois, pode chegar a 25 milhões. A gente divide os 72 MHz pelo número mais 2, então 178 cai como uma luva:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="speed"}
+```
+
+E é assim que se pergunta alguma coisa. Preenchemos uma ficha, mandamos e esperamos até vir uma resposta, ou até ficar claro que não vem nenhuma:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="say"}
+```
+
+Quando inventaram essa língua, não havia número para tudo. Por isso algumas perguntas são *especiais*. Primeiro você diz o número 55, "a próxima é especial", e só então a pergunta de verdade.
+
+::: {.questions}
+`CCRCFAIL` quer dizer que a conferência veio errada. E a gente trata como resposta boa?!
+:   Trata. Algumas respostas simplesmente não têm conferência, mas o nosso chip confere assim mesmo, e reclama.
+
+Então a gente nunca confere nenhuma?
+:   Aqui, não, e é um certo desleixo. Se for construir algo importante, olhe com mais cuidado.
+:::
+
+## A cerimônia
+
+Agora vem a conversa da figura. Primeiro a gente acorda o cartão e descobre de que tipo ele é:
+
+:::: {.code-notes}
+```{.c include="../../examples/47-sd-card/card.c" snippet="wake"}
+```
+
+1. `WHAT_VOLTAGE, 0x1AA` "A gente roda com uns 3,3 V. Tudo bem?" O cartão moderno responde, o antigo fica calado, e é assim que separamos um do outro.
+2. `1u << 30 : 0` Com este bit a gente diz: "Cartão grande, para nós, não é problema." Só dizemos isso a um cartão que respondeu.
+3. `ms < 1000` O cartão demora um pouco para acordar. Então perguntamos várias vezes, mas não para sempre.
+4. `1u << 31` "Acordei!"
+5. `answer & 1u << 30` "E sou dos grandes."
+::::
+
+E o resto da cerimônia:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="init"}
+```
+
+No fim, passamos para os quatro fios e para a batida rápida.
+
+Tem uma parte feia, que é o tamanho. Todo cartão tem uma tabelinha com 128 bits sobre ele mesmo, e o tamanho está em algum lugar no meio, picado em pedaços. Nos cartões grandes, fica num lugar diferente dos pequenos. Não precisa entender isto, saiu direto do livro de regras dos cartões SD:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="size"}
+```
+
+## Ler e escrever
+
+A parte mais importante é curtinha. Avisamos que esperamos 512 bytes, e em que sentido eles vão:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="data"}
+```
+
+Cartão grande conta em setores, cartão pequeno conta em bytes. É para isso que existe o `place_of`.
+
+Os bytes chegam numa sala de espera, uma *FIFO* com 32 lugares de quatro bytes cada. A gente vai pegando o mais depressa que consegue:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="read"}
+```
+
+O mais depressa que consegue? E quanto é isso? Medimos o nosso laço na placa, contando as batidas do próprio processador. Sem cartão, portanto sem esperar dado nenhum, ele gasta 118 batidas para quatro bytes. O cartão conseguiria mandar os quatro em 24! A sala de espera ia transbordar, e é exatamente para avisar isso que existe a flag `RXOVERR`. Então escolhemos o `FAST` de um jeito que o cartão nos deixe 160 batidas. Ainda dá quase 2 MB por segundo, e sobra uma folga para uma interrupção no meio. (Se quiser mais, vai precisar do DMA do @sec-dma.)
+
+Escrever é a mesma coisa no sentido contrário. Só que no final a gente pergunta "tudo bem aí?" várias e várias vezes, até o cartão dizer que está pronto. Ele ainda está ocupado guardando os dados, e isso pode demorar um pouco:
+
+```{.c include="../../examples/47-sd-card/card.c" snippet="write"}
+```
+
+::: {.danger}
+O nosso programa só *lê*. Se você chamar a `Card_Write`, ela escreve por cima do que houver naquele setor, sem perguntar. Um setor errado basta para todas as fotos de um cartão sumirem. Então use um cartão de que você não precisa mais, e copie tudo dele antes.
+:::
+
+## Tem alguém no encaixe?
+
+```{.c include="../../examples/47-sd-card/main.c" snippet="main"}
+```
+
+No `main.c`, inclua o `card.h`, e no `Makefile`, acrescente o `card.c` e o `stm32f10x_sdio.c`. Depois é `make flash-usb`, abrir a janela serial e enfiar o cartão no encaixe:
+
+```text
+Is there a card in the slot?
+Is there a card in the slot?
+A big card with 7580 MB.
+The first sector ends with 55 AA.
+```
+
+O programa fica perguntando se tem um cartão no encaixe. Quando tem, ele conta que é um cartão grande de 7580 MB e que o primeiro setor termina em `55 AA`. (Essas duas últimas linhas vêm do nosso cartão de software. O seu vai dizer outra coisa.)
+
+`55 AA` no fim do primeiro setor é um sinal muito antigo. Quer dizer "este disco foi preparado direitinho", e quase todo cartão e todo HD tem.
+
+E por que um cartão de 8 GB só tem 7580 MB? Principalmente porque as empresas contam de mil em mil, 1000 x 1000 x 1000, e a gente conta de 1024 em 1024. Fica mais bonito na embalagem.
+
+::: {.mascot .broccoli}
+O programa não enxerga o seu cartão? Tire e olhe os contatos. Depois tente outro e, se der, um mais antigo. Se ele é encontrado, mas a leitura não funciona, aumente o `FAST`. Isso deixa a batida mais lenta. Este programa foi escrito para cartões de até 32 GB. Não sabemos como os maiores se comportam.
+:::
+
+::: {.recap}
+- O cartão tem um computadorzinho próprio, então ninguém cutuca a memória dele. A gente manda comandos numerados.
+- Primeiro a cerimônia: acordar, descobrir o tipo, dar um número, perguntar o tamanho, e só então trabalhar.
+- Comece com a batida lenta e acelere depois que vocês se conhecerem.
+- Tudo anda em setores de 512 bytes, passando por uma sala de espera pequena que não pode transbordar.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você quer mudar um único byte no cartão. O que precisa fazer?
+
+Ler o setor inteiro, mudar o byte na memória e escrever os 512 de volta. Não tem outro jeito. Você já viu isso no chip de flash, e lá eram 4096.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Com o programa rodando, você tira o cartão e coloca de novo. Dá para continuar lendo?
+
+Não. Sem energia, o cartão esquece tudo: que está acordado, o número dele, os quatro fios. Para ele, você voltou a ser um estranho, então é preciso chamar a `Card_Init` outra vez.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Este programa quer ler os dois primeiros setores. O primeiro vem certo. O segundo vem sempre errado, mas só em cartão grande. Por quê?
+
+```c
+say(READ_SECTOR, 0 * 512, SDIO_Response_Short);
+...
+say(READ_SECTOR, 1 * 512, SDIO_Response_Short);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Ele conta em bytes. Para cartão pequeno, está certo. Só que o grande pensa "setor número 512, é pra já!" e entrega uma coisa que está um quarto de megabyte mais para a frente.
+
+E por que mudaram? Com 32 bits, contando em bytes, você vai até 4 GB. Contando em setores, chega a 2 *terabytes*.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Mostre o primeiro setor inteiro, 16 bytes por linha. Dá para achar umas palavras no meio?
+2. Pegue um cartão vazio e escreva o seu nome no último setor de todos. Ele continua lá depois que você tira o cartão e coloca de volta?
+3. Quanto tempo leva para ler 1.000 setores? Quantos bytes por segundo dá isso?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 47 do guia original (páginas 671 a 700 do PDF), com algumas diferenças:
+
+- Lá, o interior do SDIO é explicado em dez páginas. A gente conta o que é preciso para uma conversa.
+- O driver de lá é muito mais comprido. Ele também conhece tipos de cartão ainda mais antigos, o DMA e vários setores de uma vez.
+- Lá, o tamanho do cartão aparece na tela. A gente ainda lê um setor.
+- Lá, preparam um pino, o PD7, que nesta placa não tem nada a ver com o cartão, e nunca olham para ele. A gente simplesmente pergunta ao cartão.

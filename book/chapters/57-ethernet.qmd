@@ -19,7 +19,7 @@ The network socket, and the chip that belongs to it.
 
 ::: {.callout-note}
 ## Our board has only visited itself
-We don't have a network cable here. But the network chip has a mirror! You can tell it to send everything straight back to itself. So we let the board be both: the web page, and the visitor. It opened its own page 34 times, called itself, and sent itself a postcard with 1400 bytes. 218 packets went out, and all 218 came back. How it gets an address from a router, we tried with a router made of software. What nobody has done yet is look at the page from another computer. Will you be the first?
+We don't have a network cable here. But the network chip has a mirror! You can tell it to send everything straight back to itself. So we let the board be both: the web page, and the visitor. It opened its own page 34 times, called itself, and sent itself a postcard with 1400 bytes. 218 packets went out, and all 218 came back. How it gets an address from a router, we tried with a router made of software. What nobody has done yet is look at the page from another computer, or call the board with `nc`. Will you be the first?
 :::
 
 ## Envelopes in envelopes
@@ -38,7 +38,21 @@ The outer one is **Ethernet**. It's only for this one cable. Every network card 
 
 Then comes **IP**, the *internet protocol*. That's the envelope for the whole world. `192.168.1.77` is an address like that. The four numbers tell every router on the way where to send it. (Addresses with `192.168` in front are only for inside your house, though. When something goes out into the world, your router puts its own address on it.)
 
-And the inner one? There, you can choose. With **UDP**, you send a postcard. You throw it into the mailbox, and that's it. It'll probably arrive. With **TCP**, you make a phone call. First you both say hello, and then every byte is counted. If something gets lost, the other side says "sorry, what was that?", and it's sent again.
+And the inner one? There, you can choose between two, and they don't think much of each other:
+
+::: {.talk}
+**UDP:** I'm a postcard. Throw me into the mailbox, and you're done.
+
+**TCP:** And did it arrive?
+
+**UDP:** Probably.
+
+**TCP:** *Probably!* I'm a phone call. First we both say hello, and then I count every byte. If one goes missing, I hear "sorry, what was that?", and I send it again.
+
+**UDP:** All those hellos. I'd be there before you've finished yours.
+
+**TCP:** Somewhere, maybe.
+:::
 
 Both also have a number for the *door*. A house has one address, but there may be many people inside. Door 80 is usually the one for web pages.
 
@@ -133,9 +147,13 @@ For receiving, there are four bytes in front of each packet: a mark that says "h
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="receive"}
 ```
 
-Why do we read the mark twice? The chip always prepares the next value in advance. So the first time, we get an old one, and we throw it away.
+::: {.questions}
+Why do we read the mark twice? Don't we trust it?
+:   The chip always prepares the next value in advance. So the first time, we get an old one, and we throw it away.
 
-And why do we ask `EVENTS` first? That one cost us some time! In our first version, we simply looked at the mark, again and again. It worked, but our page sometimes needed three seconds. The packet was there, and the chip kept showing us the old "nothing here" from before. Only when *another* packet came, it woke up. So first we ask whether something has arrived, and only then we look. After that, the page needed 33 milliseconds.
+And why ask `EVENTS` first? Why not just look at the mark until there's something?
+:   That one cost us some time! In our first version, we did exactly that. It worked, but our page sometimes needed three seconds. The packet was there, and the chip kept showing us the old "nothing here" from before. Only when *another* packet came, it woke up. Now we first ask whether something has arrived, and only then we look. After that, the page needed 33 milliseconds.
+:::
 
 ## Bring the two together
 
@@ -168,7 +186,7 @@ Where does our MAC address come from? Normally, a maker buys them. But addresses
 
 `dhcp_start` is the friendly question: "Hello, I'm new here. Does anybody have an address for me?" In your house, it's the router that answers.
 
-And if there's no router? You can also plug the cable directly into your computer. Then lwIP asks three times, and after about 20 seconds, it just takes an address by itself, one that begins with `169.254`. Your computer does the same. So they find each other, and you don't have to change any settings.
+And if there's no router? You can also plug the cable directly into your computer. Then lwIP asks three times, and after about 20 seconds, it just takes an address by itself, one that begins with `169.254`. Your computer does the same. So they should find each other, without you changing any settings.
 
 In `main`, we have to call this one all the time:
 
@@ -210,7 +228,16 @@ A page is nice, but sometimes, you want to talk. So here's a little chat, in `ch
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="friend"}
 ```
 
-What if your friend's laptop simply goes to sleep in the middle of a talk? Nobody says goodbye then, and we'd wait forever. That's what `KEEPALIVE` is for. When it's been quiet for 10 seconds, we ask "are you still there?", and after three times without an answer, we hang up.
+What if your friend's laptop simply goes to sleep in the middle of a talk? Nobody says goodbye then, and we'd wait forever. That's what `KEEPALIVE` is for. When it's been quiet for a while, we ask "are you still there?", and if nobody answers, we ask again.
+
+::: {.pencil}
+Look at the three `keep_` numbers in `become_friends`. The first two are in milliseconds. About how long after the last word do we give up on a sleeping laptop?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+About 25 seconds. We ask for the first time after 10 quiet seconds, and then every 5. When three questions have had 5 seconds each without an answer, we hang up: 10 plus 3 times 5.
+::::
+:::
 
 When somebody calls us on door 8088, we say hello:
 
@@ -254,7 +281,7 @@ The `Makefile` gets quite a few new names. In the first line, add `timer.c`, `et
 SOURCES += $(wildcard lwip/core/*.c lwip/core/ipv4/*.c lwip/netif/*.c)
 ```
 
-In `FOLDERS`, put `-Ilwip/include` behind `-I.`. Now `make flash-usb`, open the serial window, and plug the cable into your router. After a few seconds, there it is:
+In `FOLDERS`, put `-Ilwip/include` behind `-I.`. Now `make flash-usb`, open the serial window, and plug the cable into your router. After a few seconds, you should see something like this:
 
 ```text
 Plug in the cable!
@@ -295,11 +322,18 @@ What you type there appears in the serial window, and the other way around. To c
 :::
 
 ::: {.mascot .broccoli}
-No address after a minute? Look at the small lights on the socket. If they're dark, it's the cable, or the other end is switched off. If they're on, and the address begins with `169.254`, nobody has answered our question. Is it really the router at the other end? And if you've got an address, but the page doesn't open, try `ping` and the address in a terminal. Are you maybe in the guest Wi-Fi? Many routers keep that one separate.
+No address from your router? Look at the small lights on the socket. If they're dark, it's the cable, or the other end is switched off. If they're on, and the address begins with `169.254`, nobody has answered our question. Is it really the router at the other end? And if you've got an address, but the page doesn't open, try `ping` and the address in a terminal. Are you maybe in the guest Wi-Fi? Many routers keep that one separate.
 :::
 
 ::: {.mascot .cauliflower}
 lwIP can do much more. It can look up names, tell the time, and join groups. In its folder `apps`, there's even a complete web server, with files and forms. And there's an easier way to write programs for it, with *sockets*, but for that, you need an operating system.
+:::
+
+::: {.recap}
+- A message travels in envelopes: Ethernet for this cable, IP for the world, then UDP or TCP.
+- The DM9000 handles the cable, and lwIP knows the rules of networks.
+- DHCP asks the router for an address, and without one, the board picks its own.
+- A web page is only text that we send back to whoever calls door 80.
 :::
 
 ## Before you go on, take a guess
@@ -318,7 +352,7 @@ Because TCP would wait for the lost one, and send it again. But nobody wants to 
 
 ## Can you spot the bug?
 
-A friend wants the board to do something nice while nobody is visiting. After that, the page is terribly slow, and sometimes the board isn't found at all.
+A friend wants the board to do something nice while nobody is visiting. After that, the page is terribly slow.
 
 ```c
 while (1) {
@@ -331,7 +365,7 @@ while (1) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-For a whole second, nobody fetches the packets. To open a page, about ten packets go back and forth, and each one waits for the next `Network_Work`. And the chip's memory fills up with all the "who has this address?" of the other devices.
+For a whole second, nobody fetches the packets. Whatever the visitor sends lies in the chip until the next `Network_Work`. A page needs several rounds of question and answer, so the seconds add up.
 
 Never sleep in a program with a network. Look at the clock instead, like we do for the cable: "Has a second gone by? Then switch the LED."
 :::
@@ -340,7 +374,7 @@ Never sleep in a program with a network. Look at the clock instead, like we do f
 
 1. Every time you reload the page after clicking on DS0, the LED changes again! Do you see why? Make four links out of it: DS0 on, DS0 off, and the same for DS1.
 2. When you've done that, put the light sensor from @sec-light-sensor, or the angle from @sec-mpu6050 on your page. If you write `<meta http-equiv=refresh content=2>` into it, it's loaded again every two seconds.
-3. Let the board keep a diary on the card, and show the last few lines of it on the page. (Stay below 2000 bytes, that's as much as fits into one `tcp_write` here. If you want to send more, look for `tcp_sent` in lwIP's file `doc/rawapi.txt`.)
+3. Let the board keep a diary on the card, and show the last few lines of it on the page. (Keep the whole answer below 2920 bytes. That's our `TCP_SND_BUF`, and more doesn't fit into one `tcp_write`. If you want to send more, look for `tcp_sent` in lwIP's file `doc/rawapi.txt`.)
 
 ## And now?
 

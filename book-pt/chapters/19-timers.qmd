@@ -20,7 +20,7 @@ Eles vêm em três tamanhos:
 | De uso geral | TIM2, TIM3, TIM4, TIM5 | O mesmo, e cada um tem quatro canais, ligados a pinos |
 | Avançados | TIM1, TIM8 | Tudo isso, mais uns extras para controlar motores grandes |
 
-Para que servem os canais? Um timer pode vigiar um pino e anotar exatamente *quando* uma coisa aconteceu. Isso se chama *input capture* (captura de entrada), e é assim que se mede quanto tempo um botão ficou apertado. Ou ele pode fazer o caminho contrário e mudar um pino bem na hora certa, e aí é *output compare* (comparação de saída). Um timer consegue até acompanhar os giros de um botão rotativo, pegar o ritmo num pino em vez do clock ou dar a partida em outro timer. Hoje vamos deixar tudo isso de lado e só contar. É o que todos têm em comum, e o resto se apoia nisso.
+Para que servem os canais? Um timer pode vigiar um pino e anotar exatamente *quando* uma coisa aconteceu. Isso se chama *input capture* (captura de entrada), e é assim que se mede quanto tempo um botão ficou apertado. Ou ele pode fazer o caminho contrário e mudar um pino bem na hora certa, e aí é *output compare* (comparação de saída). Um timer consegue até acompanhar os giros de um botão giratório, pegar o ritmo num pino em vez do clock ou dar a partida em outro timer. Hoje vamos deixar tudo isso de lado e só contar. É o que todos têm em comum, e o resto se apoia nisso.
 
 Cada um trabalha por conta própria, e nenhum atrapalha o outro. Quem entende um já conhece quase tudo sobre os outros. Vamos pegar o TIM4. Ele está bem no meio e anda sem nada para fazer.
 
@@ -120,19 +120,19 @@ Depois jogue fora tudo o que está no `main.c`, inclua `delay.h`, `led.h` e `tim
 Olhe só. O laço cuida do DS0 e não sabe nada sobre o DS1. `make flash-usb`, e os dois piscam, cada um no seu ritmo.
 
 ::: {.think}
-O TIM4 toca bem quando a `main` está no meio de um `delay_ms(200)`. O chip larga tudo e corre para o tratador. O DS0 agora pisca atrasado? Lembre quem faz a contagem dentro da `delay_ms`.
+O TIM4 toca bem quando a `main` está no meio de um `delay_ms(200)`. O chip larga tudo e corre para o handler. O DS0 agora pisca atrasado? Lembre quem faz a contagem dentro da `delay_ms`.
 :::
 
 A gente mediu na nossa placa. O DS0 muda a cada 200,1 milissegundos, porque a `delay_ms` sempre atrasa um tiquinho. E o DS1? A cada 500,0. O timer não quer saber o que o programa está fazendo. Ele só conta.
 
 ::: {.mascot .broccoli}
-O DS1 não pisca? Olhe primeiro o clock, e veja se aquela linha diz `APB1` duas vezes. Depois confira o nome do tratador. E se o DS0 está parado e o DS1 só brilha fraquinho, o tratador não está riscando o recado.
+O DS1 não pisca? Olhe primeiro o clock, e veja se aquela linha diz `APB1` duas vezes. Depois confira o nome do handler. E se o DS0 está parado e o DS1 só brilha fraquinho, o handler não está riscando o recado.
 :::
 
 ::: {.recap}
 - O PSC desacelera a batida, o CNT conta os ticks e o ARR diz onde recomeçar.
 - PSC e ARR guardam um a menos do que o número que você quer.
-- A receita: clock, ficha, campainha, partida, tratador.
+- A receita: clock, ficha, campainha, partida, handler.
 - Depois que engrena, o timer conta sozinho, não importa o que a `main` esteja fazendo.
 :::
 
@@ -141,7 +141,7 @@ O DS1 não pisca? Olhe primeiro o clock, e veja se aquela linha diz `APB1` duas 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Qual é o maior tempo que um timer desses consegue contar?
 
-Quase um minuto! 65.536 vezes 65.536 ticks, divididos por 72 milhões, dão 59,65 segundos. Se precisar de mais, o tratador pode ir contando quantas vezes tocou.
+Quase um minuto! 65.536 vezes 65.536 ticks, divididos por 72 milhões, dão 59,65 segundos. Se precisar de mais, o handler pode ir contando quantas vezes tocou.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -176,5 +176,5 @@ Este capítulo segue o capítulo 19 do guia original (páginas 196 a 210 do PDF)
 
 - Lá, o timer é carregado com 1.000, o que dá 1.001 ticks. Então os 500 milissegundos do guia são na verdade 500,5. A gente tira um.
 - O guia explica o interior de um timer caixa por caixa, com tudo o que ele faz. Ficamos só com o que precisa para contar.
-- Ele risca o recado no fim do tratador, e a gente faz isso primeiro.
+- Ele risca o recado no fim do handler, e a gente faz isso primeiro.
 - Medimos as duas luzes na placa.

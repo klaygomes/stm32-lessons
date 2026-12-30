@@ -31,7 +31,13 @@ If we saved only the numbers, nobody would know what to do with them. So we stic
 Click on the bytes to see what they mean. When you've made your first recording, open it here!
 :::
 
-Did you try the length "just started"? That's our little problem. The label comes first, and it has to say how long the recording is. But when we start, we have no idea! So we write a 0, and when we're done, we go back to the front of the file and write the label once more.
+Did you try the length "just started"? That's our little problem.
+
+::: {.think}
+The label comes first in the file, and it has to say how long the recording is. You've just pressed the button. What on earth do you write there?
+:::
+
+We write a 0, and when we're done, we go back to the front of the file and write the label once more.
 
 Copy your project from @sec-music and call it `recorder`. You don't need `tune.c` and `tune.h` anymore. Then make `wav.h`:
 
@@ -100,19 +106,28 @@ int Sound_Heard(uint8_t *bytes);
 
 So we thought it would be easy. Ask for 256 numbers, write them into the file, ask for the next ones. We recorded for seven seconds, and then we looked at the file. It was two seconds long!
 
-Where were the other five? The chip's room for 1024 numbers sounds like a lot, but it's full after 128 milliseconds. And whenever we wrote something, the flash chip was busy with erasing. A card does that, too. Most of the time it's fast, and then suddenly it says "one moment, please" and tidies up. Nobody listens during that time, and so the words are gone.
+Where were the other five?
+
+::: {.pencil}
+The chip has room for 1024 numbers, and 8000 new ones arrive every second. How long can we look the other way before it's full?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+1024 divided by 8000 is 0.128. That's only 128 milliseconds! 1024 sounded like such a lot.
+::::
+:::
+
+And whenever we wrote something, the flash chip was busy with erasing. A card does that, too. Most of the time it's fast, and then suddenly it says "one moment, please" and tidies up. Nobody listens during that time, and so the words are gone.
 
 You know this from a telephone call, when you're looking for a pen. "Wait, wait, what was the number again?" The solution is an answering machine! Somebody has to *catch* the sound, all the time, no matter what the rest of the program is doing.
 
-And we've got just the right thing for that: a timer, and its interrupt.
+And we've got just the right thing for that: a timer, and its interrupt. It never waits for the card. It only puts the sound into a waiting room, and `main` fetches it whenever it has time.
 
 ::: {#fig-answering-lab}
 {{< include ../diagrams/_answering-lab.qmd >}}
 
 The gray part is when the card is busy. How long can `main` look the other way? And how long can it with the interrupt?
 :::
-
-The interrupt never waits for the card. It only puts the sound into a waiting room, and `main` fetches it whenever it has time.
 
 From @sec-timers, bring `timer.c` and `timer.h`. Take the old `TIM4_IRQHandler` out of `timer.c`, because we write a new one. Then make `listener.h`:
 
@@ -121,17 +136,35 @@ From @sec-timers, bring `timer.c` and `timer.h`. Take the old `TIM4_IRQHandler` 
 
 And `listener.c`, with `listener.h`, `sound.h`, and `timer.h`:
 
+:::: {.code-notes}
 ```{.c include="../../examples/52-recorder/listener.c" snippet="room"}
 ```
 
-There are 32 seats, and each has room for 512 bytes. `came` counts how many have come in, and `left` how many have gone. With `%`, we go around in a circle: after seat 31, it's seat 0 again. And when all the seats are taken, nobody else gets in.
+1. `SEATS 32` 32 seats, each with room for 512 bytes. Together, that's about a second of sound.
+2. `came - left < SEATS` `came` counts how many have come in, `left` how many have gone. All seats taken? Then nobody else gets in.
+3. `room[came % SEATS]` With `%`, we go around in a circle: after seat 31, it's seat 0 again.
+::::
 
 On the other side, `main` asks for the next one:
 
 ```{.c include="../../examples/52-recorder/listener.c" snippet="next"}
 ```
 
-Do you see why we don't free the seat right away? `main` is still reading from it! Only when it comes back for the next one, we know that it's done with the last.
+See that `left` doesn't move right away? The interrupt has something to say about that:
+
+::: {.talk}
+**TIM4_IRQHandler:** You've got your sound. Can I have the seat back?
+
+**main:** No! I only have its address. I'm still reading what's on it.
+
+**TIM4_IRQHandler:** But somebody new is waiting at the door.
+
+**main:** Then there are 31 other seats. Put somebody on this one now, and half of this piece is the old sound and half the new one.
+
+**TIM4_IRQHandler:** And when do I get it?
+
+**main:** When I come back for the next one. Then you know that I'm done.
+:::
 
 And at last, start, stop, and the gain:
 
@@ -147,7 +180,7 @@ There's one more place where the interrupt could do harm. When we send a sector 
 ```{.c include="../../examples/52-recorder/card.c" snippet="write"}
 ```
 
-Do you see that the door is open again when we ask "how are you"? That's the part that can take long, and there, we want to be disturbed.
+We had no card, so these new lines have never run with one. Do you see that the door is open again when we ask "how are you"? That's the part that can take long, and there, we want to be disturbed.
 
 `Card_Read` gets the same. There, close the door at the very top, because the card may answer quickly. And open it before *each* `return`.
 
@@ -238,7 +271,7 @@ Ready
 Say something, and watch how the numbers jump! The most that fits is 32,767. If you get there, it's too loud, and it'll sound scratchy. Then take a smaller gain.
 
 ::: {.mascot .romanesco}
-While it's listening, you hear yourself in the headphones. That's practical, but keep them away from the microphone. If it hears its own voice, it gets louder and louder, until it whistles.
+While it's listening, you should hear yourself in the headphones. That's practical, but keep them away from the microphone. If it hears its own voice, it gets louder and louder, until it whistles.
 :::
 
 ::: {.mascot .broccoli}
@@ -247,6 +280,13 @@ Is every number very small, no matter how loud you talk? Go through the 30 numbe
 
 ::: {.mascot .cauliflower}
 The chip can also write a smaller kind of WAV, called IMA ADPCM. It doesn't save the number itself, only how much it has changed, and it needs just 4 bits for that. So the file is only a quarter as big. You need a longer label for it, and the bytes come in a different order. The datasheet explains it from page 56.
+:::
+
+::: {.recap}
+- PCM is nothing but numbers: here 8000 per second, 16 bits each.
+- The WAV label says how long the sound is, so we write it at the start and again at the end.
+- The chip listens only after `RECORD`, a restart, and the 30 numbers of the repair.
+- A slow card mustn't make holes in the sound, so an interrupt catches it and `main` saves it.
 :::
 
 ## Before you go on, take a guess
@@ -260,12 +300,12 @@ One second has 16,000 bytes. So that's two million seconds, or 23 days without a
 ::: {.callout-tip collapse="true" icon="false"}
 ## You pull out the plug while it's recording. What's in the file?
 
-Probably nothing that you can use. The label still says "0 bytes", and FatFs hasn't written down how long the file is. That's why real recorders write a new label every few seconds, and then call `f_sync`. It saves everything, but the file stays open.
+Probably nothing that you can use. The label still says "0 bytes", and FatFs hasn't written down on the disk how long the file is. The sound may well be there, but nobody knows about it.
 :::
 
 ## Can you spot the bug?
 
-Someone wants to see each time when something has been caught. After that, the program stops right at the beginning, and never does anything again. Why?
+Someone wants to see that the interrupt is alive. After that, the program stops right at the beginning, and never does anything again. Why?
 
 ```c
 void TIM4_IRQHandler(void)
@@ -291,7 +331,7 @@ That's also why `wait_until_ready` in `sound.c` only counts, and doesn't use a d
 1. Record with 16,000 numbers per second. What do you have to change? And how long does the waiting room last then?
 2. Make it start by itself when it gets loud. Now you know what your cat does all day.
 3. Play the recording backwards! (You have to turn around the numbers, and not the bytes.)
-4. Every five seconds, write the label again, go back to the end of the file with `f_lseek(&file, f_size(&file))`, and call `f_sync`. Then pull the plug in the middle of a recording. Is it there?
+4. Make your recording survive a pulled plug. Every five seconds, write the label again, go back to the end of the file with `f_lseek(&file, f_size(&file))`, and call `f_sync`, which saves everything and leaves the file open. Then pull the plug in the middle of a recording. Is it there?
 
 ## What we changed from the original {.unnumbered}
 

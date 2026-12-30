@@ -120,14 +120,14 @@ A segunda função faz o serviço com um texto inteiro. Faz tempo que você não
 
 ## Escutando
 
-Receber é mais difícil, porque nunca se sabe quando alguém vai falar. É serviço para uma interrupção. O tratador vai juntando as letras, uma atrás da outra, e quando você aperta Enter ele levanta uma flag e avisa: chegou uma linha inteira.
+Receber é mais difícil, porque nunca se sabe quando alguém vai falar. É serviço para uma interrupção. O handler vai juntando as letras, uma atrás da outra, e quando você aperta Enter ele levanta uma flag e avisa: chegou uma linha inteira.
 
 :::: {.code-notes}
 ```{.c include="../../examples/21-usart/usart.c" snippet="receive"}
 ```
 
 1. `USART_ReceiveData` A gente esvazia a caixa mesmo que não tenha letra nova. Isso também risca o recado. E por que até nesse caso? A campainha também toca quando uma letra se perde, e só sossega com a caixa vazia.
-2. `!is_new || line_is_ready` A main ainda não cuidou da última linha? Então deixamos essa letra ir embora. É falta de educação, mas é melhor que escrever por cima de uma linha que alguém está lendo.
+2. `!is_new || line_is_ready` A `main` ainda não cuidou da última linha? Então deixamos essa letra ir embora. É falta de educação, mas é melhor que escrever por cima de uma linha que alguém está lendo.
 3. `'\r' ||` Apertar Enter pode mandar qualquer uma de duas letras invisíveis, `\r` ou `\n`, ou as duas. Aceitamos todas, e o `length > 0` não deixa a segunda contar como linha vazia.
 4. `LINE_SIZE - 1` Qualquer outra letra vai para o fim da linha. Mas se a linha está cheia, paramos de escrever!
 ::::
@@ -179,7 +179,7 @@ Hello! Type something and press Enter.
 You said: couve-flor
 ```
 
-A primeira frase quer dizer "Olá! Digite alguma coisa e aperte Enter". Enquanto digita, você não vê as suas letras, porque ninguém mostra. É só apertar Enter, que a resposta vem. Mandamos 60 linhas, cada uma assim que chegava a resposta da anterior, e a placa acertou todas as letras. (Se você colar duas linhas de uma vez, a segunda se perde, porque a placa ainda está ocupada com a primeira. A gente trabalha com recursos bem modestos!)
+A primeira frase quer dizer "Olá! Digite alguma coisa e aperte Enter". Enquanto você digita, as letras não aparecem, porque ninguém mostra. É só apertar Enter, que a resposta vem. Mandamos 60 linhas, cada uma assim que chegava a resposta da anterior, e a placa acertou todas as letras. (Se você colar duas linhas de uma vez, a segunda se perde, porque a placa ainda está ocupada com a primeira. A gente trabalha com recursos bem modestos!)
 
 ::: {.mascot .broccoli}
 Só sai disparate? Confira o baud rate, nos dois lados. Não aparece nada? Os jumpers do P4 estão no lugar? Se estão, talvez outro programa ainda esteja agarrado na porta, e só um pode ficar com ela de cada vez. Vale também para o `make flash-usb`: feche o `screen` antes de usar, senão ele reclama que a porta está ocupada.
@@ -189,7 +189,7 @@ Só sai disparate? Confira o baud rate, nos dois lados. Não aparece nada? Os ju
 - Uma letra viaja em dez bits: start, oito bits de dados começando pelo menor e stop.
 - Não tem fio de clock, então os dois lados combinam a velocidade e o formato. O nosso é 115.200 e 8N1.
 - TX vai no RX, RX no TX, e os terras se juntam.
-- Para mandar, se espera o `TXE`. Receber acontece numa interrupção, uma letra de cada vez.
+- Antes de mandar, a gente espera o `TXE`. Já a recepção acontece numa interrupção, uma letra de cada vez.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
@@ -208,7 +208,7 @@ Pense numa máquina de escrever antiga. O `\r` leva o carro de volta para a esqu
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Compila tudo, e a primeira letra chega. Mas aí a placa congela: o DS0 para, e só o botão de reset resolve. Este é o tratador. O que está faltando?
+Compila tudo, e a primeira letra chega. Mas aí a placa congela: o DS0 para, e só o botão de reset resolve. Este é o handler. O que está faltando?
 
 ```c
 void USART1_IRQHandler(void)
@@ -222,14 +222,14 @@ void USART1_IRQHandler(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Ele ouve a campainha, mas nunca esvazia a caixa de correio. A USART toca enquanto tiver alguma coisa lá dentro. Então, mal o tratador termina, ele é chamado de novo, e de novo, e a `main` nunca mais tem vez. O `USART_ReceiveData` tem que estar ali, mesmo que a letra não interesse.
+Ele ouve a campainha, mas nunca esvazia a caixa de correio. A USART toca enquanto tiver alguma coisa lá dentro. Então, mal o handler termina, ele é chamado de novo, e de novo, e a `main` nunca mais tem vez. O `USART_ReceiveData` tem que estar ali, mesmo que a letra não interesse.
 :::
 
 ## Agora é com você {#your-turn}
 
 1. Ensine um comando para a placa. Quando você digitar `liga`, o DS1 acende, e quando digitar `desliga`, ele apaga. (Uma dica de amigo: compare as letras uma a uma. O `line[0]` já basta para saber qual é qual.)
-2. Faça a placa mostrar cada letra conforme você digita. Onde é que isso entra? (A `send_char` pode ter que esperar, e você sabe o que dissemos sobre esperar num tratador. Mas ninguém digita tão rápido, então só desta vez pode.)
-3. Crie um segredinho: a placa responde com cada letra deslocada de uma, ou seja, A vira B. Você consegue ler?
+2. Faça a placa mostrar cada letra conforme você digita. Onde é que isso entra? (A `send_char` pode ter que esperar, e você sabe o que a gente disse sobre esperar num handler. Mas ninguém digita tão rápido, então só desta vez pode.)
+3. Crie um segredinho: a placa responde com cada letra andando uma casa no alfabeto, ou seja, A vira B. Você consegue ler?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

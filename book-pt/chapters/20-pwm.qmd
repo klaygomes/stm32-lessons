@@ -10,7 +10,7 @@ No @sec-timers, usamos o TIM4 para piscar o DS1. Foi um bom começo, mas um time
 
 ## O truque é ser rápido
 
-Pense no interruptor do seu quarto. Se você liga e desliga devagar, consegue só uma luz piscando e irritando. Agora imagine fazer isso 2.000 vezes por segundo. O olho não acompanha, e o que você vê é um brilho firme. Deixe a luz acesa só um quarto de cada ciclo, e o brilho é fraco. Deixe acesa quase o ciclo inteiro, e é forte.
+Pense no interruptor do seu quarto. Ligando e desligando devagar, o máximo que sai é um pisca-pisca irritante. Agora imagine fazer isso 2.000 vezes por segundo. O olho não acompanha, e o que você vê é um brilho firme. Deixe a luz acesa só um quarto de cada ciclo, e o brilho é fraco. Deixe acesa quase o ciclo inteiro, e é forte.
 
 PWM é só isso. O nome completo, *pulse width modulation* (modulação por largura de pulso), faz parecer mais difícil do que é. Você também vai ouvir falar em **duty cycle** (ciclo de trabalho), que é quanto de cada ciclo a luz passa acesa. (A rigor, quase todo mundo conta o tempo em que o pino está em nível *alto*. O nosso LED acende com o pino em nível baixo, então aqui vamos contar o tempo aceso.)
 
@@ -57,7 +57,7 @@ E aí, vai ser no ferro de solda? Não precisa. O chip deixa a gente mudar o sin
 O mesmo timer, três pinos possíveis.
 :::
 
-A que a gente quer é o remapeamento parcial, porque ele leva o canal 2 para o PB5.
+A que a gente quer é a do remapeamento parcial, porque leva o canal 2 até o PB5.
 
 ## Escrevendo o programa
 
@@ -217,6 +217,6 @@ Este capítulo segue o capítulo 20 do guia original (páginas 211 a 223 do PDF)
 - O original diz em um ponto que o DS0 está no PB6. O esquemático diz PB5, e a nossa placa também.
 - Ele avisa que uma frequência *alta* demais faz o LED tremeluzir. É o contrário: tremeluzir vem de frequência baixa demais.
 - Ele carrega 500 no timer, o que na verdade dá 501 ticks. Usamos 499 para ter exatamente 500. Diz também que o número do brilho não pode passar de 499, mas pode: qualquer valor acima do `ARR` só mantém o LED aceso o tempo todo, e é assim que chegamos a 100%.
-- O guia sobe e desce o brilho em passos iguais até 60%, com seis segundos por respiração. A nossa segue uma curva até 100% e leva três.
+- O guia sobe e desce o brilho em passos iguais até 60%, com seis segundos por respiração. A nossa respiração segue uma curva até 100% e leva três.
 - Ele usa a biblioteca da ST. A gente escreve nos registradores primeiro e usa a biblioteca no final.
 - Ele também trata do PWM alinhado ao centro. Aqui não precisamos dele, então ficou de fora.

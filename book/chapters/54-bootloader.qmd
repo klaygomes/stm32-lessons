@@ -55,9 +55,13 @@ In the `Makefile`, `PORT` isn't needed anymore. Instead of one `main.bin`, we ma
 
 There's one more thing, and it's the most important one of this chapter.
 
-Do you remember the *vector table*? It's the list at the very beginning of a program, and it says who's responsible for which interrupt. Now we've got two programs, and so there are *two* lists. When the timer rings, where does the chip look?
+Do you remember the *vector table*? It's the list at the very beginning of a program, and it says who's responsible for which interrupt. Now we've got two programs, and so there are *two* lists.
 
-It has a register for that, **VTOR**. At the start of every program, ST's `SystemInit` writes `0x08000000` into it. That's always been right, but now it's the list of the *loader*! So the first thing that our new program does is to say: "From now on, please use *my* list."
+::: {.think}
+The timer rings while the new program is running. Which of the two lists does the chip open, and who told it to?
+:::
+
+The chip has a register for that, **VTOR**. At the start of every program, ST's `SystemInit` writes `0x08000000` into it. That's always been right, but now it's the list of the *loader*! So the first thing that our new program does is to say: "From now on, please use *my* list."
 
 ```{.c include="../../examples/54-new-program/main.c" snippet="main"}
 ```
@@ -113,12 +117,18 @@ Every program begins with two numbers: where its stack is, and where its first f
 
 Why must the first function be an *odd* number? It's an old habit of ARM. The lowest bit says "this is Thumb code", and our chip doesn't know any other kind.
 
-Moving in is easy now. You know from @sec-internal-flash how to do it: erase a page, and then write two bytes at a time. After each pair, we look whether it has really arrived.
+Moving in is easy now. You know from @sec-internal-flash how to do it, only there's a small trick in it:
 
-But there's a small trick in it. The first eight bytes come *last*. Those are the two numbers that say "I'm a program". So as long as they're missing, nobody will ever start it by accident.
-
+:::: {.code-notes}
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="copy"}
 ```
+
+1. `!= pair` After each pair of bytes, we look whether it has really arrived.
+2. `FLASH_ErasePage` Erase first, in whole pages, even if the new program only needs a corner of the last one.
+3. `int worked` The trick: the first eight bytes come *last*. Those are the two numbers that say "I'm a program". As long as they're missing, nobody will start it by accident.
+::::
+
+The loader itself is never touched. So whatever goes wrong while moving in, you can send the file again. That's why a loader never replaces itself.
 
 ## The jump
 
@@ -127,9 +137,19 @@ And now the big moment. How do you start another program? You do what the chip d
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="start"}
 ```
 
-First, we wait until our last words are through the wire. Then we tidy up, and switch off everything that we've used. Otherwise the serial port could ring while the new program is still putting on its shoes.
+::: {.questions}
+Why wait for `TC` before we go?
+:   So that our last words are through the wire.
 
-The last line is in the language of the chip itself, because C has no word for "take another stack". `msr msp` sets it, and `bx` jumps. `%0` and `%1` are the two numbers. And after that, there's no way back. Our loader doesn't exist anymore, until you press reset.
+And why switch the serial port off?
+:   Otherwise it could ring while the new program is still putting on its shoes. We switch off what could still interrupt.
+
+What on earth is that last line?
+:   It's the language of the chip itself, because C has no word for "take another stack". `msr msp` sets it, and `bx` jumps. `%0` and `%1` are our two numbers.
+
+Can we come back?
+:   No. The loader isn't running anymore, until you press reset.
+:::
 
 `launcher.h` has the three functions in it:
 
@@ -214,12 +234,19 @@ All of this ran on our board, with both files, from a Mac. We haven't been able 
 A real loader does more. It doesn't wait for a button. It starts the new program by itself, unless somebody holds a key. It checks a sum at the end, so that not a single bit can be wrong. And good ones check a signature, so nobody can send your washing machine a program that you don't know about.
 :::
 
+::: {.recap}
+- The loader sits where the chip starts. The new program lives behind it, or in RAM.
+- The linker file says where a program will live, so each place needs its own build.
+- The loader never replaces itself, so you can always try again.
+- Look at the first two numbers before you move in or jump.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## The power goes out in the middle of moving in. Is the board broken?
+## You've moved a program in, and then you press KEY2. Can KEY1 still start it?
 
-No! The new program is only half there, but its first eight bytes are still missing. So the loader sees that it's no program, and won't start it. And we've never touched the loader itself. Just send the file again. That's why a loader never replaces itself.
+Yes! KEY2 only empties the mailbox. What has moved into the flash stays there, and KEY1 looks at the flash, not at the mail.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -252,8 +279,8 @@ We tried it, and stopped the chip with the debugger. It was sitting exactly ther
 ## Your turn
 
 1. Let the loader start the new program by itself after two seconds, unless you hold KEY2.
-2. After a reset, `ram.bin` is still in the RAM. How could the loader find out that it's still good? (We noticed this by accident, when it started an old program that we'd already forgotten.)
-3. Add a checksum. The chip has a part for that, it's called CRC. How do you get the sum into the file?
+2. After a reset, `ram.bin` is still sitting in the RAM, but the loader won't start it, because the size of the mail is 0 again. How could it find out that the old program is still good?
+3. Add a checksum. Adding up all the bytes is enough to start with. How do you get the sum to the loader? (The chip has a part called CRC, too. Careful: its result isn't the one that most tools on your computer give.)
 
 ## What we changed from the original {.unnumbered}
 

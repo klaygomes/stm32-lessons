@@ -1,0 +1,11 @@
+46-memory-management:
+  subject: "Alocar e liberar memória em blocos"
+  goals:
+    - goal: "Explicar a alocação em blocos com uma tabela de blocos usados"
+      where: "Gerente de um hotelzinho"
+    - goal: "Escrever funções que alocam e liberam memória"
+      where: "A recepção"
+    - goal: "Gerenciar a memória interna e a externa como pools separados e mostrar o uso"
+      where: "Dois hotéis"
+    - goal: "Reconhecer um vazamento de memória"
+      where: "Os hóspedes que nunca vão embora"

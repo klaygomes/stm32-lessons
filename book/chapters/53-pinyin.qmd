@@ -23,7 +23,16 @@ For that, there's a way to write Chinese with our letters, and it's called **pin
 
 But many characters sound the same. For "yi" alone, our table has 36 of them! So the computer shows you all of them, with the most common ones first, and you pick the one that you mean.
 
-And if you have only nine keys, like on an old phone? Then there are three or four letters on each key. In the old days, you had to press the 9 four times to get a *z*. For the word *zhong*, that made 12 presses.
+And if you have only nine keys, like on an old phone? Then there are three or four letters on each key. In the old days, you pressed a key once for its first letter, twice for its second, and so on.
+
+::: {.pencil}
+The keys are 2 abc, 3 def, 4 ghi, 5 jkl, 6 mno, 7 pqrs, 8 tuv, and 9 wxyz. How many presses does *zhong* cost you, the old way?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+Twelve! Four for the z, two for the h, three for the o, two for the n, and one for the g. All that, for one little word.
+::::
+:::
 
 Then somebody had a much better idea: press every key only *once*, and let the machine find out what you mean. 9, 4, 6, 6, 4. How many words sound like that? In Chinese, there are just two, *zhong* and *xiong*. This is called **T9**, "text on 9 keys", and it was in nearly every phone before there were touch screens. (You may remember it from English. It's the reason why people wrote "book" when they wanted to say "cool".)
 
@@ -60,10 +69,14 @@ And where do *we* have it from? Do you remember the people who gave every charac
 
 Now it's hard to believe how short the rest is. This is all of `pinyin.c`, with `string.h` and `pinyin.h`:
 
+:::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/pinyin.c" snippet="find"}
 ```
 
-It goes through the whole table, line by line, and compares the beginning. If you've pressed 9, 4 and 6 so far, it finds everything that starts with 946. But never more than ten, because nobody wants to read through seventy.
+1. `length > 0` No keys, no answers. Without this, every line would fit.
+2. `count < most` Never more than ten, because nobody wants to read through seventy.
+3. `strncmp` Only the beginning has to fit. You've pressed 9, 4, 6? Then everything that starts with 946 counts.
+::::
 
 The table is sorted, with the short ones first. So when something fits exactly, it's always in front of the longer ones. *xin* comes before *zhong*.
 
@@ -90,6 +103,15 @@ And which key is under your finger? We divide, and that's it:
 
 ```{.c include="../../examples/53-pinyin/keypad.c" snippet="where"}
 ```
+
+::: {.pencil}
+In `keypad.h`, `KEYPAD_TOP` is 225, `KEY_WIDTH` is 106, and `KEY_HEIGHT` is 80. Your finger lands at x = 150, y = 320. Which key did you press?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+150 divided by 106 is 1, so that's the middle column. 320 minus 225 is 95, divided by 80 is 1, so it's the middle row. 1 times 3, plus 1, plus 1: key 5, "jkl".
+::::
+:::
 
 ## Put it together
 
@@ -128,7 +150,7 @@ What happens when you press a key? We put it behind the others, and look into th
 ```{.c include="../../examples/53-pinyin/main.c" snippet="press"}
 ```
 
-And when you pick a character, we have to cut it out of the line. You can't just take the third byte, because each character has three of them! But `next_letter` from @sec-fonts knows how to walk from one to the next:
+And when you pick a character, we have to cut it out of the line. You can't just take the third byte, because each character has three of them! But `next_letter` from @sec-fonts knows how to walk from one to the next. It walks one step further, too, to measure the chosen one. Only when it still fits, we take it:
 
 ```{.c include="../../examples/53-pinyin/main.c" snippet="pick"}
 ```
@@ -199,6 +221,13 @@ Boxes and question marks instead of characters? Then the serial window can't sho
 A real phone is even smarter. When you've written *中*, it guesses that you want *国* next, because together they mean "China". It also learns which words *you* like. For that, you'd need a second table, with pairs of characters. It's a nice project for a rainy weekend.
 :::
 
+::: {.recap}
+- Pinyin writes the sound of a character with our letters, and many characters share a sound.
+- With T9, you press each key once, and pick what you meant afterwards.
+- One table holds it all: the keys, the sound, and the characters.
+- A key that nothing fits is taken back right away.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -208,17 +237,17 @@ A real phone is even smarter. When you've written *中*, it guesses that you wan
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Why does our text stop after 14 characters, when `text` has room for 46 bytes?
+## `text` has 46 bytes. How many Chinese characters fit?
 
-Three bytes for each character, that's 42, and one for the end. A 15th one would still fit, but we keep a small reserve. And on the screen, there's a nice coincidence: 15 of them are exactly one line.
+15. Each one takes three bytes, that's 45, and one byte is for the end. `pick` measures the letter before it takes it, so the 16th stays outside. And on the screen, 15 of them are exactly one line.
 :::
 
 ## Can you spot the bug?
 
-Somebody wants the function to be faster, and stops as soon as the line in the table can't match anymore. Now "zhong" is never found. Why?
+Somebody wants the function to be faster, and stops as soon as the line in the table can't match anymore. Now you can't even type the 9 of "zhong". Why?
 
 ```c
-for (int i = 0; i < syllable_count; i++) {
+for (int i = 0; length > 0 && i < syllable_count && count < most; i++) {
     if (strncmp(syllables[i].digits, digits, length) != 0) {
         break;
     }
@@ -230,8 +259,6 @@ for (int i = 0; i < syllable_count; i++) {
 ## Show me
 
 `break` leaves the loop completely. The very first line in the table is "a", with the key 2. That doesn't match, and so we never see the second line. It has to be `continue`, or simply an `if` the other way around, like in ours.
-
-(And there's another one: without a check for `most`, it writes behind the end of `found` when too many lines match.)
 :::
 
 ## Your turn

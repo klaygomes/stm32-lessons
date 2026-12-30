@@ -653,7 +653,7 @@
       where: "Envelopes in envelopes"
     - goal: "Send and receive packets with the DM9000"
       where: "Out and in"
-    - goal: "Connect lwIP to the chip and get an address by DHCP or set it statically"
+    - goal: "Connect lwIP to the chip and get an address by DHCP, or pick one by itself"
       where: "Bring the two together"
     - goal: "Serve a web page that controls the board and shows readings"
       where: "Your very own web page"

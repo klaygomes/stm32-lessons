@@ -111,10 +111,13 @@ static void pick(int number)
         next_letter(&from);
     }
     const char *to = from;
-    if (!*from || strlen(text) + 4 >= sizeof(text)) {
+    if (!*from) {
         return;
     }
     next_letter(&to);
+    if (strlen(text) + (to - from) >= sizeof(text)) {
+        return;
+    }
     strncat(text, from, to - from);
 
     digits[0] = 0;

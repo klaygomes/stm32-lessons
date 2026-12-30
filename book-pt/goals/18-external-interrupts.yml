@@ -7,5 +7,5 @@
       where: "Subindo ou descendo?"
     - goal: "Configurar o pino, a linha e a interrupção com a biblioteca"
       where: "Vamos ligar os fios"
-    - goal: "Escrever tratadores que agem a cada botão enquanto a main faz outra coisa"
+    - goal: "Escrever handlers que agem a cada botão enquanto a main faz outra coisa"
       where: "Quatro visitas rapidinhas à porta"

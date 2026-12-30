@@ -1,0 +1,11 @@
+44-mpu6050:
+  subject: "Descobrir a orientação da placa com o MPU6050"
+  goals:
+    - goal: "Explicar o que o acelerômetro e o giroscópio medem"
+      where: "Dois sentidos num chip só"
+    - goal: "Configurar o sensor pelo I2C e ler os dados brutos"
+      where: "Acorda!"
+    - goal: "Combinar os dois sensores em ângulos de inclinação"
+      where: "Cada um erra do seu jeito"
+    - goal: "Imprimir temperatura e ângulos e ver a placa se mexer no computador"
+      where: "Agora a parte divertida"

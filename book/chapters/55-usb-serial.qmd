@@ -15,7 +15,7 @@ But our chip can speak USB *itself*! That's what the second socket is for, **USB
 The other USB socket, and the caps that connect it to our chip.
 :::
 
-What do you gain? One chip less, for example. But it's more than that. When you speak USB yourself, you can be *whatever you want*. A mouse, a keyboard, a joystick, a sound card. The computer asks "who are you?", and it believes everything you say.
+What do you gain? One chip less, for example. But it's more than that. When you speak USB yourself, you can be *whatever you want*. The computer asks "who are you?", and it believes everything you say.
 
 We start with something that you know well. We pretend to be a serial port.
 
@@ -85,12 +85,16 @@ Each mailbox has one register, with everything in it: what kind it is, whether s
 
 The problem is that two people write into it at the same time, us and the USB part. So ST had an unusual idea. For some of the bits, writing a 1 doesn't mean "make it 1". It means "**turn it around**"! And a 0 means "leave it alone".
 
-So how do you set such a bit to what you want? You look at what's there now, compare it with what you'd like to have, and write a 1 only where they're different. You know an operation that does exactly that. It's `^`!
+So how do you set such a bit to what you want? You need to know what's there now. Here's our answer:
 
+:::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="change"}
 ```
 
-`KEEP` are the normal bits, they stay. For `RECEIVED` and `SENT`, it's the other way around: a 1 changes nothing, and a 0 deletes them. (I told you that it's strange.)
+1. `now & KEEP` The normal bits stay as they are.
+2. `RECEIVED | SENT` These two work the other way around: a 1 changes nothing, and a 0 deletes them. (I told you that it's strange.)
+3. `now ^ wanted` A 1 wherever what's there differs from what we'd like. Only those get turned around.
+::::
 
 With this one function, the worst part is over. To put a packet into the box, we copy it into the room, two bytes at a time, and then say `VALID`: "you can have it."
 
@@ -127,6 +131,15 @@ A question always has 8 bytes, and that's our `usb_request` from above. But an a
 
 How does the computer know that the answer is complete? When a packet has less than 64 bytes, it was the last one. And if the last one has *exactly* 64? Then we send an empty one after it. That's `needs_empty`, and it's forgotten in many programs.
 
+::: {.pencil}
+The long list of our serial port has 67 bytes, and the computer asks for all of it. What goes over the wire? And with a list of 128 bytes, if the computer had asked for 255?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+For 67: a packet of 64, and one of 3. It's short, so that was it. For 128: 64, 64, and an empty one, or the computer would keep waiting.
+::::
+:::
+
 The first questions are always "describe yourself":
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="describe"}
@@ -146,7 +159,21 @@ Now we put the questions and the answers together:
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="control"}
 ```
 
-Look at `new_address`. When the computer says "you're number 7 now", we have to say OK first, still with the *old* number. Only when that has been taken, we change it. If you're too fast, nobody hears your OK.
+Look at `new_address`. Why don't we just take the new number right away? Listen in:
+
+::: {.talk}
+**Computer:** From now on, you're number 7.
+
+**Board:** Number 7, got it. I'll change that this very moment and then say OK.
+
+**Computer:** You'll say OK as whom? I'm still listening for number 0.
+
+**Board:** But you just told me I'm 7!
+
+**Computer:** And you haven't answered me yet. A number 7 that talks now is a stranger to me.
+
+**Board:** So first OK with the old number, and once you've taken it, I change.
+:::
 
 ## Something has happened!
 
@@ -159,12 +186,12 @@ Why's there a "CAN" in the name of the handler? They share the interrupt, like t
 
 `TICK` comes a thousand times per second, as long as the computer is awake. And if there's nothing for 3 milliseconds, it's asleep, or the cable is gone.
 
-In `main`, we only need four functions. They close the door for the interrupt while they're changing something, because both of them write into the same registers:
+The rest of the program gets four functions. The two that change something close the door for the interrupt, because both sides write into the same registers:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="use"}
 ```
 
-The interrupt puts a letter into the box and raises a little flag, `has_mail`. When we've read it, we say `VALID` again. Until then, the computer has to wait. So no packet can ever be lost, even if we're slow! Compare that with our recorder...
+The USB part puts a packet into the box, and the interrupt raises a little flag, `has_mail`. When we've read it, we say `VALID` again. Until then, the computer has to wait. So no packet can ever be lost, even if we're slow! Compare that with our recorder...
 
 ## Pull the plug, please
 
@@ -265,12 +292,19 @@ Nothing appears? First, look at DS0. If it's blinking, the program is running. I
 USB1 can also power the board, just like USB2. If you use both cables at the same time, plug them into the same computer.
 :::
 
+::: {.recap}
+- The computer is the boss. We only speak when we're asked.
+- Data goes through numbered mailboxes, 64 bytes at most each time.
+- The endpoint register is odd, so we leave every change to `change`.
+- A packet shorter than 64 bytes says "that's all".
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You send exactly 64 letters. How many packets are that?
+## You paste a line of 300 letters and press Enter. What comes back?
 
-Two! One with 64, and an empty one. Without the empty one, the computer would think: "That was a full packet, so there's more to come." And it would wait, and not show you anything.
+Only the first 199. `line` has 200 places, and one is for the end. `collect` throws the rest away until the Enter arrives. On the way back, those 199 letters travel as four packets: three full ones, and one with 7.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -299,7 +333,7 @@ First compare, then turn around only what's different.
 
 1. Give your board your own name. It's shown in the list of USB devices. (On a Mac, that's in "System Information", and on Linux, type `lsusb`.)
 2. Connect the two worlds: send everything that comes from USB1 to the serial port on USB2, and back. You've just built what the small chip next to the socket does.
-3. A mouse is even simpler than a serial port. It has only one mailbox, and sends three bytes: the buttons, left or right, and up or down. Can you make the pointer go around in a circle?
+3. The computer tells us the speed, and we ignore it. Let the board say which one you chose. (It's in the first four bytes of `speed`, lowest byte first.)
 
 ## What we changed from the original {.unnumbered}
 

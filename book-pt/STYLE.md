@@ -110,5 +110,13 @@ Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma 
 | stack, heap | pilha, heap | |
 | offset | offset (deslocamento, na primeira vez) | |
 | crystal | cristal | |
+| form (init struct) | ficha | |
+| drawer, menu, kitchen | gaveta, cardápio (`.h`), cozinha (`.c`) | |
+| bit-band door | portinha | |
+| EXTI wire | fio (*Line* no código) | |
+| bounce, debounce | quique (*bounce*), tirar o quique (*debounce*) | |
+| alternate function | função alternativa | |
+| delay | espera | |
+| loop | laço | |
 
 Os três vegetais não mudam de nome: romanesco, brócolis, couve-flor.

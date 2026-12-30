@@ -6,7 +6,7 @@ description: "Até agora só o chip falava. Hoje ele aprende a escutar, e descob
 
 Até aqui, a conversa foi meio de mão única. A gente manda, o chip acende umas luzes, e ele nem desconfia que você existe. Hoje isso muda. Você aperta um botão, e a placa responde.
 
-Tem cara de ser o capítulo mais fácil de todos. Ou o botão está apertado ou não está, o que poderia dar errado? Pois é, você vai ver. Botão é um mentirosinho, e o chip é tão rápido que pega cada uma das mentiras.
+Tem cara de ser o capítulo mais fácil de todos. Ou o botão está apertado ou não está, o que pode dar errado? Pois é, você vai ver. Botão é um mentirosinho, e o chip é tão rápido que pega cada uma das mentiras.
 
 ## Quatro botões amarelos
 
@@ -23,7 +23,7 @@ E como eles estão ligados na placa? Três fazem a mesma coisa, e um é do contr
 | KEY1 | PE3 | GND | nível baixo |
 | KEY2 | PE2 | GND | nível baixo |
 
-Por que o KEY_UP é tão especial? O pino dele faz um bico: consegue acordar o chip quando ele está dormindo, e para isso precisa ir de nível baixo para nível alto. Mais para a frente a gente chega lá.
+Por que o KEY_UP é tão especial? O pino dele faz um bico: consegue acordar o chip quando ele está dormindo, e para isso precisa ir de nível baixo para nível alto. Um dia a gente explica esse motivo direitinho.
 
 ## O que o pino escuta quando ninguém aperta?
 
@@ -33,12 +33,12 @@ Pegue o KEY0. Quando você aperta, o PE4 fica ligado no terra e o chip lê 0. Es
 
 ## A mentirinha
 
-Agora, a mentira. Você aperta o botão uma vez. Só que metal tem mola, e quando dois pedaços batem um no outro, eles não grudam de primeira. Ficam quicando, que nem bola que cai no chão. Levam uns 5 a 10 milissegundos para sossegar, e quando você solta acontece tudo de novo.
+Agora, a mentira. Você aperta o botão uma vez. Só que metal tem mola, e quando dois pedaços batem um no outro, eles não grudam de primeira. Ficam quicando (é o tal do *bounce*), que nem bola que cai no chão. Levam uns 5 a 10 milissegundos para sossegar, e quando você solta acontece tudo de novo.
 
-Você nunca ia perceber. Para o chip, porém, 10 milissegundos são uma eternidade. Ele olha o pino várias e várias vezes e vê: apertado, solto, apertado, solto, apertado. "Nossa, que pressa", ele pensa, e conta todas.
+Você nunca ia perceber. Já para o chip, 10 milissegundos são uma eternidade. Ele olha o pino várias e várias vezes e vê: apertado, solto, apertado, solto, apertado. "Nossa, que pressa", ele pensa, e conta todas.
 
 ::: {.think}
-Não tem como impedir o metal de quicar. Mas dá para mudar o jeito como o seu programa olha. Você só tem o `delay_ms` e os dois olhos no pino. O que *você* faria?
+Não tem como impedir o metal de quicar. Mas dá para mudar o jeito como o programa olha. Você só tem o `delay_ms` e os dois olhos no pino. O que *você* faria?
 :::
 
 ::: {#fig-bounce}
@@ -47,9 +47,9 @@ Não tem como impedir o metal de quicar. Mas dá para mudar o jeito como o seu p
 Um aperto só, visto bem de perto. Cada bolinha é um aperto em que o chip acredita.
 :::
 
-A saída é esta: não acredite em tudo logo de cara. Olhe o botão, espere um instante e olhe de novo. Se as duas olhadas dizem a mesma coisa, é verdade. Se não, foi só um quique, e você deixa para lá. Arraste o controle até o chip acertar! Este aperto aqui se resolve com 3 milissegundos. O próximo pode quicar um pouco mais, então vamos de 10 e dormir tranquilos.
+A saída é esta: não acredite em tudo logo de cara. Olhe o botão, espere um instante e olhe de novo. Se as duas olhadas dizem a mesma coisa, é verdade. Se não, foi só um quique, e você deixa para lá. Arraste o controle até o chip acertar! Este aperto aqui se resolve com 3 milissegundos. O próximo pode quicar um pouco mais, então a gente vai de 10 e dorme tranquilo.
 
-O nome disso é *debounce*. Também dá para fazer com umas pecinhas a mais do lado do botão, mas aí você teria que comprar para cada um. Esperar dez milissegundos sai de graça.
+Isso é tirar o quique (*debounce*, se você for procurar na internet). Também dá para fazer com umas pecinhas a mais do lado do botão, mas aí você teria que comprar para cada um. Esperar dez milissegundos sai de graça.
 
 ## Dois arquivos para os botões
 
@@ -135,7 +135,7 @@ O DS0 pisca, mas um botão não faz nada? Confira o pino e a porta dele no `key.
 - O KEY_UP lê nível alto quando apertado, por isso ganha um pull-down. Os outros três leem nível baixo, por isso ganham um pull-up.
 - Botão quica. Olhe, espere 10 ms e olhe de novo.
 - `KEY_Scan(0)` avisa o aperto uma vez só. `KEY_Scan(1)` continua avisando enquanto você segura.
-- O DS0 piscando conta que o seu laço continua rodando.
+- DS0 piscando quer dizer que o laço continua rodando.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
@@ -149,7 +149,7 @@ O chip acha que o KEY0 está apertado o tempo todo. O pull-down segura o pino em
 ::: {.callout-tip collapse="true" icon="false"}
 ## O DS1 está aceso. Você segura o KEY2 e aí aperta também o KEY1. O DS1 apaga?
 
-Não. A `KEY_Scan` já avisou de um aperto e agora espera *todos* os botões serem soltos. Para quase tudo, isso está ótimo. Para um piano, você ia precisar de outra função, que soubesse contar de vários botões ao mesmo tempo.
+Não. A `KEY_Scan` já avisou um aperto e agora espera *todos* os botões serem soltos. Para quase tudo, isso está ótimo. Para um piano, você ia precisar de outra função, que soubesse avisar vários botões de uma vez.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

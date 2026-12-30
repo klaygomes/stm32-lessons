@@ -45,6 +45,14 @@ We talk to it over SPI, and you know that from @sec-spi-flash. This time, it's S
 | PC13 | DREQ | A lamp above the kitchen door: "I'm hungry!" |
 | PE6 | RST | Low puts the chip to sleep, high wakes it up |
 
+::: {.questions}
+Why two doors? Couldn't it just look at the bytes?
+:   A song can contain any byte at all, also one that looks exactly like an order. With two doors, the chip never has to guess.
+
+And the lamp, does it shine?
+:   No, there's nothing to see. It's a wire that the music chip pulls high and low, and our program reads it.
+:::
+
 Copy your project from @sec-file-system and call it `music`. The new files are `sound.h` and `sound.c`. Here's all that we promise to the rest of the program:
 
 ```{.c include="../../examples/51-music/sound.h"}
@@ -108,7 +116,14 @@ At the end, we ask for the STATUS. There are four bits in it with the version of
 
 That's upside down, isn't it? The chip doesn't want to know how *loud* you'd like it. It wants to know how much it should take *away*. 0 is as loud as it gets, and each step makes it half a decibel softer. It has one number for each ear, and they share a register.
 
-So with `Sound_SetVolume(100)`, we take away nothing, and with 0, we take away 75 decibels. That's as good as silence.
+::: {.pencil}
+We call `Sound_SetVolume(60)`. Which number goes to one ear, and how many decibels is that?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+100 minus 60 is 40, and 40 times 3, divided by 2, is 60. So we take away 60 steps of half a decibel, which is 30 decibels. At 0 percent it would be 75, and that's as good as silence.
+::::
+:::
 
 ## Does it make a sound at all?
 
@@ -123,20 +138,29 @@ The fourth number of the first row, `0x24`, is how high the beep is. You can pla
 
 ## The hungry chip
 
-And now to the most important part of this chapter. The chip has a small stomach. There's room for 2048 bytes of music in it, and it's always eating. When there's room for at least 32 bytes, it switches on the lamp. Then we bring 32 bytes, look at the lamp again, bring 32 more, and so on, until it's full:
+Here's what decides whether you hear music or hiccups. The chip has a small stomach. There's room for 2048 bytes of music in it, and it's always eating. When there's room for at least 32 bytes, it switches on the lamp. Then we bring 32 bytes, look at the lamp again, bring 32 more, and so on, until it's full:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="feed"}
 ```
 
-And between two meals, our chip is free. It can read the next piece of the file, look at the buttons, or print something. But it mustn't stay away for too long! Why? Just listen to it:
+And between two meals, our chip is free. It can read the next piece of the file, look at the buttons, or print something. But for how long may it stay away?
+
+::: {.pencil}
+A normal MP3 uses up 16,000 bytes in a second. A WAV file from a CD uses 176,400, because nobody has made it smaller. The stomach holds 2048. How long does a full one last, for each?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+2048 divided by 16,000 is 0.128, so the MP3 gives us 128 milliseconds. That's an eternity for our chip. With the CD, it's not even 12.
+::::
+:::
+
+Now hear what happens when we're late:
 
 ::: {#fig-hunger-lab}
 {{< include ../diagrams/_hunger-lab.qmd >}}
 
 The purple line is the food that's left. Press "Listen", then stay away for longer, and press it again.
 :::
-
-With a normal MP3, we've got 128 milliseconds. That's an eternity for our chip. A WAV file from a CD is another story, because nobody has made it smaller. There, the stomach is empty after 12 milliseconds!
 
 ## Our first song, without any file
 
@@ -207,12 +231,17 @@ Now the buttons. We've always asked `KEY_Scan`, but it takes 10 milliseconds eac
 ```{.c include="../../examples/51-music/main.c" snippet="key"}
 ```
 
-And here's the heart of it. We read 4096 bytes, and bring them to the chip, bite by bite. While it's full, we look at the buttons:
+And here's the heart of it:
 
+:::: {.code-notes}
 ```{.c include="../../examples/51-music/main.c" snippet="play"}
 ```
 
-Did you see the `goto`? You may have heard that it's forbidden. But here, we have to get out of a `switch` and three loops at once, and then clean up. That's one of the few places where it makes things easier to read.
+1. `f_read(&song` A big shopping trip: 4096 bytes from the card at once.
+2. `while (!Sound_is_hungry())` That's our free time, and we spend it on the buttons.
+3. `goto finished` Heard that `goto` is forbidden? Here we have to get out of a `switch` and three loops at once, and then clean up. It's one of the few places where it makes things easier to read.
+4. `Sound_Seconds()` Only after a whole 4096, we ask how far we are.
+::::
 
 `play` gives back a 1 or a -1, and that's where we go next in the list. Everything together looks like this:
 
@@ -244,6 +273,13 @@ Silence? Go step by step. Do you hear the beep? Then the chip and your headphone
 The chip can do more. It has knobs for bass and treble, and it can pretend that the sound comes from the front and not from inside your head. It even plays FLAC, but for that, you have to load a small program into it first, every time it wakes up. All of that is in the datasheet of the VS1053.
 :::
 
+::: {.recap}
+- The VS1053 unpacks the music itself. We only carry the bytes of the file to it.
+- Orders go through XCS, slowly. Music goes through XDCS, quickly.
+- The volume is how much the chip takes away, so a small number is loud.
+- DREQ is the chip's way of telling us that it's hungry.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -253,14 +289,14 @@ No! There's still food in the stomach, and there may be some of the 4096 bytes l
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## We write `0x0000` into the VOLUME register. How loud is it?
+## `0x0000` in VOLUME is full blast. So what's `0xFFFF`, a whisper?
 
-As loud as possible, because we take away nothing. And there's one more surprise: `0xFFFF` isn't just very quiet. It switches off the part with the amplifier completely.
+Not even that. It doesn't just take away as much as it can. It switches off the part with the amplifier completely.
 :::
 
 ## Can you spot the bug?
 
-Someone wants to feed their chip faster, and saves a line. The song plays, but it's full of clicks and noises.
+Someone wants to feed their chip faster, and saves a line. You hear a few scraps of noise, and after a few seconds, the song is already over.
 
 ```c
 while (at < size) {
@@ -272,15 +308,15 @@ while (at < size) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-Nobody looks at the lamp! We're much faster than the music, so after a moment, the stomach is full. Everything that we bring now has no room, and it's lost. So pieces of the song are missing. Always ask `Sound_is_hungry()` before each bite.
+Nobody looks at the lamp! We're much faster than the music, so after a moment, the stomach is full. Everything that we bring now has no room, and it's lost. So almost the whole song is missing. Always ask `Sound_is_hungry()` before each bite.
 :::
 
 ## Your turn
 
 1. Change the song in `tune.c`. Which one was the first that you learned on an instrument?
-2. Let the beep climb from low to high, by changing its fourth number. It doesn't go up evenly, because the number has two parts. Can you find out which?
+2. Let the beep climb from low to high, by changing its fourth number. It doesn't go up evenly, because the number has two parts. Which two? Look up the sine test in chapter 10.12.1 of [the chip's datasheet](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf).
 3. The chip can check its own memory. Switch on `TESTS`, and send it `0x4D, 0xEA, 0x6D, 0x54` and four zeros. Wait for 300 milliseconds, and read register 8. If all is well, it's `0x83FF`. Ours was.
-4. Copy a tiny MIDI file onto your card, and add `.mid` to the list. It's cut off before you hear a single note! Can you see why? (How many bytes does it have?)
+4. Copy a tiny MIDI file onto your card, and add `.mid` to the list. It may well be cut off long before its last note. Can you see why? (How many bytes does it have?)
 
 ## What we changed from the original {.unnumbered}
 

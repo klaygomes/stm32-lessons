@@ -12,7 +12,7 @@ O chip também sabe fazer isso. O nome é *interrupção*. Quase toda parte do S
 
 ## O que acontece quando ela toca?
 
-O programa está rodando, no meio de alguma coisa, qualquer coisa. Aí a campainha toca. O processador termina a instrução em que está, anota onde parou e pula para uma função que você deixou pronta para essa campainha. Essa função se chama *tratador de interrupção* (*interrupt handler*). Quando ela termina, o processador volta exatamente para o lugar de onde saiu. E o programa? Nem percebeu que aconteceu alguma coisa.
+O programa está rodando, no meio de alguma coisa, qualquer coisa. Aí a campainha toca. O processador termina a instrução em que está, anota onde parou e pula para uma função que você deixou pronta para essa campainha. Essa função se chama *interrupt handler*, ou só handler: é quem atende aquela campainha. Quando ela termina, o processador volta exatamente para o lugar de onde saiu. E o programa? Nem percebeu que aconteceu alguma coisa.
 
 Lembra da tabela de vetores do @sec-project-files, aquela lista de endereços bem no comecinho da flash? É a lista de quem atende cada porta. Naquela época preenchemos só os primeiros lugares. Tem um lugar para cada campainha do chip, e o processador só consulta o endereço e pula para lá.
 
@@ -143,7 +143,7 @@ Mais um arquivo precisa entrar na lista do `Makefile`. As funções do NVIC mora
 
 E agora a gente quer ouvir alguma coisa! Em geral quem toca a campainha é uma parte do chip. Mas tem uma função que deixa você mesmo apertar o botão, e isso é perfeito para a primeira tentativa. Vamos usar a campainha chamada EXTI0. (Ela é dos pinos de número 0, mas no momento ninguém está usando.)
 
-O `main.c` começa com `delay.h` e `led.h`, como sempre. Depois vêm o tratador e a `bell_init` ali de cima, e então isto:
+O `main.c` começa com `delay.h` e `led.h`, como sempre. Depois vêm o handler e a `bell_init` ali de cima, e então isto:
 
 ```{.c include="../../examples/17-interrupts/main.c" snippet="main"}
 ```
@@ -157,24 +157,24 @@ O DS1 não se mexe nem um pouco? Então o programa deve estar preso no `Default_
 :::
 
 ::: {.recap}
-- Uma interrupção pausa o programa, roda um tratador e volta para o mesmíssimo lugar.
+- Uma interrupção pausa o programa, roda um handler e volta para o mesmíssimo lugar.
 - O número menor ganha. Só a preempção interrompe, a subprioridade só organiza a fila.
 - Escolha o grupo de prioridade uma vez, no começo da `main`, e deixe quieto.
-- Três passos: deixar a parte tocar, avisar o NVIC e escrever o tratador.
+- Três passos: deixar a parte tocar, avisar o NVIC e escrever o handler.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Alguém escolhe `NVIC_PriorityGroup_0` para o chip inteiro. Um dos seus tratadores ainda consegue interromper outro?
+## Alguém escolhe `NVIC_PriorityGroup_0` para o chip inteiro. Um dos seus handlers ainda consegue interromper outro?
 
 Não. No grupo 0 não sobra bit nenhum para a preempção, então nenhuma campainha sua é mais importante que outra nesse sentido. Os quatro bits só organizam a fila. Quem está trabalhando termina o serviço.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Por que um tratador tem que ser curto?
+## Por que um handler tem que ser curto?
 
-Porque todo mundo fica esperando: o programa principal e todas as interrupções que não são mais importantes. Abra a porta, pegue a encomenda, feche a porta. Se tiver muito trabalho, deixe um bilhete e deixe o programa principal fazer depois.
+Porque todo mundo fica esperando: o programa principal e todas as interrupções que não são mais importantes. Abra a porta, pegue a encomenda, feche a porta. Se tiver muito trabalho, anote um recado, e o programa principal faz depois.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -191,7 +191,7 @@ void EXTIO_IRQHandler(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Olhe o nome bem de perto. Está escrito EXTI**O**, com a letra O, e não EXTI**0**, com zero. Então o tratador de verdade continua faltando, a campainha leva para o `Default_Handler`, e de lá ninguém volta. É um errinho maldoso demais. Quando o programa congela assim que chega uma interrupção, olhe primeiro o nome.
+Olhe o nome bem de perto. Está escrito EXTI**O**, com a letra O, e não EXTI**0**, com zero. Então o handler de verdade continua faltando, a campainha leva para o `Default_Handler`, e de lá ninguém volta. É um errinho maldoso demais. Quando o programa congela assim que chega uma interrupção, olhe primeiro o nome.
 :::
 
 ## Agora é com você {#your-turn}
@@ -207,5 +207,5 @@ Este capítulo segue o capítulo 17 do guia original (páginas 175 a 183 do PDF)
 - Lá é só teoria. A gente acrescentou um programinha, para você ouvir uma campainha tocar.
 - O guia traz a lista dos registradores do NVIC. Deixamos de fora, porque a biblioteca cuida deles.
 - Ele cita uma função da biblioteca mais nova da ST, a `HAL_NVIC_SetPriorityGrouping`. Na nossa, o nome é `NVIC_PriorityGroupConfig`.
-- Ele diz que não acontece nada se você errar o nome de uma campainha. Isso vale para o nome do tratador. Se errar o nome na ficha, o compilador avisa.
+- Ele diz que não acontece nada se você errar o nome de uma campainha. Isso vale para o nome do handler. Se errar o nome na ficha, o compilador avisa.
 - O nosso `startup.c` agora tem lugar para as 60 interrupções deste chip.

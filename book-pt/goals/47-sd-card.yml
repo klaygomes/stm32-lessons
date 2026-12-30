@@ -1,0 +1,11 @@
+47-sd-card:
+  subject: "Ler e escrever num cartão SD pelo SDIO"
+  goals:
+    - goal: "Enviar comandos e conferir as respostas"
+      where: "Faça uma pergunta"
+    - goal: "Inicializar um cartão e descobrir o tipo e a capacidade"
+      where: "A cerimônia"
+    - goal: "Ler e escrever um setor"
+      where: "Ler e escrever"
+    - goal: "Detectar o cartão ao ligar e avisar"
+      where: "Tem alguém no encaixe?"

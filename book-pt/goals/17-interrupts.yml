@@ -7,5 +7,5 @@
       where: "Duas campainhas ao mesmo tempo"
     - goal: "Escolher um grupo de prioridade que divide os quatro bits"
       where: "Repartindo quatro bits"
-    - goal: "Habilitar uma interrupção e escrever o tratador com o nome que está no arquivo de inicialização"
+    - goal: "Habilitar uma interrupção e escrever o handler com o nome que está no arquivo de inicialização"
       where: "E o que você tem que fazer?"
