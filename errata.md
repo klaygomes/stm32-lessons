@@ -143,3 +143,7 @@
 | 317 | The knob is on channel 5 | On channel 1 | Page 318, and the schematic |
 | 319-320 | The setup starts a conversion that nobody reads | So each reading gives the result of the one before | RM0008, the EOC flag |
 | 322 | The largest number is 4096 | 4095; there are 4096 different numbers | 12 bits |
+| 325 | The switch for the temperature sensor is in ADC_CCR | It is TSVREFE, bit 23 of ADC_CR2 | RM0008, 11.12.3 |
+| 325 | T = (Vsense - V25) / slope + 25 | T = (V25 - Vsense) / slope + 25 | RM0008, 11.10, and the program on page 329 |
+| 325 | The internal sensor is accurate to about 1.5 degrees | V25 can be 1.34 to 1.52 V, which is about 21 degrees in both directions | ST datasheet DS5319, temperature sensor characteristics |
+| 328 | A conversion is started during setup and never read | The first average contains a value of another channel | RM0008, 11.12.1 (EOC) |

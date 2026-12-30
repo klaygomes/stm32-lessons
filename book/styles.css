@@ -489,3 +489,8 @@ adc-lab svg { max-width: 38rem; margin: 1rem auto 0; }
 adc-lab .scale { fill: #f1eef4; }
 adc-lab .left-over { fill: var(--yellow); }
 adc-lab .pin { fill: none; stroke: var(--lab-compare); stroke-width: 4; }
+warm-lab svg { max-width: 38rem; margin: 1rem auto 0; }
+warm-lab .glass { fill: #f1eef4; }
+warm-lab .mercury { fill: var(--yellow); }
+warm-lab .really { fill: none; stroke: var(--ink); stroke-width: 4; }
+warm-lab .printed { fill: none; stroke: var(--lab-compare); stroke-width: 4; }

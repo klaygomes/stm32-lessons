@@ -650,3 +650,7 @@ PB1:
 PC5:
   kind: chip
   tip: "Pin 5 of port C."
+TSVREFE:
+  kind: chip
+  tip: "The bit that wakes up channel 16 (the thermometer) and channel 17 (the reference voltage)."
+  manual: "11.12.3"

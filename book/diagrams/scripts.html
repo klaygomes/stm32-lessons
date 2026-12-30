@@ -1562,4 +1562,42 @@
   }
   customElements.define('adc-lab', AdcLab);
 })();
+(() => {
+  const COLDEST = -40;
+  const WARMEST = 125;
+  const LEFT = 30;
+  const WIDTH = 540;
+  const SLOPE = 0.0043;
+  const TYPICAL = 1.43;
+  const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
+  const x = (degrees) => LEFT + ((clamp(degrees, COLDEST, WARMEST) - COLDEST) / (WARMEST - COLDEST)) * WIDTH;
+
+  class WarmLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const real = Number(this.querySelector('[data-choice=real]').value);
+      const start = Number(this.querySelector('[data-choice=start]').value) / 100;
+      const voltage = start - (real - 25) * SLOPE;
+      const printed = 25 + (TYPICAL - voltage) / SLOPE;
+      const wrong = Math.round(printed - real);
+      this.querySelector('[data-mercury]').setAttribute('width', x(real) - LEFT);
+      this.querySelector('[data-real-line]').setAttribute('d', `M${x(real)} 42V90`);
+      this.querySelector('[data-printed-line]').setAttribute('d', `M${x(printed)} 66V116`);
+      this.querySelector('[data-real-text]').setAttribute('x', clamp(x(real), 55, 545));
+      this.querySelector('[data-printed-text]').setAttribute('x', clamp(x(printed), 55, 545));
+      const show = {
+        real: `${real} degrees`,
+        start: `${start.toFixed(2)} V`,
+        voltage: `${voltage.toFixed(3)} V`,
+        printed: `${printed.toFixed(1)} degrees`,
+        wrong: wrong === 0 ? 'nothing' : `${Math.abs(wrong)} degrees`,
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('warm-lab', WarmLab);
+})();
 </script>

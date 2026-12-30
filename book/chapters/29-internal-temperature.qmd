@@ -1,6 +1,143 @@
-# The chip has its own thermometer {#sec-internal-temperature}
+---
+description: "There's a tiny thermometer hidden inside your chip. You can read it with two new lines of code, but should you believe it?"
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 29 of the original guide (PDF pages 324 to 332).
+# Your chip has its own thermometer {#sec-internal-temperature}
+
+Put your finger on the big black chip in the middle of your board. Is it warm? How warm would you say it is?
+
+You don't have to guess, because the chip can tell you. There's a small thermometer inside, and it's connected to the ADC that we've just learned to use. There's no wire to connect and nothing to buy. It has been sitting there since the first chapter, waiting for someone to ask.
+
+So let's ask! And then let's find out how far we can trust the answer, because that's the more interesting part.
+
+## A thermometer that speaks in volts
+
+What does a thermometer look like, when it has to fit inside a chip? There's no glass and no red liquid. It's a little circuit whose voltage changes with the temperature. When the chip gets warmer, the voltage goes *down*, by 4.3 thousandths of a volt for every degree. And at 25 degrees, it gives 1.43 V.
+
+With these two numbers you can work out everything else. Let's say you measure 1.387 V. That's 0.043 V less than 1.43, and 0.043 is ten times 0.0043. So it's ten degrees warmer than 25. The chip is at 35 degrees!
+
+Written down as a formula, it's this:
+
+```text
+temperature = 25 + (1.43 - voltage) / 0.0043
+```
+
+It works from -40 degrees up to 125. If your desk gets colder or warmer than that, you've got other problems.
+
+## Wake it up
+
+The thermometer is on channel 16 of the first ADC. It's one of the two channels that don't have a pin. The other one is number 17, the reference voltage from @sec-adc, and both of them sleep until you switch them on.
+
+Copy your `adc` project and call it `temperature`. We make two new files. `temperature.h` tells the others what we have to offer:
+
+```{.c include="../../examples/29-internal-temperature/temperature.h"}
+```
+
+And `temperature.c` asks for `adc.h`, `delay.h` and `temperature.h`, and starts like this:
+
+```{.c include="../../examples/29-internal-temperature/temperature.c" snippet="init"}
+```
+
+You already know `ADC1_Init`. It also sets up the pin for the knob, which we don't need today, but it does no harm. The line after it is the new one. It wakes up both channels with a single bit, `TSVREFE`. Then we give them 10 microseconds, because that's how long the thermometer may take to get going.
+
+## Read it
+
+```{.c include="../../examples/29-internal-temperature/temperature.c" snippet="read"}
+```
+
+The first line is our trick from the last chapter: we ask channel 17 how long our ruler really is. Then we measure the thermometer with it, and the formula does the rest.
+
+There's one thing that you have to be careful with. This thermometer is one of those thin straws, and ST wants you to keep the door open for about 17 microseconds. Our `ADC1_Measure` uses the longest setting. At 12 MHz, 239.5 beats are 20 microseconds, so we're fine.
+
+In the `Makefile`, add `temperature.c` to the list. The new `main` prints the temperature twice per second:
+
+```{.c include="../../examples/29-internal-temperature/main.c" snippet="main"}
+```
+
+`make flash-usb`, open the serial window, and there it is. This is what we got, right after we had loaded the program:
+
+```text
+28.0 degrees
+28.4 degrees
+28.8 degrees
+28.9 degrees
+28.9 degrees
+29.1 degrees
+```
+
+::: {.mascot .romanesco}
+Don't worry about frost. If your board spends the night in the garden, `%.1f` takes care of the minus sign, too.
 :::
+
+## Why is it climbing?
+
+Did you see that? In only three seconds, it got a whole degree warmer. Nobody touched the board, and nobody opened a window.
+
+It's the chip itself. It works, so it gets warm, just like you do when you run. We wanted to know if that's really true, so we tried it out. We let the chip run at 72 MHz for half a minute, and it settled at about 30 degrees. Then we slowed it down to 8 MHz for half a minute, and it had cooled down to 28.2. Back to 72 MHz, and four seconds later it was at 29.6 again.
+
+So that's the first thing to remember: this thermometer tells you how warm the *chip* is, not how warm your room is. The chip is always a bit warmer than the air around it.
+
+## Would you trust it?
+
+Now for the second thing. We've used 1.43 V for 25 degrees, because that's what ST's datasheet calls *typical*. But if you look at the line in the table, there are two more numbers next to it. It can be anything from **1.34 to 1.52 V**. Every chip is a little different, and nobody has measured yours.
+
+It doesn't sound like much, does it? Move the second slider and see what it does to the result.
+
+::: {#fig-warm-lab}
+{{< include ../diagrams/_warm-lab.qmd >}}
+
+How warm the chip is, and what our program would print.
+:::
+
+Your chip could say 46 degrees when it's really 25! That's a terrible thermometer. If it told you that you had a fever, you'd ask for another one.
+
+But look again, and move only the first slider this time. The mistake stays the same. If the chip gets ten degrees warmer, the printed number goes up by ten, too (or nearly ten, because the 4.3 isn't perfect either). So it's bad at telling you *how warm* it is, but good at telling you *how much warmer it got*. And that's what it's for. You can notice that your chip is getting hotter than it was an hour ago, and do something about it.
+
+::: {.mascot .cauliflower}
+Do you want it to be exact? Hold a real thermometer next to a cold board, switch it on, and compare the first number. Then change the 1.43 until both agree. You only have to do that once for each chip.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You measure 1.473 V. Is your chip warm or cold?
+
+Cold! The voltage goes down when it gets warmer, and this is 0.043 V *more* than 1.43. So it's ten degrees below 25, and that's 15.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## What if we had simply used 3.3 V as our ruler?
+
+Then our board would have said 16 degrees instead of 30. We tried it. The ruler was only 4 percent too long, but with a whole degree squeezed into 0.0043 V, even that makes a big difference.
+:::
+
+## Can you spot the bug?
+
+This version prints 20 degrees. You put your warm hand on the chip, and the number goes *down*. What happened?
+
+```c
+return 25 + (voltage - 1.43f) / 0.0043f;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The two numbers in the brackets changed places. So warmer looks like colder, and only at exactly 25 degrees would you not notice.
+
+The formula in the original guide has the same mistake, by the way. The program next to it does it the right way round. Can you see how easily that happens?
+:::
+
+## Your turn
+
+1. Put your finger on the chip and keep it there for a while. What does the number do? Is your finger warmer than your chip?
+2. Remember the first temperature, and print how much warmer it has become since then. That's the number you can trust.
+3. Turn on DS1 when the chip is two degrees warmer than at the start.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 29 of the original guide (PDF pages 324 to 332), with a few differences:
+
+- It promises that the thermometer is right to 1.5 degrees. The datasheet says that two chips can be much further apart than that.
+- It uses 3.3 V as the ruler. We ask channel 17 first.
+- The two voltages in its formula are the wrong way round. (Its program is right.)
+- It returns the temperature times 100, as a whole number. We return a number with decimals.
