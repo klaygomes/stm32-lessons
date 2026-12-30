@@ -1,6 +1,174 @@
-# A button with nothing to press {#sec-touch-key}
+---
+description: "A button without any moving parts. In fact, it's a button without a button."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 26 of the original guide (PDF pages 286 to 297).
+# The touch key, a button that isn't there {#sec-touch-key}
+
+Look at the bottom right corner of your board, next to the yellow buttons. There's a small blue square with four Chinese characters on it, 触摸按键. That simply means *touch key*. Press it. Nothing moves, nothing clicks. It's just a piece of flat copper under a layer of paint.
+
+And still, it's a button. You have dozens of these at home, on your stove, on your washing machine, and the whole front of your phone is one. They never wear out, because there's nothing in them that could break. But how can a piece of metal know that you're there?
+
+## You are a bucket
+
+Do you remember the capacitor from @sec-minimal-system, that tiny bucket for electricity? The funny thing is that you don't have to buy one. Any two pieces of metal that are close together make a small one, all by themselves. The copper pad and the metal around it are such a pair. It's a really tiny bucket, but it's there.
+
+And now comes your finger. You're mostly made of salty water, and that conducts electricity quite well. So when you put your finger on the pad, you become part of the bucket. And you're big!
+
+That's the whole trick. We can't see the bucket, but we can measure how long it takes to fill it. And with your finger on it, it takes longer.
+
+::: {#fig-touch-lab}
+{{< include ../diagrams/_touch-lab.qmd >}}
+
+The voltage on the pad while it fills up. The pale line is without a finger.
 :::
+
+Between the pad and 3.3 V, there's a resistor on your board, R25, with one million ohms. That's a lot, so the bucket fills through a very thin straw, and slowly enough for us to watch. Well, *slowly*. Without a finger it takes about 20 millionths of a second. But your chip has a stopwatch that counts 72 ticks in each of them. So that's no problem at all!
+
+## One cap to move
+
+First, the pad has to get to the chip. It isn't connected by default. Next to the small blue knob, there's a row of five yellow pins called **J8**, and you need a jumper cap there.
+
+:::: {.board-photo show="16 33"}
+::::
+
+From top to bottom, they say `DAC`, `P_T`, `ADC`, `ADC`, and `RAD`. Switch your board off, and put the cap on the second and the third pin, so that it connects **`P_T` and `ADC`**. (`P_T` is the pad. `ADC` leads to PA1, and PA1 is channel 2 of our friend TIM5.) Count twice! It's easy to end up one pin too high. We know, because it happened to us.
+
+## Empty it, let go, and wait
+
+Copy your project from @sec-input-capture and call it `touch-key`. The capture files make room for `touch.h` and `touch.c`:
+
+```{.c include="../../examples/26-touch-key/touch.h"}
+```
+
+How do you measure the bucket? First you empty it. The pin becomes an output and goes low, and everything runs out. Then you let go. The pin becomes a floating input, so it only listens, and now the resistor fills the bucket, all alone. And the timer writes down when the pin goes from low to high.
+
+So the pin changes its job all the time, and that gets a small function. `touch.c` starts like this:
+
+```c
+#include "touch.h"
+#include "delay.h"
+
+uint32_t touch_untouched;
+```
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="pin"}
+```
+
+And here's the measuring itself. You can read it like a recipe:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="measure"}
+```
+
+We don't need an interrupt here. It's over so quickly that we can just stand there and wait for the note. But what if the pin *never* goes high, because the cap isn't in place? Then we'd stand there forever. So if the counter has gone all the way round, we give up, and return the biggest number there is.
+
+## What does "nobody there" look like?
+
+The function `Touch_Init` starts with things that you know by heart now. The clocks, and a timer that doesn't divide at all this time, because we want the finest ticks we can get:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="timer" dedent=4}
+```
+
+Then the channel. It's the same form as in the last chapter, just with a 2:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="channel" dedent=4}
+```
+
+But the last part is new, and it's the clever one:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="learn" dedent=4}
+```
+
+How long does it take *without* a finger? That's different on every board. It even changes a little with the weather. So we don't write a number into the program. We let the board find out by itself, right after the start, when nobody is touching it yet. It measures 16 times and takes the average.
+
+(So don't touch the pad while you switch the board on! It would think that your finger is part of the furniture.)
+
+## Is that a finger?
+
+Now it's easy. We measure, and compare:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="scan"}
+```
+
+If it takes at least a quarter longer than usual, somebody's there. And like with the real buttons, we only want to hear about it once. So a touch only counts when it has been quiet for at least three measurements before.
+
+Where does that quarter come from? We tried it. This is what our pad said:
+
+| | Ticks |
+|---|---|
+| Nobody there | about 1480, and never above 1600 |
+| A quick tap | about 2400 |
+| A finger resting on it | about 3550, up to 4900 |
+
+A tap is less than a resting finger, because the finger doesn't lie as flat. At first we asked for half as much again, and that wasn't enough: it missed 4 of our 20 touches. With a quarter, it got all 20.
+
+And when you hold your finger just *above* the pad? Nothing. We tried that too, and you really have to touch it.
+
+## Try it out
+
+In the `Makefile`, change `capture.c` to `touch.c`. And in `main.c`, ask for `touch.h` instead of `capture.h`, and write this:
+
+```{.c include="../../examples/26-touch-key/main.c" snippet="main"}
+```
+
+`make flash-usb`, open the serial window, and give your board a gentle poke:
+
+```text
+Untouched: 1480 ticks
+Hey, that tickles!
+Hey, that tickles!
+```
+
+DS1 changes each time. Try it with a gloved hand, with a pencil, with a spoon. What does your board believe is a finger?
+
+::: {.mascot .broccoli}
+It says "Untouched: 65535 ticks"? Then the pin never went high, and the pad isn't connected. Check the cap on J8. And if it seems to feel a touch all the time, you had your finger on the pad when it started. Press the reset button, with the other hand.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Would it still work with a resistor of 1K instead of one million ohms?
+
+No. The bucket would be full a thousand times faster, in about 20 *billionths* of a second. That's one or two ticks, with a finger or without. It has to be a thin straw, or there's nothing to measure.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why does a plastic pencil do nothing, but a spoon in your hand works?
+
+Plastic doesn't conduct, so the bucket stays small. Through the spoon, the pad still feels all of you.
+:::
+
+## Can you spot the bug?
+
+This version of the measuring function always returns 65535, as if there were no cap on J8. But there is one! What did they do wrong?
+
+```c
+GPIO_ResetBits(GPIOA, GPIO_Pin_1);
+set_pin(GPIO_Mode_Out_PP);
+set_pin(GPIO_Mode_IPU);
+TIM_SetCounter(TIM5, 0);
+TIM_ClearFlag(TIM5, TIM_FLAG_CC2);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+They let go first, and get the stopwatch ready afterwards. And `IPU` makes it worse: it switches on the chip's own pull-up resistor, and that's a much thicker straw than ours. When we tried it, the bucket was full in less than 2 microseconds. By the time they cross out the old note, the new one is already there, and gets crossed out as well. Then they wait for a runner who has long gone home.
+:::
+
+## Your turn
+
+1. Print the ticks while you touch. Press harder, then softer. Can you turn your finger into a volume knob?
+2. Let the buzzer beep as long as you touch the pad.
+3. Build a lie detector for plants. Connect a wire from the `P_T` pin to the leaf of a plant, and touch the leaf. (Really! Plants are salty water, too. We haven't tried this one, so tell us how it went.)
+
+When you're done, put the cap on J8 back where it was, between `ADC` and `RAD`.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 26 of the original guide (PDF pages 286 to 297), with a few differences:
+
+- It takes ten measurements, sorts them, and uses the ones in the middle. But there's a mistake in the sorting, so some numbers get lost. We take a plain average of 16.
+- Its threshold is a fixed number of ticks. Ours is a part of what the board has measured itself.
+- When it empties the pad, it sets the wrong pin to low, PA0 instead of PA1. It works anyway, because PA1 happens to be low already.
+- The numbers in this chapter come from a real finger, on our board.

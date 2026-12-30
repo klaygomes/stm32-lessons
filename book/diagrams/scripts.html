@@ -1443,4 +1443,51 @@
   }
   customElements.define('capture-lab', CaptureLab);
 })();
+(() => {
+  const UNTOUCHED = 1480;
+  const FULL_FINGER = 4900;
+  const SUPPLY = 3.3;
+  const COUNTS_AS_HIGH = 1.73;
+  const TICKS_WIDE = 6000;
+  const LEFT = 50;
+  const WIDTH = 545;
+  const TOP = 15;
+  const BOTTOM = 185;
+  const x = (ticks) => LEFT + (ticks / TICKS_WIDE) * WIDTH;
+  const y = (volts) => BOTTOM - (volts / SUPPLY) * (BOTTOM - TOP);
+  const stretch = -Math.log(1 - COUNTS_AS_HIGH / SUPPLY);
+
+  function curve(ticksToHigh) {
+    const points = Array.from({ length: 61 }, (_, i) => {
+      const ticks = (i / 60) * TICKS_WIDE;
+      return `${x(ticks)} ${y(SUPPLY * (1 - Math.exp((-ticks * stretch) / ticksToHigh)))}`;
+    });
+    return `M${points.join('L')}`;
+  }
+
+  class TouchLab extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('[data-rest]').setAttribute('d', curve(UNTOUCHED));
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const [finger, limit] = ['finger', 'limit'].map((name) => Number(this.querySelector(`[data-choice=${name}]`).value));
+      const ticks = Math.round(UNTOUCHED + (finger / 100) * (FULL_FINGER - UNTOUCHED));
+      const border = (UNTOUCHED * limit) / 100;
+      const isTouched = ticks > border;
+      this.classList.toggle('touched', isTouched);
+      this.querySelector('[data-now-curve]').setAttribute('d', curve(ticks));
+      this.querySelector('[data-border]').setAttribute('d', `M${x(border)} ${TOP}V${BOTTOM}`);
+      this.querySelector('[data-dot]').setAttribute('cx', x(ticks));
+      this.querySelector('[data-dot]').setAttribute('cy', y(COUNTS_AS_HIGH));
+      const label = this.querySelector('[data-ticks-text]');
+      label.setAttribute('x', x(ticks));
+      label.textContent = `${ticks} ticks`;
+      const show = { finger: finger === 0 ? 'none' : `${finger} %`, limit: `${Math.round(border)}`, ticks: `${ticks} ticks`, verdict: isTouched ? 'touched!' : 'nobody there' };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('touch-lab', TouchLab);
+})();
 </script>

@@ -126,3 +126,7 @@
 | 274, 284 | One round of the counter is 65,535 ticks | 65,536 | It counts from 0 to 65,535 |
 | 276 | Falling edge is `TIM_ICPolarity_Rising` | `TIM_ICPolarity_Falling` | Listing on page 282 |
 | 281-283 | After a pulse of more than about four seconds, the program is ready for the next one | It still waits for a falling edge, so the next number is wrong | Listing on page 281 |
+| 291 | To empty the pad, PA0 is set to low | It has to be PA1. It works anyway, because PA1 is low after a reset | `GPIO_ResetBits(GPIOA,GPIO_Pin_0)` in the listing |
+| 293 | The swap in the sorting is `buf[j]=buf[j]` | `buf[i]=buf[j]` | Otherwise a number is overwritten |
+| 296 | A prescaler of 6 gives 12 MHz | It divides by 7, so 10.3 MHz | RM0008 section 15.4.11 |
+| 297 | Every touch prints the measured value | That line is commented out in the listing | Page 295 |

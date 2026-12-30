@@ -1,0 +1,15 @@
+```{=html}
+<touch-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>How much finger? <output data-shown="finger"></output></span><input type="range" data-choice="finger" min="0" max="100" value="0"></label>
+    <label><span>It counts as a touch above <output data-shown="limit"></output></span><input type="range" data-choice="limit" min="100" max="250" value="125" step="5"></label>
+  </form>
+  <svg viewBox="0 0 600 235" role="img" aria-label="The voltage on the pad rises slowly after it was let go. With a finger on it, it takes longer to count as high.">
+    <path class="axis" d="M50 15V185H595" /><text x="42" y="28" text-anchor="end">3.3 V</text><text x="42" y="190" text-anchor="end">0 V</text>
+    <path class="high" d="M50 96H595" /><text x="592" y="88" text-anchor="end">counts as high</text>
+    <path class="border" data-border /><path class="rest" data-rest /><path class="now" data-now-curve /><circle r="8" data-dot />
+    <text y="215" text-anchor="middle" data-ticks-text></text>
+  </svg>
+  <dl class="line-states"><div><dt>Untouched</dt><dd>1480 ticks</dd></div><div><dt>Now</dt><dd data-shown="ticks"></dd></div><div><dt>The program says</dt><dd data-shown="verdict"></dd></div></dl>
+</touch-lab>
+```

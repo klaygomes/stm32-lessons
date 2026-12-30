@@ -625,3 +625,18 @@ SR:
   kind: chip
   tip: "Status register: one bit for each thing that has happened."
   manual: "15.4.5"
+J8:
+  kind: board
+  tip: "The row of five yellow pins next to the blue knob. A cap on it decides what gets connected to PA1: the knob or the touch pad."
+P_T:
+  kind: board
+  tip: "The pin on J8 that leads to the touch pad."
+R25:
+  kind: board
+  tip: "A resistor of one million ohms, between the touch pad and 3.3 V."
+RAD:
+  kind: board
+  tip: "The pin on J8 that leads to the blue knob."
+PA1:
+  kind: chip
+  tip: "Pin 1 of port A. On the Z500 it goes to the two pins on J8 that are called ADC."

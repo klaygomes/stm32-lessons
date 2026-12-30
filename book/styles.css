@@ -469,3 +469,12 @@ capture-lab .count { fill: none; stroke: #bfa6d4; stroke-width: 3; }
 capture-lab .pin { fill: none; stroke: var(--purple-900); stroke-width: 4; }
 capture-lab .note { fill: none; stroke: var(--lab-compare); stroke-width: 2; stroke-dasharray: 5 4; }
 capture-lab circle { fill: var(--lab-compare); }
+touch-lab svg { max-width: 38rem; margin: 1rem auto 0; }
+touch-lab path { fill: none; }
+touch-lab .axis { stroke: var(--lab-line); stroke-width: 2; }
+touch-lab .high { stroke: var(--lab-line); stroke-width: 2; stroke-dasharray: 6 5; }
+touch-lab .border { stroke: #5b8c2a; stroke-width: 2; }
+touch-lab .rest { stroke: #d3c4df; stroke-width: 3; }
+touch-lab .now { stroke: var(--purple-900); stroke-width: 4; }
+touch-lab circle { fill: var(--purple-900); }
+touch-lab.touched circle { fill: var(--lab-compare); }
