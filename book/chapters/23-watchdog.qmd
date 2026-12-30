@@ -1,6 +1,146 @@
-# The watchdog, for when our program gets stuck {#sec-watchdog}
+---
+description: "Somebody has to notice when your program gets stuck. Preferably somebody with teeth."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 23 of the original guide (PDF pages 254 to 262).
+# The watchdog, or who watches the program? {#sec-watchdog}
+
+Imagine you've built something that really matters. A little box that opens the window of your greenhouse when it gets too hot, say. It runs for weeks, and you're proud of it. Then one night, a truck drives by, there's a tiny jolt on the power line, and your program gets stuck in some loop. Nobody is there to press the reset button. In the morning, your tomatoes are cooked.
+
+It would be good to have somebody who presses that button for you, wouldn't it? There is somebody, and it has been sitting in your chip all this time. It's called a **watchdog**.
+
+## Feed me, or else
+
+The idea is wonderfully simple. The watchdog has a certain amount of patience, and it's running out. If you feed it in time, it's full again, and everything is fine. If you don't, it bites: it resets the whole chip, and your program starts from the beginning.
+
+So you put the feeding into the main loop. As long as the loop goes round, the dog gets its food. And if your program is stuck somewhere, nobody comes to feed it, and *that's exactly the point*. After a moment it bites, and your greenhouse wakes up again.
+
+It doesn't ask what went wrong. It only knows one question, "am I hungry?", and it's surprising how much that helps.
+
+The chip has two of them. The other one is a bit more complicated, so today we take the **independent watchdog**, or **IWDG**. Why independent? Because it has a clock of its own, LSI, the slow one inside the chip that you met in @sec-clocks. Even if the crystal breaks and everything else stands still, this dog keeps getting hungry.
+
+## How patient is it?
+
+It's a counter once more, and it counts down. It gets every 64th beat of LSI, or every 4th, or every 256th, whatever you choose, and starts from the number you gave it. When it gets to 0, it bites. Feeding it means putting your number back in.
+
+LSI makes about 40,000 beats per second. If you divide by 64 and count from 799, that's 800 times 64 beats, or 1.28 seconds.
+
+::: {#fig-dog-lab}
+{{< include ../diagrams/_dog-lab.qmd >}}
+
+The line is the patience it has left. Every red dot is a bite.
 :::
+
+Did you play with the last slider? That's the catch. LSI isn't a precise clock at all. It *should* be 40 kHz, but it can be anything between 30 and 60, and it's different on every chip. We measured ours: we asked for 1280 milliseconds, and it bit after about 1250. On another board, it could be 900.
+
+So be generous. If your loop takes a second, don't give the dog 1.1 seconds of patience. Give it three.
+
+The counter has 12 bits, so 4095 is the biggest number. With the biggest divider, 256, that makes 26 seconds. No dog is more patient than that.
+
+## Four short lines
+
+Copy your project from @sec-printf, call it `watchdog`, and bring `key.c` and `key.h` over from @sec-buttons, because we'll feed it by hand. The dog gets its own two files. This is `watchdog.h`:
+
+```{.c include="../../examples/23-watchdog/watchdog.h"}
+```
+
+And in `watchdog.c`, after its `#include "watchdog.h"`, this is all there is:
+
+```{.c include="../../examples/23-watchdog/watchdog.c" snippet="start"}
+```
+
+The settings are locked, so a program that has gone wild can't change them by accident. The first line opens the lock. Then come the divider and the number to count from. (40 beats in each millisecond, divided by 64, and minus one, because the zero counts, too.) Then we fill its bowl for the first time, and let it go.
+
+And that last line is final. Once it's running, **there's no way to stop it**. No function, no register, nothing. Only a reset gets rid of it, and if your program starts it again after the reset, it's back. It has to be like that. What good is a watchdog that a broken program can switch off?
+
+Feeding it is one line:
+
+```{.c include="../../examples/23-watchdog/watchdog.c" snippet="feed"}
+```
+
+## Try it out
+
+Three files go on the list in your `Makefile`: your own `watchdog.c` and `key.c`, and `$(DRIVER)/src/stm32f10x_iwdg.c` in a line of its own. And in `main.c`, below the includes (the old ones, and `key.h` and `watchdog.h`), comes this:
+
+```{.c include="../../examples/23-watchdog/main.c" snippet="main"}
+```
+
+It feeds the dog only when you press KEY_UP. That's silly, of course. In a real program it would just stand in the loop. But this way, *you* get to be the program that hangs.
+
+At the start, it asks a clever question. After a reset, the chip still knows why it happened. `RCC_FLAG_IWDGRST` is up if it was the dog. We print the answer, and then `RCC_ClearFlag` wipes the slate clean for the next time.
+
+Now `make flash-usb`, open your serial window, and just wait:
+
+```text
+Good morning!
+Ouch! The dog bit me.
+Ouch! The dog bit me.
+Ouch! The dog bit me.
+```
+
+Poor board! Quick, press KEY_UP about once a second:
+
+```text
+Yum.
+Yum.
+Yum.
+```
+
+As long as you keep going, it stays quiet, and DS1 stays on. Get distracted for a moment, and DS1 goes off, and it starts all over again.
+
+::: {.mascot .romanesco}
+The dog doesn't care whether you're debugging. If you stop your program with a debugger to have a look around, it bites in the middle of it. Start it only when the rest of your program works.
+:::
+
+## Where do you put the food?
+
+There's one mistake that nearly everybody makes sooner or later. It's so tempting to feed the dog from a timer interrupt! It comes regularly, all by itself, and you never have to think of it again.
+
+But think it through. Your main program is stuck. And the timer? It doesn't care. It goes on ringing, the handler goes on feeding, and the dog sits there, fat and happy, while your tomatoes cook.
+
+So feed it in one place, in the main loop, after all the important work is done. The food has to be proof that your program is really alive.
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You remove the dog from your program and flash it again. Does it still bite?
+
+No. Flashing ends with a reset, and that sends the dog to sleep. If the new program doesn't start it, it stays there.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Does it bite while the program stands in `delay_ms(2000)`?
+
+Yes, if its patience is shorter than that. The dog can't tell whether you're waiting on purpose. Either give it more patience, or cut the long wait into short ones and feed it in between.
+:::
+
+## Can you spot the bug?
+
+Somebody wants a patient dog, 10 seconds. But it bites after 3.4! Why?
+
+```c
+IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable);
+IWDG_SetPrescaler(IWDG_Prescaler_64);
+IWDG_SetReload(10000 * 40 / 64 - 1);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+10000 × 40 / 64 is 6250, and the counter only has room for 4095. What doesn't fit gets cut off, and 2154 ticks are left, about 3.4 seconds. It's the same trap as with the timers in @sec-timers. With `IWDG_Prescaler_256`, and 256 in the formula, it fits.
+:::
+
+## Your turn
+
+1. Give the dog three seconds of patience. Count along when it bites. How precise is the LSI in *your* chip?
+2. Let the loop feed it in every round, like in a real program. Then build in a disaster: when you press KEY0, the program gets stuck in `while (1) { }`. What happens?
+3. Count the bites. (Friendly tip: a normal variable forgets everything at each reset, because `startup.c` cleans up. You could count on your fingers, or look up the *backup registers* in the manual.)
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 23 of the original guide (PDF pages 254 to 262), with a few differences:
+
+- It prints "system reset" at every start. We ask the chip whether it was really the watchdog.
+- It explains the registers one by one, with their secret numbers. The library takes care of those.
+- Its formula leaves out the last tick, so its 1280 milliseconds are really 1281.6.
+- We measured the patience on the board.
+- We added the warning about feeding it from a timer.

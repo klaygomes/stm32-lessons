@@ -1315,4 +1315,46 @@
   }
   customElements.define('format-lab', FormatLab);
 })();
+(() => {
+  const WINDOW_MS = 5000;
+  const LEFT = 20;
+  const WIDTH = 565;
+  const FULL = 25;
+  const EMPTY = 150;
+  const x = (ms) => LEFT + (ms / WINDOW_MS) * WIDTH;
+
+  class DogLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const [divide, reload, feed, clock] = ['divide', 'reload', 'feed', 'clock'].map((name) => Number(this.querySelector(`[data-choice=${name}]`).value));
+      const patience = ((reload + 1) * divide) / clock;
+      const height = (left) => EMPTY - (left / patience) * (EMPTY - FULL);
+      const line = [`M${x(0)} ${FULL}`];
+      const marks = [];
+      let filledAt = 0;
+      let nextFeed = feed;
+      while (filledAt < WINDOW_MS) {
+        const isBite = filledAt + patience < nextFeed;
+        const end = Math.min(isBite ? filledAt + patience : nextFeed, WINDOW_MS);
+        line.push(`L${x(end)} ${height(patience - (end - filledAt))}`);
+        if (end < WINDOW_MS) {
+          line.push(`V${FULL}`);
+          marks.push(isBite ? `<circle cx="${x(end)}" cy="${EMPTY}" r="7" />` : '');
+        }
+        filledAt = end;
+        nextFeed = isBite ? end + feed : nextFeed + feed;
+        if (marks.length > 400) break;
+      }
+      this.querySelector('[data-patience]').setAttribute('d', line.join(''));
+      this.querySelector('[data-marks]').innerHTML = marks.join('');
+      const bites = marks.filter(Boolean).length;
+      const show = { reload, feed: `${feed} ms`, clock: `${clock} kHz`, patience: `${Math.round(patience)} ms`, bites: bites || 'none, good dog', code: `Prescaler_${divide}, reload ${reload}` };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('dog-lab', DogLab);
+})();
 </script>

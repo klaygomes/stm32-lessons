@@ -111,3 +111,9 @@
 | 247 | To use the second port, change USART1 to USART2 | The clock (APB1), the pins (PA2, PA3), and the interrupt have to change too | Pages 233 and 235 |
 | 250 | The picture shows the settings for an STM32F407 | The board has an STM32F103 | The name of the chip in the window |
 | 252 | The light changes every 200 ms | Every 500 ms, plus the time for printing | `i%50` and `delay_ms(10)` in the listing |
+| 255 | The clock is `40/ 4*2^PRE` | `40 / (4*2^PRE)`, with brackets | The examples on page 256 |
+| 255 | The prescaler register has 8 bits | 3 bits | RM0008 section 19.4.2 |
+| 256-257 | 800 and a divider of 64 give 1280 ms | 1281.6 ms, because the zero counts too. In practice the clock is far less precise than that | RM0008 table 96; we measured about 1250 ms |
+| 258 | DS0 goes off after the reset | DS1 | Page 261 |
+| 261 | It resets after 1000 ms | After about 1280 ms | Same page, higher up |
+| 262 | The largest number to load is 4096 | 4095 | The counter has 12 bits |

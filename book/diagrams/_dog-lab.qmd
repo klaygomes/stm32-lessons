@@ -1,0 +1,15 @@
+```{=html}
+<dog-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Divide its clock by</span><select data-choice="divide"><option>4</option><option>16</option><option selected>64</option><option>256</option></select></label>
+    <label><span>Count from <output data-shown="reload"></output></span><input type="range" data-choice="reload" min="99" max="4095" value="799" step="4"></label>
+    <label><span>You feed it every <output data-shown="feed"></output></span><input type="range" data-choice="feed" min="100" max="3000" value="900" step="100"></label>
+    <label><span>Its clock really runs at <output data-shown="clock"></output></span><input type="range" data-choice="clock" min="30" max="60" value="40"></label>
+  </form>
+  <svg viewBox="0 0 600 190" role="img" aria-label="How much patience the watchdog has left over five seconds. It fills up with each feeding, and at zero the dog bites.">
+    <path class="axis" d="M20 15V150H590" /><path class="patience" data-patience /><g data-marks></g>
+    <text x="590" y="178" text-anchor="end">5 seconds →</text><text x="20" y="178">patience</text>
+  </svg>
+  <dl class="line-states"><div><dt>Its patience</dt><dd data-shown="patience"></dd></div><div><dt>Bites in 5 seconds</dt><dd data-shown="bites"></dd></div><div><dt>In the program</dt><dd data-shown="code"></dd></div></dl>
+</dog-lab>
+```

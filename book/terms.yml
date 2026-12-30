@@ -603,3 +603,7 @@ CFGR:
   kind: chip
   tip: "The register with the clock settings: which clock we run on, and what gets multiplied or divided."
   manual: "7.3.2"
+IWDG:
+  kind: chip
+  tip: "The independent watchdog. It has its own slow clock, and resets the chip when nobody feeds it."
+  manual: "19.1"
