@@ -1,0 +1,19 @@
+```{=html}
+<beep-circuit class="lab">
+  <svg viewBox="0 0 560 290" role="img" aria-label="PB8 sends a small current through R37 into the transistor Q2. The transistor then lets the big current flow from 3.3 volts through the buzzer to ground.">
+    <path data-small d="M130 170H175M255 170H365" /><path data-rest d="M310 170V195M310 255V275H400" /><path data-big d="M400 20V45M400 105V145M400 195V275" />
+    <rect data-pin x="10" y="140" width="120" height="60" rx="8" /><text class="on-pin" x="70" y="166" text-anchor="middle">PB8</text><text class="on-pin" x="70" y="188" text-anchor="middle" data-level></text>
+    <rect class="part" x="175" y="155" width="80" height="30" /><text x="215" y="142" text-anchor="middle">R37, 1K</text>
+    <rect class="part" x="295" y="195" width="30" height="60" /><text x="285" y="230" text-anchor="end">R38, 10K</text>
+    <circle class="part" cx="400" cy="170" r="35" /><path class="part" d="M380 148V192M380 162L400 145M380 178L400 195" /><text x="445" y="176">Q2</text>
+    <circle data-buzzer cx="400" cy="75" r="30" /><circle class="part" cx="400" cy="75" r="5" /><text x="445" y="81">buzzer</text>
+    <g data-waves><path d="M340 55Q328 75 340 95M325 45Q306 75 325 105" /></g>
+    <text x="412" y="22">3.3 V</text><text x="412" y="282">GND</text>
+  </svg>
+  <div class="code"><figure><figcaption>One line for the beep</figcaption><pre tabindex="0"><code><span class="line active">BEEP = <i class="compare" data-value></i>;</span></code></pre></figure></div>
+  <form class="controls" onsubmit="return false">
+    <fieldset><legend>Make PB8</legend><label><input type="radio" name="level" value="0" checked> low (0 V)</label><label><input type="radio" name="level" value="1"> high (3.3 V)</label></fieldset>
+    <fieldset><legend>Your neighbors</legend><label><input type="checkbox" data-sound> are awake, let me hear it</label></fieldset>
+  </form>
+</beep-circuit>
+```

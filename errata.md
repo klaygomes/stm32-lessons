@@ -84,3 +84,6 @@
 | 158-159 | LOAD gets the number of beats | One less, because the zero counts too | `SysTick_Config` in `core_cm3.h` |
 | 158 | `delay_us` can wait up to 798915 microseconds | 1864135 at 72 MHz; the comment is for a faster chip | 9 beats for each microsecond, 24 bits |
 | 160 | SysTick runs on the system clock | On an eighth of it | `SysTick_Init` on page 157 |
+| 162 | A piezo buzzer needs a signal, a magnetic one only needs power | That is the difference between passive and active. Both kinds exist in both versions | The same page describes a piezo buzzer that runs on plain power |
+| 163 | The pin supplies less than 1 mA | About 2.6 mA | (3.3 V - 0.7 V) / 1K, from the schematic on the same page |
+| 163 | 25 mA and 30 mA are close, so some people would connect the buzzer directly | 30 mA is over the limit | Same page |

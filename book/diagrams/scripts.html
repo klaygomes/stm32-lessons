@@ -1014,4 +1014,41 @@
   }
   customElements.define('count-down', CountDown);
 })();
+(() => {
+  const PITCH = 2700;
+  const BEEP_SECONDS = 0.25;
+  let audio;
+
+  function beep() {
+    audio ??= new AudioContext();
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    tone.type = 'square';
+    tone.frequency.value = PITCH;
+    volume.gain.value = 0.04;
+    tone.connect(volume).connect(audio.destination);
+    tone.start();
+    tone.stop(audio.currentTime + BEEP_SECONDS);
+  }
+
+  class BeepCircuit extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => {
+        this.draw();
+        if (this.value === '1' && this.querySelector('[data-sound]').checked) beep();
+      });
+      this.draw();
+    }
+    get value() {
+      return this.querySelector('[name=level]:checked').value;
+    }
+    draw() {
+      const isOn = this.value === '1';
+      this.classList.toggle('sounding', isOn);
+      this.querySelector('[data-level]').textContent = isOn ? '3.3 V' : '0 V';
+      this.querySelector('[data-value]').textContent = this.value;
+    }
+  }
+  customElements.define('beep-circuit', BeepCircuit);
+})();
 </script>

@@ -491,3 +491,18 @@ CTRL:
 CALIB:
   kind: chip
   tip: "A SysTick register with a factory setting. We don't need it."
+Q2:
+  kind: board
+  tip: "The transistor next to the buzzer, an S8050. A small current from PB8 lets a big one flow through the buzzer."
+R37:
+  kind: board
+  tip: "A 1K resistor between PB8 and the transistor. It keeps the current from the pin small."
+R38:
+  kind: board
+  tip: "A 10K resistor to ground. It keeps the buzzer quiet while PB8 hasn't been told what to do."
+transistor:
+  kind: idea
+  tip: "A tiny electronic tap: a small current opens it, and a big one can flow."
+PA5:
+  kind: chip
+  tip: "Pin 5 of port A."

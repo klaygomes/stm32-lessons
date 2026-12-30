@@ -421,3 +421,13 @@ count-down path { fill: none; stroke: var(--lab-line); stroke-width: 2; }
 count-down .fall { stroke: var(--purple-900); stroke-width: 3; }
 count-down .mark { stroke: var(--lab-compare); stroke-dasharray: 4 4; }
 count-down circle { fill: var(--lab-compare); }
+beep-circuit svg { max-width: 36rem; margin-inline: auto; }
+beep-circuit path, beep-circuit .part { fill: none; stroke: #b9aec4; stroke-width: 3; }
+beep-circuit [data-pin] { fill: var(--accent); }
+.lab .on-pin { fill: #ffffff; }
+beep-circuit [data-buzzer] { fill: #4a4352; }
+beep-circuit [data-waves] { visibility: hidden; }
+beep-circuit.sounding [data-small] { stroke: var(--lab-compare); }
+beep-circuit.sounding [data-big] { stroke: var(--lab-compare); stroke-width: 9; }
+beep-circuit.sounding [data-waves] { visibility: visible; }
+beep-circuit.sounding [data-waves] path { stroke: var(--purple-900); }

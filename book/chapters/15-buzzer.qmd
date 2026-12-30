@@ -1,6 +1,131 @@
-# Time to make some noise {#sec-buzzer}
+---
+description: "One pin, one transistor, and a sound that will not make you popular with your family."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 15 of the original guide (PDF pages 161 to 166).
+# Make some noise: the buzzer {#sec-buzzer}
+
+Enough with the lights. There's a small black round thing on your board, and it has been waiting very quietly for its turn. Today it gets to speak, and you'll be surprised how loud something that small can be. (Maybe wait until nobody's sleeping.)
+
+From the program's side, it's as easy as an LED: one pin, high or low. But there's a little trick in the wiring this time, and it's one you'll see again and again, for motors, for lamps, and for everything else that's hungry.
+
+## What makes it beep?
+
+There are two families of buzzers, and it's good to know which one you have before you buy one for your own project.
+
+An **active** buzzer has a small circuit inside that makes the sound. You give it power, and it beeps, always with the same voice. *Active* has nothing to do with being powerful, it only means that it can do this on its own.
+
+A **passive** buzzer is more like a tiny loudspeaker. Give it power, and it says "click", and that's it. It wants to be pushed and pulled a few thousand times per second, usually between 1500 and 5000 times. That's more work, but then it plays any note you like.
+
+The one on your board is an active one. So we don't need any music lessons today. Power on, beep. Power off, silence.
+
+(You'll also read about *piezo* and *magnetic* buzzers. That's about how they shake the air. The first kind bends a thin disc, and the second kind pulls on one with a coil and a magnet. Ours is a magnetic one. You can get both kinds active or passive.)
+
+## Too hungry for a pin
+
+So let's connect it to a pin, like the LED, and we're done? Better not. Look at the numbers.
+
+Our buzzer needs about 30 mA. One pin of the STM32 can survive 25 mA at the very most, and the whole chip together 150. That's the limit where it breaks, not where it's happy! It would be like asking a violinist to carry the piano.
+
+The STM32 is there to give orders, and somebody else should do the heavy lifting. Here it's a **transistor**, and you can think of it as a water tap. Turning a tap is easy, you do it with two fingers. But a lot of water comes out. In the same way, a small current from the pin opens the transistor, and then the big one flows through the buzzer:
+
+::: {#fig-beep-circuit}
+{{< include ../diagrams/_beep-circuit.qmd >}}
+
+PB8 only turns the tap. The buzzer gets its power from the board.
 :::
+
+The pin is PB8, and it sends less than 3 mA through R37. The transistor, Q2, lets the 30 mA through that the buzzer wants, straight from the board's 3.3 V. The chip hardly notices.
+
+And what's R38 for? Right after a reset, PB8 hasn't been told what to do yet. It's neither high nor low, it just floats around. R38 pulls it gently down to 0 V, so the board doesn't scream at you every time you switch it on.
+
+Did you notice that it's the other way round than with our LEDs? Here, **high** means on.
+
+## Two more files
+
+You know this part by now. Copy your project from @sec-systick, call it `buzzer`, and give the buzzer two files of its own. This is `beep.h`:
+
+```{.c include="../../examples/15-buzzer/beep.h"}
+```
+
+And this is `beep.c`:
+
+```{.c include="../../examples/15-buzzer/beep.c"}
+```
+
+It's the same recipe as for the LEDs: the clock, then the value we want to start with, then the form. This time we start with low, because we'd like to begin in silence.
+
+Imagine you build your own board one day, and there the buzzer is on PA5. Then you change four words in `beep.h`, `GPIOB` twice, `GPIO_Pin_8`, and `PBout(8)`, and you never have to touch `beep.c`. That's why we go to all this trouble with the names.
+
+## Beep, beep, beep
+
+Add `beep.c` to the first line of the list in your `Makefile`:
+
+```{.makefile include="../../examples/15-buzzer/Makefile" start-line=5 end-line=5}
+```
+
+And in `main.c`, ask for `beep.h` as well, call `BEEP_Init()` below `LED_Init()`, and use this loop:
+
+```{.c include="../../examples/15-buzzer/main.c" snippet="loop" dedent=4}
+```
+
+`make flash-usb`, and there it is. DS0 lights up and the buzzer beeps, half a second on, half a second off. Congratulations, you've built a very annoying alarm clock!
+
+Look at that loop once more. One line says "be whatever you're not" to the LED, the next one says it to the buzzer. They start out opposite to each other, the LED high and the buzzer low, and for one of them high means off. So they always go on together.
+
+::: {.mascot .broccoli}
+Not a sound? Look at DS0 first. If it blinks, your program is running, so check that `BEEP_Init()` gets called and that `beep.h` says pin 8. If DS0 is dark too, the problem is somewhere else.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You forget to call `BEEP_Init()`. Will the buzzer beep all the time, or never?
+
+Never. Nobody has told PB8 to be an output, so it keeps floating, and R38 keeps it quiet. The LED blinks as if nothing had happened.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Could you drive a small motor the same way?
+
+Almost! The idea is the same, but a motor needs a much bigger transistor. And it needs a diode next to it: when you switch a motor off, its coil kicks back with a high voltage, and that can kill the transistor.
+:::
+
+## Can you spot the bug?
+
+Somebody wants a short beep, just once, when the board starts. But it never stops! Why?
+
+```c
+int main(void)
+{
+    LED_Init();
+    BEEP_Init();
+
+    BEEP = 1;
+    delay_ms(100);
+    BEEP == 0;
+
+    while (1) {
+    }
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+`BEEP == 0` is a question ("is it 0?"), and nobody listens to the answer. It should be `BEEP = 0`, with one `=`. With our settings the compiler warns you about this one, so do read what it says, even when it still builds.
+:::
+
+## Your turn
+
+1. Make it less annoying: one short beep of 50 milliseconds, and then two seconds of silence.
+2. Your board can speak! Take the SOS from @sec-systick and let the buzzer say it.
+3. Switch the buzzer on and off very quickly, with `delay_us` instead of `delay_ms`. Try 200, 500, and 1000 microseconds, and then a longer "on" than "off". What happens to the sound? (An active buzzer has its own voice, so it won't sing properly. But it does change, and it's fun.)
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 15 of the original guide (PDF pages 161 to 166), with a few differences:
+
+- It says that magnetic buzzers only need power, and piezo ones need a signal. That's really the difference between active and passive.
+- It says that the pin only gives less than 1 mA. With a 1K resistor, it's about 2.6.
+- It calls 25 and 30 mA "very close". Yes, but on the wrong side.
+- We set the pin low before it becomes an output, as we do with the LEDs.
