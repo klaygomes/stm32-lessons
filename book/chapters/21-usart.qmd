@@ -2,7 +2,7 @@
 description: "You type, your board answers. It only takes two wires and a bit of trust."
 ---
 
-# The serial port: your board learns to talk {#sec-usart}
+# USART, or how your board learns to talk {#sec-usart}
 
 Up to now, your board had a rather small vocabulary. A light, another light, and a beep. If something went wrong, you had to guess from the blinking. Wouldn't it be so much nicer if it could just *tell* you?
 
@@ -32,18 +32,22 @@ Both sides simply have to agree on the speed beforehand. It's called the *baud r
 
 If one side thinks it's 9600 and the other one 115,200, you get complete nonsense, like `�x�⸮`. Remember that picture! Nine times out of ten, that's what it means.
 
-(Strictly speaking, *baud* counts how often the signal can change, and *bits per second* counts the bits. There are clever systems that send two bits with each change, and there the two aren't the same. On our wire they are, so everybody mixes them up.)
+Some of you may ask: isn't *baud* just another word for bits per second? On our wire, yes. But some clever systems use four different voltages instead of two, and send two bits with each change. There, the two aren't the same.
 
-There are a few more things you can agree on. You can add an extra bit to catch mistakes, the *parity bit*, or use two stop bits instead of one. Hardly anybody does. The usual recipe is eight bits, *no* parity, one stop bit, and you'll see it written as **8N1**.
+There are a few more things you can agree on. You can add an extra bit to catch mistakes, the *parity bit*. It makes the number of ones always even, or always odd, so the listener notices when one bit went wrong. Or you can use two stop bits instead of one. Hardly anybody does. The usual recipe is eight bits, *no* parity, one stop bit, and you'll see it written as **8N1**.
 
 ## Two wires, crossed over
 
 For talking in both directions, you need two wires, one for each. (That's *full duplex*, like on the phone, where both can talk at once. With a walkie-talkie it's one after the other, and that's *half duplex*.) Each side has a pin for sending, **TX**, and one for receiving, **RX**. And now the thing that everybody gets wrong at least once: they have to be crossed. My mouth has to go to your ear. So TX goes to RX, and RX goes to TX. And both sides need the same ground.
 
-On your board, all of that is done for you. The chip sends from PA9 and listens on PA10. The two jumpers called P4 connect them to the CH340, and that one passes everything on through your USB cable. Leave the caps where they are, and one cable is all you need.
+On your board, all of that is done for you. The chip sends from PA9 and listens on PA10. And as we saw in @sec-minimal-system, the P4 jumpers connect those two to the CH340. That one passes everything on through your USB cable, so one cable is all you need.
 
 ::: {.mascot .cauliflower}
-You'll also find two big old connectors with nine pins on your board. That's **RS232**, the way it was done in the last century. The idea is the same, but it uses much higher voltages, and upside down: a 1 is somewhere between -3 and -15 volts. That's why there's another small chip next to it that translates. Never connect a plug like that straight to a pin of the STM32!
+You'll also find two big old connectors with nine pins on your board. That's **RS232**, the way it was done in the last century. The idea is the same, but it uses much higher voltages, and upside down: a 1 is somewhere between -3 and -15 volts. That's why there's another small chip next to it that translates.
+:::
+
+::: {.danger}
+Never connect an RS232 plug straight to a pin of the STM32. Its voltages would destroy the chip.
 :::
 
 ## Five serial ports to choose from
@@ -63,7 +67,7 @@ void USART1_Init(uint32_t baud_rate)
 }
 ```
 
-**First, the clocks and the two pins.** PA9 is an output, but it isn't our program that moves it, it's the USART. So it needs one of those *alternate function* modes, `AF_PP`. PA10 just listens:
+**First, the clocks and the two pins.** PA9 is an output, but it isn't our program that moves it, it's the USART. So it needs the *alternate function* from @sec-first-led, `AF_PP`. PA10 just listens:
 
 ```{.c include="../../examples/21-usart/usart.c" snippet="pins" dedent=4}
 ```
@@ -87,7 +91,7 @@ To send a letter, you put it into the letterbox, and the USART takes care of all
 ```{.c include="../../examples/21-usart/usart.c" snippet="send"}
 ```
 
-The second function does it for a whole text, letter by letter. In C, there's always a zero at the end of a text, and that's where it stops.
+The second function does it for a whole text. It's been a while since you needed this kind of C, so slowly: a `char` holds one letter, and a text is just a row of them in memory, with a zero at the end. `text` is the address of the first one. `*text` is the letter that lives there, and `text++` walks on to the next house. When it finds the zero, it stops. (The `const` is a promise: we only look, we don't change anything.)
 
 (If you'd like to know when the last bit has really left the wire, there's another flag, `TC`, *transmission complete*. You need it if you want to switch something off right after sending.)
 
@@ -98,11 +102,11 @@ Receiving is harder, because you never know when somebody will say something. Th
 ```{.c include="../../examples/21-usart/usart.c" snippet="receive"}
 ```
 
-Let's go through it. First it takes the letter out of the box. Taking it out also crosses out the note, so we don't need an extra line for that this time.
+Let's go through it. First it asks whether there's really a new letter, and then it empties the box, whatever the answer is. That also crosses out the note, so we don't need an extra line for it this time. (Why empty it even without a new letter? Because the bell also rings when a letter got lost, and it only stops when the box is empty.)
 
 If the main program hasn't dealt with the last line yet, we let the new letter go. That's a bit rude, but it's better than writing over a line that somebody is just reading.
 
-Then it looks at the letter. Is it the Enter key? Some computers send `\r` for that, some send `\n`, and some send both, so we accept them all. (The check for `length > 0` makes sure that the second one doesn't count as an empty line.) We put the zero at the end and raise the flag. If it's any other letter, it goes to the end of the line.
+Then it looks at the letter. Is it the Enter key? It has two names in C, `\r` and `\n`, two letters that you can't see. Some programs send the first one, some send the second, and some send both, so we accept them all. (The check for `length > 0` makes sure that the second one doesn't count as an empty line.) We put the zero at the end and raise the flag. If it's any other letter, it goes to the end of the line.
 
 And there's one more check that's easy to forget: `length < LINE_SIZE - 1`. When the line is full, we stop writing. Without it, a very long line would run over the end of our array and into whatever comes next. That's the kind of bug that keeps people awake at night.
 
@@ -110,8 +114,6 @@ Now we know what's on the menu, so here's `usart.h`:
 
 ```{.c include="../../examples/21-usart/usart.h"}
 ```
-
-`extern` means "this one lives somewhere else, but you may use it".
 
 ## Your board says hello
 
@@ -140,7 +142,6 @@ To leave, press Ctrl and A together, then K, then Y.
 
 ## Windows
 ```powershell
-scoop bucket add extras
 scoop install putty
 putty -serial COM3 -sercfg 115200,8,n,1,N
 ```
@@ -154,7 +155,7 @@ Hello! Type something and press Enter.
 You said: cauliflower
 ```
 
-You won't see your own letters while you type, because nobody shows them to you. Just press Enter, and the answer comes. We sent it 60 lines, one right after the other, and it got every single letter right.
+You won't see your own letters while you type, because nobody shows them to you. Just press Enter, and the answer comes. We sent it 60 lines, each one as soon as the last answer was there, and it got every single letter right. (If you paste two lines at once, the second one gets lost, because it's still busy with the first. We're working with very simple means here!)
 
 ::: {.mascot .broccoli}
 Only nonsense? Check the baud rate, on both sides. Nothing at all? Then maybe another program is still holding on to the port, only one can have it at a time. That also goes for `make flash-usb`: close `screen` before you use it, or it will complain that the port is busy.
@@ -196,7 +197,7 @@ It hears the bell, but it never empties the letterbox. The USART rings as long a
 ## Your turn
 
 1. Teach your board a command. When you type `on`, DS1 goes on, and when you type `off`, it goes off. (Friendly tip: compare the letters one by one. `line[1]` is already enough to tell the two apart.)
-2. Let the board show you each letter as you type it. Where does that belong?
+2. Let the board show you each letter as you type it. Where does that belong? (`send_char` may have to wait, and you know what we said about waiting in a handler. But nobody types that fast, so just this once it's fine.)
 3. Make a small secret: the board answers with every letter moved by one, so A becomes B. Can you read it?
 
 ## What we changed from the original {.unnumbered}

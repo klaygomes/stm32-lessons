@@ -22,7 +22,7 @@ Every point in the original, and where it went.
 | 226 | Asynchronous data travels character by character (one frame each). The gap between characters is arbitrary and need not be a whole number of bit times | kept | One wire, bit after bit and Do we speak at the same speed?, diagram |
 | 226 | Inside one character every bit lasts a fixed time: distances between bits are whole multiples of the bit interval | kept | One wire, bit after bit and Do we speak at the same speed?, diagram |
 | 226 | Figure: characters travelling from sender to receiver with arbitrary gaps between them; each starts with a 0 and ends with a 1, for example 0 10100100 1 | kept | One wire, bit after bit and Do we speak at the same speed?, diagram |
-| 226 | Figure: one character frame. Idle, start bit (low), data bits from LSB to MSB, parity bit, stop bit, idle, then the next start bit (8 boxes are drawn: 7 data and 1 parity) | kept | One wire, bit after bit and Do we speak at the same speed?, diagram |
+| 226 | Figure: one character frame. Idle, start bit (low), data bits from LSB to MSB, parity bit, stop bit, idle, then the next start bit (8 boxes are drawn: 7 data and 1 parity) | kept | One wire, bit after bit, diagram, without a parity bit |
 | 226 | Asynchronous traits: clocks need not match strictly, easy to build, low equipment cost | kept | One wire, bit after bit, ten bits for one letter |
 | 226 | Asynchronous cost: each character carries 2 to 3 extra bits for start and stop, and frames have gaps, so efficiency is not high | kept | One wire, bit after bit, ten bits for one letter |
 | 226 | Synchronous communication: the sender's clock directly controls the receiver's clock so the two are fully synchronised | kept | Five serial ports to choose from, in one sentence |
@@ -37,15 +37,15 @@ Every point in the original, and where it went.
 | 227 | Figure: full duplex, two lines, each side has its own sender and receiver | kept | Two wires, crossed over |
 | 227 | Communication speed is a key performance measure, usually given as bit rate | kept | Do we speak at the same speed? |
 | 227 | Bit rate is the number of binary digits sent per second, in bits per second (bps) | kept | Do we speak at the same speed? |
-| 227 | Worked example: 240 characters per second, each 10 bits (1 start, 1 stop, 8 data), gives 10 x 240 = 2400 bps | kept | Do we speak at the same speed? |
+| 227 | Worked example: 240 characters per second, each 10 bits (1 start, 1 stop, 8 data), gives 10 x 240 = 2400 bps | kept | Before you go on, with another word |
 | 227 | Baud rate (met later) is the number of symbols sent per second | kept | Do we speak at the same speed? |
 | 227-228 | A symbol is a signalling concept: equal length time slots used to represent binary digits | kept | Do we speak at the same speed? |
 | 228 | With 0 V for 0 and 5 V for 1, one symbol has two states, so one symbol is one bit and baud rate equals bit rate | kept | Do we speak at the same speed? |
 | 228 | With 0, 2, 4 and 6 V meaning 00, 01, 10, 11, one symbol carries two bits, so the baud rate is half the bit rate | kept | Do we speak at the same speed? |
 | 228 | Most common links use two-state symbols, so people often just say baud rate to mean bit rate | kept | Do we speak at the same speed? |
 | 228 | Serial communication (the "serial port" kind): a peripheral and a computer exchange data bit by bit over signal wires and a ground wire; it is one form of serial transfer | kept | One wire, bit after bit |
-| 228 | The serial port is an interface standard: it sets the electrical standard, not the plug cables or the protocol used | kept | One wire, bit after bit |
-| 228 | Interface standards include RS-232C, RS-232, RS-422A and RS-485; the common ones are RS-232 and RS-485 | kept | Two wires, crossed over; RS485 belongs to 38 |
+| 228 | The serial port is an interface standard: it sets the electrical standard, not the plug cables or the protocol used | dropped | Only matters for the old connectors |
+| 228 | Interface standards include RS-232C, RS-232, RS-422A and RS-485; the common ones are RS-232 and RS-485 | moved | 38: RS485; RS232 is mentioned here |
 | 228 | The original says RS-232 is an improvement of RS-232C with the same principle; the chapter explains RS-232C, and RS-485 comes in a later chapter | dropped | Not right, and only history |
 | 228 | RS-232C: from the EIA (Electronic Industries Association, USA), revised in 1969; it defines the physical interface between data terminal equipment (DTE) and data communication equipment (DCE) | dropped | Only for the old connectors, which we do not use |
 | 228 | RS-232C specifies a 25 pin connector, DB25, with size and position of every pin defined | dropped | Only for the old connectors, which we do not use |
@@ -68,10 +68,10 @@ Every point in the original, and where it went.
 | 230 | The RS232 protocol is simple and usually follows the "96-N-8-1" format | kept | Do we speak at the same speed?, 8N1 |
 | 230 | "96" means 9600 baud. Serial links are usually asynchronous with no clock wire, so both devices must use the same baud rate; other common values are 4800 and "15200" | kept | Do we speak at the same speed?, 8N1 |
 | 230 | "N" means no parity. Serial links are exposed to outside interference, so a parity bit can be added against data errors | kept | Do we speak at the same speed?, 8N1 |
-| 230 | Parity kinds: odd, even, space (0), mark (1) and none; search online for details | kept | Do we speak at the same speed?, 8N1 |
+| 230 | Parity kinds: odd, even, space (0), mark (1) and none; search online for details | kept | Do we speak at the same speed?, even and odd; the other two are not possible on this chip |
 | 230 | "8" means 8 data bits, in the format described under asynchronous communication; data can also be 5, 6 or 7 bits | kept | Do we speak at the same speed?, 8N1 |
 | 230 | "1" means 1 stop bit. A data packet runs from the start signal to the stop signal; the start is one data bit of logic 0 | kept | Do we speak at the same speed?, 8N1 |
-| 230-231 | The stop signal can be 0.5, 1, 1.5 or 2 bit times of logic 1, as long as both sides agree | kept | Do we speak at the same speed?, 8N1 |
+| 230-231 | The stop signal can be 0.5, 1, 1.5 or 2 bit times of logic 1, as long as both sides agree | kept | Do we speak at the same speed?, one or two |
 | 231 | USART means universal synchronous asynchronous receiver transmitter: flexible full duplex data exchange with external devices, using the industry standard NRZ asynchronous serial format | kept | Five serial ports to choose from |
 | 231 | UART is a USART with the synchronous function removed; synchronous or asynchronous depends on whether a clock is provided outside. Everyday serial communication is basically UART | kept | Five serial ports to choose from |
 | 231 | The STM32F103ZET6 has 3 USARTs and 2 UARTs, all able to do serial communication | kept | Five serial ports to choose from |
@@ -118,9 +118,9 @@ Every point in the original, and where it went.
 | 236 | The first argument picks the serial port; the second is a pointer to a USART_InitTypeDef structure | kept | Setting it up |
 | 236 | Code: USART_InitTypeDef structure: USART_BaudRate, USART_WordLength, USART_StopBits, USART_Parity, USART_Mode, USART_HardwareFlowControl | kept | Setting it up |
 | 236 | USART_BaudRate: common values 4800, 9600, 115200; the library computes USARTDIV from it and sets USART_BRR | kept | Setting it up |
-| 236 | USART_WordLength: 8 or 9 bits, the M bit of USART_CR1. Without parity use 8; with parity generally set 9 | kept | Setting it up |
-| 236 | USART_StopBits: 0.5, 1, 1.5 or 2, the STOP[1:0] bits of USART_CR2; usually 1 | kept | Setting it up |
-| 236 | USART_Parity: USART_Parity_No, _Even or _Odd; sets PCE and PS in USART_CR1 | kept | Setting it up |
+| 236 | USART_WordLength: 8 or 9 bits, the M bit of USART_CR1. Without parity use 8; with parity generally set 9 | dropped | We never use parity |
+| 236 | USART_StopBits: 0.5, 1, 1.5 or 2, the STOP[1:0] bits of USART_CR2; usually 1 | kept | Do we speak at the same speed? and the form |
+| 236 | USART_Parity: USART_Parity_No, _Even or _Odd; sets PCE and PS in USART_CR1 | kept | Do we speak at the same speed? and the form |
 | 236 | USART_Mode: USART_Mode_Rx and USART_Mode_Tx, both can be chosen with OR; sets RE and TE in USART_CR1 | kept | Setting it up |
 | 236-237 | USART_HardwareFlowControl: matters only with hardware flow control; None, RTS, CTS or RTS_CTS | kept | Setting it up |
 | 237 | Code: configuring USART1: 115200, 8 bit, 1 stop, no parity, no flow control, Rx and Tx, then USART_Init | kept | Setting it up |
@@ -154,7 +154,7 @@ Every point in the original, and where it went.
 | 241 | Figure: MCU pin extracts: PA2 pin 36 USART2_TX, PA3 pin 37 USART2_RX, PB10 pin 69 USART3_TX, PB11 pin 70 USART3_RX | dropped | Only for the old connectors, which we do not use |
 | 241 | Schematic 1: the CH340 chip connects the STM32F103's serial port 1 to the PC's USB port | kept | Two wires, crossed over |
 | 241 | TX and RX must cross, and this is already handled at the header (the original calls it P5) | kept | Two wires, crossed over |
-| 241 | With the 2 jumper caps removed, that block is a stand-alone USB-to-TTL module, for downloading to other microcontrollers or debugging serial modules | kept | Two wires, crossed over |
+| 241 | With the 2 jumper caps removed, that block is a stand-alone USB-to-TTL module, for downloading to other microcontrollers or debugging serial modules | moved | 4: Letting your computer press the buttons |
 | 241 | P4 leaves the factory with caps on pins 1-2 and 3-4; the user need not change it | kept | Two wires, crossed over |
 | 241 | The rest of the circuit is the auto-download circuit, which controls the BOOT start mode and reset | moved | 4: how a program gets onto the chip |
 | 241 | Schematic 2: serial ports 2 and 3 are used: PA2, PA3 and PB10, PB11 | dropped | Only for the old connectors, which we do not use |
@@ -177,7 +177,7 @@ Every point in the original, and where it went.
 | 243 | Preemption priority 3 and response (sub) priority 3 | kept | Setting it up |
 | 243 | USART1_Init takes the baud rate as parameter bound so it is easy to change | kept | Setting it up |
 | 244 | After initialisation the receive interrupt is on; when the PC sends data the receive register is not empty and the interrupt fires | kept | Listening |
-| 244 | Code comment tip: reading USARTx->SR avoids mysterious errors | kept | Listening |
+| 244 | Code comment tip: reading USARTx->SR avoids mysterious errors | kept | Listening, why the box is always emptied |
 | 244 | Code: globals USART1_RX_BUF[USART1_REC_LEN] (receive buffer) and USART1_RX_STA (bit 15 complete, bit 14 got 0x0D, bits 13 to 0 count of valid bytes) | kept | Listening, with a simpler way to find the end of a line |
 | 244-245 | Code: USART1_IRQHandler: read the byte; if the line is not complete, after 0x0D expect 0x0A (else restart), otherwise store the byte and count it; restart if the count exceeds USART1_REC_LEN - 1 | kept | Listening, with a simpler way to find the end of a line |
 | 245 | Explanation: GetITStatus confirms a receive interrupt, the data is saved in r, then sent out again, and GetFlagStatus ends the while loop when sending completes (the printed handler above does none of the sending) | kept | Listening, with a simpler way to find the end of a line |
