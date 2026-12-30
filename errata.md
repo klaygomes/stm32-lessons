@@ -193,3 +193,8 @@
 | 584 | Up to 168 MHz, wait states 0 to 7, a 16 MHz clock after the reset, LATENCY 3 for 72 MHz | Numbers of the F4. Ours starts with 8 MHz, and needs 2 wait states at 72 MHz | RM0008, 3.3.3, and `SystemInit` |
 | 592 | `WriteAddr += secremain` | `secremain` counts pieces of two bytes, so it has to be doubled | The comments in the listing |
 | 594 | `STM32_FLASH_Read(..., TEXTLEN)` with an array of TEXTLEN bytes | It reads twice as many bytes and overwrites what comes behind the array | The listings on pages 590 and 594 |
+| 583 | Page 3 ends at 0x0801FFFF | At 0x08001FFF | 2 KB for each page |
+| 598 | The touch controller reads currents from the four corners | That's a different kind of glass; this one has four wires at the edges and measures voltages | Page 599 |
+| 602 | 13*24 (314) channels | 312 | Multiplication |
+| 608 | `abs(tp_dev.xfac)>2` | `abs` cuts off the decimals, so it only reacts from 3 on; `fabs` is needed | The C library |
+| 620 | DS0 blinks every 200 ms | The delay in the loop is switched off with a comment | The listing on page 620 |

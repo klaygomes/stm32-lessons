@@ -2237,4 +2237,57 @@
   }
   customElements.define('page-lab', PageLab);
 })();
+(() => {
+  const WIDTH = 320;
+  const HEIGHT = 240;
+  const toGlass = ({ x, y }) => ({ x: Math.round(3900 - y * 14), y: Math.round(3800 - x * 10.5) });
+  const calibrated = (glass) => ({ x: Math.round((3800 - glass.y) / 10.5), y: Math.round((3900 - glass.x) / 14) });
+  const naive = (glass) => ({ x: Math.round((glass.x * WIDTH) / 4096), y: Math.round((glass.y * HEIGHT) / 4096) });
+  const words = ({ x, y }) => `${x}, ${y}`;
+
+  class GlassLab extends HTMLElement {
+    connectedCallback() {
+      this.pad = this.querySelector('[data-pad]');
+      this.context = this.pad.getContext('2d');
+      this.pad.addEventListener('pointerdown', (event) => {
+        this.pad.setPointerCapture(event.pointerId);
+        this.last = null;
+        this.touch(event);
+      });
+      this.pad.addEventListener('pointermove', (event) => {
+        if (this.pad.hasPointerCapture(event.pointerId)) this.touch(event);
+      });
+      this.addEventListener('click', (event) => {
+        if (event.target.dataset.do === 'clear') this.clear();
+      });
+      this.addEventListener('change', () => this.clear());
+      this.clear();
+    }
+    clear() {
+      this.context.fillStyle = '#ffffff';
+      this.context.fillRect(0, 0, WIDTH, HEIGHT);
+      this.show({ glass: 'nobody is touching me', screen: 'nowhere', finger: 'not here' });
+    }
+    touch(event) {
+      const box = this.pad.getBoundingClientRect();
+      const finger = { x: Math.round(((event.clientX - box.left) / box.width) * WIDTH), y: Math.round(((event.clientY - box.top) / box.height) * HEIGHT) };
+      const glass = toGlass(finger);
+      const isCalibrated = this.querySelector('[name=calibrated]:checked').value === 'yes';
+      const screen = isCalibrated ? calibrated(glass) : naive(glass);
+      this.context.strokeStyle = '#4a0e7a';
+      this.context.lineWidth = 4;
+      this.context.lineCap = 'round';
+      this.context.beginPath();
+      this.context.moveTo((this.last ?? screen).x, (this.last ?? screen).y);
+      this.context.lineTo(screen.x, screen.y);
+      this.context.stroke();
+      this.last = screen;
+      this.show({ glass: words(glass), screen: words(screen), finger: words(finger) });
+    }
+    show(texts) {
+      for (const [name, text] of Object.entries(texts)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('glass-lab', GlassLab);
+})();
 </script>
