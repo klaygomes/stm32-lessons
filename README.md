@@ -52,4 +52,6 @@ The examples from chapter 10 on also need ST's library, which isn't ours to shar
 
 ## Credits
 
+Our own text, diagrams, and programs are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see [LICENSE](LICENSE). FatFs, TJpgDec, lwIP, the Unihan table, the fonts, and the vegetable characters are not part of that: the [credits](https://www.estacouveflor.com/stm32-lessons/credits.html) say whose they are.
+
 The original guide is by [PRECHIN (普中)](http://www.prechin.cn). The author gave permission by email, under a Creative Commons Attribution license. This is not an official PRECHIN product. See the [credits](https://www.estacouveflor.com/stm32-lessons/credits.html) for what changed.

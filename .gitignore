@@ -5,9 +5,8 @@ stm32f10x_conf.h
 /book/pdfs/
 /backup/
 
-# Private notes and old versions
+# Private notes
 /PLAN.md
-/site/
 
 # Built files
 /preview/

@@ -11,6 +11,10 @@ This course is an English adaptation of **普中 STM32F1xx 开发攻略, V2.0 (s
 
 ## License
 
+Our own text, diagrams, and programs are under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). You may share them, change them, and even sell what you make of them. Just say where they come from: "STM32, step by step", from estacouveflor.com, adapted from the guide by PRECHIN. Add a link to the license, and say what you've changed.
+
+The parts below belong to other people, and keep their own terms. The vegetable characters come from [estacouveflor.com](https://www.estacouveflor.com/) and aren't part of this license.
+
 The author of the original gave permission for this adaptation by email, under a Creative Commons Attribution license. The photo of the board and the facts about its wiring come from that guide.
 
 ST's reference manual and its Standard Peripheral Library belong to STMicroelectronics. This course links to them and quotes only a few lines. STM32 is a trademark of STMicroelectronics.
@@ -18,5 +22,9 @@ ST's reference manual and its Standard Peripheral Library belong to STMicroelect
 [FatFs](https://elm-chan.org/fsw/ff/) is by ChaN. Its own free license is in the folder `fatfs` of every example that uses it.
 
 [lwIP](https://savannah.nongnu.org/projects/lwip/) is by Adam Dunkels and many others. Its own free license is in the file `lwip/COPYING` of the last example.
+
+[TJpgDec](https://elm-chan.org/fsw/tjpgd/) is also by ChaN. Its terms are at the top of `tjpgd/tjpgd.c`, in the example with the pictures.
+
+The fonts are [Rubik](https://fonts.google.com/specimen/Rubik), [Literata](https://fonts.google.com/specimen/Literata), and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), all under the [SIL Open Font License](https://openfontlicense.org/).
 
 The table of Chinese syllables is made from the [Unihan database](https://www.unicode.org/charts/unihan.html), © 1991-2026 Unicode, Inc. Its license is next to it, in `UNICODE-LICENSE.txt`.
