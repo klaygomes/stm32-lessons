@@ -1,6 +1,241 @@
+---
+description: "Plug your board into your computer, and a new disk appears on the desktop. It's your very own USB stick, probably the biggest and slowest in the world."
+---
+
 # Pretending to be a USB drive {#sec-usb-storage}
 
+In the last chapter, we told the computer that we're a serial port, and it believed us. What else could we say? How about: "I'm a USB stick"?
+
+Think of our recorder. The songs and the voices are on a card, or on the flash chip. To get them, you have to pull out the card and find an adapter. Wouldn't it be nice to just plug in a cable, and drag the files onto your desktop?
+
+And the best thing is that the hard part is already done.
+
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 56 of the original guide (PDF pages 849 to 856).
+## A real Mac has used it, but not through the cable
+Our second cable is still missing. So we did it like in the last chapter, and connected our code to a computer made of software. It read the whole disk, all 12 MB, and we saved that in a file. A real Mac opened it without any complaint: a disk with the name `PRECHIN`. We copied a file onto it, and sent everything that had changed back through our code. At the end, the flash chip had exactly the same content as the Mac's disk. What's missing is only the wire. If you have one, tell us!
 :::
+
+## The computer does the thinking
+
+You'd think that a USB stick knows something about files. It doesn't! It has no idea what a folder is, or a name, or a date. It only knows sectors, with 512 bytes each. The computer says "give me sector 50", and it gets sector 50. All the rest happens in the computer.
+
+So this is FatFs turned around. In @sec-file-system, our *board* knew about files, and asked somebody else for sectors. Now the *computer* knows about files, and we're the somebody else.
+
+That's why we don't need FatFs today at all.
+
+## Order, bytes, done
+
+The talk always goes in the same three steps. First, there's an order with 31 bytes. Then the bytes go one way or the other. And at the end, we say in 13 bytes whether it worked.
+
+Build your own order:
+
+::: {#fig-order-lab}
+{{< include ../diagrams/_order-lab.qmd >}}
+
+Click on the bytes. Can you find the place where the numbers are suddenly the other way around?
+:::
+
+The commands inside of it are much older than USB. They're from 1986, and called **SCSI**. (You say "scuzzy". Really.) Back then, they went through cables as thick as a thumb, to hard disks as big as a shoebox. When USB came, nobody wanted to invent it all again. So they simply put the old commands into a new envelope.
+
+That's also why there's such a funny mix. The envelope has the lowest byte first, and the letter in it the highest one.
+
+## Two disks behind one door
+
+Copy your project from @sec-usb-serial and call it `usb-storage`. `usb.c` and `usb.h` stay. `usb_serial.c` and `usb_serial.h` can go. And from @sec-recorder, bring `card`, `storage`, and `spi`, always the `.c` and the `.h` file.
+
+We have two places for sectors, the flash chip and the card. So we'll be two disks! Of the flash chip, we only show the first 12 MB. Behind it are the letters from @sec-fonts, and nobody should be able to format those by accident.
+
+This is `disks.h`:
+
+```{.c include="../../examples/56-usb-storage/disks.h"}
+```
+
+`disks.c` asks for `string.h`, `card.h`, `disks.h`, and `storage.h`. And if there's no card, there's only one disk:
+
+```c
+#define FLASH_DISK     0
+#define FLASH_SECTORS  (12 * 1024 * 2)
+#define PER_SHEET      (SECTOR_SIZE / DISK_SECTOR)
+#define NO_SHEET       0xFFFFFFFF
+```
+
+```{.c include="../../examples/56-usb-storage/disks.c" snippet="init"}
+```
+
+You remember the sheet with 4096 bytes that we keep on our desk? Here it is again. This time, we use it for reading, too:
+
+```{.c include="../../examples/56-usb-storage/disks.c" snippet="sheet"}
+```
+
+```{.c include="../../examples/56-usb-storage/disks.c" snippet="use"}
+```
+
+Is that important? When we copied our file, the Mac changed 31 sectors. And we only had to erase 6 sheets. Without the desk, it would have been 31.
+
+## "I'm a disk, I swear"
+
+`usb.c` needs one more function. When we have nothing to give, we block the box, and the computer has to open it again:
+
+```c
+void USB_Refuse(int number)
+{
+    change(number, SEND_STATUS, STALL);
+}
+```
+
+Write it above `USB_Receive`, and put it into `usb.h` as well.
+
+Our new ID card is in `usb_drive.c`, with `string.h`, `disks.h`, `usb.h`, and `usb_drive.h`. It's much shorter than the last one:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="device"}
+```
+
+`8, 6, 0x50` is the magic word. 8 is a disk, 6 are the old commands, and `0x50` means that everything goes through the two mailboxes.
+
+There are only two special questions. How many disks do you have? (It wants to know the *last* one, so for two disks, the answer is 1.) And: "Something went wrong, please start over."
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="special"}
+```
+
+## Send and fetch
+
+The order and the report, with all their fields in the right place:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="order"}
+```
+
+And now two workers. One sends as many bytes as you like, packet by packet. The other one fetches them:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="send"}
+```
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="fetch"}
+```
+
+They both wait. But they never wait forever! If somebody pulls the plug, or the computer says "start over", they give up.
+
+And in `left`, we count how many bytes the computer is still expecting. That's the most important number of all. If you send one too many, or one too few, you're both talking about different things from then on.
+
+## What went wrong?
+
+When a command fails, the computer only gets a "no". Then it asks: "And what was the problem?" So we have to remember it:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="complain"}
+```
+
+The first two digits are the kind of trouble, and the last two are the details. There's a whole catalog of those. We need five.
+
+## Read and write
+
+The numbers in the commands have the highest byte first, so we turn them around:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="big"}
+```
+
+Now the real work. Is the sector on the disk at all? Then off it goes:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="sectors"}
+```
+
+Do you see how nice it is that the computer has to wait for us? While we erase a sheet, nobody fetches the next packet, and the box simply stays full. We don't have to do anything for that.
+
+## Who are you, and how big?
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="describe"}
+```
+
+`0x80` means that we can be taken out, like a USB stick. And in `say_size`, there's a trap. The computer doesn't ask *how many* sectors there are. It asks for the number of the *last* one. That's why there's a `- 1`.
+
+And here, everything comes together:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="obey"}
+```
+
+There are more than a hundred commands in the book. We know a dozen, and that's enough. For the others, we say "no idea", and the computer finds another way.
+
+`0x1B`, `0x1E` and `0x35` are interesting. The computer sends them when you click on "Eject", or when it wants to be sure that everything is saved. So that's the moment to clear our desk!
+
+## Work, work, work
+
+In `main`, we do one order after the other:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="work"}
+```
+
+The part in the middle is for the unlucky cases. If the computer wants to send us bytes for a command that we don't know, we still have to take them all, and throw them away. And if it's waiting for bytes that will never come, we refuse.
+
+And the start:
+
+```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="start"}
+```
+
+`usb_drive.h` has only `void Drive_Start(void);` and `int Drive_Work(void);` in it. And this is all of `main.c`, with `delay.h`, `disks.h`, `led.h`, and `usb_drive.h`:
+
+```{.c include="../../examples/56-usb-storage/main.c" snippet="main"}
+```
+
+`Drive_Work` tells us whether there was something to do. When it's been quiet for half a second, we put the sheet back. Because, let's be honest, who always clicks on "Eject"?
+
+In the `Makefile`, take out `usb_serial.c`. Add `usb_drive.c`, `disks.c`, `card.c`, `storage.c`, `spi.c`, `stm32f10x_sdio.c`, and `stm32f10x_spi.c`. Then `make flash-usb` through USB2, check the caps on P9, and plug your second cable into USB1.
+
+After a few seconds, there's a new disk on your computer. It's called `PRECHIN`, and it has 12 MB. If there's a card in the board, there's a second one. DS1 is on whenever somebody reads or writes.
+
+Now drag a file onto it! And be patient. Our USB can do a megabyte per second at most, and the flash chip is much slower than that when it's writing.
+
+::: {.danger}
+**Don't format the disk in the flash chip, and don't use it for things that change all the time.** Each sheet in there can be erased about 100,000 times. That sounds like a lot, but a program that saves something every second gets there in a day. For everyday use, take a card.
+:::
+
+::: {.mascot .broccoli}
+"The disk isn't readable, do you want to initialize it?" Say no! If it's the flash chip, its first sectors have probably been overwritten by one of our experiments. You can make a new, empty disk with `f_mkfs` from @sec-file-system. If it's the card, try it directly in your computer first. And if nothing appears at all, go back to @sec-usb-serial and see whether that one works. The cable and the caps are the same.
+:::
+
+::: {.mascot .romanesco}
+Never let two people write on the same disk. If your computer has it open, and your board uses FatFs on it at the same moment, each of them changes the table of contents without telling the other. After a minute, it's a mess. Real cameras know that, and when you plug them in, they stop being a camera.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Our disk has 24,576 sectors. What do we answer to "how big are you?"
+
+24,575, because the counting starts at 0, and it wants the last one. If you say 24,576, your computer believes that there's one more. You won't notice for months, and then the disk is full, and the very last file is broken.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You copy a file onto the disk, and pull out the cable right away. Is it safe?
+
+Maybe not! There are two desks. The computer has one of its own, and often waits a bit before it writes. And our sheet needs another half a second. That's why your computer complains when you don't click on "Eject".
+:::
+
+## Can you spot the bug?
+
+A friend builds the same thing, and it works. But the computer says that it has a disk with 2,000 *gigabytes*.
+
+```c
+uint32_t size = Disk_Size(now.disk) - 1;
+memcpy(text, &size, 4);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The number is right, but the bytes are the wrong way around. Our chip has the lowest byte first, and the old commands want the highest one first. So the computer reads `0x00005FFF` as `0xFF5F0000`. We need `put_big`.
+
+Your friend should try to sell it before somebody copies a file onto it.
+:::
+
+## Your turn
+
+1. Make the disk read-only. (There's a bit for that in the answer to command `0x1A`, it's `0x80` in the third byte. And don't forget to refuse the writing, too.)
+2. Build a recorder that turns into a USB stick when you plug it in. `USB_is_connected()` tells you when.
+3. Make a disk that doesn't exist! When the computer reads, you make up the sectors yourself. For example, a disk with one file `temperature.txt`, and each time you open it, there's a new number in it.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 56 of the original guide (PDF pages 849 to 856), with a few differences:
+
+- It uses ST's USB library and ST's example for disks, and changes four functions in it. We've written that part ourselves.
+- It names a second, older way to send the orders. Nobody uses it anymore.
+- It shows the size of the disks, and what's going on, on the screen. We use DS1.
+- It writes into the flash chip right away. We collect a whole sheet first.

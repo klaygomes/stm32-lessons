@@ -611,10 +611,10 @@ hunger-lab .food { fill: var(--yellow); opacity: 0.45; }
 hunger-lab .level { fill: none; stroke: var(--accent); stroke-width: 3; }
 hunger-lab [data-silences] rect { fill: var(--lab-compare); opacity: 0.25; }
 hunger-lab button { align-self: end; }
-wav-lab .bytes { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 1rem 0; }
-wav-lab .bytes button { display: flex; gap: 0.35rem; min-height: 0; padding: 0.3rem 0.5rem; background: var(--lilac); color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
-wav-lab .bytes button:hover { background: #dcd2e6; }
-wav-lab .bytes button[aria-pressed='true'] { background: var(--accent); color: #ffffff; }
+.lab .bytes { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 1rem 0; }
+.lab .bytes button { display: flex; gap: 0.35rem; min-height: 0; padding: 0.3rem 0.5rem; background: var(--lilac); color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.lab .bytes button:hover { background: #dcd2e6; }
+.lab .bytes button[aria-pressed='true'] { background: var(--accent); color: #ffffff; }
 wav-lab label { min-width: 0; }
 wav-lab input[type='file'] { width: 100%; min-width: 0; font-size: 1rem; font-family: var(--font); }
 answering-lab svg { max-width: 40rem; margin: 1rem auto 0; }

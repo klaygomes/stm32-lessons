@@ -1,0 +1,11 @@
+```{=html}
+<order-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>The computer wants</span><select data-choice="what"><option value="0">to know who we are</option><option value="37">to know how big we are</option><option value="40" selected>to read</option><option value="42">to write</option></select></label>
+    <label><span>First sector <output data-shown="first"></output></span><input type="range" data-choice="first" min="0" max="24568" value="50"></label>
+    <label><span>How many <output data-shown="count"></output></span><input type="range" data-choice="count" min="1" max="128" value="8"></label>
+  </form>
+  <div class="bytes" data-bytes role="group" aria-label="The 31 bytes of the order"></div>
+  <dl class="line-states"><div><dt data-shown="name"></dt><dd data-shown="meaning"></dd></div><div><dt>Then</dt><dd data-shown="then"></dd></div><div><dt>And at the end</dt><dd>13 bytes: "Done!"</dd></div></dl>
+</order-lab>
+```

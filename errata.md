@@ -229,3 +229,5 @@
 | 837 | USB and CAN share PA9 and PA10 | PA11 and PA12 | The schematic on the same page |
 | 842-843, 847 | DS1 shows the connection and stays on | Both the status and the blinking use `LED1` in the listing | The listing |
 | 843 | After a reset, the computer finds "the USB mouse" | It finds the serial port | The chapter itself |
+| 851 | The driver for the SD card has to be changed to SPI | The project uses SDIO, as in the chapter about the card | Pages 851 and 852 |
+| 853 | The address of the website is shown in line 50 | The text about the SD card goes into the same line, right after it | The listing, and the photo on page 855 |

@@ -3113,4 +3113,93 @@
   }
   customElements.define('usb-chat', UsbChat);
 })();
+
+(() => {
+  const SIZE = 31;
+  const SECTOR = 512;
+  const PACKET = 64;
+  const WHO = 0;
+  const HOW_BIG = 37;
+  const READ = 40;
+  const WRITE = 42;
+  const number = (value) => value.toLocaleString('en-US');
+  const names = { [WHO]: 'Who are you?', [HOW_BIG]: 'How big are you?', [READ]: 'Read!', [WRITE]: 'Write!' };
+
+  const fieldsFor = ({ what, first, count, length }) => {
+    const isAboutSectors = what === READ || what === WRITE;
+    return [
+      { at: 0, size: 4, name: 'mark', say: 'The letters "USBC". So we know that it\'s an order.' },
+      { at: 4, size: 4, name: 'number', say: 'The number of the order. We send it back at the end.' },
+      { at: 8, size: 4, name: 'length', say: `${number(length)} bytes will follow. Here, the lowest byte comes first.` },
+      { at: 12, size: 1, name: 'direction', say: what === WRITE ? '0: the bytes come from the computer.' : '80: the bytes go to the computer.' },
+      { at: 13, size: 1, name: 'disk', say: 'Disk 0. For us, that\'s the flash chip.' },
+      { at: 14, size: 1, name: 'command_size', say: 'How long the command is.' },
+      { at: 15, size: 1, name: 'command[0]', say: names[what] },
+      { at: 16, size: 1, name: 'command[1]', say: 'Nothing special.' },
+      { at: 17, size: 4, name: 'command[2] to [5]', say: isAboutSectors ? `Start at sector ${number(first)}. And here, the *highest* byte comes first!`.replaceAll('*', '') : 'Not used here.' },
+      { at: 21, size: 1, name: 'command[6]', say: 'Nothing special.' },
+      { at: 22, size: 2, name: 'command[7] and [8]', say: isAboutSectors ? `${count} ${count === 1 ? 'sector' : 'sectors'}.` : 'Not used here.' },
+      { at: 24, size: 7, name: 'the rest', say: "There's always room for 16 bytes, even if the command is shorter." },
+    ];
+  };
+
+  function build({ what, first, count, length }) {
+    const view = new DataView(new ArrayBuffer(SIZE));
+    view.setUint32(0, 0x43425355, true);
+    view.setUint32(4, 7, true);
+    view.setUint32(8, length, true);
+    view.setUint8(12, what === WRITE ? 0 : 0x80);
+    view.setUint8(14, what === WHO ? 6 : 10);
+    view.setUint8(15, what === WHO ? 0x12 : what);
+    if (what === WHO) view.setUint8(19, length);
+    if (what === READ || what === WRITE) {
+      view.setUint32(17, first);
+      view.setUint16(22, count);
+    }
+    return new Uint8Array(view.buffer);
+  }
+
+  class OrderLab extends HTMLElement {
+    connectedCallback() {
+      this.chosen = 8;
+      this.addEventListener('input', () => this.draw());
+      this.querySelector('[data-bytes]').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-field]');
+        if (!button) return;
+        this.chosen = Number(button.dataset.field);
+        this.draw();
+      });
+      this.draw();
+    }
+    draw() {
+      const choice = (name) => Number(this.querySelector(`[data-choice=${name}]`).value);
+      const what = choice('what');
+      const isAboutSectors = what === READ || what === WRITE;
+      const count = choice('count');
+      const length = what === WHO ? 36 : what === HOW_BIG ? 8 : count * SECTOR;
+      const order = { what, first: choice('first'), count, length };
+      const bytes = build(order);
+      const fields = fieldsFor(order);
+      for (const name of ['first', 'count']) this.querySelector(`[data-choice=${name}]`).disabled = !isAboutSectors;
+
+      this.querySelector('[data-bytes]').innerHTML = fields
+        .map(({ at, size, name }, i) => {
+          const cells = [...bytes.slice(at, at + size)].map((byte) => `<span>${byte.toString(16).toUpperCase().padStart(2, '0')}</span>`).join('');
+          return `<button type="button" data-field="${i}" aria-label="${name}" aria-pressed="${i === this.chosen}">${cells}</button>`;
+        })
+        .join('');
+
+      const packets = Math.ceil(length / PACKET);
+      const show = {
+        first: number(order.first),
+        count,
+        name: fields[this.chosen].name,
+        meaning: fields[this.chosen].say,
+        then: `${number(packets)} ${packets === 1 ? 'packet' : 'packets'} ${what === WRITE ? 'from' : 'to'} the computer`,
+      };
+      for (const [name, words] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = words;
+    }
+  }
+  customElements.define('order-lab', OrderLab);
+})();
 </script>

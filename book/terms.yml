@@ -1017,3 +1017,6 @@ CRC:
 NAK:
   kind: idea
   tip: "USB for: not now, please ask again later."
+SCSI:
+  kind: idea
+  tip: "Say scuzzy. Very old commands for disks, and every USB stick still uses them."
