@@ -1014,3 +1014,6 @@ CRC:
   kind: idea
   tip: "A checksum that notices almost every mistake. Our chip has a part that can work it out very quickly."
   manual: "4.1"
+NAK:
+  kind: idea
+  tip: "USB for: not now, please ask again later."

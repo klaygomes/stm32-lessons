@@ -1,0 +1,9 @@
+```{=html}
+<usb-chat class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>How far they've got <output data-shown="step"></output></span><input type="range" data-choice="step" min="0" max="8" value="3"></label>
+  </form>
+  <div class="talk" data-talk></div>
+  <dl class="line-states"><div><dt>Our address</dt><dd data-shown="address"></dd></div><div><dt>Can we use it?</dt><dd data-shown="ready"></dd></div><div><dt>What just happened</dt><dd data-shown="story"></dd></div></dl>
+</usb-chat>
+```

@@ -224,3 +224,8 @@
 | 818-819 | The vector table starts at `0x08000004`, and in the new program, an interrupt still goes there first | It starts at `0x08000000`, with the stack. With VTOR changed, the chip goes directly to the new table | Cortex-M3 Programming Manual (PM0056), and our own test: without the VTOR line, the program ends up in the loader's `Default_Handler` |
 | 826 | The buffer for the serial port has 55 KB | Together with the 4 KB in front of it, that leaves 5 KB of RAM, and a program in the RAM can only have 48 KB | Page 821 |
 | 829 | "Erase FLASH APP" | It only sets the length of the received program to 0. Nothing is erased | The listing |
+| 834 | A resistor at D+ means a "high speed" device | It means full speed, 12 Mbit/s. High speed is 480 Mbit/s, and our chip can't do that | RM0008, 23.1; USB 2.0, 7.1.5 |
+| 834 | Each endpoint can use up to 512 bytes | All of them together share 512 bytes, also with CAN | RM0008, 23.2 |
+| 837 | USB and CAN share PA9 and PA10 | PA11 and PA12 | The schematic on the same page |
+| 842-843, 847 | DS1 shows the connection and stays on | Both the status and the blinking use `LED1` in the listing | The listing |
+| 843 | After a reset, the computer finds "the USB mouse" | It finds the serial port | The chapter itself |

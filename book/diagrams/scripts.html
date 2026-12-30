@@ -3081,4 +3081,36 @@
   }
   customElements.define('launch-lab', LaunchLab);
 })();
+
+(() => {
+  const steps = [
+    { story: 'Nobody has plugged anything in. Both wires are low.', address: 'none' },
+    { us: 'D+ goes high', story: "Our resistor pulls one wire up. That's how the computer sees that somebody has come.", address: 'none' },
+    { computer: 'Reset!', story: 'Both wires are low for some milliseconds. Now everything starts from the beginning.', address: '0' },
+    { computer: 'Who are you?', bytes: '80 06 00 01 00 00 12 00', us: "I'm 1209:0001, a serial port.", story: 'We send 18 bytes about ourselves. (The first line is really what goes through the wire.)', address: '0' },
+    { computer: "From now on, you're number 7.", bytes: '00 05 07 00 00 00 00 00', us: 'OK.', story: 'Many things can be on the same cable, so everybody gets a number. The number is only an example.', address: '7' },
+    { computer: 'What have you got?', bytes: '80 06 00 02 00 00 43 00', us: 'Two parts and three mailboxes.', story: "That's the long list, with 67 bytes.", address: '7' },
+    { computer: "What's your name?", bytes: '80 06 02 03 09 04 FF 00', us: 'Pretend serial port', story: "It's also asked for our maker and our number.", address: '7' },
+    { computer: "Good. Let's start!", bytes: '00 09 01 00 00 00 00 00', us: 'OK.', story: 'Now the mailboxes are open, and DS1 goes on.', address: '7' },
+    { computer: 'Somebody has opened the window.', bytes: '21 22 03 00 00 00 00 00', us: 'OK.', story: "This one is only for serial ports. That's how we know that somebody is listening.", address: '7' },
+  ];
+
+  class UsbChat extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('[data-talk]').innerHTML = steps
+        .map(({ computer, bytes, us }, i) => `<div data-step="${i}">${computer ? `<p class="theirs">${computer}${bytes ? `<code>${bytes}</code>` : ''}</p>` : ''}${us ? `<p class="ours">${us}</p>` : ''}</div>`)
+        .join('');
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const step = Number(this.querySelector('[data-choice=step]').value);
+      for (const part of this.querySelectorAll('[data-step]')) part.hidden = Number(part.dataset.step) > step;
+      const { story, address } = steps[step];
+      const show = { step: `${step} of 8`, address, ready: step < 7 ? 'not yet' : 'yes!', story };
+      for (const [name, words] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = words;
+    }
+  }
+  customElements.define('usb-chat', UsbChat);
+})();
 </script>

@@ -1,6 +1,311 @@
+---
+description: "Your board has a second USB socket, and nobody has ever plugged anything in. Today it gets a voice of its own, and tells your computer that it's a serial port."
+---
+
 # Pretending to be a serial port {#sec-usb-serial}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 55 of the original guide (PDF pages 833 to 848).
+Since the very beginning, our board has been talking to the computer through USB2. But if we're honest, that wasn't us. There's a small chip behind that socket, and it does all the talking. Our microcontroller only knows the old serial port, and the other one translates.
+
+But our chip can speak USB *itself*! That's what the second socket is for, **USB1**:
+
+::: {#fig-usb-part}
+:::: {.board-photo show="8 9"}
+::::
+
+The other USB socket, and the caps that connect it to our chip.
 :::
+
+What do you gain? One chip less, for example. But it's more than that. When you speak USB yourself, you can be *whatever you want*. A mouse, a keyboard, a joystick, a sound card. The computer asks "who are you?", and it believes everything you say.
+
+We start with something that you know well. We pretend to be a serial port.
+
+::: {.callout-note}
+## Our cable was in the other socket
+When we wrote this, nobody could plug a second cable into our board. So this program hasn't talked to a real computer yet! But we didn't want to guess, either. We checked on the real chip that its USB part behaves as ST's manual says. Then we built a computer *in software*, which plugs our board in, asks all its questions, and sends texts of all lengths. Our code passed. If you try it with the real thing, please tell us how it went!
+:::
+
+## Somebody is at the door
+
+USB is very different from everything that we've had so far. With SPI and I2C, *we* were the boss. Here, the computer is. We may only speak when we're asked, and it asks a lot.
+
+How does it know that somebody has been plugged in? There are four wires in the cable: 5 V, ground, and two for the data, called **D+** and **D-**. The computer pulls both of them down, very gently. And on our board, there's a small resistor that pulls D+ up. So when D+ goes high, somebody has come.
+
+(If it's D- that goes up, it's a slow one, like an old mouse. We're "full speed", and that's 12 million bits per second. Yes, the names are from the nineties.)
+
+And then the questions begin:
+
+::: {#fig-usb-chat}
+{{< include ../diagrams/_usb-chat.qmd >}}
+
+Move the slider, and listen to them. All of this happens in less than a second, each time you plug something into your computer.
+:::
+
+Nothing else works before that's done. Even if you only want to send one letter.
+
+## Mailboxes
+
+When they've finally met, they exchange packets. A packet has 64 bytes at most, and it goes into one of our mailboxes. In books, these are called **endpoints**, and each has a number.
+
+Mailbox 0 is for the questions, and everybody has it. For a serial port, we need three more:
+
+| Number | Direction | What it's for |
+|---|---|---|
+| 1 | to the computer | our text |
+| 2 | from the computer | what you type |
+| 3 | to the computer | news, like "the phone is ringing" |
+
+(We'll never put anything into number 3. But a serial port once was a modem, and modems have news. So we need it to be believed.)
+
+"To the computer" doesn't mean that we send it. We put a packet into the box, and it waits there until the computer comes by. If the box is empty, our chip says "nothing yet" all by itself. That's called a NAK, and it can happen thousands of times per second. We don't notice any of it.
+
+## The small room next door
+
+The original guide takes a big library from ST for all of this, and it says that a beginner would need a year or two to write one. You know what? We've got a lot of practice by now, and we'll write only what we need. It's about 450 lines, and it's the longest file in this course. So get yourself something to drink first.
+
+Copy your project from @sec-usart and call it `usb-serial`. You don't need `usart.c` and `usart.h`. The new files are `usb.c` and `usb.h`:
+
+```{.c include="../../examples/55-usb-serial/usb.h"}
+```
+
+ST's library doesn't know the USB registers, so we name them ourselves. `usb.c` begins with `string.h`, `delay.h`, `stm32f10x.h`, and `usb.h`, and then:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="registers"}
+```
+
+There are two areas. The first one is the registers. The second one is a small room with 512 bytes, and only for packets. Both the USB part and our program can go in there. In the front, there's a table that says where each mailbox is.
+
+And do you see the `2 *`? That's a funny one. The room is 16 bits wide, but its door is made for 32. So for our program, there's a gap of two bytes after every two bytes. When you forget it, you get half of your data, and spend an evening wondering why.
+
+## The strangest register in the chip
+
+Each mailbox has one register, with everything in it: what kind it is, whether something has come, and whether it's ready.
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="bits"}
+```
+
+The problem is that two people write into it at the same time, us and the USB part. So ST had an unusual idea. For some of the bits, writing a 1 doesn't mean "make it 1". It means "**turn it around**"! And a 0 means "leave it alone".
+
+So how do you set such a bit to what you want? You look at what's there now, compare it with what you'd like to have, and write a 1 only where they're different. You know an operation that does exactly that. It's `^`!
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="change"}
+```
+
+`KEEP` are the normal bits, they stay. For `RECEIVED` and `SENT`, it's the other way around: a 1 changes nothing, and a 0 deletes them. (I told you that it's strange.)
+
+With this one function, the worst part is over. To put a packet into the box, we copy it into the room, two bytes at a time, and then say `VALID`: "you can have it."
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="copy"}
+```
+
+## Opening the boxes
+
+Where do we find out which mailboxes we need? It's all in the list that we send to the computer. So we go through our own list, and open every mailbox that's in there. That way, the two can never be different:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="open"}
+```
+
+Write this above it:
+
+```c
+#define ROOM_FOR_64  0x8400
+#define FIRST_FREE   0x40
+
+static const usb_device *device;
+static volatile int configuration;
+static volatile int is_awake;
+```
+
+Every box that sends starts with `WAIT`, because there's nothing in it. And every box that receives starts with `VALID`, because it's hungry.
+
+## Answering questions
+
+A question always has 8 bytes, and that's our `usb_request` from above. But an answer can be longer than 64. Then we have to cut it into pieces, and send the next one each time the last has been taken:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="answer"}
+```
+
+How does the computer know that the answer is complete? When a packet has less than 64 bytes, it was the last one. And if the last one has *exactly* 64? Then we send an empty one after it. That's `needs_empty`, and it's forgotten in many programs.
+
+The first questions are always "describe yourself":
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="describe"}
+```
+
+Names are sent with two bytes for each letter. And number 0 isn't a name at all. It says in which languages we have them, and `0x0409` is American English.
+
+And here's the rest of what every USB device must be able to answer:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="standard"}
+```
+
+When we don't know something, we return 0, and then the computer gets a **stall**. That's not a mistake. It's the polite way to say "I don't know what you mean". Computers ask for all kinds of things, just to see what happens.
+
+Now we put the questions and the answers together:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="control"}
+```
+
+Look at `new_address`. When the computer says "you're number 7 now", we have to say OK first, still with the *old* number. Only when that has been taken, we change it. If you're too fast, nobody hears your OK.
+
+## Something has happened!
+
+The USB part rings the bell for everything. A packet, a reset, or when it gets quiet:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="interrupt"}
+```
+
+Why's there a "CAN" in the name of the handler? They share the interrupt, like they share the pins. And also the small room with 512 bytes. So you can't use both at the same time.
+
+`TICK` comes a thousand times per second, as long as the computer is awake. And if there's nothing for 3 milliseconds, it's asleep, or the cable is gone.
+
+In `main`, we only need four functions:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="use"}
+```
+
+The interrupt puts a letter into the box and raises a little flag, `has_mail`. When we've read it, we say `VALID` again. Until then, the computer has to wait. So nothing can ever be lost, even if we're slow! Compare that with our recorder...
+
+## Pull the plug, please
+
+One more thing before we start:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="start"}
+```
+
+The resistor on our board is soldered in. So when you press reset, D+ stays high, and the computer doesn't notice that there's somebody new. It'd go on talking to number 7, and nobody would answer. So we pull the wire down ourselves for a tenth of a second. For the computer, that looks like somebody has pulled the plug and put it back in.
+
+USB needs a clock with exactly 48 MHz. We've got 72, so we divide by one and a half. That's why there's a `1Div5` in the name.
+
+## "I'm a serial port, I swear"
+
+`usb.c` knows nothing about serial ports. That's all in `usb_serial.c`, with `string.h`, `usb.h`, and `usb_serial.h`. First, our ID card:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="device"}
+```
+
+In the second line, there's a 2 for "I'm something that communicates". In the third one are two important numbers, 0x1209 and 0x0001. Every USB device in the world has such a pair, for the maker and for the product. Usually, you have to buy yours, and that's expensive. But some kind people have bought a number and share it with hobbyists, on [pid.codes](https://pid.codes). `0001` is there for experiments. If you ever want to sell something, get a number of your own!
+
+And then the long list:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="configuration"}
+```
+
+Nobody can read that, and nobody has to. Each line begins with its own length, and then its kind. A 4 is a part of the device, and a 5 is a mailbox. The lines with `0x24` are only for serial ports, and they come from a thick book by the people who make USB. Everybody copies them.
+
+A serial port gets a few special questions:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="special"}
+```
+
+The computer tells us how fast we should be. 115,200 or 9,600? We say "sure", write it down, and don't care at all. There's no serial wire here, everything goes as fast as USB can. So in your serial window, you can choose any speed you like.
+
+`SET_WIRES` is more useful. In the old days, there was a wire that said "the computer is ready". Today, it means that somebody has opened the window.
+
+And finally, sending and receiving:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="use"}
+```
+
+If nobody is listening, `Serial_Send` gives up. Otherwise, it'd wait forever for somebody to fetch the packet. And here's our empty packet again: the loop goes on until one was smaller than 64.
+
+`usb_serial.h` has the four functions in it:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.h"}
+```
+
+## Say hello
+
+`main.c` needs `delay.h`, `led.h`, `usb.h`, and `usb_serial.h`. A packet isn't a line. When you type slowly, there's one letter in each. So we collect them:
+
+```{.c include="../../examples/55-usb-serial/main.c" snippet="line"}
+```
+
+```{.c include="../../examples/55-usb-serial/main.c" snippet="main"}
+```
+
+In the `Makefile`, take out `usart.c` and `stm32f10x_usart.c`, and add `usb.c` and `usb_serial.c`. We also need `memcpy` and `strlen` this time, so change the line with `LDFLAGS`:
+
+```makefile
+LDFLAGS = -nostartfiles --specs=nano.specs -T linker.ld
+```
+
+`make flash-usb`, through USB2 as always. Then look at **P9**. The caps have to be on the side of USB, so that `PA11` is connected with `D-`, and `PA12` with `D+`. (If you haven't moved them for @sec-can, they're already there.)
+
+And now take a second cable, and plug it into **USB1**. It must be one that can carry data, not only one for charging. DS1 goes on when the two have met. Then look for the new port:
+
+::: {.panel-tabset}
+## Mac
+```bash
+ls /dev/cu.usbmodem*
+screen /dev/cu.usbmodem00011 115200
+```
+Take the name that you see.
+
+## Linux
+```bash
+ls /dev/ttyACM*
+screen /dev/ttyACM0 115200
+```
+
+## Windows
+Windows 10 and 11 know serial ports like this one, you don't have to install anything. Look into the Device Manager, under "Ports", for the new number.
+```powershell
+putty -serial COM5 -sercfg 115200,8,n,1,N
+```
+:::
+
+Type something, press Enter, and it says "You said". It looks exactly like in @sec-usart. But this time, there's nobody in between!
+
+::: {.mascot .broccoli}
+Nothing appears? First, look at DS0. If it's blinking, the program is running. Is DS1 off? Then they haven't met: check the caps on P9, and try another cable. That's the most common reason by far. And if you have two boards, or a debugger, there may be more than one `usbmodem`. Pull out the cable, and look which one disappears.
+:::
+
+::: {.mascot .romanesco}
+USB1 can also power the board, just like USB2. If you use both cables at the same time, plug them into the same computer.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You send exactly 64 letters. How many packets are that?
+
+Two! One with 64, and an empty one. Without the empty one, the computer would think: "That was a full packet, so there's more to come." And it would wait, and not show you anything.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Could our board pretend to be a keyboard, and type something into your computer?
+
+Yes. It'd have to say "I'm a keyboard", with a different list. That's fun, and it's also a bit scary. Your computer believes anybody. So never plug in a USB stick that you've found in a parking lot!
+:::
+
+## Can you spot the bug?
+
+Somebody finds our `change` too complicated. "I just want both bits to be 1, so I write a 1 into both!" But the computer never gets anything, and says that the mailbox is broken. Why?
+
+```c
+ENDPOINT(1) = (ENDPOINT(1) & KEEP) | RECEIVED | SENT | SEND_STATUS;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+A 1 turns the bit around. The box is at `WAIT`, and that's `10`. Turn both around, and you get `01`. That's a stall!
+
+First compare, then turn around only what's different.
+:::
+
+## Your turn
+
+1. Give your board your own name. It's shown in the list of USB devices. (On a Mac, that's in "System Information", and on Linux, type `lsusb`.)
+2. Connect the two worlds: send everything that comes from USB1 to the serial port on USB2, and back. You've just built what the small chip next to the socket does.
+3. A mouse is even simpler than a serial port. It has only one mailbox, and sends three bytes: the buttons, left or right, and up or down. Can you make the pointer go around in a circle?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 55 of the original guide (PDF pages 833 to 848), with a few differences:
+
+- It uses the USB library of ST, and explains which of its 12 files does what. We've written a small driver of our own.
+- It lists all the interrupts and blocks of the USB part. We explain the ones that we use.
+- For Windows 7, it installs a driver by hand. Newer versions don't need that.
+- It also asks you to type something every two seconds. Ours waits quietly.
+- It shows on the screen whether it's connected. We use DS1.
