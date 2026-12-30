@@ -545,3 +545,12 @@ race-lab rect.decisive { fill: var(--yellow); }
 race-lab rect.silent { fill: none; stroke: #e2dcea; stroke-dasharray: 4 4; }
 race-lab rect.heard { fill: var(--accent); }
 race-lab text.heard { fill: #ffffff; }
+font-lab svg { max-width: 24rem; margin: 0 auto; }
+font-lab [data-dot] { fill: #f1eef4; cursor: pointer; }
+font-lab [data-dot].on { fill: var(--accent); }
+font-lab [data-dot]:hover, font-lab [data-dot]:focus-visible { stroke: var(--yellow); stroke-width: 4; outline: none; }
+font-lab [data-bytes] text { font-family: var(--mono, monospace); font-size: 14px; }
+font-lab .line-states { grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+picture-lab canvas { display: block; max-width: 100%; margin: 1rem auto; image-rendering: pixelated; border: 1px solid #e2dcea; }
+picture-lab label { min-width: 0; }
+picture-lab input[type='file'] { width: 100%; min-width: 0; font-size: 1rem; font-family: var(--font); }

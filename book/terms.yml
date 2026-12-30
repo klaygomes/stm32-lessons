@@ -827,3 +827,30 @@ FIFO:
 ID:
   kind: idea
   tip: "A number that tells you who or what something is."
+LCD:
+  kind: board
+  tip: "The color screen that you can plug into the long socket at the top of the board."
+TFT:
+  kind: idea
+  tip: "Thin-film transistor: a screen with a tiny transistor behind every dot."
+CS:
+  kind: idea
+  tip: "Chip select: \"I'm talking to you.\""
+WR:
+  kind: idea
+  tip: "Goes down while we write something."
+RD:
+  kind: idea
+  tip: "Goes down while we read something."
+RS:
+  kind: idea
+  tip: "Tells the screen whether the next number is a command or data."
+ILI9481:
+  kind: board
+  tip: "A common controller for color screens with 320 x 480 dots."
+HX8357:
+  kind: board
+  tip: "Another common controller for color screens."
+ASCII:
+  kind: idea
+  tip: "The very old agreement on which number stands for which letter. 65 is an A."

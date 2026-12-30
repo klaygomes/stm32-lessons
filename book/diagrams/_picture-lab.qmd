@@ -1,0 +1,10 @@
+```{=html}
+<picture-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Your picture</span><input type="file" accept="image/*" data-choice="file"></label>
+    <label><span>How wide <output data-shown="width"></output></span><input type="range" data-choice="width" min="16" max="320" step="8" value="112"></label>
+  </form>
+  <canvas data-canvas width="112" height="120" aria-label="Your picture in the size and the colors of the screen"></canvas>
+  <dl class="line-states"><div><dt>Size</dt><dd data-shown="size"></dd></div><div><dt>In the chip's memory</dt><dd data-shown="memory"></dd></div><div><dt>Take it with you</dt><dd><a data-file="picture.c" download="picture.c">picture.c</a> and <a data-file="picture.h" download="picture.h">picture.h</a></dd></div></dl>
+</picture-lab>
+```

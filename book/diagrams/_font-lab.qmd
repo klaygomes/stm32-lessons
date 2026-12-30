@@ -1,0 +1,6 @@
+```{=html}
+<font-lab class="lab">
+  <svg viewBox="0 0 420 330" role="group" aria-label="A letter made of five columns with seven dots. Click a dot to switch it on or off."><g data-dots></g><g data-bytes></g></svg>
+  <dl class="line-states"><div><dt>One line in font.c</dt><dd data-shown="line"></dd></div><div><dt>On the screen, 3 times as big</dt><dd><canvas width="18" height="24" data-preview></canvas></dd></div></dl>
+</font-lab>
+```

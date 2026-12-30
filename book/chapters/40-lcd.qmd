@@ -1,6 +1,249 @@
-# Finally, a screen! {#sec-lcd}
+---
+description: "Enough of plain text in a window. Let's paint letters, circles and a sleepy cauliflower on a real color screen."
+---
+
+# Painting on a color screen {#sec-lcd}
+
+Up to now, our board could blink, beep, and send text to your computer. That's nice, but let's be honest: nobody shows a serial window to their friends.
+
+A color screen is something else. At the top of your board, there's a long socket for one, with two rows of holes. And as soon as you've got it running, everything that you've learned so far gets a face: the thermometer, the clock, the remote control.
 
 ::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 40 of the original guide (PDF pages 497 to 558).
+## You need the screen for this chapter
+It isn't soldered to the board, and many kits come with one. We don't have it here. So our program runs on the board, and it paints a whole picture in a tenth of a second, but nobody has seen it yet. We *did* let the same painting functions work on a computer, and that's where the picture further down comes from. If yours looks different, tell us!
 :::
+
+## 153,600 tiny lamps
+
+A screen like this has 320 dots from left to right, and 480 from top to bottom. That's 153,600 dots, and each one of them can have its own color. They're called *pixels*. Behind every pixel, there's a tiny transistor that holds its color until you change it. (That's where the name comes from: *TFT*, thin-film *transistor*.)
+
+Do we have to look after all of them, all the time? Luckily not. There's a chip on the back of the screen, the *controller*, with a memory for the whole picture. We write a color into it once, and it keeps showing it.
+
+A color is a number with 16 bits: 5 for red, 6 for green, and 5 for blue. Green gets one more, because our eyes are best at green. Nobody wants to work that out in their head, so we let the compiler do it:
+
+```{.c include="../../examples/40-lcd/draw.h" snippet="color"}
+```
+
+## Pretend it's memory
+
+How do you talk to that controller? It has 16 wires for the data, and a few more that say what's going on:
+
+- **CS**: I'm talking to you.
+- **WR** and **RD**: I'm writing, or I'd like to read.
+- **RS**: this is a command (0), or this is data (1).
+
+You could wiggle all of these by hand, like in @sec-i2c-eeprom. For every single pixel, you'd set 16 pins, pull WR down, and let it go. It would work, but you could watch the picture grow line by line.
+
+Our chip can do better. It has a part called **FSMC**. It was made to connect extra memory, and memory needs the same kind of wires: data, "I'm writing", "I'd like to read". The only thing that a memory doesn't have is RS. But it has *address* wires! And here comes the trick, and it's a beautiful one: we connect RS to one of the address wires, and tell the FSMC that there's a memory outside.
+
+On your board, it's address wire number 10. So if we write to an address where bit 10 is 0, the screen thinks "a command!". And if bit 10 is 1, it thinks "data!".
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="address"}
+```
+
+`0x6C000000` is where this "memory" begins. And why `0x800`, that's bit 11, isn't it? Yes! Our data is two bytes wide, but the chip counts addresses in single bytes. So everything outside is moved by one.
+
+From now on, sending something to the screen looks like putting a number into a variable. The chip moves all the wires for us.
+
+## Plug it in
+
+Switch the board off, and put the screen into the long socket, so that it covers the board. Look twice that no pin is hanging outside, at both ends!
+
+::: {#fig-lcd-socket}
+:::: {.board-photo show="3"}
+::::
+
+The socket for the screen.
+:::
+
+Then copy your project from @sec-printf and call it `lcd`. We'll have quite a few files this time, but each of them has only one job. The first one is `lcd.h`, for everything that has to do with *this* screen:
+
+```{.c include="../../examples/40-lcd/lcd.h"}
+```
+
+Is yours smaller, for example 240 by 320? Then change the two numbers.
+
+`lcd.c` asks for `bits.h`, `delay.h`, and `lcd.h`. The two addresses from above come next, and `#define LIGHT PBout(0)`, for the light behind the screen. (Some screens don't care about that pin, and are always bright.) And then a helper that sends a command with its data:
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="send"}
+```
+
+The macro looks wild, but it only saves us from counting. You write `SEND(0x3A, 0x55)`, and it puts all the values into an array, and finds out how many there are.
+
+The next function is `pins_init`. There are 20 pins, and all of them get handed over to the FSMC:
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="pins" dedent=4}
+```
+
+And `bus_init` tells the FSMC what kind of memory it's supposed to be:
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="bus" dedent=4}
+```
+
+The screen is slow when we read, and quick when we write. So there are two sets of times, and that's what `ExtendedMode` is for. The numbers are steps of the 72 MHz clock. When you write, WR stays down for six of them, that's 83 billionths of a second. If your picture has strange dots in it, make these numbers bigger, and give the screen more time.
+
+::: {.mascot .romanesco}
+Did you notice the order? The two pointers get their values *before* `FSMC_NORSRAMStructInit`. That function writes through them. We had it the other way round at first, and our chip crashed on the spot.
+:::
+
+## Who are you?
+
+There are many different controllers, and each one has its own little habits. The name is often printed on the back of the screen, like `ILI9481` or `HX8357`. But you can also ask:
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="name"}
+```
+
+Most of them answer to command `0xD3`, and some to `0xBF`. They send some other bytes first, and then their name.
+
+Now we wake the screen up. It's a bit like a morning with a teenager: call, wait, call again, wait.
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="init"}
+```
+
+`0x01` is a reset, and `0x11` means "wake up". `0x3A` says that our colors have 16 bits, `0x36` where the top is, and `0x29` finally switches the picture on. Nearly all of these controllers understand these five commands.
+
+And what's in `settings`? A long list of numbers from the company that made the screen, for voltages and colors. We've taken the one for the ILI9481 from the original guide, and nobody expects you to understand it. (You'll find it in [the whole file](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/lcd.c).) If yours is a different one, it'll run with its own settings from the factory. Maybe the colors look a bit pale then.
+
+## A window, and then color after color
+
+How do you paint? You choose a window on the screen, a rectangle. And then you send one color after the other. The controller puts them next to each other, and at the end of the line, it goes on with the next one by itself.
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="window"}
+```
+
+That's all we need from the screen. *Everything* else is built on top of these two!
+
+## Boxes, lines and circles
+
+The next file is `draw.c`, and it doesn't even know which screen it's painting on. In `draw.h`, below the colors, there's a list of what it can do:
+
+```c
+void draw_box(int x, int y, int width, int height, uint16_t color);
+void draw_dot(int x, int y, uint16_t color);
+void draw_line(int x, int y, int to_x, int to_y, uint16_t color);
+void draw_circle(int x, int y, int radius, uint16_t color);
+void draw_text(int x, int y, const char *text, int size, uint16_t color, uint16_t behind);
+void draw_picture(int x, int y, int width, int height, const uint16_t *picture);
+```
+
+A box is one window, filled with one color. Most of the function makes sure that we don't paint outside of the screen. And a dot is just a very small box:
+
+```{.c include="../../examples/40-lcd/draw.c" snippet="box"}
+```
+
+(`x` goes from left to right, and `y` from top to *bottom*. The corner at the top left is 0, 0.)
+
+For a line, we take as many steps as it's long, and put a dot at each of them:
+
+```{.c include="../../examples/40-lcd/draw.c" snippet="line"}
+```
+
+And a circle? We only work out one eighth of it. The other seven are mirror images!
+
+```{.c include="../../examples/40-lcd/draw.c" snippet="circle"}
+```
+
+## How do you draw a letter?
+
+The screen has never heard of the alphabet. For the screen, an A is just a few dots that happen to look like an A. So somebody has to draw every letter once.
+
+We've done that in `font.c`, with 5 by 7 dots for each. That's five columns, and every column is one byte: a dot is a 1, and no dot is a 0. The lowest bit is at the top.
+
+::: {#fig-font-lab}
+{{< include ../diagrams/_font-lab.qmd >}}
+
+This is our C. Click on the dots, and make your own letter! Whatever you like: a heart, a smiley, an ü.
+:::
+
+There are 95 letters and signs, from the space to the `~`, in the same order as in ASCII. So to find a letter, we only take away the number of the space. Then we go through the dots, and paint a little box for each. If the boxes are bigger, the text is bigger, too:
+
+```{.c include="../../examples/40-lcd/draw.c" snippet="text"}
+```
+
+`font.h` has only one line: `extern const uint8_t font[95][5];`. Please don't type `font.c` yourself. [Take ours](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/font.c).
+
+## And now a real picture
+
+A picture is even simpler than a letter. It's a long list of colors, one for each pixel. We open a window, and pour them in:
+
+```{.c include="../../examples/40-lcd/draw.c" snippet="picture"}
+```
+
+But where does that list come from? The original guide uses an old Windows program for it. We've built you something nicer. Choose any picture, and take the two files home. (It all happens in your browser, and your picture isn't sent anywhere.)
+
+::: {#fig-picture-lab}
+{{< include ../diagrams/_picture-lab.qmd >}}
+
+Turn your own picture into `picture.c` and `picture.h`.
+:::
+
+Keep an eye on the memory. Every pixel takes two bytes. A picture for the whole screen would need 300 KB, that's more than half of everything you've got.
+
+## The big moment
+
+```{.c include="../../examples/40-lcd/main.c" snippet="poster"}
+```
+
+```{.c include="../../examples/40-lcd/main.c" snippet="main"}
+```
+
+In `main.c`, ask for `draw.h`, `lcd.h`, and `picture.h`. In the `Makefile`, add `lcd.c`, `draw.c`, `font.c`, `picture.c`, and `stm32f10x_fsmc.c` from the library. Then `make flash-usb`, and look at your board. This is what should come:
+
+::: {#fig-lcd-poster}
+![](../art/lcd-poster.png){fig-alt="The painted poster: Hello, LCD! in yellow on purple, text in three sizes, circles, two crossing lines, and a sleepy cauliflower that says: I'm on television!" width="240"}
+
+Our poster, painted on a computer by exactly the same functions.
+:::
+
+And in your serial window, the screen tells you its name.
+
+::: {.mascot .broccoli}
+Only white? Then the light is on, but nobody has understood us. Is the name in the serial window something sensible? If it's `0000` or `FFFF`, or a different one each time, the screen isn't in its socket properly. If the name is right, but the picture isn't, the controller probably needs its own settings.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Which color is `0xF800`?
+
+Red, as red as it gets. The five bits on the left are all 1, and the rest is 0. And `0xFFFF` is white, because white is everything at once.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## How often per second could we fill the whole screen?
+
+About 16 times. We measured 61 milliseconds for one. That's not enough for a film, but you'll rarely have to change all of it. If only a number changes, you only paint the number.
+:::
+
+## Can you spot the bug?
+
+You show the temperature, and it goes from 10 degrees to 9. But the screen says `90`. Is it summer already?
+
+```c
+char text[8];
+snprintf(text, sizeof(text), "%d", degrees);
+draw_text(20, 20, text, 4, BLACK, WHITE);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The screen never forgets. First it had `10`. Then we painted a 9 over the 1, and nobody touched the 0.
+
+Use `"%3d"`, and the text is always three letters long. The spaces wipe away what was there before.
+:::
+
+## Your turn
+
+1. Put the clock from @sec-rtc on the screen. Only repaint what has changed!
+2. Draw a line for the brightness from @sec-light-sensor, one dot for each second. You've made a real instrument.
+3. Turn the picture on its side, with `SEND(0x36, 0x60)`. What else do you have to change?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 40 of the original guide (PDF pages 497 to 558), with a few differences:
+
+- It supports 14 different controllers, and you choose yours before you build. Ours asks the screen, and uses the commands that nearly all of them understand.
+- It has Chinese characters and three sizes of letters. We've got one small font that we can make bigger.
+- It turns letters and pictures into numbers with three Windows programs. You can do it right here on the page.
+- It gives the screen a time that doesn't fit into its field, so a different one is used. Ours fit.

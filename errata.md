@@ -181,3 +181,7 @@
 | 485 | The handler is `CAN1_RX0_IRQHandler` | `USB_LP_CAN1_RX0_IRQHandler` | Startup file for the high-density chips |
 | 491 | Waiting while the status is "failed" means waiting until it is sent | While it is being sent, the status is "pending", so the loop ends at once | `stm32f10x_can.h` |
 | 494 | The program starts in loopback | It starts in normal mode | The listing on page 493 |
+| 506-512 | Address setup and hold times of 0x15 for writing | Both fields have 4 bits, so 5 is used | RM0008, 21.5.6 |
+| 511 | The times are divided by `FSMC_CLKDivision` | Only in synchronous mode; ours counts HCLK directly | RM0008, 21.5.6 |
+| 534 | `LCD_Set_Window` takes a width and a height | It takes the last column and the last row | The calls on page 536 |
+| 543 | `LCD_ShowString` keeps the left edge in a `u8` | On a screen with 320 dots, edges beyond 255 go wrong | The listing |

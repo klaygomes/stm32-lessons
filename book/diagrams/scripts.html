@@ -1873,7 +1873,7 @@
       const when = Number(this.querySelector('[data-choice=when]').value);
       const rises = bit ? WE_LET_GO : SENSOR_LETS_GO;
       const level = when > rises ? 1 : 0;
-      this.querySelector('[data-line]').setAttribute('d', `M30 ${HIGH}H${x(0)}V${LOW}H${x(rises)}L${x(rises + 1)} ${HIGH}H${x(62)}`);
+      this.querySelector('[data-line]').setAttribute('d', `M46 ${HIGH}H${x(0)}V${LOW}H${x(rises)}L${x(rises + 1)} ${HIGH}H${x(62)}`);
       this.querySelector('[data-look]').setAttribute('d', `M${x(when)} 32V126`);
       this.querySelector('[data-look-text]').setAttribute('x', x(when));
       const isByLuck = !bit && when > SAFE_UNTIL;
@@ -1998,5 +1998,124 @@
     }
   }
   customElements.define('race-lab', RaceLab);
+})();
+(() => {
+  const COLUMNS = 5;
+  const ROWS = 7;
+  const CELL = 40;
+  const LEFT = 90;
+  const START = [0x3e, 0x41, 0x41, 0x41, 0x22];
+  const SCALE = 3;
+  const hex = (byte) => `0x${byte.toString(16).toUpperCase().padStart(2, '0')}`;
+
+  class FontLab extends HTMLElement {
+    connectedCallback() {
+      this.letter = [...START];
+      this.querySelector('[data-dots]').addEventListener('click', (event) => this.flip(event.target));
+      this.querySelector('[data-dots]').addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        this.flip(event.target);
+      });
+      this.build();
+      this.draw();
+    }
+    build() {
+      let dots = '';
+      for (let column = 0; column < COLUMNS; column++) {
+        for (let row = 0; row < ROWS; row++) {
+          dots += `<rect data-dot="${column} ${row}" x="${LEFT + column * CELL}" y="${4 + row * CELL}" width="${CELL - 4}" height="${CELL - 4}" rx="6" tabindex="0" role="button" aria-label="column ${column + 1}, row ${row + 1}" />`;
+        }
+      }
+      this.querySelector('[data-dots]').innerHTML = dots;
+    }
+    flip(dot) {
+      if (!dot.dataset.dot) return;
+      const [column, row] = dot.dataset.dot.split(' ').map(Number);
+      this.letter[column] ^= 1 << row;
+      this.draw();
+    }
+    draw() {
+      this.querySelectorAll('[data-dot]').forEach((dot) => {
+        const [column, row] = dot.dataset.dot.split(' ').map(Number);
+        dot.classList.toggle('on', Boolean((this.letter[column] >> row) & 1));
+      });
+      this.querySelector('[data-bytes]').innerHTML = this.letter.map((byte, column) => `<text x="${LEFT + column * CELL + CELL / 2 - 2}" y="312" text-anchor="middle">${hex(byte)}</text>`).join('');
+      this.querySelector('[data-shown=line]').textContent = `{${this.letter.map(hex).join(', ')}},`;
+      const context = this.querySelector('[data-preview]').getContext('2d');
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, 18, 24);
+      context.fillStyle = '#1f1a24';
+      this.letter.forEach((byte, column) => {
+        for (let row = 0; row < ROWS; row++) if ((byte >> row) & 1) context.fillRect(column * SCALE, row * SCALE, SCALE, SCALE);
+      });
+    }
+  }
+  customElements.define('font-lab', FontLab);
+})();
+(() => {
+  const TALLEST = 480;
+  const PER_LINE = 12;
+  const DEFAULT_PICTURE = '../art/cauliflower.webp';
+  const to565 = (red, green, blue) => ((red >> 3) << 11) | ((green >> 2) << 5) | (blue >> 3);
+  const back = (color) => [((color >> 11) * 255) / 31, (((color >> 5) & 63) * 255) / 63, ((color & 31) * 255) / 31];
+
+  class PictureLab extends HTMLElement {
+    connectedCallback() {
+      this.picture = new Image();
+      this.picture.onload = () => this.draw();
+      this.picture.src = DEFAULT_PICTURE;
+      this.querySelector('[data-choice=width]').addEventListener('input', () => this.draw());
+      this.querySelector('[data-choice=file]').addEventListener('change', (event) => {
+        const [file] = event.target.files;
+        if (file) this.picture.src = URL.createObjectURL(file);
+      });
+    }
+    draw() {
+      if (!this.picture.naturalWidth) return;
+      const canvas = this.querySelector('[data-canvas]');
+      const asked = Number(this.querySelector('[data-choice=width]').value);
+      const ratio = this.picture.naturalHeight / this.picture.naturalWidth;
+      const width = Math.max(1, Math.min(asked, Math.floor(TALLEST / ratio)));
+      const height = Math.max(1, Math.round(width * ratio));
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, width, height);
+      context.drawImage(this.picture, 0, 0, width, height);
+      this.querySelector('[data-shown=width]').textContent = `${asked} dots`;
+      this.querySelector('[data-shown=size]').textContent = `${width} x ${height}`;
+      this.querySelector('[data-shown=memory]').textContent = `${((width * height * 2) / 1024).toFixed(1)} KB of 512`;
+      let pixels;
+      try {
+        pixels = context.getImageData(0, 0, width, height);
+      } catch {
+        return;
+      }
+      const colors = [];
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const color = to565(pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]);
+        colors.push(color);
+        [pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]] = back(color);
+      }
+      context.putImageData(pixels, 0, 0);
+      this.offer(width, height, colors);
+    }
+    offer(width, height, colors) {
+      const lines = [];
+      for (let i = 0; i < colors.length; i += PER_LINE) lines.push(`    ${colors.slice(i, i + PER_LINE).map((color) => `0x${color.toString(16).toUpperCase().padStart(4, '0')},`).join(' ')}`);
+      const files = {
+        'picture.c': `#include "picture.h"\n\nconst uint16_t picture[] = {\n${lines.join('\n')}\n};\n`,
+        'picture.h': `#ifndef PICTURE_H\n#define PICTURE_H\n\n#include <stdint.h>\n\n#define PICTURE_WIDTH   ${width}\n#define PICTURE_HEIGHT  ${height}\n\nextern const uint16_t picture[];\n\n#endif\n`,
+      };
+      for (const [name, text] of Object.entries(files)) {
+        const link = this.querySelector(`[data-file="${name}"]`);
+        if (link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
+        link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+      }
+    }
+  }
+  customElements.define('picture-lab', PictureLab);
 })();
 </script>
