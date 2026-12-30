@@ -83,8 +83,8 @@ In the `Makefile`, replace `adc.c` with `light.c`. `$(DRIVER)/src/stm32f10x_adc.
 `make flash-usb`, and open the serial window. Then put your hand over the sensor. And now take the light of your phone, and hold it right above!
 
 ::: {.callout-note}
-## We tried it in the middle of the night
-Our board said `light: 0`, again and again. That's correct, because the room was pitch dark and everybody else was asleep. We also made sure that the sensor's line really arrives at PF8. But we haven't seen the number go up yet. Under a lamp, the author of the original guide got 34, and 16 with less light.
+## We only got from 0 to 1
+In the middle of the night, our board said `light: 0`, again and again. That's correct, because the room was pitch dark and everybody else was asleep. We asked it once more at a quarter past nine on a winter morning, and it said `light: 1`. Well, it's a start! We also made sure that the sensor's line really arrives at PF8. But nobody was there to hold a lamp above it, so we haven't seen a big number yet. Under a lamp, the author of the original guide got 34, and 16 with less light.
 :::
 
 ::: {.mascot .broccoli}
