@@ -1,0 +1,13 @@
+41-spi-flash:
+  subject: "Guardar dados num chip de flash externo pelo SPI"
+  goals:
+    - goal: "Explicar os quatro fios do SPI e os modos de clock"
+      where: "Quatro fios, e ninguém espera"
+    - goal: "Ler o identificador do chip para conferir se ele está lá"
+      where: "Como é o seu nome?"
+    - goal: "Ler dados de qualquer endereço"
+      where: "Leia de onde quiser"
+    - goal: "Gravar apagando antes um setor e preservando os outros dados"
+      where: "Papel e tinta"
+    - goal: "Gravar e ler um texto que sobrevive ao desligamento"
+      where: "Querido diário"

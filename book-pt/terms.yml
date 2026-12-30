@@ -1050,3 +1050,28 @@ DM9000:
 KEEPALIVE:
   kind: idea
   tip: "Um 'ainda está aí?' curtinho quando a ligação fica em silêncio por um tempo."
+GPIOE:
+  kind: chip
+  tip: "Porta E: o bloco que controla os pinos PE0 a PE15. O DS1 fica no PE5."
+STM32F103RCT6:
+  kind: chip
+  tip: "Um parente do nosso chip, com 64 pinos e 256 KB de flash."
+GPIOD_CRH:
+  kind: chip
+  tip: "O registrador que configura os pinos 8 a 15 da porta D."
+  manual: "9.2.2"
+PC8:
+  kind: chip
+  tip: "Pino 8 da porta C. Como todo pino com um 8, só pode usar o fio 8 da EXTI."
+PD8:
+  kind: chip
+  tip: "Pino 8 da porta D. Divide o fio 8 da EXTI com todos os outros pinos que têm um 8."
+PA2:
+  kind: chip
+  tip: "Pino 2 da porta A. Como todo pino com um 2, só pode usar o fio 2 da EXTI."
+PA3:
+  kind: chip
+  tip: "Pino 3 da porta A. Como todo pino com um 3, só pode usar o fio 3 da EXTI."
+FA_CREATE_ALWAYS:
+  kind: idea
+  tip: "Pede ao FatFs um arquivo novo e vazio. Se já existe um com esse nome, ele vai para o lixo."

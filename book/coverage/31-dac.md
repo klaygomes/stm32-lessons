@@ -14,7 +14,7 @@ Every point in the original, and where it went.
 | 342 | The STM32F1 DAC is a 12-bit voltage output converter, usable in 8-bit or 12-bit mode, and with DMA | kept | Adding up halves and Say a number |
 | 342 | In 12-bit mode data can be left or right aligned; in 8-bit mode only right aligned | kept | Adding up halves and Say a number |
 | 342 | There are two output channels, each with its own converter; in dual mode they convert independently, or together when grouped for a synchronous update | kept | Adding up halves |
-| 342 | An input reference pin VREF+ (shared with the ADC) can improve the precision of the result | kept | Two friends with the same wrong ruler |
+| 342 | An input reference pin VREF+ (shared with the ADC) can improve the precision of the result | kept | Ask a third one |
 | 342 | Feature list: 2 converters, one output channel each | kept | Adding up halves and Say a number |
 | 342 | Feature list: 8-bit or 12-bit monotonic output | kept | Adding up halves and Say a number |
 | 342 | Feature list: left or right alignment in 12-bit mode | kept | Adding up halves and Say a number |
@@ -24,11 +24,11 @@ Every point in the original, and where it went.
 | 342 | Feature list: dual channel conversion, simultaneous or separate | kept | Adding up halves |
 | 342 | Feature list: DMA on each channel | moved | 33: DMA |
 | 342 | Feature list: external trigger for conversion | kept | Set it up |
-| 342 | Feature list: input reference voltage VREF+ | kept | Two friends with the same wrong ruler |
+| 342 | Feature list: input reference voltage VREF+ | kept | Ask a third one |
 | 343 | The DAC's features come from its internal structure, so study the block diagram (also section 12.3 of the reference manual) | dropped | We explain what the DAC does, not the drawing of its inside |
 | 343 | Figure: DAC block diagram with red boxes 1 to 4. Triggers SWTRIGx, TIM2, 4, 5, 6, 7, 8 TRGO and EXTI_9 into a selector (TSELx[2:0]); DHRx (12 bits) into control logic (LFSRx, triangle, TENx, MAMPx, WAVENx, DMAENx, DMA request), then DORx, then the converter; VDDA, VSSA, VREF+ inputs; DAC_OUTx output | dropped | We explain what the DAC does, not the drawing of its inside |
 | 343 | The diagram is divided into "5" sub-blocks, introduced in order (only 4 follow) | dropped | We explain what the DAC does, not the drawing of its inside |
-| 343 | Block 1: VDDA and VSSA power the DAC, VREF+ is its reference; the board ties VREF+ to VDDA, so the reference range is 0 to 3.3 V | kept | Two friends with the same wrong ruler |
+| 343 | Block 1: VDDA and VSSA power the DAC, VREF+ is its reference; the board ties VREF+ to VDDA, so the reference range is 0 to 3.3 V | kept | Ask a third one |
 | 343 | Block 2: the output is controlled by DORx, which cannot be written directly; data goes through DHRx | dropped | A detail of the registers, the library takes care of it |
 | 343 | With no hardware trigger (TENx = 0 in DAC_CR), DAC_DHRx is copied to DAC_DORx automatically after one APB1 clock cycle | dropped | A detail of the registers, the library takes care of it |
 | 343 | With a hardware trigger (TENx = 1), the copy happens three APB1 clock cycles after the trigger | dropped | A detail of the registers, the library takes care of it |
@@ -125,10 +125,10 @@ Every point in the original, and where it went.
 | 354 | Tip: to see the output open the serial terminal at "5 development tools / 4 common software / serial debug assistant" | moved | 21: Your board says hello |
 | 354 | Warning: USB cable from the computer to the USB download port of the USB to serial module, with the P4 jumper caps fitted on the "USB to TTL and power" module | moved | 21: Your board says hello |
 | 355 | Figure: serial terminal screenshot showing 0.00 V, then 0.64 V, 1.29 V and 1.93 V | kept | Say a number, with our own numbers |
-| 355 | Tip: measure DAC or PA4 with a multimeter on the voltage range and compare with the printed value; the precision is quite good | kept | Two friends with the same wrong ruler |
-| 355 | Warning: if the output never reaches 3.3 V, your supply may not be a true 3.3 V | kept | Two friends with the same wrong ruler |
-| 355 | The output range depends on VREF+, which the board ties to VDDA (3.3 V), so an unstable supply can give a small error | kept | Two friends with the same wrong ruler |
-| 355 | Figure: board photo of the measuring points: header pin PA4 and the J8 pin marked DAC | kept | Two friends with the same wrong ruler, in words |
+| 355 | Tip: measure DAC or PA4 with a multimeter on the voltage range and compare with the printed value; the precision is quite good | kept | Ask a third one |
+| 355 | Warning: if the output never reaches 3.3 V, your supply may not be a true 3.3 V | kept | Ask a third one |
+| 355 | The output range depends on VREF+, which the board ties to VDDA (3.3 V), so an unstable supply can give a small error | kept | Ask a third one |
+| 355 | Figure: board photo of the measuring points: header pin PA4 and the J8 pin marked DAC | kept | Ask a third one, in words |
 | 355 | Homework 1: measure the DAC1 output with ADC1_IN1 and print it on the serial port | kept | Your turn |
 | 355 | Homework hint: combine the ADC experiment program (written "ADC digital to analogue") with this one, and join ADC and DAC on the header with a wire | kept | Your turn |
 | 356 | Figure: board photo of J8 with the DAC and ADC pins boxed | kept | Your turn, in words |

@@ -6,7 +6,7 @@ description: "Tell your board a secret, pull the plug, and ask again tomorrow. I
 
 Your board has a terrible memory. Everything it learns while it's running is gone as soon as you switch it off. That's fine for a blinking LED. But your alarm clock should still know when to wake you, and nobody wants to type the Wi-Fi password every morning.
 
-So there's a little chip on your board that never forgets. It's called an **EEPROM**, and it has room for 256 bytes. That's not a lot, about the length of two text messages. But it stays there for many years, without any power.
+So there's a little chip on your board that never forgets. It's called an **EEPROM**, and it has room for 256 bytes. That's not a lot, a bit less than two text messages. But it stays there for many years, without any power.
 
 It's not inside our microcontroller. It's a neighbor, and we have to talk to it. And how do two chips talk?
 
@@ -25,11 +25,25 @@ The one who taps the beat and calls the names is the *master*, that's us. The ot
 
 ## Nobody is allowed to push
 
-But what if two of them speak at the same time, and one says 1 while the other one says 0? With normal outputs, that would be a short circuit.
+But what if two of them speak at the same time? Two kinds of output have views on that.
 
-I2C has a wonderful solution: nobody ever pushes a line up. You can only pull it down, or let go. Two small resistors, 4.7K each, pull both lines up to 3.3 V when nobody touches them. So a 1 means "I let go", and a 0 means "I'm pulling". If several of them pull, nothing bad happens.
+::: {.talk}
+**Push-pull:** When I say 1, I push the wire up to 3.3 V, hard. No doubts.
 
-Do you remember the odd output from @sec-first-led, the one that can pull but can't push? *Open-drain*? Here's where it shines!
+**Open-drain:** And if somebody else says 0 at the same moment?
+
+**Push-pull:** Then he pulls it down, and I... keep pushing.
+
+**Open-drain:** Straight into him. That's a short circuit.
+
+**Push-pull:** Fine. So how do *you* ever say 1?
+
+**Open-drain:** I don't. I let go, and a resistor lifts the wire for me.
+:::
+
+So on I2C, nobody ever pushes a line up. Two small resistors, 4.7K each, pull both lines up to 3.3 V when nobody touches them. So a 1 means "I let go", and a 0 means "I'm pulling". If several chips pull at once, nothing bad happens.
+
+That's *open-drain* from @sec-first-led, and here's where it shines!
 
 ## One byte, step by step
 
@@ -47,6 +61,15 @@ Go through it step by step. Then take the memory chip away, and look at the answ
 :::
 
 And where's the address? In the first byte, always. It's 7 bits long, and the eighth bit says what you want: 0 for "I want to write" and 1 for "I want to read". Our memory chip has the address `0x50`, that's 80. (The first four bits are fixed, and the other three come from pins that are tied to ground on our board. So you could have eight of these chips on the same two wires.) With the eighth bit, it becomes `0xA0` for writing and `0xA1` for reading.
+
+::: {.pencil}
+Another chip has the address `0x3C`. Which first byte do you send to write to it, and which one to read?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+`0x78` and `0x79`. The seven bits of the address move one place to the left, which doubles the number, and the new bit at the end says write or read.
+::::
+:::
 
 ## Play it by hand
 
@@ -69,10 +92,17 @@ Then the attention signal and the end, just like in the list:
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="begin"}
 ```
 
-And now a trick that makes everything short. Sending a bit and receiving a bit is nearly the same thing! You put something on the line, let the beat go up, look at the line, and let the beat go down. If you want to listen, you just let go first, and that means you send a 1:
+And now a trick that makes everything short. Sending a bit and receiving a bit is nearly the same thing! So one function does both:
 
+:::: {.code-notes}
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bit"}
 ```
+
+1. `SDA = bit` Put your bit on the line. Want to listen? Then send a 1, which only means "I let go".
+2. `SCL = 1` The beat goes up, and now the bit counts.
+3. `SDA_IN` Look at what's really on the line. Somebody else may be pulling it.
+4. `SCL = 0` The beat goes down, and SDA may change again.
+::::
 
 With that, a byte is quickly done, in both directions:
 
@@ -105,7 +135,7 @@ To write, we say hello, then *where* in the memory, and then the bytes. The chip
 
 Two things in there may surprise you.
 
-**It writes in small portions.** The chip collects the bytes in a little waiting room before it really writes them. If you send too many, it starts again at the beginning of the waiting room, and overwrites what you've just sent! We tried it: we sent the alphabet from A to T in one go, and got back `MNOPQRSTEFGHIJKL`. (We had started at the fifth place of a waiting room, that's why the E is still where it belongs.) Some of these chips have room for 8 bytes, and ours has 16. With 8, you're safe with all of them.
+**It writes in small portions.** The chip collects the bytes in a little waiting room before it really writes them. If you send too many, it starts again at the beginning of the waiting room, and overwrites what you've just sent! We tried it: we sent the alphabet from A to T in one go, and got back `MNOPQRSTEFGHIJKL`. (We had started at the fifth place of a waiting room, and read back from the first. M to T had wrapped round, over the front and over our A to D.) Some of these chips have room for 8 bytes, and ours has 16. With 8, you're safe with all of them.
 
 **It has to wait.** Writing takes the chip some time, and while it's busy, it doesn't answer at all. That's actually handy. We simply keep asking "are you there?", until it says yes. Ours needed 1.4 milliseconds. (The original guide always waits 10, to be on the safe side.)
 
@@ -134,7 +164,7 @@ I still know your secret: I like cauliflower
 And if you switch it off, and come back next week? It'll still know. (Be careful what you tell it!)
 
 ::: {.mascot .broccoli}
-"The memory chip doesn't answer"? Then somebody else is holding the lines, or `SCL` and `SDA` are the wrong way round. A forgotten `Out_OD` is a good candidate, too.
+"The memory chip doesn't answer"? Then `SCL` is stuck, or `SCL` and `SDA` are the wrong way round. A forgotten `Out_OD` is a good candidate, too. (A stuck `SDA` is sneakier: it looks like a yes to everything.)
 :::
 
 ::: {.callout-note}
@@ -145,6 +175,14 @@ We only use the beginning of the memory. When we looked into our chip, we found 
 ## Who else is in the room?
 
 If you call every address from 0 to 127 and write down who answers, you get a list of all the chips on the two wires. It's the first thing you should do when something doesn't work. On our board, two of them said hello: `0x50`, that's our memory, and `0x68`. (That's the motion sensor.)
+
+::: {.recap}
+- I2C is two shared wires, a clock and data, and every chip on them has an address.
+- Nobody pushes. You pull a line down or let go, and resistors do the rest.
+- Every byte takes nine beats: eight bits, and the answer.
+- The first byte holds the address and says whether you want to write or read.
+- Our memory keeps 256 bytes without power. We write it at most 8 bytes at a time.
+:::
 
 ## Before you go on, take a guess
 
@@ -177,7 +215,7 @@ for (int i = 0; i < 8; i++) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-After the first letter, the chip is busy with writing. It doesn't hear the next ones at all, and nobody looks at the answers. By the time the sixth letter comes, it's ready again. That's exactly what happened when we tried it: `a....f..`
+After the first letter, the chip is busy with writing. It doesn't hear the next ones at all, and nobody looks at the answers. By the time the sixth letter comes, it's ready again. It takes that one and gets busy once more, so the seventh and eighth are lost, too. That's exactly what happened when we tried it: `a....f..`
 
 Always look at the answer, or wait until the chip is there again.
 :::

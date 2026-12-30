@@ -6,7 +6,7 @@ description: "Oito reloginhos que continuam contando enquanto o seu programa faz
 
 Esperar com o SysTick tem um lado bem feio. Enquanto espera, o chip não faz mais nada. Fica plantado na frente do forno, encarando o relógio. Para uma luz só, tudo bem. Mas tente esta: o DS0 tem que piscar a cada 200 milissegundos, e o DS1 a cada 500. Com `delay_ms`, você teria que calcular na mão quem é o próximo, e depois de um tempo a cabeça dói.
 
-Bom mesmo seria um segundo timer de cozinha, daqueles que você dá corda uma vez e ele toca sozinho, de novo e de novo, enquanto você cozinha. No @sec-interrupts você aprendeu como o chip ouve uma campainha. Então só falta alguém que toque na hora certa.
+Bom mesmo seria mais um timer de cozinha, daqueles que você dá corda uma vez e ele toca sozinho, de novo e de novo, enquanto você cozinha. No @sec-interrupts você aprendeu como o chip ouve uma campainha. Então só falta alguém que toque na hora certa.
 
 E o chip tem oito desses.
 
@@ -25,7 +25,7 @@ Para que servem os canais? Um timer pode vigiar um pino e anotar exatamente *qua
 Cada um trabalha por conta própria, e nenhum atrapalha o outro. Quem entende um já conhece quase tudo sobre os outros. Vamos pegar o TIM4. Ele está bem no meio e anda sem nada para fazer.
 
 ::: {.mascot .cauliflower}
-Se você abrir o manual da ST, uma página adiante vai dar de cara com [um desenhão de um timer de uso geral]{manual="15.2"}, cheio de caixas e setas. Não se assuste. Hoje precisamos de três dessas caixas.
+O manual da ST tem [uma lista do que um timer de uso geral sabe fazer]{manual="15.2"} e, na página seguinte, um desenhão dele, cheio de caixas e setas. Não se assuste. Hoje precisamos de três dessas caixas.
 :::
 
 ## Três números e uma campainha
@@ -147,7 +147,7 @@ Quase um minuto! 65.536 vezes 65.536 ticks, divididos por 72 milhões, dão 59,6
 ::: {.callout-tip collapse="true" icon="false"}
 ## `TIM4_Init(7200, 5000)` e `TIM4_Init(36000, 1000)`: qual pisca mais rápido?
 
-Nenhum. Os dois dão meio segundo. A diferença é a finura dos ticks, um décimo de milissegundo no primeiro, meio milissegundo no segundo. Para uma luz, tanto faz.
+Nenhum. Os dois dão meio segundo. A diferença é o tamanho dos ticks, um décimo de milissegundo no primeiro, meio milissegundo no segundo. Para uma luz, tanto faz.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -168,7 +168,7 @@ O contador só vai até 65.535, e 72.000 não cabe nos 16 bits dele. O que sobra
 
 1. Faça o DS1 mudar só a cada três segundos. Quais números você usa? Tem mais de uma resposta.
 2. Use o TIM3 no lugar do TIM4. Quantas palavras você precisa trocar?
-3. Dê um timer próprio para o DS0 também, de modo que a `main` termine num laço vazio. O chip agora faz duas coisas ao mesmo tempo, e o programa não faz coisa nenhuma!
+3. Dê um timer próprio para o DS0 também, e a `main` vai acabar num laço vazio. O chip agora faz duas coisas ao mesmo tempo, e o programa não faz coisa nenhuma!
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

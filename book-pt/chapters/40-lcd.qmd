@@ -1,0 +1,287 @@
+---
+description: "Chega de texto puro numa janela. Vamos pintar letras, círculos e uma couve-flor dorminhoca numa tela colorida de verdade."
+---
+
+# Pintando numa tela colorida {#sec-lcd}
+
+Até agora, a placa sabia piscar, apitar e mandar texto para o computador. É legal, mas vamos falar a verdade: ninguém mostra uma janela serial para os amigos.
+
+Uma tela colorida é outra história. No alto da placa tem um soquete comprido para ela, com duas fileiras de furos. E é só ela funcionar que tudo o que você aprendeu até aqui ganha uma cara: o termômetro, o relógio, o controle remoto.
+
+::: {.callout-note}
+## Neste capítulo, precisa da tela
+Ela não é soldada na placa, e muitos kits já vêm com uma. A gente não tem uma aqui. Então o nosso programa roda na placa e pinta uma imagem inteira em um décimo de segundo, mas ninguém viu essa imagem ainda. O que a gente *fez* foi pôr as mesmas funções de pintura para rodar num computador, e é de lá que vem a figura mais abaixo. Se a sua sair diferente, conte para a gente!
+:::
+
+## 153.600 lampadinhas
+
+Uma tela destas tem 320 pontos da esquerda para a direita e 480 de cima para baixo. São 153.600 pontos, e cada um pode ter a própria cor. O nome deles é *pixel*. Atrás de cada pixel tem um transistorzinho que segura a cor até você mudar. (É daí que vem o nome *TFT*, de *thin-film transistor*, um transistor de película fina.)
+
+E a gente tem que cuidar de todos eles, o tempo todo? Ainda bem que não. Nas costas da tela tem um chip, o *controlador*, com memória para a imagem inteira. A gente escreve uma cor lá uma vez, e ele continua mostrando.
+
+Uma cor é um número de 16 bits: 5 para o vermelho, 6 para o verde e 5 para o azul. O verde ganha um a mais porque o nosso olho é melhor com o verde. Ninguém quer fazer essa conta de cabeça, então deixamos para o compilador:
+
+```{.c include="../../examples/40-lcd/draw.h" snippet="color"}
+```
+
+## Faz de conta que é memória
+
+Como se conversa com esse controlador? Ele tem 16 fios para os dados e mais alguns que dizem o que está acontecendo:
+
+- **CS**: é com você que eu estou falando.
+- **WR** e **RD**: estou escrevendo, ou quero ler.
+- **RS**: isto é um comando (0), ou isto é um dado (1).
+
+Daria para mexer em todos eles na mão, como no @sec-i2c-eeprom. Para cada pixel, você ajeitaria 16 pinos, puxaria o WR para baixo e soltaria. Funcionaria, mas daria para assistir à imagem crescendo linha por linha.
+
+O nosso chip sabe fazer melhor. Ele tem uma parte chamada **FSMC**, feita para ligar memória extra. E memória precisa do mesmo tipo de fio: dados, "estou escrevendo", "quero ler". Então será que ela conversa com a nossa tela? As duas não têm tanta certeza:
+
+::: {.talk}
+**Tela:** Eu preciso saber o que você tá mandando, comando ou dado. É pra isso que serve o meu fio RS.
+
+**FSMC:** Nunca ouvi falar. Eu converso com memória, e memória nenhuma tem RS.
+
+**Tela:** Então não vai dar pra gente trabalhar junto. Que pena.
+
+**FSMC:** Calma. Memória tem fios de *endereço*, um monte, e sou eu que ajeito todos, sem ajuda.
+
+**Tela:** E o que é que eu vou fazer com um endereço?
+
+**FSMC:** Pega um desses fios, um só, e chama de RS.
+
+**Tela:** Então, se for 0, eu entendo comando, e se for 1, dado? Dá pra conviver com isso.
+:::
+
+É um truque lindo. A gente conta ao FSMC que existe uma memória ali fora, e na sua placa o RS está pendurado no fio de endereço número 10.
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="address"}
+```
+
+`0x6C000000` é onde essa "memória" começa. E por que `0x800`, que é o bit 11? É isso mesmo! Os nossos dados têm dois bytes de largura, mas o chip conta os endereços de byte em byte. Por isso, tudo lá fora anda uma casa.
+
+::: {.pencil}
+Outra placa tem o RS no fio de endereço número 6. Qual seria o `DATA` lá?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+`0x6C000080`. O fio 6 é o bit 7 do nosso endereço, porque tudo anda uma casa. E o bit 7 sozinho é `0x80`.
+::::
+:::
+
+Daqui em diante, mandar alguma coisa para a tela tem a mesma cara de guardar um número numa variável. O chip mexe todos os fios para nós.
+
+## Encaixe a tela
+
+Desligue a placa e encaixe a tela no soquete comprido, de modo que ela cubra a placa. Olhe duas vezes se não sobrou pino para fora, nas duas pontas!
+
+::: {#fig-lcd-socket}
+:::: {.board-photo show="3"}
+::::
+
+O soquete da tela.
+:::
+
+Depois copie o projeto do @sec-printf e chame de `lcd`. Desta vez são vários arquivos, mas cada um tem uma tarefa só. O primeiro é o `lcd.h`, para tudo o que tem a ver com *esta* tela:
+
+```{.c include="../../examples/40-lcd/lcd.h"}
+```
+
+A sua é menor, de 240 por 320, por exemplo? Então mude os dois números. O pôster mais abaixo foi desenhado para uma tela alta, então você vai ter que aproximar as partes dele também.
+
+O `lcd.c` inclui `bits.h`, `delay.h` e `lcd.h`. Depois vêm os dois endereços lá de cima e um `#define LIGHT PBout(0)`, para a luz atrás da tela. (Algumas telas não ligam para esse pino e ficam sempre acesas.) E então uma ajudante que manda um comando junto com os dados dele:
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="send"}
+```
+
+A macro tem uma cara meio selvagem, mas só serve para poupar a gente de contar. Você escreve `SEND(0x3A, 0x55)`, e ela põe todos os valores num vetor e descobre quantos são.
+
+A próxima função é a `pins_init`. São 20 pinos para o FSMC e mais um, uma saída comum, para a luz:
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="pins" dedent=4}
+```
+
+E a `bus_init` diz ao FSMC que tipo de memória ele tem pela frente:
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="bus" dedent=4}
+```
+
+A tela é lenta para ler e rápida para escrever. Por isso são dois conjuntos de tempos, e é para isso que existe o `ExtendedMode`. Os números são degraus do clock de 72 MHz. Na escrita, o WR fica embaixo por cinco deles, o que dá 69 bilionésimos de segundo. Se a imagem sair com uns pontos esquisitos, aumente esses números e dê mais tempo à tela.
+
+::: {.mascot .romanesco}
+Reparou na ordem? Os dois ponteiros recebem os valores *antes* da `FSMC_NORSRAMStructInit`. Essa função escreve através deles. A gente fez ao contrário da primeira vez, e o nosso chip travou na hora.
+:::
+
+## Quem é você?
+
+Existem muitos controladores diferentes, cada um com as suas manias. O nome costuma vir impresso nas costas da tela, como `ILI9481` ou `HX8357`. Mas também dá para perguntar:
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="name"}
+```
+
+O ILI9481 responde ao comando `0xBF`, e muitos outros ao `0xD3`. Eles mandam primeiro uns outros bytes e depois o nome.
+
+Agora a gente acorda a tela. É mais ou menos como acordar um adolescente: chama, espera, chama de novo, espera.
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="init"}
+```
+
+O `0x01` é um reset, e o `0x11` quer dizer "acorda". O `0x3A` avisa que as nossas cores têm 16 bits, o `0x36`, onde fica o lado de cima, e o `0x29` enfim liga a imagem. Quase todos esses controladores entendem os cinco comandos.
+
+E o que tem dentro de `settings`? Uma lista comprida de números da empresa que fez a tela, para tensões e cores. A gente pegou a do ILI9481 no guia original, e ninguém espera que você entenda aquilo. (Ela está no [arquivo completo](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/lcd.c).) Se o seu controlador for outro, ele deve funcionar com os ajustes de fábrica dele. Talvez as cores fiquem um pouco apagadas.
+
+## Uma janela, e depois cor atrás de cor
+
+E como se pinta? Você escolhe uma janela na tela, um retângulo. Depois manda uma cor atrás da outra. O controlador vai colocando uma do lado da outra e, no fim da linha, passa para a seguinte sem ninguém pedir.
+
+```{.c include="../../examples/40-lcd/lcd.c" snippet="window"}
+```
+
+É só isso que a gente precisa da tela. *Todo* o resto é construído em cima dessas duas!
+
+## Caixas, linhas e círculos
+
+O próximo arquivo é o `draw.c`, e ele nem sabe em que tela está pintando. Ele inclui `stdlib.h`, `draw.h`, `font.h` e `lcd.h`. No `draw.h`, entram o `stdint.h`, depois as cores lá de cima e então a lista do que ele sabe fazer:
+
+```c
+void draw_box(int x, int y, int width, int height, uint16_t color);
+void draw_dot(int x, int y, uint16_t color);
+void draw_line(int x, int y, int to_x, int to_y, uint16_t color);
+void draw_circle(int x, int y, int radius, uint16_t color);
+void draw_text(int x, int y, const char *text, int size, uint16_t color, uint16_t behind);
+void draw_picture(int x, int y, int width, int height, const uint16_t *picture);
+```
+
+Uma caixa é uma janela preenchida com uma cor. A maior parte da função serve para a gente não pintar fora da tela. E um ponto não passa de uma caixa bem pequena:
+
+```{.c include="../../examples/40-lcd/draw.c" snippet="box"}
+```
+
+(O `x` vai da esquerda para a direita, e o `y`, de cima para *baixo*. O canto de cima à esquerda é o 0, 0.)
+
+Para uma linha, a gente dá tantos passos quanto ela tem de comprimento e põe um ponto em cada um:
+
+```{.c include="../../examples/40-lcd/draw.c" snippet="line"}
+```
+
+E o círculo? A gente só calcula um oitavo dele. Os outros sete são imagens no espelho!
+
+```{.c include="../../examples/40-lcd/draw.c" snippet="circle"}
+```
+
+## Como se desenha uma letra?
+
+A tela nunca ouviu falar em alfabeto. Para ela, um A é só um punhado de pontos que, por acaso, parece um A. Então alguém precisa desenhar cada letra uma vez.
+
+A gente fez isso no `font.c`, com 5 por 7 pontos para cada uma. São cinco colunas, e cada coluna é um byte: onde tem ponto é 1, onde não tem é 0. O bit mais baixo fica em cima.
+
+::: {#fig-font-lab}
+{{< include ../diagrams/_font-lab.qmd >}}
+
+Este é o nosso C. Clique nos pontos e faça a sua própria letra! O que quiser: um coração, uma carinha, um ü.
+:::
+
+São 95 letras e sinais, do espaço até o `~`, na mesma ordem da tabela ASCII. Então, para achar uma letra, é só tirar o número do espaço. Depois a gente percorre os pontos e pinta uma caixinha para cada um. Se as caixinhas são maiores, o texto também fica maior:
+
+:::: {.code-notes}
+```{.c include="../../examples/40-lcd/draw.c" snippet="text"}
+```
+
+1. `letter = '?'` Um sinal que a gente não desenhou vira ponto de interrogação.
+2. `column < 5` A gente passa por seis colunas, mas a sexta está sempre vazia. É o espaço entre duas letras.
+3. `(dots >> row) & 1` Este ponto está aceso? Então a caixinha dele ganha `color`, e se não está, `behind`.
+::::
+
+O `font.h` inclui o `stdint.h` e depois só diz `extern const uint8_t font[95][5];`. Por favor, não digite o `font.c` na mão. [Pegue o nosso](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/font.c).
+
+## E agora, uma imagem de verdade
+
+Uma imagem é ainda mais simples que uma letra. É uma lista comprida de cores, uma para cada pixel. A gente abre uma janela e despeja tudo lá dentro:
+
+```{.c include="../../examples/40-lcd/draw.c" snippet="picture"}
+```
+
+Mas de onde sai essa lista? O guia original usa um programa antigo de Windows para isso. A gente fez uma coisa mais simpática para você. Escolha qualquer imagem e leve os dois arquivos para casa. (Tudo acontece no seu navegador, e a imagem não é mandada para lugar nenhum.)
+
+::: {#fig-picture-lab}
+{{< include ../diagrams/_picture-lab.qmd >}}
+
+Transforme uma imagem sua em `picture.c` e `picture.h`. Para o nosso pôster, ela não deve ter mais que 130 pontos de altura.
+:::
+
+Fique de olho na memória. Cada pixel ocupa dois bytes. Uma imagem para a tela inteira pediria 300 KB, mais da metade de tudo o que você tem.
+
+## A grande estreia
+
+```{.c include="../../examples/40-lcd/main.c" snippet="poster"}
+```
+
+```{.c include="../../examples/40-lcd/main.c" snippet="main"}
+```
+
+No `main.c`, inclua `draw.h`, `lcd.h` e `picture.h`. No `Makefile`, acrescente `lcd.c`, `draw.c`, `font.c`, `picture.c` e o `stm32f10x_fsmc.c` da biblioteca. Depois rode `make flash-usb` e olhe para a placa. É isto que deve aparecer:
+
+::: {#fig-lcd-poster}
+![](../art/lcd-poster.png){fig-alt="O pôster pintado: Hello, LCD! em amarelo sobre roxo, texto em três tamanhos, círculos, duas linhas cruzadas e uma couve-flor dorminhoca que diz: I'm on television!" width="240"}
+
+O nosso pôster, pintado num computador pelas mesmíssimas funções.
+:::
+
+Os textos do pôster estão em inglês, e a couve-flor está anunciando que apareceu na televisão. Já na janela serial, a tela diz o nome dela.
+
+::: {.mascot .broccoli}
+Só aparece branco? Então a luz está acesa, mas ninguém entendeu a gente. O nome na janela serial faz sentido? Se é `0000` ou `FFFF`, ou um diferente a cada vez, a tela não está bem encaixada no soquete. Se o nome está certo, mas a imagem não, o controlador provavelmente precisa dos ajustes dele.
+:::
+
+::: {.recap}
+- Um controlador nas costas da tela cuida dos pixels. Cada cor é um número de 16 bits.
+- O FSMC faz aquilo parecer memória, com um endereço para os comandos e outro para os dados.
+- Para pintar, abra uma janela e despeje cores. Caixas, linhas e letras são construídas em cima disso.
+- Uma letra é só um punhado de pontos que alguém desenhou.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Que cor é `0xF800`?
+
+Vermelho, o mais vermelho que existe. Os cinco bits da esquerda estão todos em 1, e o resto em 0. E `0xFFFF` é branco, porque branco é tudo junto.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Quantas vezes por segundo daria para pintar a tela inteira?
+
+Umas 16. O nosso chip precisa de 61 milissegundos para empurrar as cores de uma tela. Medimos isso sem tela nenhuma, então ninguém viu elas chegarem. Para um filme não basta, mas é raro você ter que mudar tudo. Se só um número muda, pinte só o número.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Você está mostrando a temperatura, e ela cai de 10 graus para 9. Mas a tela diz `90`. O verão já chegou?
+
+```c
+char text[8];
+snprintf(text, sizeof(text), "%d", degrees);
+draw_text(20, 20, text, 4, BLACK, WHITE);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+A tela não esquece. Primeiro ela tinha o `10`. Depois a gente pintou um 9 em cima do 1, e no 0 ninguém encostou.
+
+Use `"%3d"`, e o texto passa a ter sempre três letras. Os espaços apagam o que estava lá antes.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Ponha o relógio do @sec-rtc na tela. Pinte de novo só o que mudou!
+2. Desenhe um gráfico da claridade do @sec-light-sensor, um ponto a cada segundo. Pronto, você fez um instrumento de verdade.
+3. Vire a imagem de lado, com `SEND(0x36, 0x60)`. O que mais precisa mudar?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 40 do guia original (páginas 497 a 558 do PDF), com algumas diferenças:
+
+- Lá, são 14 controladores diferentes, e você escolhe o seu antes de compilar. O nosso programa pergunta à tela e usa os comandos que quase todos entendem.
+- O guia tem caracteres chineses e três tamanhos de letra. A gente tem uma fonte pequena que dá para aumentar.
+- Lá, letras e imagens viram números com três programas de Windows. Aqui dá para fazer na própria página.
+- Lá, a tela recebe um tempo que não cabe no campo dele, então quem vale é outro. Os nossos cabem.

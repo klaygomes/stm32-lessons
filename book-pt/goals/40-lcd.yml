@@ -1,0 +1,13 @@
+40-lcd:
+  subject: "Mostrar texto e imagens na tela TFT pelo FSMC"
+  goals:
+    - goal: "Explicar como o FSMC faz a tela parecer memória"
+      where: "Faz de conta que é memória"
+    - goal: "Ler o identificador da tela e inicializar o controlador certo"
+      where: "Quem é você?"
+    - goal: "Definir uma janela e preencher com cores"
+      where: "Uma janela, e depois cor atrás de cor"
+    - goal: "Desenhar formas e letras a partir de padrões de pontos"
+      where: "Como se desenha uma letra?"
+    - goal: "Mostrar texto e gráficos na tela"
+      where: "A grande estreia"

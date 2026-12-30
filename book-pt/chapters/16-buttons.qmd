@@ -23,7 +23,7 @@ E como eles estão ligados na placa? Três fazem a mesma coisa, e um é do contr
 | KEY1 | PE3 | GND | nível baixo |
 | KEY2 | PE2 | GND | nível baixo |
 
-Por que o KEY_UP é tão especial? O pino dele faz um bico: consegue acordar o chip quando ele está dormindo, e para isso precisa ir de nível baixo para nível alto. Um dia a gente explica esse motivo direitinho.
+Por que o KEY_UP é tão especial? O pino dele faz um bico: consegue acordar o chip quando ele está dormindo, e para isso precisa ir de nível baixo para nível alto. Um dia a gente explica isso direitinho.
 
 ## O que o pino escuta quando ninguém aperta?
 
@@ -175,7 +175,7 @@ O programa está dormindo. Ele olha os botões por 10 milissegundos e depois fic
 ## Agora é com você {#your-turn}
 
 1. Faça um botão só dar conta dos dois serviços: o KEY_UP acende o DS1, e na vez seguinte apaga.
-2. Segure o KEY1 para o DS0 piscar cada vez mais rápido, e o KEY2 para ir mais devagar. (Uma dica de amigo: é serviço para a `KEY_Scan(1)`. As respostas chegam cem vezes por segundo, então talvez seja bom dar ouvidos só a cada décima. E quando o 20 virar variável, compare com `>=` em vez de `==`, senão a luz pode parar.)
+2. Segure o KEY1 para o DS0 piscar cada vez mais rápido, e o KEY2 para ir mais devagar. (Uma dica de amigo: é serviço para a `KEY_Scan(1)`. As respostas chegam cem vezes por segundo, então talvez seja bom dar ouvidos só a uma em cada dez. E quando o 20 virar variável, compare com `>=` em vez de `==`, senão a luz pode parar.)
 3. Monte um jogo de reflexo. O DS1 acende, e você tem que apertar o KEY0 o mais rápido que puder. Conte as voltas do laço. Se precisou de menos de 30, o buzzer dá os parabéns.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}

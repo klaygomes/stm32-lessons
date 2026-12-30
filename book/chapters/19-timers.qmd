@@ -25,7 +25,7 @@ What are those channels for? A timer can watch a pin and write down exactly *whe
 Every one of them works on its own, and none of them gets in the way of another. So if you understand one, you know most of the others. We'll take TIM4. It's right in the middle, and it has nothing to do at the moment.
 
 ::: {.mascot .cauliflower}
-If you open ST's manual, you'll find [a big drawing of a general-purpose timer]{manual="15.2"} one page further on, full of boxes and arrows. Don't let it scare you. We need three of those boxes today.
+ST's manual has [a list of what a general-purpose timer can do]{manual="15.2"}, and one page further on, a big drawing of it, full of boxes and arrows. Don't let it scare you. We need three of those boxes today.
 :::
 
 ## Three numbers and a bell

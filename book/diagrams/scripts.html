@@ -1212,7 +1212,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
 
   function inWords(microseconds) {
     const [value, unit] = microseconds >= 1e6 ? [microseconds / 1e6, microseconds === 1e6 ? 'second' : 'seconds'] : microseconds >= 1000 ? [microseconds / 1000, 'ms'] : [microseconds, 'microseconds'];
-    return `${Number(value.toPrecision(4))} ${unit}`;
+    return `${Number(value.toPrecision(4)).toLocaleString(document.documentElement.lang, { useGrouping: false, maximumSignificantDigits: 4 })} ${unit}`;
   }
 
   class TimerLab extends HTMLElement {
@@ -2483,7 +2483,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
 })();
 (() => {
   const PIECES = 14;
-  const END = 'end';
+  const END = visible('end');
   const WIDTH = 44;
   const LOOKS = { 'cat.jpg': 'cat', 'diary.txt': 'diary' };
 

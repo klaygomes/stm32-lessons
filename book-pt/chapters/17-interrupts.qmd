@@ -2,7 +2,7 @@
 description: "Pare de perguntar 'já chegou?' cem vezes por segundo e deixe o chip chamar você."
 ---
 
-# Interrupções, ou não ligue para nós, a gente liga para você {#sec-interrupts}
+# Interrupções, ou não precisa ligar, a gente liga para você {#sec-interrupts}
 
 Lembra do programa dos botões, lá no @sec-buttons? Ele corria até o pino cem vezes por segundo e perguntava: "Tem alguém apertando? E agora? E agora?" Funcionava, mas é meio como ir até a porta de casa a cada dez segundos para ver se chegou alguém.
 
@@ -107,7 +107,7 @@ Você não chama essa função em lugar nenhum. Quem chama é o chip! Só que is
 
 E quem avisa o chip sobre a nossa função? Nós mesmos, no `startup.c`. A nossa tabela tem 16 lugares, e agora precisamos também dos outros 60.
 
-Copie o projeto do @sec-systick e chame de `interrupts`. Depois abra o `startup.c` dele. O plano é este: toda campainha ganha uma função com nome fixo. Se você escrever essa função, vale a sua. Se não escrever, a campainha leva para o nosso velho `Default_Handler`, aquele que só trava ali.
+Copie o projeto do @sec-systick e chame de `interrupts`. Depois abra o `startup.c` dele. O plano é este: toda campainha ganha uma função com nome fixo. Se você escrever essa função, vale a sua. Se não escrever, a campainha leva para o nosso velho `Default_Handler`, aquele que só fica parado ali.
 
 O nosso compilador tem um truque para isso, em duas palavras. `weak` (fraco) é a educada: "se mais alguém tiver uma função com este nome, fique com a dele". E `alias` (apelido) diz o que acontece até lá: este nome é só outro nome para o `Default_Handler`.
 
@@ -141,7 +141,7 @@ Mais um arquivo precisa entrar na lista do `Makefile`. As funções do NVIC mora
 
 ## Toque a sua própria campainha
 
-E agora a gente quer ouvir alguma coisa! Em geral quem toca a campainha é uma parte do chip. Mas tem uma função que deixa você mesmo apertar o botão, e isso é perfeito para a primeira tentativa. Vamos usar a campainha chamada EXTI0. (Ela é dos pinos de número 0, mas no momento ninguém está usando.)
+E agora a gente quer ouvir alguma coisa! Em geral quem toca a campainha é uma parte do chip. Mas tem uma função que deixa apertar esse botão na mão, e isso é perfeito para a primeira tentativa. Vamos usar a campainha chamada EXTI0. (Ela é dos pinos de número 0, mas no momento ninguém está usando.)
 
 O `main.c` começa com `delay.h` e `led.h`, como sempre. Depois vêm o handler e a `bell_init` ali de cima, e então isto:
 
@@ -153,7 +153,7 @@ Olhe o laço. Ele espera um segundo e depois diz "toca". Não sabe nada de LED n
 O segredo é só esse. Não importa quem toca a campainha, funciona sempre assim.
 
 ::: {.mascot .broccoli}
-O DS1 não se mexe nem um pouco? Então o programa deve estar preso no `Default_Handler`: a campainha tocou e ninguém veio atender. Olhe com muita atenção o que você escreveu no passo 3.
+O DS1 nem dá sinal de vida? Então o programa deve estar preso no `Default_Handler`: a campainha tocou e ninguém veio atender. Olhe com muita atenção o que você escreveu no passo 3.
 :::
 
 ::: {.recap}

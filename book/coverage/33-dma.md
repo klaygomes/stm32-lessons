@@ -65,8 +65,8 @@ Every point in the original, and where it went.
 | 375 | DMA_Priority (PL[1:0]): four levels, only meaningful with several channels in use, medium chosen (the paragraph is printed twice) | kept | Write the note |
 | 375 | DMA_M2M (bit 14 MEM2MEM): used for memory to memory mode | kept | Write the note |
 | 375 | Code listing: the DMA_InitTypeDef filling (PeripheralDST, memory increment, byte widths, normal, medium, M2M off) and DMA_Init | kept | Write the note |
-| 375 | Step 3: enable the DMA request in the peripheral (from the request map) | kept | Write the note and Before you go on, take a guess |
-| 376 | Code: USART_DMACmd(USART1, USART_DMAReq_Tx, ENABLE); use USART_DMAReq_Rx for receive; other peripherals have their own DMA enable functions | kept | Write the note and Before you go on, take a guess |
+| 375 | Step 3: enable the DMA request in the peripheral (from the request map) | kept | Write the note and Your turn |
+| 376 | Code: USART_DMACmd(USART1, USART_DMAReq_Tx, ENABLE); use USART_DMAReq_Rx for receive; other peripherals have their own DMA enable functions | kept | Write the note and Your turn |
 | 376 | Step 4: enable the channel with DMA_Cmd; USART1_TX is DMA1_Channel4, taken from the request map | kept | Write the note |
 | 376 | Code: DMA_Cmd(DMA1_Channel4, ENABLE); | kept | Write the note |
 | 376 | Step 5: check the transfer state with DMA_GetFlagStatus, for example DMA1_FLAG_TC4 | dropped | We count what is left instead of the flag |

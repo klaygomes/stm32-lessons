@@ -29,15 +29,29 @@ What's the difference? Inside, quite a lot. For us, none at all! In both of them
 
 The ADC can't measure "more gets through". It needs a voltage. So we need one more part, and it's one that you know from @sec-buttons: a pull-up.
 
-R27 gently pulls the line up to 3.3 V. The sensor sits between that line and ground, and pulls it down. It's just like a button, but one that you can press a little, or a bit more, or all the way. In the dark, nobody presses, so the voltage stays high. In bright light, the voltage goes down.
+R27 gently pulls the line up to 3.3 V. The sensor sits between that line and ground, and pulls it down. It's just like a button, but one that you can press a little, or a bit more, or all the way.
+
+::: {.pencil}
+You point a torch straight at the sensor. Does the voltage on the line go up or down? And what about the number from the ADC?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+Both go down. More light lets more through, so the sensor pulls harder towards ground. In the dark, nobody presses, and R27 keeps the voltage high.
+::::
+:::
 
 ::: {#fig-light-lab}
 {{< include ../diagrams/_light-lab.qmd >}}
 
-Make it brighter, and watch the voltage go down. (Real sensors differ a lot, so take the numbers as an example.)
+Now try it: make it brighter, and watch the line. (Real sensors differ a lot, so take the numbers as an example.)
 :::
 
 Did you notice that it's upside down? **More light, smaller number.** Keep that in mind, we'll have to turn it around later.
+
+::: {.questions}
+There's a second resistor on that line, R26. What's it for?
+:   It sits between the sensor and the pin, to be on the safe side. An analog pin draws hardly any current, so your number doesn't notice it.
+:::
 
 ## Why we need another ADC
 
@@ -59,14 +73,17 @@ At the end, we already say that we want channel 6. We'll never ask for another o
 
 ## Lamps are nervous
 
+:::: {.code-notes}
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="measure"}
 ```
 
-We take the average again, but there's something new. Why do we wait a millisecond between two measurements?
+1. `i < 20` Twenty measurements this time, where the knob got 16.
+2. `delay_ms(1)` And this is new. Why would anybody slow a measurement down on purpose?
+::::
 
 Because many lamps flicker! The electricity in your wall goes back and forth 50 times per second (or 60, depending on where you live), and a lamp may get brighter and darker twice each time. You don't see it, because your eyes are too slow. But the ADC only needs 21 microseconds. If you measure once, you may catch the lamp in a dark moment, and the next time in a bright one.
 
-So we take 20 measurements, one every millisecond. That covers about two whole flickers, the dark moments and the bright ones, and the average stays calm.
+So we spread our 20 measurements out, one every millisecond. That covers about two whole flickers, the dark moments and the bright ones, and the average stays calm.
 
 ## Turn it around
 
@@ -84,19 +101,26 @@ In the `Makefile`, replace `adc.c` with `light.c`. `$(DRIVER)/src/stm32f10x_adc.
 
 ::: {.callout-note}
 ## We only got from 0 to 1
-In the middle of the night, our board said `light: 0`, again and again. That's correct, because the room was pitch dark and everybody else was asleep. We asked it once more at a quarter past nine on a winter morning, and it said `light: 1`. Well, it's a start! We also made sure that the sensor's line really arrives at PF8. But nobody was there to hold a lamp above it, so we haven't seen a big number yet. Under a lamp, the author of the original guide got 34, and 16 with less light.
+In the middle of the night, our board said `light: 0`, again and again. That's correct, because the room was pitch dark and everybody else was asleep. We asked it once more at a quarter past nine on a winter morning, and it said `light: 1`. Well, it's a start! We also made sure that the sensor's line really arrives at PF8. But nobody was there to hold a lamp above it, so we haven't seen a big number yet. A screenshot in the original guide shows numbers between 16 and 34.
 :::
 
 ::: {.mascot .broccoli}
-Always 0, even under a lamp? Check that it's `ADC3` everywhere in `light.c`. One forgotten `ADC1`, and you're asking the wrong one.
+Nothing gets printed, it's always 100, or the number ignores your hand? Check that it's `ADC3` everywhere in `light.c`. One forgotten `ADC1`, and you're asking somebody who's still switched off.
+:::
+
+::: {.recap}
+- The sensor lets more current through when more light falls on it. With R27 pulling up, that makes a voltage.
+- PF8 belongs to ADC3, channel 6. Setting it up is the same job as for ADC1.
+- Lamps flicker, so we measure for a while and take the average.
+- `Light_Level` turns the number into 0 for dark up to 100 for bright.
 :::
 
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## The ADC says 1024. Is it bright or dark?
+## Somebody builds a board the other way round, with the sensor going up to 3.3 V and R27 down to ground. What has to change in your program?
 
-Quite bright. A low number means a low voltage, and that means that the sensor pulls hard. `Light_Level` makes 75 out of it.
+Only `Light_Level`. Now light pulls the line *up*, so a bright room already gives a big number. You'd drop the `100 -` at the front.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -107,7 +131,7 @@ No. It only means that the voltage is in the middle. In a dark room, a candle ch
 
 ## Can you spot the bug?
 
-You'd like DS0 to come on when it's dark. But when you put your hand over the sensor at just the right height, DS0 starts to flicker like crazy. Why?
+You'd like DS0 to come on when it's dark. But when you hold your hand over the sensor at just the right height, DS0 can't make up its mind. On, off, on, off. Why? (This went where the `LED0 = !LED0;` line was.)
 
 ```c
 if (Light_Level() < 20) {
@@ -138,7 +162,7 @@ And in between, just leave it as it is.
 
 ## Your turn
 
-1. Build a night light: DS0 comes on when it gets dark.
+1. Make DS0 blink faster the darker it gets.
 2. Make DS0 as bright as the room is dark, with PWM from @sec-pwm.
 3. Take the 1 ms pause out and measure under a lamp. Do the numbers get nervous?
 

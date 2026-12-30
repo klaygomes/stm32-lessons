@@ -1,0 +1,240 @@
+---
+description: "256 bytes dão para um segredo. Mas onde se guarda um diário inteiro? Tem um chip na sua placa com espaço para 16 milhões de letras."
+---
+
+# Mais espaço para os dados, pelo SPI {#sec-spi-flash}
+
+A nossa placa já sabe guardar segredo. Só que um segredo curtinho. 256 bytes mal dão para uma lista de compras.
+
+Está vendo aquele chipzinho preto do lado do soquete do rádio? Nele cabem **16 megabytes**. É 65.536 vezes mais! Dava para escrever ali um diário pelo resto da vida, ou guardar fontes, imagens e sons. E, igual ao irmão menor, ele não esquece nada quando falta energia.
+
+É claro que, com tanto espaço, ninguém quer passar uma eternidade esperando tudo chegar. Por isso ele fala uma língua bem mais rápida.
+
+## Quatro fios, e ninguém espera
+
+**SPI** quer dizer *serial peripheral interface* (interface serial para periféricos). Ele tem uma batida, como o I2C, e alguém marcando o ritmo. Mas um monte de coisas que deixam o I2C lento simplesmente não existem aqui. Não tem endereço, não tem resposta depois de cada byte e não tem "agora eu solto". Os dois lados empurram os fios para cima e para baixo com toda a força, e isso é rápido.
+
+São quatro fios:
+
+- **SCK** é a batida. Quem marca é a gente.
+- **MOSI**, de *master out, slave in*. É por aqui que a gente fala.
+- **MISO**, de *master in, slave out*. O outro fala por aqui, ao mesmo tempo.
+- **CS**, de *chip select*. A gente puxa para baixo quando quer dizer "é com *você*".
+
+Se são três chips, eles dividem os três primeiros fios, mas cada um tem o seu CS. Enquanto o CS está em nível alto, o chip finge que está dormindo. Na sua placa, o chip de flash divide os fios com o soquete do rádio. Então nunca puxe os dois CS para baixo juntos, senão os dois falam ao mesmo tempo.
+
+## Nada sai de graça
+
+O SPI tem uma mania muito engraçada. Veja o que acontece lá dentro. Cada lado tem uma fileirinha de oito bits, e as duas fileiras são ligadas em anel. A cada batida, cada uma empurra um bit para a outra:
+
+::: {#fig-swap-lab}
+{{< include ../diagrams/_swap-lab.qmd >}}
+
+Dê oito batidas e veja o que acontece com os dois bytes. (A nossa fileira foi desenhada ao contrário, com o primeiro bit à direita. Assim dá para enxergar o anel.)
+:::
+
+Eles *trocam* de lugar. Não dá para mandar sem receber alguma coisa de volta, e não dá para receber sem mandar. Se você só quer falar, joga fora o que voltar. E se só quer ouvir, manda qualquer coisa que não importe, em geral `0xFF`.
+
+Então uma função só resolve tudo. Mas primeiro, a preparação. Copie o projeto do @sec-printf, chame de `spi-flash` e crie o `spi.h`:
+
+```{.c include="../../examples/41-spi-flash/spi.h"}
+```
+
+O nosso chip tem três SPIs. A flash está ligada no segundo, que fica no PB13, PB14 e PB15. No `spi.c`, inclua o `spi.h`. A `SPI2_Init` deixa os pinos prontos:
+
+```{.c include="../../examples/41-spi-flash/spi.c" snippet="pins" dedent=4}
+```
+
+E depois vem a ficha:
+
+```{.c include="../../examples/41-spi-flash/spi.c" snippet="form" dedent=4}
+```
+
+A maior parte dá para adivinhar. Duas linhas, não:
+
+- O `CPOL` diz onde a batida descansa quando nada está acontecendo, em cima ou embaixo. E o `CPHA` diz se a gente olha o dado na primeira ou na segunda borda de cada batida. Isso dá quatro combinações, e os dois lados precisam combinar. O nosso chip de flash fica feliz com "em cima" e "na segunda".
+- `NSS_Soft` quer dizer que o CS é por nossa conta.
+
+E a velocidade? O SPI2 mora no APB1, com 36 MHz. Dividindo por 2, são 18 milhões de bits por segundo. Lembra do I2C? Ele andava por volta de 80.000.
+
+E esta é a função que faz tudo:
+
+```{.c include="../../examples/41-spi-flash/spi.c" snippet="swap"}
+```
+
+## Como é o seu nome?
+
+Agora, o chip de flash. É isto que a gente quer fazer com ele, no `storage.h`:
+
+```{.c include="../../examples/41-spi-flash/storage.h"}
+```
+
+O `storage.c` inclui `bits.h`, `spi.h` e `storage.h`. O chip entende uns trinta comandos, e a gente precisa de seis. Cada um é só um byte, e vamos dar nomes a eles:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="names"}
+```
+
+O `TALK_TO_IT` é o nosso CS, no PB12. Ele tem que estar em nível alto desde o comecinho. E fazemos o mesmo com o do rádio, no PG7, para o caso de ter um no soquete. Ele que fique quieto:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="init"}
+```
+
+Por educação, vamos primeiro perguntar o nome dele. A gente puxa o CS para baixo, manda o comando e depois troca mais três bytes, só para ouvir a resposta:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="name"}
+```
+
+O primeiro byte é a empresa, e o último indica o tamanho. O nosso diz `684018`. O guia fala que ali deveria ter um EN25Q128, e no desenho é um W25Q128. E o nosso não é nenhum dos dois! O `68` é uma empresa chamada Boya. Isso é bem normal, a fábrica compra o que tiver para comprar. Todos entendem os mesmos comandos. O que importa é o `18` do final. `0x18` é 24, e 2 elevado a 24 bytes dá 16 megabytes.
+
+## Leia de onde quiser
+
+Ler é uma maravilha de simples. Diga o comando, diga o lugar e depois troque quantos bytes quiser. O lugar tem 24 bits, então vai em três pedaços. O chip anda para a frente sozinho depois de cada byte:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="read"}
+```
+
+4096 bytes levam 9 milissegundos. (O fio daria conta em 2. A maior parte do tempo, ele fica esperando o nosso laço. Para coisas grandes, como imagens, o melhor é deixar o serviço com o DMA.)
+
+## Papel e tinta
+
+E agora vem a parte estranha. A memória flash é como papel. Dá para escrever nela com tinta, mas não dá para tirar a tinta depois.
+
+Um bit em branco é um **1**. Gravar consegue transformar um 1 em 0. Mas *nunca* um 0 em 1!
+
+::: {.pencil}
+Um byte está em branco, ou seja, tem `0xFF`. Você grava `0xF0` nele e, depois, `0x3C` por cima, sem apagar. O que ficou lá?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+`0x30`. Um bit só continua 1 se for 1 nos *dois*. A gente testou no chip de verdade, e foi isso que voltou.
+::::
+:::
+
+::: {#fig-ink-lab}
+{{< include ../diagrams/_ink-lab.qmd >}}
+
+Experimente: grave, e depois grave por cima.
+:::
+
+Quer o seu 1 de volta? Então jogue a folha fora e pegue uma nova. O nome disso é *apagar*. E não dá para apagar uma letrinha só. A menor folha tem **4096 bytes** e se chama *setor*.
+
+Então, para mudar uma letra no meio de um setor, você precisa ler o setor inteiro, trocar a letra na memória, apagar e gravar tudo de volta. É isso que um computador passa o dia fazendo.
+
+::: {.questions}
+Por que eu tenho que dizer `ALLOW` antes?
+:   É como a tampinha em cima de um botão vermelho, para nada acontecer sem querer. O chip quer ouvir essa permissão antes de cada mudança, sem exceção.
+
+E como eu sei que ele terminou?
+:   Perguntando. Apagar e gravar demoram um pouco, e o chip conta se ainda está ocupado.
+:::
+
+Aqui estão as duas:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="wait"}
+```
+
+Com elas, apagar fica fácil:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="erase"}
+```
+
+O nosso levou 39 milissegundos. Depois disso, os 4096 bytes são todos `0xFF`.
+
+E gravar? Essa você já conhece da EEPROM. Tem de novo uma sala de espera, só que maior, de 256 bytes. Se você mandar mais, ela volta para o começo e escreve por cima de si mesma. Então a gente para no fim de cada *página*, espera e continua:
+
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="write"}
+```
+
+::: {.danger}
+O seu chip não está vazio! Quando espiamos o nosso, achamos um pequeno disco no começo, e letras chinesas do 12º megabyte em diante. Foram postas lá na fábrica, para outros programas. Se você apagar, já era. Por isso a gente só usa o último setor de todos, e esse estava livre.
+:::
+
+## Querido diário
+
+O último setor começa em `0xFFF000`. No `main.c`, inclua `string.h`, `key.h` e `storage.h`, e escreva:
+
+```{.c include="../../examples/41-spi-flash/main.c" snippet="place"}
+```
+
+Como saber quanta coisa já está no diário? É só ir lendo, até chegar num lugar que nunca foi usado:
+
+```{.c include="../../examples/41-spi-flash/main.c" snippet="show"}
+```
+
+Depois disso, cada linha que você digitar é gravada atrás da última. Não precisa apagar nada, porque ainda tem papel em branco. Só quando você aperta o KEY_UP é que a gente pega uma folha nova:
+
+```{.c include="../../examples/41-spi-flash/main.c" snippet="main"}
+```
+
+No `Makefile`, acrescente o `spi.c`, o `storage.c` e o `stm32f10x_spi.c` da biblioteca. Você também precisa do `key.c` e do `key.h` do @sec-buttons. Rode `make flash-usb`, abra a janela serial e conte como foi o seu dia. Depois aperte o reset, ou desligue e ligue a placa:
+
+```text
+The memory's name is 684018. Dear diary...
+Today I learned SPI.
+It was fun.
+```
+
+A primeira linha é o programa dizendo o nome da memória e "Querido diário...". As outras duas foram digitadas em inglês: "Hoje aprendi SPI. Foi divertido."
+
+::: {.mascot .broccoli}
+O nome é `000000` ou `FFFFFF`? Então ninguém está respondendo. O primeiro suspeito é sempre o CS: é o PB12 mesmo, e ele está descendo?
+:::
+
+::: {.recap}
+- O SPI é rápido porque deixa coisas de fora: não tem endereço nem resposta depois de cada byte.
+- Os dois lados sempre trocam. Quer ouvir? Então mande alguma coisa, qualquer uma.
+- A menor coisa que dá para apagar é um setor de 4096 bytes.
+- A gravação vai em páginas de 256 bytes, com uma espera depois de cada uma.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você manda `0x9F` e recebe um byte de volta ao mesmo tempo. O que tem nele?
+
+Nada que preste. Enquanto você ainda está mandando o comando, o chip não tem como saber o que você quer. Então o byte que volta nesse momento é lixo. A resposta só vem na troca *seguinte*.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## O I2C usa dois fios para dez chips. Quantos o SPI usa?
+
+Treze. SCK, MOSI, MISO e dez vezes CS. É o preço de ser tão rápido.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Este programa deveria contar quantas vezes a placa foi ligada. Antes de gravar o programa, você aperta o KEY_UP no diário, para a página ficar nova. Na primeira vez, ele diz 1. Na segunda, diz 2. Depois diz 1, 1, 1, e nunca mais outra coisa. Por quê?
+
+```c
+uint8_t count;
+Storage_Read(DIARY, &count, 1);
+if (count == NEVER_USED) {
+    count = 0;
+}
+count++;
+Storage_Write(DIARY, &count, 1);
+printf("%d\r\n", count);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Tinta em cima de tinta! Na primeira vez, um 1 é escrito em papel em branco. Na segunda, a gente quer um 2, que é `00000010`, mas lá já tem um `00000001`. Só dá para acrescentar zeros, então a memória fica com `00000000`. Daí em diante, sempre se lê 0 e se conta até 1.
+
+Você poderia apagar o setor a cada vez, mas aí ele se gasta depois de 100.000 partidas. Uma ideia melhor é gravar cada número novo *atrás* do anterior, como no nosso diário, e só apagar quando a folha encher.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça o KEY1 transformar a primeira letra do diário num `*`, mantendo todo o resto. (Dica de amigo: você vai precisar de espaço na memória para um setor inteiro.)
+2. Grave a temperatura no diário uma vez por minuto e leia tudo no dia seguinte.
+3. Quantos setores do seu chip estão vazios? Escreva um programa que olhe, mas por favor não deixe ele apagar nada!
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 41 do guia original (páginas 559 a 581 do PDF), com algumas diferenças:
+
+- Lá, o KEY_UP grava, o KEY1 lê e tudo aparece na tela. A gente tem um diário, e ele não precisa de tela.
+- Lá, o programa só continua se o chip tiver exatamente o nome certo. O nosso funciona com qualquer um deles.
+- Lá, a função de gravar apaga por conta própria quando precisa. A gente apaga na mão, para você ver o que está acontecendo.
+- Lá, o SPI começa na velocidade mais lenta e muda para a mais rápida logo depois. A gente já começa na mais rápida.

@@ -6,7 +6,7 @@ Every point in the original, and where it went.
 |---|---|---|---|
 | 324 | Chapter 29 is called "Internal temperature sensor experiment" | kept | The title |
 | 324 | Recap: the previous chapter covered analogue to digital conversion and showed that one internal ADC channel is wired to the chip's temperature sensor; this chapter studies that sensor | kept | The introduction |
-| 324 | Goal: read the temperature from the chip's internal sensor, print it out, and blink the DS0 LED to show the system is running | kept | The introduction |
+| 324 | Goal: read the temperature from the chip's internal sensor, print it out, and blink the DS0 LED to show the system is running | kept | Read it |
 | 324 | Reading: the previous ADC chapter, or the STM32F10x Reference Manual (Chinese), chapter 11 (ADC), section 11.10, above all the register descriptions | kept | Linked from the tips of the terms |
 | 324 | Chapter map: 29.1 introduction to the sensor, 29.2 configuration steps, 29.3 hardware design, 29.4 software design, 29.5 results | dropped | Our page has its own contents list |
 | 325 | The STM32F1 contains a temperature sensor that can measure the temperature of the CPU and its surroundings (TA) | kept | Why is it climbing?, corrected: it measures the chip, not the room |
@@ -49,7 +49,7 @@ Every point in the original, and where it went.
 | 330 | Code: initialise SysTick (72), priority group 2, LED, USART1 at 115200 and the temperature sensor | kept | Read it |
 | 330 | Code: loop with 10 ms delay; toggle LED1 every 20 passes; every 50 passes read the temperature, print "+" or "-" after "internal temperature:", then the value divided by 100 with two decimals and the degrees C unit | kept | Read it |
 | 331 | Explanation: main reads the temperature every 500 ms, checks the sign and prints it; remember to divide by 100 | kept | Read it, printf handles the sign |
-| 331 | DS0 blinks at 200 ms intervals to show the system is running | kept | Read it |
+| 331 | DS0 blinks at 200 ms intervals to show the system is running | kept | Read it, every 500 ms |
 | 331 | Result: after compiling and downloading, DS0 blinks and the serial port keeps printing temperatures | kept | Read it |
 | 331 | Tip: to see the output open the serial terminal at "5 development tools / 4 common software / serial debug assistant" | moved | 21: Your board says hello |
 | 331 | Warning: connect the USB cable between the computer and the USB download port of the board's USB to serial module, with the P4 jumper caps fitted on the "USB to TTL and power" module | moved | 21: Your board says hello |

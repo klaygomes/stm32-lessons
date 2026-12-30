@@ -1,0 +1,13 @@
+39-can:
+  subject: "Conversar pelo barramento CAN"
+  goals:
+    - goal: "Explicar como as mensagens levam identificadores e como o menor deles ganha o barramento"
+      where: "E se dois falarem ao mesmo tempo?"
+    - goal: "Ajustar o baud rate dividindo cada bit em segmentos de tempo"
+      where: "500.000 bits, cortados em fatias"
+    - goal: "Escolher quais mensagens chegam com os filtros de aceitação"
+      where: "Quem pode entrar?"
+    - goal: "Testar o envio e a recepção numa placa só, em modo loopback"
+      where: "Primeiro, fale sozinho"
+    - goal: "Ligar duas placas em modo normal e trocar dados"
+      where: "Arranje um amigo"

@@ -118,5 +118,11 @@ Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma 
 | alternate function | função alternativa | |
 | delay | espera | |
 | loop | laço | |
+| slot (SD card) | encaixe | |
+| sheet, sector (flash) | folha, setor | |
+| datasheet | folha de dados (*datasheet*) | |
+| checksum | conferência (*checksum*) | |
+| memory leak | vazamento de memória | |
+| tile (JPEG) | ladrilho | |
 
 Os três vegetais não mudam de nome: romanesco, brócolis, couve-flor.

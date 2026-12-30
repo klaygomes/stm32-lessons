@@ -24,6 +24,15 @@ Now, what does the RTC know about Tuesdays, or about February? Nothing! It's a c
 
 So we have to agree on something: what does 0 mean? Most computers in the world say it's the first of January 1970, at midnight. We do the same. Then every moment is just a number of seconds, and the rest is arithmetic.
 
+::: {.pencil}
+The counter says 90,000. What day is it, and what time?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+The 2nd of January 1970, at one in the morning. A whole day takes 86,400 seconds, and the 3600 that are left make one hour.
+::::
+:::
+
 ::: {#fig-calendar-lab}
 {{< include ../diagrams/_calendar-lab.qmd >}}
 
@@ -31,6 +40,11 @@ Turn the big wheel for the days, and the small one for the time of day. Can you 
 :::
 
 How long can that go on? 32 bits are enough for 136 years, so until 2106. That should do.
+
+::: {.questions}
+Why not keep a year, a month and a day in variables, and count those up?
+:   Somebody has to do the counting. Pull the cable, and your program stops, variables and all. The counter on the island carries on by itself.
+:::
 
 ## From seconds to a date
 
@@ -67,7 +81,13 @@ Now to the clock itself. `rtc.h` gives us three possible answers when we start i
 ```{.c include="../../examples/34-rtc/rtc.h"}
 ```
 
-In `rtc.c`, ask for `delay.h` and `rtc.h`. Below, we need two things: the flag, and a number for our note.
+When your program starts, the clock might be running already, for weeks! You really don't want to set it back to 0 each time.
+
+::: {.think}
+How could your program find out whether it's the very first start, or the hundredth? Remember what on the chip survives.
+:::
+
+In `rtc.c`, ask for `delay.h` and `rtc.h`. Below, we need two things: the flag, and a number for a note.
 
 ```c
 #define NOTE 0xA0A0
@@ -75,7 +95,7 @@ In `rtc.c`, ask for `delay.h` and `rtc.h`. Below, we need two things: the flag, 
 volatile int second_has_passed;
 ```
 
-What's that note for? Think about it: when your program starts, the clock might be running already, for weeks! You really don't want to set it back to 0 each time. So the first time, we leave a note on the island. When we start again and find it there, we keep our hands off.
+The first time, we leave that note on the island. When we start again and find it there, we keep our hands off.
 
 The crystal is a slow starter. It may need a second or more to get going, so we give it up to five:
 
@@ -123,7 +143,7 @@ The rest waits for one of two things, a second or a line from you:
 
 In the `Makefile`, add `rtc.c` and `calendar.c`, and three files from the library: `stm32f10x_rtc.c`, `stm32f10x_pwr.c`, and `stm32f10x_bkp.c`.
 
-Now `make flash-usb` and open the serial window. It asks for the time, and starts to count in 1970. Type the date and the time just like it shows them, and press Enter:
+Now `make flash-usb` and open the serial window. It asks for the time, and starts to count in 1970. Type the date and the time just like it shows them, only without the day's name, and press Enter:
 
 ```text
 What time is it? Tell me!
@@ -148,6 +168,13 @@ Set the time, switch the board off, count to twenty, and switch it on again. The
 A coin battery lasts for years, but not forever. If your board has been in a drawer for a long time, it may be empty. The clock still works then, as long as the cable is in.
 :::
 
+::: {.recap}
+- The RTC sits on a small island that runs from the coin battery when the cable is out.
+- It only counts seconds. Dates and weekdays are arithmetic in your program, counted from 1970.
+- A note in a backup register tells you that the clock is set up already.
+- The island is locked and slow, so unlock it first, and wait after you write.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -159,12 +186,12 @@ Because printing a line takes about two milliseconds, and an interrupt should be
 ::: {.callout-tip collapse="true" icon="false"}
 ## A crystal is wrong by 20 beats in a million. How much is that in a month?
 
-About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a cheap watch. (If yours is too fast, the chip can even slow it down a little.)
+About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a crystal. (If yours is too fast, the chip can even slow it down a little.)
 :::
 
 ## Can you spot the bug?
 
-This clock works perfectly, for years. But on the last day of 2028, it says "2029, month 13, day 1". Why only then?
+This clock works perfectly, for years. But on the last day of 2028, it says it's 2029, in a month that doesn't exist. Why only then?
 
 ```c
 while (days >= 365) {
@@ -184,7 +211,7 @@ while (days >= 365) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-On the last day of a leap year, `days` is exactly 365. That's enough to get into the loop, but not enough for a whole leap year. So it goes into the `else`, and there somebody wrote `year++` by mistake. The year is over one day too early, and all the 365 days are still waiting to be put into months. There aren't enough of them, so you get a 13th.
+On the last day of a leap year, `days` is exactly 365. That's enough to get into the loop, but not enough for a whole leap year. So it goes into the `else`, and there somebody wrote `year++` by mistake. The year is over one day too early, and all the 365 days are still waiting to be put into months. All twelve months of 2029 use them up, and the month loop doesn't stop there. It runs off the end of its list and reads whatever comes next in memory. Which month you get depends on what's lying there. On our board, we saw 15.
 
 This isn't invented. It's in the original program, and it only happens once every four years. That's why we've tested ours with every single day!
 :::

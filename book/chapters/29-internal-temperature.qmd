@@ -14,9 +14,18 @@ So let's ask! And then let's find out how far we can trust the answer, because t
 
 What does a thermometer look like, when it has to fit inside a chip? There's no glass and no red liquid. It's a little circuit whose voltage changes with the temperature. When the chip gets warmer, the voltage goes *down*, by 4.3 thousandths of a volt for every degree. And at 25 degrees, it gives 1.43 V. (We mean Celsius, like ST does. If you think in Fahrenheit, that's 77.)
 
-With these two numbers you can work out everything else. Let's say you measure 1.387 V. That's 0.043 V less than 1.43, and 0.043 is ten times 0.0043. So it's ten degrees warmer than 25. The chip is at 35 degrees!
+With these two numbers you can work out everything else. Don't take my word for it, try it.
 
-Written down as a formula, it's this:
+::: {.pencil}
+You measure 1.387 V. How warm is the chip? No formula yet, just the two numbers above.
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+35 degrees. You're 0.043 V below 1.43, and that's ten times 0.0043. Below means warmer, so go ten degrees up from 25.
+::::
+:::
+
+What you just did in your head looks like this, written down as a formula:
 
 ```text
 temperature = 25 + (1.43 - voltage) / 0.0043
@@ -47,6 +56,14 @@ You already know `ADC1_Init`. It also sets up the pin for the knob, which we don
 
 The first line is our trick from the last chapter: we ask channel 17 how long our ruler really is. Then we measure the thermometer with it, and the formula does the rest.
 
+::: {.questions}
+Why ask channel 17 every single time? Once would do, surely?
+:   Once would be fine if your supply never moved. Asking again is cheap, well under a millisecond, and then you never have to wonder.
+
+There are three ADCs. Can I ask the second or the third one?
+:   Not for this. The thermometer and the reference voltage are only wired to the first one.
+:::
+
 There's one thing that you have to be careful with. This thermometer is one of those thin straws, and ST wants you to keep the door open for about 17 microseconds. Our `ADC1_Measure` uses the longest setting. At 12 MHz, 239.5 beats are 20 microseconds, so we're fine.
 
 In the `Makefile`, add `temperature.c` to the list. In `main.c`, ask for `temperature.h` instead of `adc.h`. The new `main` prints the temperature twice per second:
@@ -54,7 +71,7 @@ In the `Makefile`, add `temperature.c` to the list. In `main.c`, ask for `temper
 ```{.c include="../../examples/29-internal-temperature/main.c" snippet="main"}
 ```
 
-`make flash-usb`, open the serial window, and there it is. This is what we got, right after we had loaded the program:
+`make flash-usb`, open the serial window, and there it is, with DS0 blinking along to show that the program is alive. This is what we got, right after we had loaded the program:
 
 ```text
 28.0 degrees
@@ -72,6 +89,10 @@ Don't worry about frost. If your board spends the night in the garden, `%.1f` ta
 ## Why is it climbing?
 
 Did you see that? In only three seconds, it got a whole degree warmer. Nobody touched the board, and nobody opened a window.
+
+::: {.think}
+So who's heating it? And if you had to cool it down again, with no fan and no fridge, what could your program change?
+:::
 
 It's the chip itself. It works, so it gets warm, just like you do when you run. We wanted to know if that's really true, so we tried it out. We let the chip run at 72 MHz for half a minute, and it settled at about 30 degrees. Then we slowed it down to 8 MHz for half a minute, and it had cooled down to 28.2. Back to 72 MHz, and four seconds later it was at 29.6 again.
 
@@ -97,12 +118,19 @@ But look again, and move only the first slider this time. The mistake stays the 
 Do you want it to be exact? Hold a real thermometer next to a cold board, switch it on, and compare the first number. Then change the 1.43 until both agree. You only have to do that once for each chip.
 :::
 
+::: {.recap}
+- There's a thermometer inside the chip, on channel 16 of ADC1. One bit, `TSVREFE`, wakes it up together with channel 17.
+- It answers in volts. Two numbers from the datasheet turn them into degrees: 1.43 V at 25 degrees, and 4.3 mV per degree.
+- It measures the chip, not your room.
+- Those two numbers are only typical. Trust the *change* much more than the number itself.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You measure 1.473 V. Is your chip warm or cold?
+## The ADC's answer for the thermometer moves by one single step. How many degrees is that?
 
-Cold! The voltage goes down when it gets warmer, and this is 0.043 V *more* than 1.43. So it's ten degrees below 25, and that's 15.
+About 0.2. One step is 3.16 V divided by 4096, or 0.00077 V, and a whole degree is 0.0043 V. So there are between five and six steps in every degree. Don't expect to see anything finer than that.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

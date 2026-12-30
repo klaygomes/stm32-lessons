@@ -4,9 +4,9 @@ description: "Quatro botões, quatro campainhas e um programa principal que não
 
 # O botão toca a campainha {#sec-external-interrupts}
 
-No @sec-interrupts, quem tocou a campainha fomos nós. Foi divertido, mas sejamos sinceros, é meio como ligar para o próprio telefone. Hoje quem toca são os botões.
+No @sec-interrupts, quem tocou a campainha fomos nós. Foi divertido, mas, cá entre nós, é meio como ligar para o próprio telefone. Hoje quem toca são os botões.
 
-O que vamos montar é exatamente igual ao do @sec-buttons: dois botões para o DS1, dois para o buzzer. Olhando a placa, você não vai notar diferença nenhuma. Mas repare no laço da `main` no final. Ele não vai dizer uma palavra sobre botões.
+O que vamos montar é exatamente igual ao que a gente fez no @sec-buttons: dois botões para o DS1, dois para o buzzer. Olhando a placa, você não vai notar diferença nenhuma. Mas repare no laço da `main` no final. Ele não vai dizer uma palavra sobre botões.
 
 ## Do pino até a campainha
 
@@ -100,7 +100,7 @@ Peraí, e a mentira? Botão quica, e a gente não está esperando nada!
 :   Verdade. Aperte o KEY_UP uma vez e pode ser que toque cinco. Só que aí a gente acende uma luz que já está acesa, mais quatro vezes, e ninguém vê.
 
 Então com interrupção o quique não importa?
-:   Não importa *aqui*, porque cada botão faz uma coisa só. Se um botão tivesse que acender *e* apagar a luz, você estaria encrencado de novo.
+:   Não importa *aqui*, porque cada botão faz uma coisa só. Se um botão tivesse que acender *e* apagar a luz, o problema voltava.
 :::
 
 ## E a main não faz nada
@@ -135,7 +135,7 @@ Só um botão está mudo? Olhe os números: o fio combina com o pino, e o handle
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você esquece o clock do AFIO. Quais botões continuam funcionando?
 
-Só o KEY_UP. A central está dormindo, então as quatro linhas de ligação se perdem e todos os fios ficam na porta A. Para o PA0, por sorte, está certo. Os outros três fios agora escutam o PA2, o PA3 e o PA4, onde não tem nenhum dos nossos botões.
+Só o KEY_UP. A central está dormindo, então as quatro linhas de código que ligam os fios não têm efeito, e todos eles ficam na porta A. Para o PA0, por sorte, está certo. Os outros três fios agora escutam o PA2, o PA3 e o PA4, onde não tem nenhum dos nossos botões.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -177,7 +177,7 @@ Testamos na nossa placa, e é isso mesmo que acontece. Então nunca espere dentr
 
 Este capítulo segue o capítulo 18 do guia original (páginas 184 a 195 do PDF), com algumas diferenças:
 
-- Lá, o diagrama de blocos da EXTI é percorrido porta lógica por porta lógica. A gente acompanha um aperto, do botão até o handler.
+- O guia percorre o diagrama de blocos da EXTI porta lógica por porta lógica. A gente acompanha um aperto, do botão até o handler.
 - O guia fala em 20 fios. Este chip tem 19.
 - Ele risca o recado no fim do handler. A gente faz isso primeiro, para um aperto que chegue nesse meio-tempo não se perder.
 - Ele deixa uma `delay_ms` no handler, comentada, e diz que dá para usar contra o quique. Melhor não, como você viu.

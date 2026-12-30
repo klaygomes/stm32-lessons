@@ -16,9 +16,9 @@ PWM é só isso. O nome completo, *pulse width modulation* (modulação por larg
 
 Vale muito a pena aprender, porque PWM aparece em todo canto: para regular lâmpada, controlar motor, em fonte de alimentação e até em alguns amplificadores de áudio.
 
-## Deixe o timer ficar no interruptor
+## Deixe o interruptor com o timer
 
-Claro que a gente não quer um programa que passe a vida mexendo num pino. Por sorte, os timers fazem isso por nós. Todo timer que tem canais sabe fazer, ou seja, todos menos o TIM6 e o TIM7. O TIM3 comanda quatro saídas ao mesmo tempo, e os avançados chegam a sete.
+Claro que a gente não quer um programa que passe a vida mexendo num pino. Por sorte, os timers fazem isso por nós. Todo timer que tem canais sabe fazer isso, ou seja, todos menos o TIM6 e o TIM7. O TIM3 comanda quatro saídas ao mesmo tempo, e os avançados chegam a sete.
 
 A parte da contagem você já conhece. A novidade é o registrador de comparação, o `CCR2`. O timer fica o tempo todo comparando o contador com esse número: abaixo dele, o LED está aceso; dali para cima, apagado. Então, para um LED mais claro, é só usar um número maior. Resumindo, o `ARR` decide quanto dura cada ciclo, e o `CCR2` decide quanto desse ciclo o LED passa aceso. Contar para cima e pular de volta para o 0, como fazemos aqui, se chama modo *alinhado à borda* (*edge-aligned*), caso você esbarre nesse nome por aí.
 
@@ -39,7 +39,7 @@ Agora mexa à vontade na @fig-pwm e veja com os próprios olhos.
 Um número só, o `CCR2`, decide quanto tempo o LED fica aceso.
 :::
 
-Primeiro arraste o tempo aceso e fique de olho no código. Vá até as duas pontas: em 0 o LED não acende nunca, e em 500 não apaga nunca. Depois mude para 2 Hz. O LED continua aceso na mesma proporção do tempo, só que agora tudo anda devagar o bastante para acompanhar: veja a linha atravessar, e a luz apagar bem quando ela passa do fim da barra amarela. (Se o aparelho estiver configurado para reduzir movimento, arraste o tempo você mesmo.)
+Primeiro arraste o tempo aceso e fique de olho no código. Vá até as duas pontas: em 0 o LED não acende nunca, e em 500 não apaga nunca. Depois mude para 2 Hz. O LED continua aceso na mesma proporção do tempo, só que agora tudo anda devagar o bastante para acompanhar: veja a linha atravessar, e a luz apagar bem quando ela passa do fim da barra amarela. (Se o aparelho estiver configurado para reduzir movimento, arraste o tempo na mão.)
 
 ::: {.mascot .romanesco}
 Parece ao contrário que 0 queira dizer *aceso*? É a mesma ligação do @sec-first-led: o DS0 acende quando o PB5 vai para nível baixo.
@@ -80,7 +80,7 @@ Primeiro, os números. Este projeto não tem `SystemInit`, então o chip roda no
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="settings"}
 ```
 
-Agora, os clocks. Talvez você se lembre do `AFIO` do @sec-external-interrupts, onde ele ligava pinos a interrupções. Ele também cuida do remapeamento, então precisamos dele de novo. Se esquecer este, o remapeamento não acontece e pronto.
+Agora, os clocks. Talvez você se lembre do `AFIO` do @sec-external-interrupts, onde ele ligava pinos a interrupções. Ele também cuida do remapeamento, então precisamos dele de novo. Sem esse, nada de remapeamento.
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="clocks_on"}
 ```
@@ -126,7 +126,7 @@ E o programa inteiro é esse. Veja como o nosso laço tem pouco a fazer: escolhe
 
 Muita gente vai perguntar por que escrevemos `step * step`. Um `step` sozinho não seria mais simples?
 
-Seria, e foi o que a gente tentou primeiro. Quando rodamos numa placa de verdade, aquilo mal parecia uma respiração. O LED parecia saltar para o forte e ficar por lá. O programa estava certo; o nosso olho é que é desigual. Na penumbra, a gente nota a menor mudança, mas quando a luz já está forte quase não vê diferença. Então damos passos pequenos enquanto está fraco e passos maiores conforme vai clareando.
+Seria, e foi o que a gente tentou primeiro. Quando rodamos numa placa de verdade, aquilo mal parecia uma respiração. O LED parecia pular direto para o brilho forte e ficar por lá. O programa estava certo. É o nosso olho que não enxerga por igual. Na penumbra, a gente nota a menor mudança, mas quando a luz já está forte quase não vê diferença. Então damos passos pequenos enquanto está fraco e passos maiores conforme vai clareando.
 
 ::: {#fig-breath}
 {{< include ../diagrams/_breath-lab.qmd >}}
@@ -214,7 +214,7 @@ Comece mudando o `STEP_DELAY` até a respiração ficar do seu gosto. Cada um pr
 
 Este capítulo segue o capítulo 20 do guia original (páginas 211 a 223 do PDF), com algumas diferenças:
 
-- O original diz em um ponto que o DS0 está no PB6. O esquemático diz PB5, e a nossa placa também.
+- O guia diz em um lugar que o DS0 está no PB6. O esquemático diz PB5, e a nossa placa também.
 - Ele avisa que uma frequência *alta* demais faz o LED tremeluzir. É o contrário: tremeluzir vem de frequência baixa demais.
 - Ele carrega 500 no timer, o que na verdade dá 501 ticks. Usamos 499 para ter exatamente 500. Diz também que o número do brilho não pode passar de 499, mas pode: qualquer valor acima do `ARR` só mantém o LED aceso o tempo todo, e é assim que chegamos a 100%.
 - O guia sobe e desce o brilho em passos iguais até 60%, com seis segundos por respiração. A nossa respiração segue uma curva até 100% e leva três.

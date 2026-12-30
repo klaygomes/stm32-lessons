@@ -4,7 +4,7 @@
     - goal: "Explicar o PWM, a frequência e o duty cycle"
       where: "O truque é ser rápido"
     - goal: "Explicar como o canal de comparação do timer produz o sinal"
-      where: "Deixe o timer ficar no interruptor"
+      where: "Deixe o interruptor com o timer"
     - goal: "Levar o canal do timer até o pino do LED com o remapeamento"
       where: "Levando o sinal até o DS0"
     - goal: "Escrever um programa que faz o LED respirar"

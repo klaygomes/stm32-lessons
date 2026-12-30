@@ -1,4 +1,7 @@
 <script type="module">
+  const otherEdition = document.querySelector('.navbar a[href$="/stm32-lessons/pt/"], .navbar a[href$="/stm32-lessons/"]:not(.navbar-brand)');
+  const samePage = location.pathname.match(/(?:chapters\/[\w-]+|index|credits)\.html$/);
+  if (otherEdition && samePage) otherEdition.href += samePage[0];
   for (const notes of document.querySelectorAll('.code-notes')) {
     const lines = notes.querySelectorAll('code.sourceCode > span');
     notes.dataset.lines.split(' ').forEach((line, index) => {

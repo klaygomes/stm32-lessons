@@ -1,0 +1,346 @@
+---
+description: "A sua placa tem uma segunda entrada USB, e ninguém nunca ligou nada ali. Hoje ela ganha voz própria e conta para o computador que é uma porta serial."
+---
+
+# Fingindo ser uma porta serial {#sec-usb-serial}
+
+Desde o comecinho, a nossa placa conversa com o computador pela USB2. Mas, sendo bem sinceros, não éramos nós. Atrás daquela entrada mora um chip pequeno, e é ele que leva toda a conversa. O nosso microcontrolador só conhece a velha porta serial, e o outro faz a tradução.
+
+Só que o nosso chip sabe falar USB *sozinho*! É para isso que existe a segunda entrada, a **USB1**:
+
+::: {#fig-usb-part}
+:::: {.board-photo show="8 9"}
+::::
+
+A outra entrada USB e os jumpers que ligam ela ao nosso chip.
+:::
+
+E o que você ganha com isso? Um chip a menos, por exemplo. Mas é mais que isso. Quando você mesmo fala USB, pode ser *o que bem entender*. O computador pergunta "quem é você?" e acredita em tudo o que você responder.
+
+Vamos começar com uma coisa que você conhece bem: fingir que somos uma porta serial.
+
+::: {.callout-note}
+## O nosso cabo estava na outra entrada
+Quando escrevemos isto, ninguém tinha como ligar um segundo cabo na nossa placa. Então este programa ainda não conversou com um computador de verdade! Mas a gente também não quis chutar. Conferimos no chip de verdade que a parte USB dele se comporta como o manual da ST diz. Depois montamos um computador *de software*, que conecta a nossa placa, faz todas as perguntas e manda textos de tudo quanto é tamanho. O nosso código passou. Se você testar com o de verdade, conte para a gente como foi!
+:::
+
+## Tem alguém na porta
+
+O USB é bem diferente de tudo o que a gente viu até aqui. No SPI e no I2C, quem mandava éramos *nós*. Aqui, quem manda é o computador. A gente só fala quando perguntam, e olha que ele pergunta, viu?
+
+Como é que ele sabe que alguém foi conectado? No cabo há quatro fios: 5 V, terra e dois para os dados, chamados **D+** e **D-**. O computador puxa os dois para baixo, bem de leve. E na nossa placa há um resistorzinho que puxa o D+ para cima. Então, quando o D+ sobe, é porque chegou alguém.
+
+(Se quem sobe é o D-, é um dos lentos, tipo um mouse velho. Nós somos "full speed", que são 12 milhões de bits por segundo. Pois é, os nomes são dos anos noventa.)
+
+E aí começam as perguntas:
+
+::: {#fig-usb-chat}
+{{< include ../diagrams/_usb-chat.qmd >}}
+
+Arraste o controle e escute os dois. Tudo isso acontece em menos de um segundo, toda vez que você conecta alguma coisa no computador. (Só a última tem que esperar por você.)
+:::
+
+Antes disso terminar, nada mais funciona. Mesmo que você só queira mandar uma letra.
+
+## Caixas de correio
+
+Feitas as apresentações, os dois trocam pacotes. Um pacote tem no máximo 64 bytes e vai para uma das nossas caixas de correio. Nos livros, elas se chamam **endpoints**, e cada uma tem um número.
+
+A caixa 0 é para as perguntas, e todo mundo tem. Para uma porta serial, precisamos de mais três:
+
+| Número | Sentido | Para que serve |
+|---|---|---|
+| 1 | para o computador | o nosso texto |
+| 2 | do computador | o que você digita |
+| 3 | para o computador | novidades, tipo "o telefone está tocando" |
+
+(Na número 3 a gente nunca vai colocar nada. Só que uma porta serial um dia foi um modem, e modem tem novidades. Então precisamos dela para acreditarem na gente.)
+
+"Para o computador" não quer dizer que a gente envia. A gente põe um pacote na caixa, e ele fica ali esperando até o computador passar. Se a caixa está vazia, o nosso chip responde "ainda nada" sozinho. Isso se chama NAK, e pode acontecer milhares de vezes por segundo. A gente nem fica sabendo.
+
+## O quartinho ao lado
+
+O guia original usa uma biblioteca grande da ST para tudo isso, e diz que um iniciante levaria um ou dois anos para escrever uma. Quer saber? A esta altura a gente já tem bastante prática, e vamos escrever só o que precisamos. São umas 450 linhas, o arquivo mais comprido que você vai escrever neste curso. Então pegue alguma coisa para beber antes.
+
+Faça uma cópia do seu projeto do @sec-usart e chame de `usb-serial`. O `usart.c` e o `usart.h` você não precisa. Os arquivos novos são o `usb.c` e o `usb.h`:
+
+```{.c include="../../examples/55-usb-serial/usb.h"}
+```
+
+A biblioteca da ST não conhece os registradores do USB, então nós mesmos damos nomes a eles. O `usb.c` começa com `string.h`, `delay.h`, `stm32f10x.h` e `usb.h`, e depois vem:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="registers"}
+```
+
+São duas áreas. A primeira são os registradores. A segunda é um quartinho de 512 bytes, só para pacotes. Tanto a parte USB quanto o nosso programa podem entrar lá. Logo na frente há uma tabela dizendo onde fica cada caixa.
+
+E viu o `2 *`? Essa é boa. O quartinho tem 16 bits de largura, mas a porta dele foi feita para 32. Então, para o nosso programa, há um vão de dois bytes depois de cada dois bytes. Quem esquece disso recebe metade dos dados e passa uma noite inteira sem entender por quê.
+
+## O registrador mais esquisito do chip
+
+Cada caixa tem um registrador com tudo sobre ela: de que tipo é, se chegou alguma coisa e se está pronta.
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="bits"}
+```
+
+O problema é que dois escrevem nele ao mesmo tempo, nós e a parte USB. Então a ST teve uma ideia fora do comum. Em alguns bits, escrever 1 não quer dizer "vire 1". Quer dizer "**inverta**"! E 0 quer dizer "deixe como está".
+
+Então como colocar um bit desses no valor que você quer? Precisa saber o que está lá agora. Esta é a nossa resposta:
+
+:::: {.code-notes}
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="change"}
+```
+
+1. `now & KEEP` Os bits normais ficam como estão.
+2. `RECEIVED | SENT` Estes dois funcionam ao contrário: 1 não muda nada, e 0 apaga. (Eu avisei que era esquisito.)
+3. `now ^ wanted` Um 1 em todo lugar onde o que está lá é diferente do que a gente quer. Só esses são invertidos.
+::::
+
+Com essa função, o pior já passou. Para colocar um pacote na caixa, a gente copia para o quartinho, de dois em dois bytes, e depois diz `VALID`: "pode levar".
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="copy"}
+```
+
+## Abrindo as caixas
+
+Como descobrir de quais caixas precisamos? Está tudo na lista que mandamos para o computador. Então percorremos a nossa própria lista e abrimos cada caixa que aparece nela. Assim as duas coisas nunca ficam diferentes:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="open"}
+```
+
+Escreva isto acima:
+
+```c
+#define ROOM_FOR_64  0x8400
+#define FIRST_FREE   0x40
+
+static const usb_device *device;
+static volatile int configuration;
+static volatile int is_awake;
+static volatile uint8_t has_mail;
+```
+
+Toda caixa que envia começa em `WAIT`, porque não tem nada dentro. E toda caixa que recebe começa em `VALID`, porque está com fome.
+
+## Respondendo perguntas
+
+Uma pergunta tem sempre 8 bytes, e é o nosso `usb_request` lá de cima. Mas uma resposta pode passar de 64. Aí precisamos cortar em pedaços e mandar o próximo cada vez que o anterior for levado:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="answer"}
+```
+
+Como o computador sabe que a resposta acabou? Quando um pacote tem menos de 64 bytes, era o último. E se o último tiver *exatamente* 64? Aí mandamos um vazio depois dele. É o `needs_empty`, esquecido em muito programa por aí.
+
+::: {.pencil}
+A lista comprida da nossa porta serial tem 67 bytes, e o computador pede tudo. O que passa pelo fio? E com uma lista de 128 bytes, se o computador tivesse pedido 255?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Com 67: um pacote de 64 e um de 3. Esse é curto, então acabou. Com 128: 64, 64 e um vazio, senão o computador ia continuar esperando.
+::::
+:::
+
+As primeiras perguntas são sempre "descreva-se":
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="describe"}
+```
+
+Os nomes vão com dois bytes para cada letra. E o número 0 não é nome nenhum. Ele diz em quais idiomas temos os nomes, e `0x0409` é o inglês dos Estados Unidos.
+
+E aqui vai o resto do que todo aparelho USB precisa saber responder:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="standard"}
+```
+
+Quando a gente não sabe alguma coisa, devolve 0, e aí o computador recebe um **stall**. Não é um erro. É o jeito educado de dizer "não entendi o que você quis dizer". Computador pergunta de tudo, só para ver o que acontece.
+
+Agora juntamos as perguntas com as respostas:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="control"}
+```
+
+Repare no `new_address`. Por que não assumir o número novo na mesma hora? Escute só:
+
+::: {.talk}
+**Computador:** De agora em diante, você é o número 7.
+
+**Placa:** Número 7, anotado. Vou trocar neste instante e já digo OK.
+
+**Computador:** Vai dizer OK como quem? Eu ainda tô esperando o número 0.
+
+**Placa:** Mas você acabou de falar que eu sou o 7!
+
+**Computador:** E você ainda não me respondeu. Um número 7 falando agora, pra mim, é um estranho.
+
+**Placa:** Então primeiro o OK com o número velho e, depois que você pegar, eu troco.
+:::
+
+## Aconteceu alguma coisa!
+
+A parte USB toca a campainha para tudo. Um pacote, um reset ou quando fica tudo quieto:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="interrupt"}
+```
+
+Por que tem um "CAN" no nome do handler? Os dois dividem a interrupção, como dividem os pinos. E também o quartinho de 512 bytes. Então não dá para usar os dois ao mesmo tempo.
+
+O `TICK` chega mil vezes por segundo, enquanto o computador está acordado. Se passam 3 milissegundos sem nada, ou ele dormiu, ou o cabo sumiu.
+
+O resto do programa ganha quatro funções. As duas que mudam alguma coisa fecham a porta para a interrupção, porque os dois lados escrevem nos mesmos registradores:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="use"}
+```
+
+A parte USB põe um pacote na caixa, e a interrupção levanta uma bandeirinha, `has_mail`. Depois de ler, a gente diz `VALID` outra vez. Até lá, o computador tem que esperar. Então nenhum pacote se perde, mesmo que a gente seja lento! Compare com o nosso gravador...
+
+## Puxe o cabo, por favor
+
+Mais uma coisa antes de começar:
+
+```{.c include="../../examples/55-usb-serial/usb.c" snippet="start"}
+```
+
+O resistor da nossa placa é soldado. Então, quando você aperta o reset, o D+ continua em nível alto, e o computador não percebe que tem gente nova. Ele ia continuar falando com o número 7, e ninguém ia responder. Por isso a gente mesmo puxa o fio para baixo durante um décimo de segundo. Para o computador, é como se alguém tivesse tirado o cabo e colocado de volta.
+
+O USB precisa de um clock de exatamente 48 MHz. A gente tem 72, então divide por um e meio. É por isso que aparece `1Div5` no nome.
+
+## "Sou uma porta serial, juro"
+
+O `usb.c` não sabe nada de porta serial. Isso fica todo no `usb_serial.c`, com `string.h`, `usb.h` e `usb_serial.h`. Primeiro, a nossa carteira de identidade:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="device"}
+```
+
+Na segunda linha há um 2, que quer dizer "sou uma coisa que se comunica". Na terceira estão dois números importantes, 0x1209 e 0x0001. Todo aparelho USB do mundo tem um par desses, um para o fabricante e um para o produto. Normalmente você precisa comprar o seu, e é caro. Mas umas pessoas generosas compraram um número e dividem com quem faz projeto por hobby, em [pid.codes](https://pid.codes). O `0001` existe para experiências. Se um dia você quiser vender alguma coisa, arrume um número próprio!
+
+E aí a lista comprida:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="configuration"}
+```
+
+Ninguém consegue ler isso, e ninguém precisa. Cada linha começa com o próprio tamanho e depois o tipo. O 4 é uma parte do aparelho, e o 5 é uma caixa de correio. As linhas com `0x24` são só para portas seriais e vêm de um livro grosso escrito pelo pessoal que faz o USB. Todo mundo copia.
+
+Uma porta serial recebe umas perguntas especiais:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="special"}
+```
+
+O computador avisa a velocidade que a gente deve usar. 115.200 ou 9.600? A gente responde "claro", anota e não dá a mínima. Aqui não existe fio serial nenhum, tudo anda na velocidade que o USB aguentar. Então, na sua janela serial, pode escolher a velocidade que quiser.
+
+Já o `SET_WIRES` é mais útil. Antigamente, havia um fio que dizia "o computador está pronto". Hoje, quer dizer que alguém abriu a janela. E o `forget` é chamado depois de cada reset, porque aí tem gente nova.
+
+E, finalmente, enviar e receber:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="use"}
+```
+
+Se ninguém está escutando, a `Serial_Send` desiste. Senão ela ia esperar para sempre alguém vir buscar o pacote. E olha o pacote vazio de novo: o laço continua até sair um menor que 64.
+
+O `usb_serial.h` tem as quatro funções:
+
+```{.c include="../../examples/55-usb-serial/usb_serial.h"}
+```
+
+## Diga olá
+
+O `main.c` precisa de `delay.h`, `led.h`, `usb.h` e `usb_serial.h`. Um pacote não é uma linha. Quando você digita devagar, vem uma letra em cada um. E quando cola um texto, podem vir três linhas num só. Então a gente vai juntando as letras e responde cada vez que uma linha se completa:
+
+```{.c include="../../examples/55-usb-serial/main.c" snippet="line"}
+```
+
+```{.c include="../../examples/55-usb-serial/main.c" snippet="main"}
+```
+
+No `Makefile`, tire o `usart.c` e o `stm32f10x_usart.c` e acrescente o `usb.c` e o `usb_serial.c`. Desta vez também precisamos de `memcpy` e `strlen`, então mude a linha do `LDFLAGS`:
+
+```makefile
+LDFLAGS = -nostartfiles --specs=nano.specs -T linker.ld
+```
+
+`make flash-usb`, pela USB2, como sempre. Depois olhe o **P9**. Os jumpers têm que estar do lado do USB, ligando `PA11` com `D-` e `PA12` com `D+`. (Se você não mexeu neles lá no @sec-can, já estão no lugar.)
+
+Agora pegue um segundo cabo e ligue na **USB1**. Tem que ser um cabo que transporte dados, não um só de carregar. O DS1 acende quando os dois se conhecem. Aí procure a porta nova:
+
+::: {.panel-tabset}
+## Mac
+```bash
+ls /dev/cu.usbmodem*
+screen /dev/cu.usbmodem00011 115200
+```
+Use o nome que aparecer aí.
+
+## Linux
+```bash
+ls /dev/ttyACM*
+screen /dev/ttyACM0 115200
+```
+
+## Windows
+O Windows 10 e o 11 já conhecem portas seriais como esta, não precisa instalar nada. Procure o número novo no Gerenciador de Dispositivos, em "Portas".
+```powershell
+putty -serial COM5 -sercfg 115200,8,n,1,N
+```
+:::
+
+Digite alguma coisa, aperte Enter, e ela responde "You said", que é "você disse". Fica igualzinho ao @sec-usart. Só que desta vez não tem ninguém no meio!
+
+::: {.mascot .broccoli}
+Não aparece nada? Primeiro olhe o DS0. Se ele está piscando, o programa está rodando. O DS1 está apagado? Então os dois não se conheceram: confira os jumpers do P9 e tente outro cabo. Esse é de longe o motivo mais comum. E se você tem duas placas, ou um depurador, pode haver mais de um `usbmodem`. Tire o cabo e veja qual deles some.
+:::
+
+::: {.mascot .romanesco}
+A USB1 também pode alimentar a placa, como a USB2. Se usar os dois cabos ao mesmo tempo, ligue os dois no mesmo computador.
+:::
+
+::: {.recap}
+- Quem manda é o computador. A gente só fala quando perguntam.
+- Os dados passam por caixas de correio numeradas, no máximo 64 bytes por vez.
+- O registrador de endpoint é esquisito, então deixamos toda mudança por conta da `change`.
+- Um pacote com menos de 64 bytes quer dizer "acabou".
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você cola uma linha de 300 letras e aperta Enter. O que volta?
+
+Só as primeiras 199. O `line` tem 200 lugares, e um é para o fim. A `collect` joga o resto fora até chegar o Enter. Na volta, essas 199 letras viajam em quatro pacotes: três cheios e um com 7.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## A nossa placa podia fingir ser um teclado e digitar coisas no seu computador?
+
+Podia. Ela teria que dizer "sou um teclado", com uma lista diferente. É divertido e também dá um certo medo. O seu computador acredita em qualquer um. Então nunca conecte um pendrive que você achou num estacionamento!
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Alguém achou a nossa `change` complicada demais. "Eu só quero os dois bits em 1, então escrevo 1 nos dois!" Só que o computador não recebe nada e diz que a caixa de correio está quebrada. Por quê?
+
+```c
+ENDPOINT(1) = (ENDPOINT(1) & KEEP) | RECEIVED | SENT | SEND_STATUS;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Um 1 inverte o bit. A caixa está em `WAIT`, que é `10`. Inverta os dois e você tem `01`. Isso é um stall!
+
+Primeiro compare, depois inverta só o que está diferente.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Dê o seu próprio nome à placa. Ele aparece na lista de dispositivos USB. (No Mac, fica em "Informações do Sistema", e no Linux, digite `lsusb`.)
+2. Junte os dois mundos: mande tudo o que chega pela USB1 para a porta serial da USB2, e vice-versa. Você acaba de construir o que o chip pequeno do lado da entrada faz.
+3. O computador conta a velocidade, e a gente ignora. Faça a placa dizer qual você escolheu. (Está nos quatro primeiros bytes de `speed`, com o byte mais baixo na frente.)
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 55 do guia original (páginas 833 a 848 do PDF), com algumas diferenças:
+
+- Ele usa a biblioteca USB da ST e explica o que faz cada um dos 12 arquivos. A gente escreveu um driver pequeno nosso.
+- Ele lista todas as interrupções e blocos da parte USB. A gente explica os que usa.
+- No Windows 7, ele instala um driver na mão. Nas versões mais novas não precisa.
+- Ele também pede para você digitar alguma coisa a cada dois segundos. O nosso espera quietinho.
+- Lá, a tela mostra se está conectado. A gente usa o DS1.

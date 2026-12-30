@@ -16,6 +16,15 @@ Remember the guessing game? Every bit answered one question: more than half, mor
 
 The DAC plays the same game backwards. The first bit is worth half of 3.3 V, the next one a quarter, the next one an eighth, and so on, down to a tiny crumb. Then it takes the ones that you've switched on, and adds them up.
 
+::: {.pencil}
+Switch on only the second and the third bit, the quarter and the eighth. What voltage comes out?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+About 1.24 V. A quarter of 3.3 V is 0.825, an eighth is 0.41, and together they're three eighths.
+::::
+:::
+
 ::: {#fig-dac-lab}
 {{< include ../diagrams/_dac-lab.qmd >}}
 
@@ -53,9 +62,23 @@ And then the form, with the switch at the end:
 
 ## The helper that can't reach the floor
 
-Our DAC is a bit weak. It can make a voltage, but as soon as something wants a real current from it, the voltage breaks down. You couldn't even light an LED with it. That's why ST has built a helper into the exit, the *output buffer*. It copies the voltage and has stronger arms.
+Our DAC is a bit weak: as soon as something draws current from it, the voltage sags. That's why ST has built a helper into the exit, the *output buffer*. The author of the original guide doesn't like it, and says that it can't get down to 0. Let's ask the helper itself.
 
-But the author of the original guide doesn't like it, and says that it can't get down to 0. Is that so? We've got an ADC, so let's find out! On this chip, the first ADC can listen on PA4 while the DAC is speaking there. You don't even need a wire. This is what we measured:
+::: {.talk}
+**DAC:** Without you, I can't drive much of anything.
+
+**Buffer:** That's why I'm here! I copy your voltage, and I've got much stronger arms.
+
+**DAC:** Can you copy a zero?
+
+**Buffer:** Nearly.
+
+**DAC:** Nearly?
+
+**Buffer:** I can't quite reach the floor. Or the ceiling.
+:::
+
+How far off is "nearly"? We've got an ADC, so let's find out! On this chip, the first ADC can listen on PA4 while the DAC is speaking there. You don't even need a wire. This is what we measured:
 
 | We asked for | Without the helper | With the helper |
 |---|---|---|
@@ -94,9 +117,13 @@ DAC 1200, about 0.97 V, ADC 1199
 DAC 1600, about 1.29 V, ADC 1599
 ```
 
-Isn't that nice? One half of the chip talks, and the other half agrees.
+Isn't that nice? One half of the chip talks, and the other half agrees. DS0 changes with every press, too.
 
-## Two friends with the same wrong ruler
+::: {.think}
+The two agree to within a few steps. Does that prove that there's really 1.29 V on the pin?
+:::
+
+## Ask a third one
 
 If you've got a multimeter, hold the red tip on the pin of J8 that's called `DAC`, and the black one on `GND`. That's PA4. Do you see the voltage from your serial window?
 
@@ -106,12 +133,19 @@ Nearly, but perhaps it's a bit lower. Remember that our 3.3 V were really 3.16? 
 The DAC can draw on its own, too. It knows a triangle, up and down, and it knows noise, that's a wild mix of voltages, like a radio between two stations. Each time a timer gives it a push, it takes the next step. We tried the triangle, and it went from 0 to 4095 and back without any help.
 :::
 
+::: {.recap}
+- The DAC adds up shares of its supply: a half, a quarter, and so on, twelve of them.
+- Channel 1 comes out on PA4. The pin is set to `AIN`, and the DAC takes it over.
+- With the output buffer off, you get nearly the whole range, but hardly any strength.
+- `DAC1_Write` takes a number from 0 to 4095, and the voltage stays until you write another one.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Which number do you need for 1 V?
+## Which number do you need for 1 V, if the supply really is 3.3 V?
 
-1241. If 3.3 V are 4096 steps, then 1 V is 4096 / 3.3 of them.
+1241. If 3.3 V are 4096 steps, then 1 V is 4096 / 3.3 of them. On our board, with its 3.16 V, it takes about 1296.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

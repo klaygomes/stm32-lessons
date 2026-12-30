@@ -8,13 +8,19 @@ Our chip has two DACs, and that sounds like plenty. But then you want sound for 
 
 You could buy an extra part. Or you could use something you've already got, plenty of times: a timer with PWM.
 
-In the last chapter, we said that PWM only pretends. It's fully on, then fully off, very quickly, and your eyes see the average. A loudspeaker or an ADC isn't so easy to fool. So we need something that does what your eyes do: smooth it out, until only the average is left.
+In the last chapter, we said that PWM only pretends. It's fully on, then fully off, very quickly, and your eyes see the average. A loudspeaker or an ADC isn't so easy to fool. So we need something that does what your eyes do: smooth it out.
 
 ## A bucket that can't keep up
 
 You know the part that we need, it's our old friend from @sec-touch-key: a bucket that gets filled through a straw. In the language of electricity, a capacitor behind a resistor.
 
-Now imagine that the other end of the straw jumps back and forth between a full tank and an empty one, 281,250 times per second. The straw is thin, so the bucket can't follow. Before it's a bit fuller, the water is already running back again. So it just stays somewhere in the middle and trembles a little. And where is the middle? If the straw is at the full tank half of the time, the bucket is half full. If it's there a quarter of the time, a quarter.
+Now imagine that the other end of the straw jumps back and forth between a full tank and an empty one, 281,250 times per second. The straw is thin, so the bucket can't follow. Before it's a bit fuller, the water is already running back again. So it just stays somewhere in the middle and trembles a little.
+
+::: {.think}
+Somewhere in the middle, fine, but *where*? And what would your program have to change to move it up?
+:::
+
+If the straw is at the full tank half of the time, the bucket is half full. If it's there a quarter of the time, a quarter.
 
 That's a DAC! And it's called a *low-pass filter*, because slow changes get through and quick ones don't.
 
@@ -42,7 +48,13 @@ But it should also have many steps, because each step is one voltage that you ca
 
 So we take 256 steps. That's 8 bits, and one step is 0.013 V. Not as fine as the real one, but it costs next to nothing.
 
-And is it smooth enough? Not completely. We calculated that the voltage still wobbles by about 0.06 V when the PWM is half on. That's more than one step. A stronger filter would calm it down, but this one was also made for sound, and it has to let the music through.
+::: {.questions}
+So is it perfectly smooth now?
+:   Not completely. We calculated that the voltage still wobbles by about 0.06 V when the PWM is half on. That's more than one step.
+
+Then why not put in a much bigger capacitor and be done with it?
+:   It would calm the wobble, yes. It would also make the bucket slow to follow you. This filter was made for sound, too, and it has to let the music through.
+:::
 
 ## An advanced timer, and its extra switch
 
@@ -53,12 +65,17 @@ PA8 belongs to channel 1 of TIM1, one of the two big timers. So copy your `dac` 
 
 And `pwm_dac.c`, which asks for `pwm_dac.h`. Most of it will look very familiar, because it's our breathing LED from @sec-pwm again:
 
+:::: {.code-notes}
 ```{.c include="../../examples/32-pwm-dac/pwm_dac.c" snippet="init"}
 ```
 
-Three things have changed. TIM1 gets its clock from APB2, and there's no `AFIO`, because PA8 is its normal pin. We don't slow the timer down at all, so the prescaler is 0. And `High` is the right polarity now. For the LED, everything was upside down, but here, more should really mean more.
+1. `RCC_APB2Periph_TIM1` TIM1 gets its clock from APB2. And there's no `AFIO` this time, because PA8 is its normal pin.
+2. `TIM_Prescaler` We don't slow the timer down at all.
+3. `TIM_OCPolarity_High` For the LED, everything was upside down. Here, more should really mean more.
+4. `TIM_CtrlPWMOutputs` Do you remember the bit called `MOE` that we warned you about? Here it is.
+::::
 
-And then there's the line with `TIM_CtrlPWMOutputs`. Do you remember the bit called `MOE` that we warned you about? Here it is. The big timers were made for motors, and with a motor, you want one main switch that turns off everything at once. We tried what happens without it: the timer runs, everything looks right, and PA8 stays at 0. Not a single pulse!
+Why would anybody need an extra switch? The big timers were made for motors, and with a motor, you want one main switch that turns off everything at once. We tried what happens without it: the timer runs, everything looks right, and PA8 stays at 0. Not a single pulse!
 
 Choosing a voltage is one line again:
 
@@ -87,18 +104,25 @@ Nobody was at our board when we wrote this, so we only tested the first half. Th
 The ADC shows a voltage that has nothing to do with yours? Then the cap is probably not across. And don't forget to put it back when you're done.
 :::
 
+::: {.recap}
+- A capacitor behind a resistor can't follow a fast PWM, so it settles at the average. A longer high time means a higher voltage.
+- Fine steps cost speed. We settle for 256 of them.
+- PA8 is channel 1 of TIM1, and an advanced timer stays silent until `MOE` is set.
+- The voltage comes out at J9, and the ADC can check it.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Which value do you need for 1 V?
+## Which value do you need for 1 V, if the supply really is 3.3 V?
 
-About 78. That's 256 / 3.3. And you can't get exactly 1 V: with 77 it's 0.99, and with 78 it's 1.01.
+About 78. That's 256 / 3.3. And you can't get exactly 1 V: with 77 it's 0.99, and with 78 it's 1.01. On our board, with its 3.16 V, it takes about 81.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Could you use the filter for DS0, too?
+## Could an LED on J9 glow with this voltage?
 
-You could, but why? Your eyes are already a filter, and a free one. That's why the breathing LED looked so smooth.
+Hardly. Everything has to squeeze through 4.7K and then 47K, and that leaves a few hundredths of a milliamp. This exit is good for measuring and listening, not for lighting.
 :::
 
 ## Can you spot the bug?

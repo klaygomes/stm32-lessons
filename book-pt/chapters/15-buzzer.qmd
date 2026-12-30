@@ -22,7 +22,7 @@ O da placa é dos ativos. Então hoje não tem aula de música. Com energia, api
 
 ## Muita fome para um pino só
 
-Então é só ligar no pino, que nem o LED, e pronto? Melhor perguntar para os dois primeiro. (Eles conversam em mA, miliampères, que dizem quanta eletricidade está passando.)
+Então é só ligar no pino, que nem o LED, e pronto? Melhor perguntar primeiro para os dois interessados. (Eles conversam em mA, miliampères, que dizem quanta eletricidade está passando.)
 
 ::: {.talk}
 **Buzzer:** Oi, pino! Me vê uns 30 mA, por favor.
@@ -31,7 +31,7 @@ Então é só ligar no pino, que nem o LED, e pronto? Melhor perguntar para os d
 
 **Buzzer:** Ah, vai, são só cinco a mais.
 
-**PB8:** Cinco a mais que o máximo que eu sobrevivo. E o chip inteiro tem 150 pra *todo mundo*.
+**PB8:** Cinco a mais que o máximo que eu aguento sem queimar. E o chip inteiro tem 150 pra *todo mundo*.
 
 **Buzzer:** Então eu vou ficar mudo pra sempre?
 
@@ -89,7 +89,7 @@ E no `main.c`, inclua também o `beep.h`, chame `BEEP_Init()` logo abaixo de `LE
 ```{.c include="../../examples/15-buzzer/main.c" snippet="loop" dedent=4}
 ```
 
-`make flash-usb`, e olha ele aí. O DS0 acende e o buzzer apita, meio segundo ligado, meio segundo desligado. Parabéns, você construiu um despertador irritante demais!
+`make flash-usb`, e olha ele aí. O DS0 acende e o buzzer apita, meio segundo ligado, meio segundo desligado. Parabéns, você acaba de construir um despertador chatíssimo!
 
 Dê mais uma olhada no laço. Uma linha diz ao LED "vire o que você não é", e a de baixo diz o mesmo ao buzzer. Os dois começam opostos, o LED em nível alto e o buzzer em nível baixo, e para um deles nível alto quer dizer apagado. Por isso os dois sempre ligam juntos.
 
