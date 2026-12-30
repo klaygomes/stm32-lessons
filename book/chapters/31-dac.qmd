@@ -1,6 +1,162 @@
-# The other way around: making a voltage {#sec-dac}
+---
+description: "You give the chip a number, and it makes a voltage out of it. That's how a computer sings."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 31 of the original guide (PDF pages 341 to 356).
+# The DAC, or how a number becomes a voltage {#sec-dac}
+
+Press play on your phone. The song is just a long list of numbers, millions of them. But a loudspeaker doesn't understand numbers. It wants a voltage that goes up and down, softly and in tiny steps.
+
+So somebody has to translate. In @sec-adc, we turned a voltage into a number. Now we go the other way around, and the part that does it is called the **DAC**, the *digital to analog converter*. They're a pair: the ADC listens, and the DAC speaks.
+
+Wait, haven't we done that already, with the breathing LED? Not quite. PWM only *pretends*. The pin was still fully on or fully off, it was just so quick that your eyes couldn't follow. A DAC gives you a real 1.5 V that simply stays there.
+
+## Adding up halves
+
+Remember the guessing game? Every bit answered one question: more than half, more than a quarter?
+
+The DAC plays the same game backwards. The first bit is worth half of 3.3 V, the next one a quarter, the next one an eighth, and so on, down to a tiny crumb. Then it takes the ones that you've switched on, and adds them up.
+
+::: {#fig-dac-lab}
+{{< include ../diagrams/_dac-lab.qmd >}}
+
+Put your voltage together. Can you make 2 V?
 :::
+
+It has twelve bits, too, so you can choose between 4096 different voltages. (There's also a mode with eight bits, for when you want to save memory.)
+
+The chip has two of these, and each one has its own pin. The first one speaks on **PA4** and the second one on PA5. They can work alone or together, for the left and the right ear, for example.
+
+## Set it up
+
+We'd like to turn the voltage up with KEY_UP and down with KEY1. So copy your `adc` project, call it `dac`, and bring `key.c` and `key.h` over from @sec-buttons.
+
+Then there's a new `dac.h`:
+
+```{.c include="../../examples/31-dac/dac.h"}
+```
+
+And in `dac.c`, which asks for `dac.h`, we write `DAC1_Init`. It begins with the clocks and the pin:
+
+```{.c include="../../examples/31-dac/dac.c" snippet="pin" dedent=4}
+```
+
+Something's odd here, isn't it? We want a voltage to come *out*, and we make the pin an analog *input*. That's really how it's done. As soon as you switch on the DAC, it takes over the pin, whatever you've said before. `AIN` just makes sure that everything else stays out of the way and doesn't waste any power.
+
+And then the form, with the switch at the end:
+
+```{.c include="../../examples/31-dac/dac.c" snippet="form" dedent=4}
+```
+
+- `Trigger` could let a timer decide when the next voltage comes out, or a pin. With `None`, it happens as soon as we write a number.
+- `WaveGeneration` makes the DAC draw something by itself. We'll come to that. With `None`, the line below it doesn't matter.
+- `OutputBuffer` is the helper at the exit, and we send it home. Why? That's a story of its own.
+
+## The helper that can't reach the floor
+
+Our DAC is a bit weak. It can make a voltage, but as soon as something wants a real current from it, the voltage breaks down. You couldn't even light an LED with it. That's why ST has built a helper into the exit, the *output buffer*. It copies the voltage and has stronger arms.
+
+But the author of the original guide doesn't like it, and says that it can't get down to 0. Is that so? We've got an ADC, so let's find out! On this chip, the first ADC can listen on PA4 while the DAC is speaking there. You don't even need a wire. This is what we measured:
+
+| We asked for | Without the helper | With the helper |
+|---|---|---|
+| 0 | 1 | 40 |
+| 400 | 401 | 369 |
+| 2000 | 1998 | 2000 |
+| 4000 | 3997 | 4039 |
+| 4095 | 4092 | 4075 |
+
+It's true! With the helper, it gets stuck at both ends. It can't reach the floor, and it can't reach the ceiling. Without it, the DAC is never off by more than 3 steps out of 4096. That's really good! So as long as you only want to measure the voltage, leave the helper at home. If you connect something that needs a current, you'll want it back. (Switch it on in @fig-dac-lab and see what happens to 0 V.)
+
+## Say a number
+
+After all that, using it is a single line:
+
+```{.c include="../../examples/31-dac/dac.c" snippet="write"}
+```
+
+`12b_R` says twelve bits, on the right side. That's the same choice as `DataAlign` in the ADC, and it's just a normal number again.
+
+How long until the voltage is there? ST says 3 millionths of a second, or 4 at most. So you could say up to 250,000 numbers per second. A song on a music disc needs 44,100.
+
+Now for `main.c`. Ask for `adc.h`, `dac.h` and `key.h`, too:
+
+```{.c include="../../examples/31-dac/main.c" snippet="main"}
+```
+
+The buttons change the number, and we make sure that it never leaves the range. Then we write it to the DAC, wait a moment, and ask the ADC what it sees on channel 4. That's PA4.
+
+In the `Makefile`, you need `dac.c` and `key.c`, and `$(DRIVER)/src/stm32f10x_dac.c` from the library. `make flash-usb`, open the serial window, and press KEY_UP a few times:
+
+```text
+DAC  400, about 0.32 V, ADC  401
+DAC  800, about 0.64 V, ADC  800
+DAC 1200, about 0.97 V, ADC 1199
+DAC 1600, about 1.29 V, ADC 1599
+```
+
+Isn't that nice? One half of the chip talks, and the other half agrees.
+
+## Two friends with the same wrong ruler
+
+If you've got a multimeter, hold the red tip on the pin of J8 that's called `DAC`, and the black one on `GND`. That's PA4. Do you see the voltage from your serial window?
+
+Nearly, but perhaps it's a bit lower. Remember that our 3.3 V were really 3.16? The DAC uses the same supply as its ruler. So 2000 doesn't give you 1.61 V, but only 1.54. And the ADC doesn't notice, because it measures with the same ruler! When two friends agree, they can still both be wrong.
+
+::: {.mascot .cauliflower}
+The DAC can draw on its own, too. It knows a triangle, up and down, and it knows noise, that's a wild mix of voltages, like a radio between two stations. Each time a timer gives it a push, it takes the next step. We tried the triangle, and it went from 0 to 4095 and back without any help.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Which number do you need for 1 V?
+
+1241. If 3.3 V are 4096 steps, then 1 V is 4096 / 3.3 of them.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Can you make DS0 breathe with the DAC?
+
+No, and for two reasons. DS0 is on PB5, and the DAC can only reach PA4 and PA5. And without the helper, it would be too weak anyway. So PWM wasn't a bad idea at all.
+:::
+
+## Can you spot the bug?
+
+The voltage is at 0. You press KEY1 to go down once more, and suddenly it jumps to 3.3 V! What happened?
+
+```c
+uint16_t value = 0;
+
+if (key == KEY1_PRESSED) {
+    value -= 400;
+}
+if (value > 4095) {
+    value = 4095;
+}
+if (value < 0) {
+    value = 0;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+A `uint16_t` can't be negative. The `u` stands for *unsigned*, without a sign. When you take 400 away from 0, it goes around, like an old car's counter that you turn back, and lands on 65,136. That's more than 4095, so you get full power.
+
+The last `if` never does anything, and the compiler even warns you about it. That's why our `value` is an `int`.
+:::
+
+## Your turn
+
+1. Let the voltage climb slowly from 0 to 3.3 V and fall again, all by itself. You've made a triangle!
+2. Change the steps from 400 to 100, and let the voltage run while you keep the button pressed. (`KEY_Scan` can already do that.)
+3. Connect the `DAC` pin on J8 to one of the two `ADC` pins with a wire, and measure on channel 1 instead of 4. Take the cap off J8 first.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 31 of the original guide (PDF pages 341 to 356), with a few differences:
+
+- It goes through the inside of the DAC, with all the registers. We explain what you need to use it.
+- It describes a warning for when the DAC isn't fed fast enough. That belongs to other chips. Ours doesn't have it.
+- It prints the voltage that the DAC should have. We also measure the real one, and that shows what the output buffer does.
+- We pressed the buttons with the debugger, and we didn't have a multimeter.

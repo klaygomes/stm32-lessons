@@ -1539,7 +1539,7 @@
       for (let i = 0; i < questions; i++) {
         const middle = (low + high) / 2;
         const isAbove = volts >= middle;
-        last = `more than ${middle.toFixed(i < 4 ? 2 : 3)} V? ${isAbove ? 'Yes' : 'No'}`;
+        last = `more than ${middle.toFixed(3)} V? ${isAbove ? 'Yes' : 'No'}`;
         bits += isAbove ? '1' : '0';
         if (isAbove) low = middle;
         else high = middle;
@@ -1631,5 +1631,50 @@
     }
   }
   customElements.define('light-lab', LightLab);
+})();
+(() => {
+  const BITS = 12;
+  const STEPS = 2 ** BITS;
+  const SUPPLY = 3.3;
+  const LEFT = 30;
+  const WIDTH = 540;
+  const SHOWN_BITS = 6;
+  const HELPER = { lowest: 40, highest: 4075, middle: 2000, slope: 1.02 };
+  const x = (value) => LEFT + (value / STEPS) * WIDTH;
+  const throughHelper = (value) => Math.min(Math.max(HELPER.middle + (value - HELPER.middle) * HELPER.slope, HELPER.lowest), HELPER.highest);
+
+  class DacLab extends HTMLElement {
+    connectedCallback() {
+      const shares = this.querySelector('.shares');
+      if (!shares.querySelector('input')) {
+        for (let i = 0; i < SHOWN_BITS; i++) shares.insertAdjacentHTML('beforeend', `<label><input type="checkbox" data-bit="${BITS - 1 - i}"${i === 1 ? ' checked' : ''}> 1/${2 ** (i + 1)}</label>`);
+        shares.insertAdjacentHTML('beforeend', '<label><input type="checkbox" data-rest> the last six</label>');
+      }
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const weights = [...this.querySelectorAll('[data-bit]:checked')].map((box) => 2 ** Number(box.dataset.bit));
+      if (this.querySelector('[data-rest]').checked) weights.push(2 ** (BITS - SHOWN_BITS) - 1);
+      let value = 0;
+      this.querySelector('[data-stack]').innerHTML = weights
+        .map((weight, i) => {
+          const part = `<rect class="${i % 2 ? 'odd' : 'even'}" x="${x(value)}" y="30" width="${x(weight) - LEFT}" height="44" />`;
+          value += weight;
+          return part;
+        })
+        .join('');
+      const isHelped = this.querySelector('[name=helper]:checked').value === 'on';
+      const out = isHelped ? throughHelper(value) : value;
+      this.querySelector('[data-out]').setAttribute('d', `M${x(out)} 18V86`);
+      const show = {
+        bits: value.toString(2).padStart(BITS, '0'),
+        call: `DAC1_Write(${value});`,
+        volts: `${((out * SUPPLY) / STEPS).toFixed(2)} V`,
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('dac-lab', DacLab);
 })();
 </script>

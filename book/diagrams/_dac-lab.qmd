@@ -1,0 +1,13 @@
+```{=html}
+<dac-lab class="lab">
+  <form class="controls" onsubmit="return false">
+    <fieldset class="shares"><legend>What to add</legend></fieldset>
+    <fieldset><legend>The helper at the exit</legend><label><input type="radio" name="helper" value="off" checked> is off</label><label><input type="radio" name="helper" value="on"> is on</label></fieldset>
+  </form>
+  <svg viewBox="0 0 600 130" role="img" aria-label="A bar from 0 to 3.3 volts. Each switched on bit adds its share to the bar.">
+    <rect class="scale" x="30" y="30" width="540" height="44" rx="6" /><g data-stack></g><path class="out" data-out />
+    <text x="30" y="112">0 V</text><text x="300" y="112" text-anchor="middle">1.65 V</text><text x="570" y="112" text-anchor="end">3.3 V</text>
+  </svg>
+  <dl class="line-states"><div><dt>In binary</dt><dd data-shown="bits"></dd></div><div><dt>In your program</dt><dd data-shown="call"></dd></div><div><dt>On the pin</dt><dd data-shown="volts"></dd></div></dl>
+</dac-lab>
+```

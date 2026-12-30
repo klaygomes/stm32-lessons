@@ -36,7 +36,7 @@ We've seen how much that matters. When the cap on J8 still connected PA1 to the 
 
 ## Where can it look?
 
-The chip has three ADCs, and the first one can look at 16 different pins, one after the other. These are called *channels*. PA0 to PA7 are the channels 0 to 7, PB0 and PB1 are 8 and 9, and PC0 to PC5 are 10 to 15.
+The chip has three ADCs, and the first one can look at 16 different pins, one after the other. These are called *channels*. PA0 to PA7 are the channels 0 to 7, PB0 and PB1 are 8 and 9, and PC0 to PC5 are 10 to 15. If you can read one of them, you can read them all. Just check first that nothing else on the board is using that pin.
 
 There are two more channels that aren't pins at all. Number 16 is a small thermometer inside the chip, and number 17 is a reference voltage. We'll use that one in a minute.
 
@@ -45,7 +45,7 @@ On your board, there's a blue knob next to J8. It's a resistor that you can turn
 Switch the board off, and put the cap on J8 on the two lowest pins, **`ADC` and `RAD`**. (That's where it was when the board was new.) Now the knob is on PA1, and that's channel 1.
 
 ::: {.danger}
-Never put more than 3.3 V on a pin that you're measuring with. It can destroy the chip. If you want to measure a battery with 9 V, you have to make it smaller first, with two resistors.
+Never put more than 3.3 V on a pin that you're measuring with. It can destroy the chip. And nothing below 0 V, either. If you want to measure a battery with 9 V, you have to make it smaller first, with two resistors.
 :::
 
 ## Setting it up
@@ -82,12 +82,12 @@ No two chips are exactly the same, and each ADC is a little bit off in its own w
 ```{.c include="../../examples/28-adc/adc.c" snippet="measure"}
 ```
 
-First we say which channel, and how long the door stays open. (The `1` in between means that this channel is the first on the list. Ours has only one entry.) Then we start, wait for the flag `EOC`, *end of conversion*, and pick up the number. Reading it also takes the flag down.
+First we say which channel, and how long the door stays open. (The `1` in between means that this channel is the first on the list. Such a list can have up to 16 entries, in any order you like. Ours has only one.) Then we start, wait for the flag `EOC`, *end of conversion*, and pick up the number. Reading it also takes the flag down.
 
 And we do that 16 times and take the average. Why? Because there's always a bit of noise on a wire. When we measured a perfectly steady voltage 2000 times, the numbers danced between 2043 and 2056. With the average, they stand still.
 
 ::: {.mascot .cauliflower}
-There's also a second list, for channels that are allowed to push in, like an interrupt. They're called *injected* channels. And there's a guard who can call you when the voltage leaves a certain range. You may never need either of them, but now you know that they exist.
+There's also a second list, for channels that are allowed to push in, like an interrupt. They're called *injected* channels. And there's a guard who can call you when the voltage leaves a certain range. The ADC can even send an interrupt when it's done, so that you don't have to stand there and wait. You may never need any of this, but now you know that it exists.
 :::
 
 ## Turn the knob
@@ -114,7 +114,7 @@ Turning the knob doesn't change anything? Check the cap on J8, it's the two pins
 
 Here's something that surprised us. We've been saying "3.3 V" all the time, and our program believes it. But is it true? The ADC can't tell. For the ADC, 4095 simply means "as much as my own supply", whatever that is. It's like measuring with a ruler that somebody might have stretched.
 
-That's what channel 17 is for. Deep inside the chip there's a small voltage that's always the same, about 1.2 V, no matter how high the supply is. If you measure that, you can work out how long your ruler really is:
+That's what channel 17 is for. Deep inside the chip there's a small voltage that's always the same, about 1.2 V, no matter how high the supply is. If you measure that, you can work out how long your ruler really is. Put these lines in `main`, right after `ADC1_Init();`:
 
 ```c
 ADC_TempSensorVrefintCmd(ENABLE);
@@ -134,7 +134,7 @@ A quarter of 4096, so a quarter of 3.3 V. That's 0.825 V. And in binary it's `01
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## How long does one measurement take with our settings?
+## How long does one single conversion take with our settings?
 
 21 microseconds. The door stays open for 239.5 beats, and the guessing takes 12.5 more. That's 252 beats, at 12 MHz. With the shortest setting it would be 14 beats, a bit more than one microsecond.
 :::

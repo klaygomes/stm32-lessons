@@ -150,3 +150,6 @@
 | 334 | The light sensor is a photodiode (photoresistor in brackets) | The part in the photos of the Z500 is a photoresistor; only the schematic draws a photodiode | Board photo, LS1 |
 | 335 | The sensor is on ADC3_IN16 | ADC3_IN6 | Page 337, and the schematic |
 | 336 | The ADC clock is never divided in this program | It then runs at 36 MHz, and 14 MHz is the maximum | RM0008, 11.3.2, and `SystemInit` |
+| 344-345 | The DAC reports when DMA is too slow (DMAUDR, DMAUDRIE, DAC_SR) | Only the value line (STM32F100) has this | RM0008, 12.3.7 and 12.5 |
+| 345 | Voltage = VREF x DOR / 4095 | / 4096, like in the program on page 354 | RM0008, 12.3.5 |
+| 347 | Table with the functions of PA4 and PA5 | The table comes from another chip family (it has DCMI and OTG_HS) | RM0008 has no DCMI and no OTG_HS |

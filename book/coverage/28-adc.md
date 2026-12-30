@@ -90,7 +90,7 @@ Every point in the original, and where it went.
 | 313 | Single mode (CONT = 0): one conversion, started by SWSTART in ADC_CR2 (regular only) or an external trigger (regular or injected) | kept | Setting it up |
 | 313 | For a regular channel: result goes to ADC_DR, EOC is set, an interrupt follows if EOCIE is set, then the ADC stops until started again | kept | Setting it up |
 | 313 | Continuous mode (CONT = 1): a new conversion starts right after the last; started by external trigger or SWSTART (regular only) | kept | Setting it up |
-| 313 | Injected channels cannot be converted continuously, except when set to follow the regular ones automatically (JAUTO) | kept | Setting it up |
+| 313 | Injected channels cannot be converted continuously, except when set to follow the regular ones automatically (JAUTO) | dropped | We only tell that injected channels exist |
 | 313 | This chapter uses single conversion on the regular group | kept | Setting it up |
 | 313 | For reasons of space the registers are not described; see the reference manual, chapter 11. Skip if hard, since we use library functions | dropped | The tip leads to the chapter in the manual |
 | 314 | Section 28.2: configuring the ADC with the library; functions are in stm32f10x_adc.c and .h | kept | Turn the knob |

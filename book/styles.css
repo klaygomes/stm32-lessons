@@ -504,3 +504,9 @@ light-lab .sensor { fill: #ffffff; stroke: #4a4352; stroke-width: 3; }
 light-lab .zigzag { stroke: #4a4352; }
 light-lab [data-sun] circle { fill: var(--yellow); }
 light-lab [data-sun] path { stroke: var(--yellow); stroke-width: 5; stroke-linecap: round; }
+dac-lab svg { max-width: 38rem; margin: 1rem auto 0; }
+dac-lab .scale { fill: #f1eef4; }
+dac-lab .even { fill: var(--yellow); }
+dac-lab .odd { fill: var(--accent); }
+dac-lab .out { fill: none; stroke: var(--lab-compare); stroke-width: 4; }
+dac-lab .line-states { grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
