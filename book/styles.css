@@ -605,3 +605,9 @@ utf-lab .letters span { font-size: 0.9rem; color: var(--muted); }
 utf-lab .letters i { padding: 0 0.1rem; background: var(--yellow); font-style: normal; }
 jpeg-lab .pictures { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; margin: 1rem 0; }
 jpeg-lab canvas { width: 16rem; max-width: 100%; image-rendering: pixelated; border-radius: 0.5rem; }
+hunger-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+hunger-lab .limit { fill: none; stroke: #e2dcea; stroke-width: 2; }
+hunger-lab .food { fill: var(--yellow); opacity: 0.45; }
+hunger-lab .level { fill: none; stroke: var(--accent); stroke-width: 3; }
+hunger-lab [data-silences] rect { fill: var(--lab-compare); opacity: 0.25; }
+hunger-lab button { align-self: end; }

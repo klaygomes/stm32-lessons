@@ -1,6 +1,288 @@
+---
+description: "There's a whole music player hiding on your board, and it's been hungry since you unpacked it. Let's feed it your favorite song, 32 bytes at a time."
+---
+
 # Let's play some music {#sec-music}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 51 of the original guide (PDF pages 769 to 784).
+Do you still have an old MP3 player in a drawer somewhere? Many years ago, everybody had one, and it was the coolest thing in the world. A thousand songs, and it fitted into your pocket!
+
+You already have everything to build one. You've got a card, you've got files, and you've got buttons. And on the right side of your board, there's a chip that we haven't touched yet:
+
+::: {#fig-music-part}
+:::: {.board-photo show="21"}
+::::
+
+The music player. The upper one of the two yellow sockets is for your headphones.
 :::
+
+::: {.danger}
+**Don't have the headphones on your ears when you try this for the first time.** Put them on the table and start the program. If you can hear something from there, it's much too loud. Then turn it down with KEY1 before you put them on.
+
+And please connect only headphones to that socket. Its outer ring is *not* the ground of the board, so a cable to your stereo or your computer could break the chip.
+:::
+
+::: {.callout-note}
+## The chip says it's playing, but nobody has listened
+There were no headphones around when we tried this. We don't have a card here, either, so our songs were on the flash chip. But the music chip tells us a lot. It recognized our WAV and our two AAC files, and it counted the seconds exactly like our watch. All four buttons did what they should. How it *sounds* is for you to find out!
+:::
+
+## Somebody who only does music
+
+In @sec-pictures, our own chip unpacked the photos. Could it do that with an MP3 as well? It could. But it would have to do it again and again, forty times a second, and there'd be little time left for anything else.
+
+So the board has a specialist, the **VS1053** from a small company in Finland. You give it the bytes of a file, whatever it is: MP3, WAV, AAC, WMA, Ogg. You don't even have to say which one. It looks at the first few bytes, says "aha, an MP3", and out comes music. There's even an amplifier for your headphones in it.
+
+(It can do the opposite as well, and there's a microphone next to it. But one thing at a time.)
+
+## One bus, two doors
+
+We talk to it over SPI, and you know that from @sec-spi-flash. This time, it's SPI1, on PA5, PA6 and PA7. But there's something unusual. The chip has *two* chip selects, like a restaurant with two doors:
+
+| Pin | Name | What it's for |
+|---|---|---|
+| PF7 | XCS | The office: here, we give orders and ask questions |
+| PF6 | XDCS | The kitchen door: here, we deliver the music |
+| PC13 | DREQ | A lamp above the kitchen door: "I'm hungry!" |
+| PE6 | RST | Low puts the chip to sleep, high wakes it up |
+
+Copy your project from @sec-file-system and call it `music`. The new files are `sound.h` and `sound.c`. Here's all that we promise to the rest of the program:
+
+```{.c include="../../examples/51-music/sound.h"}
+```
+
+`sound.c` needs `bits.h`, `delay.h`, and `sound.h`. First, we give names to everything:
+
+```{.c include="../../examples/51-music/sound.c" snippet="names"}
+```
+
+The names in the middle are numbers of registers in the music chip. And at the bottom, there are bits for its MODE register. `NEW_WAY` has to be on all the time. Without it, the chip behaves like a much older one, with only one door.
+
+The pins are nothing new:
+
+```{.c include="../../examples/51-music/sound.c" snippet="pins"}
+```
+
+## Slowly in the office, quickly in the kitchen
+
+The chip has a funny habit. When you deliver music, you can go quite fast. But when you ask a question, you have to speak slowly, or it doesn't understand you. So we change the speed of the SPI all the time:
+
+```{.c include="../../examples/51-music/sound.c" snippet="spi"}
+```
+
+`SPI_StructInit` fills the form with sensible answers, and we only change what we want to be different. Write this above it:
+
+```c
+#define SLOW          SPI_BaudRatePrescaler_64
+#define FAST          SPI_BaudRatePrescaler_8
+#define FASTER_CLOCK  0x9800
+#define FILLER_PLACE  0x1E06
+#define VS1053        4
+```
+
+SPI1 lives on APB2. So `SLOW` is about 1.1 million bits per second, and `FAST` is 9 million.
+
+An order to the office is always four bytes long. The first one says "write" or "read". Then comes the number of the register, and then the value, with its upper half first:
+
+```{.c include="../../examples/51-music/sound.c" snippet="registers"}
+```
+
+And before we knock, we look at the lamp. When it's off, the chip is still busy with the last order.
+
+## Good morning!
+
+Now we can wake it up:
+
+```{.c include="../../examples/51-music/sound.c" snippet="init"}
+```
+
+What does `FASTER_CLOCK` do? The chip has its own crystal with 12.288 MHz, and that's too slow to unpack an MP3. It has a PLL, like ours. `0x9800` tells it to run three and a half times faster, and even faster for a moment, when a song is really difficult.
+
+`SECONDS` is a clock that counts how much music has been played. We set it to 0, and we do it twice, because the datasheet wants it like that. (The chip may just be writing a new value into it itself. Then our first zero is gone, but the second one stays.)
+
+At the end, we ask for the STATUS. There are four bits in it with the version of the chip, and for a VS1053, that's a 4. If something else comes back, nobody's home.
+
+## Louder! No, softer!
+
+```{.c include="../../examples/51-music/sound.c" snippet="volume"}
+```
+
+That's upside down, isn't it? The chip doesn't want to know how *loud* you'd like it. It wants to know how much it should take *away*. 0 is as loud as it gets, and each step makes it half a decibel softer. It has one number for each ear, and they share a register.
+
+So with `Sound_SetVolume(100)`, we take away nothing, and with 0, we take away 75 decibels. That's as good as silence.
+
+## Does it make a sound at all?
+
+The engineers in Finland have built in a test tone. It's one long beep, and you don't need a file for it. That's great for the first try, because if you hear it, all the wires are fine:
+
+```{.c include="../../examples/51-music/sound.c" snippet="beep"}
+```
+
+Do you know what's nice about these numbers? `0x53 0xEF 0x6E` is only a secret knock. But `0x45 0x78 0x69 0x74` are letters. Look them up in an ASCII table: it says "Exit".
+
+The fourth number of the first row, `0x24`, is how high the beep is. You can play with it later.
+
+## The hungry chip
+
+And now to the most important part of this chapter. The chip has a small stomach. There's room for 2048 bytes of music in it, and it's always eating. When there's room for at least 32 bytes, it switches on the lamp. Then we bring 32 bytes, look at the lamp again, bring 32 more, and so on, until it's full:
+
+```{.c include="../../examples/51-music/sound.c" snippet="feed"}
+```
+
+And between two meals, our chip is free. It can read the next piece of the file, look at the buttons, or print something. But it mustn't stay away for too long! Why? Just listen to it:
+
+::: {#fig-hunger-lab}
+{{< include ../diagrams/_hunger-lab.qmd >}}
+
+The purple line is the food that's left. Press "Listen", then stay away for longer, and press it again.
+:::
+
+With a normal MP3, we've got 128 milliseconds. That's an eternity for our chip. A WAV file from a CD is another story, because nobody has made it smaller. There, the stomach is empty after 12 milliseconds!
+
+## Our first song, without any file
+
+You don't have a song on a card yet? Doesn't matter. We make one ourselves! In `tune.c`, we write down the notes of a children's song. (`tune.h` only has `void play_tune(void);` in it, and `tune.c` needs `stdint.h`, `sound.h`, and `tune.h`.)
+
+```{.c include="../../examples/51-music/tune.c" snippet="notes"}
+```
+
+The first number is how often the air swings in a second. 440 is the note that an orchestra uses to tune its instruments. The second number is how many beats the note lasts.
+
+Now we have to pretend that this is a file. A **WAV** file is as honest as a BMP: there's a small table, and then only numbers. They say where the loudspeaker should be, 16,000 times in every second. The table is always 44 bytes long here:
+
+```{.c include="../../examples/51-music/tune.c" snippet="header"}
+```
+
+It says: one channel, 16,000 numbers per second, 8 bits for each. We don't know yet how long the song is going to be, so we say that it's almost endless. The chip doesn't mind.
+
+And then we draw the sound. It's a triangle, up and down, and it gets a bit quieter until the next note comes. That makes it sound a little like a music box:
+
+```{.c include="../../examples/51-music/tune.c" snippet="play"}
+```
+
+`wave` counts how far we are in the triangle. A high note goes forward in bigger steps, so it's finished sooner, and starts again. That's all there is to it!
+
+## The end of a song
+
+When a file is finished, there are still up to 2048 bytes in the stomach. If we start the next song right away, we cut off the end of the last one. So the chip gets something without any taste, until everything else has gone through:
+
+```{.c include="../../examples/51-music/sound.c" snippet="finish"}
+```
+
+It tells us itself which byte we should use for that. It's in its own memory, at `0x1E06`. We send 65 times 32 bytes, and that's a bit more than one full stomach. Then we say `CANCEL`, wait until it has understood, and start fresh.
+
+We use the same function when you press "next" in the middle of a song. So the old song goes on for a tiny moment, and then the new one begins.
+
+## What are you playing?
+
+After the first few bytes, the chip knows what it's got. It writes that down, and we can ask:
+
+```{.c include="../../examples/51-music/sound.c" snippet="kind"}
+```
+
+Those are letters again, by the way. `0x4F67` is "Og", from Ogg. And `0x7665` is "ve", the end of "wave".
+
+## The player
+
+Now `main.c`. It needs `stdio.h`, `strings.h`, `string.h`, `fatfs/ff.h`, `delay.h`, `key.h`, `led.h`, `sound.h`, `tune.h`, and `usart.h`. Below that, we remember where the songs are, and how loud it is:
+
+```c
+static const char *folder = "card:/music";
+static int volume = 60;
+```
+
+We find the songs in the same way as the photos in our frame:
+
+```{.c include="../../examples/51-music/main.c" snippet="find"}
+```
+
+(The hidden files from a Mac are skipped here, too. You don't want to *hear* those.)
+
+The volume goes up and down in steps of 5:
+
+```{.c include="../../examples/51-music/main.c" snippet="volume"}
+```
+
+And here's the heart of it. We read 4096 bytes, and bring them to the chip, bite by bite. While it's full, we look at the buttons:
+
+```{.c include="../../examples/51-music/main.c" snippet="play"}
+```
+
+Did you see the `goto`? You may have heard that it's forbidden. But here, we have to get out of a `switch` and three loops at once, and then clean up. That's one of the few places where it makes things easier to read.
+
+`play` gives back a 1 or a -1, and that's where we go next in the list. Everything together looks like this:
+
+```{.c include="../../examples/51-music/main.c" snippet="main"}
+```
+
+In the `Makefile`, add `sound.c` and `tune.c`. Then make a folder `music` on your card, and copy a few songs into it. `make flash-usb`, and listen! First there's a beep, then the music box, and then your own songs. This is what we saw:
+
+```text
+There are 3 songs in flash:/music.
+flash:/music/a.wav
+WAV 0:00
+Volume 65
+WAV 0:01
+Volume 60
+WAV 0:02
+flash:/music/b.aac
+AAC 0:00
+AAC 0:01
+```
+
+KEY0 is the next song, and KEY2 is the one before. KEY_UP makes it louder, and KEY1 makes it softer. And DS0 changes with every second of music.
+
+::: {.mascot .broccoli}
+Silence? Go step by step. Do you hear the beep? Then the chip and your headphones are fine. No beep, but the seconds are counting? Then check whether you're in the *upper* socket, and press KEY_UP a few times. And if one song is skipped right away, it may be protected against copying. The chip can't open those.
+:::
+
+::: {.mascot .cauliflower}
+The chip can do more. It has knobs for bass and treble, and it can pretend that the sound comes from the front and not from inside your head. It even plays FLAC, but for that, you have to load a small program into it first, every time it wakes up. All of that is in the datasheet of the VS1053.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You unplug the card in the middle of a song. Does the music stop right away?
+
+No! There's still food in the stomach, and there may be some of the 4096 bytes left that we've already read. With a normal MP3, you may hear almost 0.4 seconds more. Then it's quiet.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## We write `0x0000` into the VOLUME register. How loud is it?
+
+As loud as possible, because we take away nothing. And there's one more surprise: `0xFFFF` isn't just very quiet. It switches off the part with the amplifier completely.
+:::
+
+## Can you spot the bug?
+
+Someone wants to feed their chip faster, and saves a line. The song plays, but it's full of clicks and noises.
+
+```c
+while (at < size) {
+    Sound_Feed(bytes + at, SOUND_BITE);
+    at += SOUND_BITE;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+Nobody looks at the lamp! We're much faster than the music, so after a moment, the stomach is full. Everything that we bring now has no room, and it's lost. So pieces of the song are missing. Always ask `Sound_is_hungry()` before each bite.
+:::
+
+## Your turn
+
+1. Change the song in `tune.c`. Which one was the first that you learned on an instrument?
+2. Let the beep climb from low to high, by changing its fourth number. It doesn't go up evenly, because the number has two parts. Can you find out which?
+3. The chip can check its own memory. Switch on `TESTS`, and send it `0x4D, 0xEA, 0x6D, 0x54` and four zeros. Wait for 300 milliseconds, and read register 8. If all is well, it's `0x83FF`. Ours was.
+4. Copy a tiny MIDI file onto your card, and add `.mid` to the list. It's cut off before you hear a single note! Can you see why? (How many bytes does it have?)
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 51 of the original guide (PDF pages 769 to 784), with a few differences:
+
+- It shows the name, the time and the bit rate on the screen. We print the name and the time into the serial window.
+- It can play FLAC, with an extra file from the maker of the chip. We've left that out.
+- It explains more registers, for the bass, the treble, and the surround effect.
+- It stops when the file ends. We feed the chip a bit longer, so that nothing is cut off.
+- The song in `tune.c` is new, so you can hear something without a card.

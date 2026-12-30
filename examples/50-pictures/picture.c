@@ -20,7 +20,8 @@ static int ends_with(const char *name, const char *ending)
 
 int Picture_is_one(const char *name)
 {
-    return ends_with(name, ".bmp") || ends_with(name, ".jpg") || ends_with(name, ".jpeg");
+    return name[0] != '.'
+        && (ends_with(name, ".bmp") || ends_with(name, ".jpg") || ends_with(name, ".jpeg"));
 }
 // end snippet kind
 
@@ -94,7 +95,7 @@ static int show_bmp(FIL *file)
 // start snippet jpeg
 typedef struct {
     FIL *file;
-    int left, top;
+    int left, top, step;
 } jpeg_job;
 
 static size_t give_bytes(JDEC *decoder, uint8_t *bytes, size_t count)
@@ -110,35 +111,26 @@ static size_t give_bytes(JDEC *decoder, uint8_t *bytes, size_t count)
     return given;
 }
 
-static int smaller(int a, int b)
-{
-    return a < b ? a : b;
-}
-
-static int larger(int a, int b)
-{
-    return a > b ? a : b;
-}
-
 static int take_tile(JDEC *decoder, void *dots, JRECT *place)
 {
     const jpeg_job *job = decoder->device;
     const uint16_t *colors = dots;
+    int step = job->step;
     int tile_width = place->right - place->left + 1;
 
-    int left   = larger(job->left + place->left, 0);
-    int top    = larger(job->top + place->top, 0);
-    int right  = smaller(job->left + place->right, LCD_WIDTH - 1);
-    int bottom = smaller(job->top + place->bottom, LCD_HEIGHT - 1);
+    int left   = (place->left + step - 1) / step;
+    int top    = (place->top + step - 1) / step;
+    int right  = place->right / step;
+    int bottom = place->bottom / step;
     if (left > right || top > bottom) {
         return 1;
     }
 
-    LCD_Window(left, top, right - left + 1, bottom - top + 1);
+    LCD_Window(job->left + left, job->top + top, right - left + 1, bottom - top + 1);
     for (int y = top; y <= bottom; y++) {
-        const uint16_t *row = colors + (y - job->top - place->top) * tile_width;
+        const uint16_t *row = colors + (y * step - place->top) * tile_width;
         for (int x = left; x <= right; x++) {
-            LCD_Color(row[x - job->left - place->left]);
+            LCD_Color(row[x * step - place->left]);
         }
     }
     return 1;
@@ -157,8 +149,11 @@ static int show_jpeg(FIL *file)
     while (halvings < 3 && step_for(decoder.width >> halvings, decoder.height >> halvings) > 1) {
         halvings++;
     }
-    job.left = (LCD_WIDTH - (decoder.width >> halvings)) / 2;
-    job.top  = (LCD_HEIGHT - (decoder.height >> halvings)) / 2;
+    int width  = decoder.width >> halvings;
+    int height = decoder.height >> halvings;
+    job.step = step_for(width, height);
+    job.left = (LCD_WIDTH - width / job.step) / 2;
+    job.top  = (LCD_HEIGHT - height / job.step) / 2;
     return jd_decomp(&decoder, take_tile, halvings) == JDR_OK;
 }
 // end snippet jpeg

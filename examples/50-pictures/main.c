@@ -2,7 +2,6 @@
 
 #include "fatfs/ff.h"
 
-#include "draw.h"
 #include "key.h"
 #include "lcd.h"
 #include "led.h"
@@ -69,6 +68,10 @@ int main(void)
             waited = 0;
         }
 
+        if (!is_paused && ++waited >= PAUSE_LOOPS) {
+            number = (number + 1) % count;
+        }
+
         switch (KEY_Scan(0)) {
         case KEY_UP_PRESSED:
             number = (number + 1) % count;
@@ -82,10 +85,6 @@ int main(void)
             is_paused = !is_paused;
             LED1 = !is_paused;
             break;
-        }
-
-        if (!is_paused && ++waited >= PAUSE_LOOPS) {
-            number = (number + 1) % count;
         }
     }
 }

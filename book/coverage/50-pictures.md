@@ -75,7 +75,7 @@ Every point in the original, and where it went.
 | 766 | Code: main: KEY0 toggles pause (counter stops, LED shows it); free the buffers at the end | kept | The show begins |
 | 766-767 | Explanation of main; fatfs_get_filetype_tnum (in fatfs_app.c, not printed) counts matching files | kept | The show begins |
 | 767 | f_readdir only moves forward, so dir_sdi is used to jump; it is static in FatFs: remove "static" in ff.c and declare it in ff.h (highlighted warning) | dropped | We go through the folder again, so FatFs stays as it is |
-| 767 | Paused: DS0 stays on; running: DS0 blinks | kept | The show begins, with DS1 |
+| 767 | Paused: DS0 stays on; running: DS0 blinks | kept | The show begins: DS1 is on while it's paused, and nothing blinks |
 | 767 | Result: pictures and names on the LCD, "SD Card Error!" without a card; figure: photo of the screen showing a portrait | kept | The show begins, with our own picture |
 | 767 | Warning: copy the PICTURE folder from the disc's SD root files to the card, or nothing shows | kept | The show begins |
 | 767-768 | KEY_UP or KEY1 changes picture; KEY0 pauses and resumes the automatic show | kept | The show begins |

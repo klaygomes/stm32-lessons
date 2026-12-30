@@ -2674,4 +2674,113 @@
   }
   customElements.define('jpeg-lab', JpegLab);
 })();
+
+(() => {
+  const FULL = 2048;
+  const FEEDING = 1125;
+  const SHOWN_MS = 500;
+  const STEP_MS = 0.5;
+  const LEFT = 60;
+  const WIDTH = 560;
+  const BOTTOM = 160;
+  const HEIGHT = 130;
+  const kinds = [
+    { name: 'a talk, 64', bytes: 8 },
+    { name: 'MP3, 128', bytes: 16 },
+    { name: 'good MP3, 192', bytes: 24 },
+    { name: 'best MP3, 320', bytes: 40 },
+    { name: 'CD, 1411', bytes: 176.4 },
+  ];
+  const song = [[262, 1], [262, 1], [392, 1], [392, 1], [440, 1], [440, 1], [392, 2]];
+  const BEAT_SECONDS = 0.4;
+  let audio;
+
+  function live(eaten, away, ms) {
+    const levels = [];
+    let level = FULL;
+    let gone = 0;
+    for (let now = 0; now < ms; now += STEP_MS) {
+      const isAway = gone < away;
+      const wanted = level + (isAway ? 0 : FEEDING * STEP_MS) - eaten * STEP_MS;
+      level = Math.min(FULL, Math.max(0, wanted));
+      levels.push(level);
+      gone = !isAway && level >= FULL ? 0 : gone + STEP_MS;
+    }
+    return levels;
+  }
+
+  function play(eaten, away) {
+    audio ??= new AudioContext();
+    const beats = song.reduce((sum, [, length]) => sum + length, 0);
+    const levels = live(eaten, away, beats * BEAT_SECONDS * 1000);
+    const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * beats * BEAT_SECONDS), audio.sampleRate);
+    const samples = buffer.getChannelData(0);
+    let at = 0;
+    for (const [pitch, length] of song) {
+      const count = Math.floor(audio.sampleRate * BEAT_SECONDS * length);
+      for (let i = 0; i < count && at < samples.length; i++, at++) {
+        const level = levels[Math.floor((at / audio.sampleRate) * (1000 / STEP_MS))];
+        samples[at] = level > 0 ? 0.12 * (1 - i / count) * Math.asin(Math.sin((2 * Math.PI * pitch * i) / audio.sampleRate)) : 0;
+      }
+    }
+    const player = audio.createBufferSource();
+    player.buffer = buffer;
+    player.connect(audio.destination);
+    player.start();
+    return player;
+  }
+
+  class HungerLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => {
+        this.player?.stop();
+        this.draw();
+      });
+      this.querySelector('[data-listen]').addEventListener('click', () => {
+        this.player?.stop();
+        this.player = play(this.eaten, this.away);
+      });
+      this.draw();
+    }
+    choice(name) {
+      return Number(this.querySelector(`[data-choice=${name}]`).value);
+    }
+    get eaten() {
+      return kinds[this.choice('rate')].bytes;
+    }
+    get away() {
+      return this.choice('away');
+    }
+    draw() {
+      const levels = live(this.eaten, this.away, SHOWN_MS);
+      const x = (i) => (LEFT + (i / levels.length) * WIDTH).toFixed(1);
+      const line = levels.map((level, i) => `${x(i)} ${(BOTTOM - (level / FULL) * HEIGHT).toFixed(1)}`).join('L');
+      this.querySelector('[data-level]').setAttribute('d', `M${line}`);
+      this.querySelector('[data-food]').setAttribute('d', `M${LEFT} ${BOTTOM}L${line}L${LEFT + WIDTH} ${BOTTOM}Z`);
+
+      let silences = '';
+      let start = -1;
+      [...levels, 1].forEach((level, i) => {
+        if (level === 0 && start < 0) start = i;
+        if (level > 0 && start >= 0) {
+          silences += `<rect x="${x(start)}" y="30" width="${(x(i) - x(start)).toFixed(1)}" height="${HEIGHT}" />`;
+          start = -1;
+        }
+      });
+      this.querySelector('[data-silences]').innerHTML = silences;
+
+      const lasts = FULL / this.eaten;
+      const gap = Math.max(0, this.away - lasts);
+      const show = {
+        rate: `${kinds[this.choice('rate')].name} kbit/s`,
+        away: `${this.away} ms`,
+        lasts: `${Math.round(lasts)} ms`,
+        silence: gap ? `${Math.ceil(gap)} ms, again and again` : 'none',
+        verdict: gap ? 'A stuttering robot. We must come back sooner!' : 'Music!',
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('hunger-lab', HungerLab);
+})();
 </script>

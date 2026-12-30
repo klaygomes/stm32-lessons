@@ -934,3 +934,55 @@ FATFS:
 GBK:
   kind: idea
   tip: "A Chinese list that gives every character a number with two bytes. It's older than Unicode."
+MP3:
+  kind: idea
+  tip: "A way to make music files about ten times smaller. It leaves out what your ears wouldn't notice."
+AAC:
+  kind: idea
+  tip: "The younger brother of MP3. Phones and video sites use it a lot."
+WAV:
+  kind: idea
+  tip: "The honest sound file: a small table, and then the plain numbers."
+WAVE:
+  kind: idea
+  tip: "The word at the start of every WAV file."
+WMA:
+  kind: idea
+  tip: "Microsoft's answer to MP3."
+FLAC:
+  kind: idea
+  tip: "Makes music files smaller without leaving anything out."
+MIDI:
+  kind: idea
+  tip: "No sound at all, only the notes: which key, when, and how hard."
+CD:
+  kind: idea
+  tip: "A silver disc with 74 minutes of music. Your parents have a shelf full of them."
+SPI1:
+  kind: chip
+  tip: "The first of the three SPIs in our chip. On the Z500, the music chip is connected to it."
+  manual: "25.1"
+XCS:
+  kind: board
+  tip: "The chip select of the music chip for orders and questions, on PF7."
+XDCS:
+  kind: board
+  tip: "The chip select of the music chip for the music itself, on PF6."
+DREQ:
+  kind: board
+  tip: "Data request: the music chip switches this wire on when it wants more bytes. It's on PC13."
+PA6:
+  kind: chip
+  tip: "Pin 6 of port A. On the Z500, the music chip talks to us here."
+PC13:
+  kind: chip
+  tip: "Pin 13 of port C. On the Z500, the music chip says here that it's hungry."
+PE6:
+  kind: chip
+  tip: "Pin 6 of port E. On the Z500, it wakes up the music chip."
+PF6:
+  kind: chip
+  tip: "Pin 6 of port F. On the Z500, it's the music chip's door for music."
+PF7:
+  kind: chip
+  tip: "Pin 7 of port F. On the Z500, it's the music chip's door for orders."

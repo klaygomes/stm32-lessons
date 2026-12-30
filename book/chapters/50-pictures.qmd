@@ -24,7 +24,7 @@ The simplest kind of picture file is called **BMP**. It hides nothing. At the fr
 
 You remember `packed` from the fonts, don't you? The file has no gaps, so our `struct` mustn't have any, either.
 
-There are only two funny things about it. The first line in the file is the one at the *bottom* of the picture. Somebody at IBM thought in the eighties that this was a good idea, because it's how you do it in math. (If the height is a negative number, it's the right way up. We didn't believe that anybody does that, until our Mac did.) And every line is filled up, until its length can be divided by 4.
+There are only two funny things about it. The first line in the file is the one at the *bottom* of the picture. It's how you do it in math, where up is up. (If the height is a negative number, it's the right way up. We didn't believe that anybody does that, until our Mac did.) And every line is filled up, until its length can be divided by 4.
 
 It's simple, but it's huge. A photo from your phone would have 36 megabytes. If you've ever sent one to somebody, you know that it's more like 3. So where's the rest?
 
@@ -71,7 +71,7 @@ For `picture.c`, you need `stdint.h`, `stdlib.h`, `string.h`, `strings.h`, `fatf
 ```{.c include="../../examples/50-pictures/picture.c" snippet="kind"}
 ```
 
-`strcasecmp` doesn't care about big and small letters. Cameras love to write `.JPG`.
+`strcasecmp` doesn't care about big and small letters. Cameras love to write `.JPG`. And why do we look at the first letter? A Mac likes to leave a tiny hidden file next to each photo, with a name like `._beach.jpg`. There's no beach in there.
 
 Most pictures are bigger than our screen. So we only take every second dot, or every third, until it fits:
 
@@ -90,9 +90,9 @@ TJpgDec knows nothing about files, and nothing about screens. Does that remind y
 ```{.c include="../../examples/50-pictures/picture.c" snippet="jpeg"}
 ```
 
-It can also make a picture 2, 4 or 8 times smaller while it's unpacking. That even saves time, because it can skip most of the patterns. So we check how often we have to halve the picture until it fits.
+It can also make a picture 2, 4 or 8 times smaller while it's unpacking. At 8 times, that even saves a lot of time. It only needs the very first pattern of each tile, the one that's "all the same". So we check how often we have to halve the picture until it fits. A photo from a good phone is still too big after that, so there, we leave out dots again.
 
-The longest part of `take_tile` only makes sure that nothing is painted outside of the screen.
+That's why `take_tile` divides so much. It works out which dots of the tile are left, and where they go. Sometimes it's none at all.
 
 Now both kinds go through the same door:
 
@@ -101,7 +101,7 @@ Now both kinds go through the same door:
 
 ## The show begins
 
-All the pictures are in a folder called `pictures`. On the card if there is one, and otherwise on the flash chip. This function counts them, and on the way, it remembers the name of the one that we want:
+All the pictures are in a folder called `pictures`. On the card if there is one, and otherwise on the flash chip. This function counts them, and on the way, it remembers the name of the one that we want. `main.c` needs `stdio.h`, `fatfs/ff.h`, `key.h`, `lcd.h`, `led.h`, `picture.h`, and `usart.h`:
 
 ```{.c include="../../examples/50-pictures/main.c" snippet="find"}
 ```
@@ -111,9 +111,9 @@ And then the frame. Every five seconds or so, there's a new picture. KEY_UP goes
 ```{.c include="../../examples/50-pictures/main.c" snippet="main"}
 ```
 
-(`PAUSE_LOOPS` is 500. Each `KEY_Scan` takes 10 milliseconds, so that's five seconds.)
+Write `#define PAUSE_LOOPS 500` at the top. Each `KEY_Scan` takes 10 milliseconds, so that's five seconds.
 
-In the `Makefile`, add `lcd.c`, `draw.c`, `font.c`, `picture.c`, `tjpgd/tjpgd.c`, and `stm32f10x_fsmc.c`. Take a card, make a folder `pictures` on it, and copy a few photos into it. Then `make flash-usb`, and enjoy the show!
+In the `Makefile`, add `lcd.c`, `draw.c`, `font.c`, `picture.c`, `tjpgd/tjpgd.c`, and `stm32f10x_fsmc.c`. Take a card, make a folder `pictures` on it (the board really looks for that name), and copy a few photos into it. Then `make flash-usb`, and enjoy the show!
 
 ::: {#fig-broccoli-frame}
 ![](../art/lcd-broccoli.png){fig-alt="A black screen with a photo in the middle: a happy broccoli with a yellow helmet and a wrench." width="240"}
@@ -122,7 +122,7 @@ The first guest in our frame. The board needed a third of a second to unpack it.
 :::
 
 ::: {.mascot .broccoli}
-"I can't read this one"? Open the photo on your computer and save it again as a normal JPEG. Some cameras and web pages use a kind called *progressive*, which comes in several rounds, first blurry and then sharp. TJpgDec doesn't know that one. And photos from an iPhone are often not JPEGs at all, but `.heic`.
+"I can't read this one"? Open the photo on your computer and save it again as a normal JPEG. Some cameras and web pages use a kind called *progressive*, which comes in several rounds, first blurry and then sharp. TJpgDec doesn't know that one. And if a photo doesn't show up at all, look at the end of its name. An iPhone often makes `.heic` files, and those aren't JPEGs.
 :::
 
 ::: {.mascot .cauliflower}

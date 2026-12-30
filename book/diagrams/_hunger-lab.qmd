@@ -1,0 +1,16 @@
+```{=html}
+<hunger-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>Song <output data-shown="rate"></output></span><input type="range" data-choice="rate" min="0" max="4" value="1"></label>
+    <label><span>We're away for <output data-shown="away"></output></span><input type="range" data-choice="away" min="1" max="200" value="60"></label>
+    <button type="button" data-listen>Listen</button>
+  </form>
+  <svg viewBox="0 0 640 210" role="img" aria-label="How many bytes are left in the chip while we come and go">
+    <g data-silences></g>
+    <path class="limit" d="M60 30H620M60 160H620" /><path class="food" data-food /><path class="level" data-level />
+    <text x="50" y="35" text-anchor="end">2048</text><text x="50" y="165" text-anchor="end">0</text>
+    <text x="60" y="190">0</text><text x="620" y="190" text-anchor="end">half a second</text>
+  </svg>
+  <dl class="line-states"><div><dt>A full stomach lasts</dt><dd data-shown="lasts"></dd></div><div><dt>Silence</dt><dd data-shown="silence"></dd></div><div><dt>You hear</dt><dd data-shown="verdict"></dd></div></dl>
+</hunger-lab>
+```

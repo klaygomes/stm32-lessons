@@ -213,3 +213,6 @@
 | 728 | DS0 changes every 200 ms | Every 100 ms | The listing |
 | 738-740 | Four fonts are copied into the last 4 MB of the flash chip | With 24 and 32 dots, all four need about 6 MB, so the last one doesn't fit. On our board, only 12 and 16 are there | The sizes, and the index in our chip |
 | 752 | BMP files are never compressed | Some are (RLE), as the table on page 753 says | Page 753 |
+| 770 | VLSI is a company from the Netherlands | VLSI Solution is from Tampere, Finland | The front page of the VS1053b datasheet |
+| 776 | `CLOCKF = 0x9800` means 3 times the crystal, plus 1.0 times | That's the table of the VS1003. On the VS1053, it's 3.5 times, plus 1.0 times | VS1053b datasheet, SCI_CLOCKF |
+| 781 | The player stops feeding when the file ends | Up to 2048 bytes are still in the chip, so the end of the song is cut off | VS1053b datasheet, "Playing a whole file" |
