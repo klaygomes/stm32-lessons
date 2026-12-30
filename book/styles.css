@@ -524,3 +524,4 @@ porter-lab [data-port] { fill: var(--accent); }
 porter-lab .on-port { fill: #ffffff; }
 porter-lab .way { fill: none; stroke: #b9aec4; stroke-width: 4; }
 porter-lab .hand { fill: none; stroke: var(--lab-compare); stroke-width: 4; }
+calendar-lab .calendar-steps { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }

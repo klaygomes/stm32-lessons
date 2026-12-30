@@ -466,6 +466,7 @@ MCO:
 RTC:
   kind: chip
   tip: "The real-time clock: a calendar that keeps going while the rest sleeps."
+  manual: "18.1"
 PA8:
   kind: chip
   tip: "Pin 8 of port A. The chip can send out one of its clocks here, or the PWM of TIM1. On the Z500, a filter leads from here to J9."
@@ -706,3 +707,10 @@ M2M:
   kind: chip
   tip: "Memory to memory: the DMA copies as fast as it can, without waiting for a request."
   manual: "13.3.3"
+BKP:
+  kind: chip
+  tip: "The backup registers: 42 small boxes for notes that the coin battery keeps alive."
+  manual: "6.1"
+NOTE:
+  kind: chip
+  tip: "The number that our program leaves in a backup register, to know next time that the clock is already running."

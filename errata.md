@@ -160,3 +160,7 @@
 | 373 | The clock is switched on in AHB1ENR | In RCC_AHBENR | RM0008, 7.3.6 |
 | 372 | Both sides must have the same width | They can differ, the DMA converts | RM0008, 13.3.4 |
 | 374 | `DMA_Memory0BaseAddr`, `DMA_DIR_MemoryToPeripheral`, DIR[1:0] | `DMA_MemoryBaseAddr`, `DMA_DIR_PeripheralDST`, one bit | `stm32f10x_dma.h`, RM0008, 13.4.3 |
+| 386 | An overflow can't cause an interrupt | It can, with OWIE | RM0008, 18.4.1 |
+| 393 | `RTC_WriteBackupRegister`, `RTC_BKP_DR1` | `BKP_WriteBackupRegister`, `BKP_DR1`, as in its own program | `stm32f10x_bkp.h` |
+| 395 | `RTC_Get` turns days into a date | On 31 December of every leap year it gives month 13, day 1 of the next year | Simulated for all days from 1970 to 2099 |
+| 399 | The tip on changing the time quotes `HAL_RTCEx_BKUPRead` | That belongs to the HAL library; this program uses `BKP_ReadBackupRegister` | Page 392 |

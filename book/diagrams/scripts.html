@@ -1766,4 +1766,42 @@
   }
   customElements.define('porter-lab', PorterLab);
 })();
+(() => {
+  const SECONDS_PER_DAY = 86400;
+  const FIRST_YEAR = 1970;
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const isLeap = (year) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const daysInYear = (year) => (isLeap(year) ? 366 : 365);
+  const daysInMonth = (year, month) => (month === 1 && isLeap(year) ? 29 : [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month]);
+  const two = (number) => String(number).padStart(2, '0');
+
+  class CalendarLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const day = Number(this.querySelector('[data-choice=day]').value);
+      const second = Number(this.querySelector('[data-choice=second]').value);
+      let left = day;
+      let year = FIRST_YEAR;
+      while (left >= daysInYear(year)) left -= daysInYear(year++);
+      const afterYears = left;
+      let month = 0;
+      while (left >= daysInMonth(year, month)) left -= daysInMonth(year, month++);
+      const clock = `${two(Math.floor(second / 3600))}:${two(Math.floor(second / 60) % 60)}:${two(second % 60)}`;
+      const show = {
+        counter: (day * SECONDS_PER_DAY + second).toLocaleString('en-US'),
+        rest: clock,
+        days: day.toLocaleString('en-US'),
+        years: `${year - FIRST_YEAR}, and ${afterYears} days left`,
+        months: `${month}, and ${left} days left`,
+        date: `${WEEKDAYS[(day + 4) % 7]}, ${left + 1} ${MONTHS[month]} ${year}, ${clock}`,
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('calendar-lab', CalendarLab);
+})();
 </script>

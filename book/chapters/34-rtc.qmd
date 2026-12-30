@@ -1,6 +1,205 @@
+---
+description: "Pull the plug, go on holiday, come back, and your board still knows what time it is. Here's how it does that."
+---
+
 # Keeping time with the RTC {#sec-rtc}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 34 of the original guide (PDF pages 384 to 400).
+Every oven has a clock, and after every power cut, it blinks 00:00. Your phone never does that. Even when the battery was completely empty, it knows the time as soon as you switch it on. How?
+
+It has a tiny clock inside that never stops. Your chip has one, too! It's called the **RTC**, the *real-time clock*. And next to it on the board, there's everything it needs to survive a long night.
+
+## A little island with its own battery
+
+Imagine a small island inside the chip. When you pull the USB cable, everything else goes dark: the processor, the memory, all the timers. But the island has its own power, from the **coin battery** on your board.
+
+There isn't much on that island. The RTC lives there, and 42 small boxes for notes, the *backup registers*. (So that's where the watchdog's victims can be counted, if you remember the puzzle in @sec-watchdog.) As long as there's power from one side or the other, nothing on the island gets lost.
+
+It also has its own crystal, **32,768** beats per second. What a strange number! But divide it by two, and again, and again, fifteen times, and you land on exactly 1. That's why you find the same crystal in nearly every wristwatch.
+
+You could also use the slow clock that's built into the chip, or a part of the fast crystal. But the first one isn't exact, and both of them stop when the cable is out.
+
+## It only knows how to count
+
+Now, what does the RTC know about Tuesdays, or about February? Nothing! It's a counter with 32 bits. Every second, it adds one. That's all.
+
+So we have to agree on something: what does 0 mean? Most computers in the world say it's the first of January 1970, at midnight. We do the same. Then every moment is just a number of seconds, and the rest is arithmetic.
+
+::: {#fig-calendar-lab}
+{{< include ../diagrams/_calendar-lab.qmd >}}
+
+Turn the big wheel for the days, and the small one for the time of day. Can you find your birthday?
 :::
+
+How long can that go on? 32 bits are enough for 136 years, so until 2106. That should do.
+
+## From seconds to a date
+
+Copy your project from @sec-printf and call it `rtc`. First comes the arithmetic, in a file of its own. This is `calendar.h`:
+
+```{.c include="../../examples/34-rtc/calendar.h"}
+```
+
+`calendar.c` asks for `calendar.h` and needs to know that a day has 86,400 seconds (`#define SECONDS_PER_DAY 86400`). Then there's the old rhyme about the months:
+
+```{.c include="../../examples/34-rtc/calendar.c" snippet="leap"}
+```
+
+Every four years, February has 29 days. But not every hundred years. Except every four hundred years. No joke! That's why 2000 was a leap year, and 2100 won't be one.
+
+From seconds to a date, it works like in the figure. How many whole days? What's left is the time of day. Then we take away whole years, as long as we can, and then whole months:
+
+```{.c include="../../examples/34-rtc/calendar.c" snippet="from"}
+```
+
+And the weekday? The first of January 1970 was a Thursday, that's number 4 when Sunday is 0. From there on, it's always the same seven.
+
+The other direction is even easier. We just add everything up:
+
+```{.c include="../../examples/34-rtc/calendar.c" snippet="to"}
+```
+
+Dates are full of traps, so we didn't trust ourselves. We compared our results with those of a big computer, for every single day from 1970 to 2106. All 49,710 of them agree.
+
+## Wake the island
+
+Now to the clock itself. `rtc.h` gives us three possible answers when we start it, a flag for "a second has passed", and a way to set the time:
+
+```{.c include="../../examples/34-rtc/rtc.h"}
+```
+
+In `rtc.c`, ask for `delay.h` and `rtc.h`. Below, we need two things: the flag, and a number for our note.
+
+```c
+#define NOTE 0xA0A0
+
+volatile int second_has_passed;
+```
+
+What's that note for? Think about it: when your program starts, the clock might be running already, for weeks! You really don't want to set it back to 0 each time. So the first time, we leave a note on the island. When we start again and find it there, we keep our hands off.
+
+The crystal is a slow starter. It may need a second or more to get going, so we give it up to five:
+
+```{.c include="../../examples/34-rtc/rtc.c" snippet="crystal"}
+```
+
+And here's the whole start:
+
+```{.c include="../../examples/34-rtc/rtc.c" snippet="start"}
+```
+
+You can read it like a story:
+
+- The island is locked, so that a crazy program can't destroy anything on it. We need a clock for the door (`PWR` and `BKP`), and then we unlock it.
+- Is our note there? Then the clock is still running, and we skip the rest.
+- If not, we clean up, start the crystal and connect it to the RTC. The *prescaler* divides the 32,768 beats down to one. (We write one less, as always.) Then we leave our note.
+- At the end, we ask for an interrupt every second.
+
+And why are there so many `WaitFor` lines? The island has its own slow beat. If the fast processor calls something over, it has to wait until it has arrived there. `WaitForLastTask` means "did you get that?". And `WaitForSynchro` waits until we can trust what we read, after each reset.
+
+Setting the time is short, and so is the interrupt:
+
+```{.c include="../../examples/34-rtc/rtc.c" snippet="set"}
+```
+
+```{.c include="../../examples/34-rtc/rtc.c" snippet="bell"}
+```
+
+## Tell it the time
+
+How do you set a clock that has no buttons for it? We've got a serial window where you can type. In `main.c`, ask for `calendar.h` and `rtc.h`, and then we need two little helpers. One of them shows the time:
+
+```{.c include="../../examples/34-rtc/main.c" snippet="show"}
+```
+
+And the other one reads what you've typed. `sscanf` is the opposite of `printf`: it goes through a text, picks out the numbers, and tells you how many it has found.
+
+```{.c include="../../examples/34-rtc/main.c" snippet="read"}
+```
+
+The rest waits for one of two things, a second or a line from you:
+
+```{.c include="../../examples/34-rtc/main.c" snippet="main"}
+```
+
+In the `Makefile`, add `rtc.c` and `calendar.c`, and three files from the library: `stm32f10x_rtc.c`, `stm32f10x_pwr.c`, and `stm32f10x_bkp.c`.
+
+Now `make flash-usb` and open the serial window. It asks for the time, and starts to count in 1970. Type the date and the time just like it shows them, and press Enter:
+
+```text
+What time is it? Tell me!
+Thu 1970-01-01 00:00:01
+Thu 1970-01-01 00:00:02
+Sun 2028-12-31 23:59:57
+Sun 2028-12-31 23:59:58
+Sun 2028-12-31 23:59:59
+Mon 2029-01-01 00:00:00
+```
+
+(Yes, we couldn't resist and jumped to New Year's Eve.)
+
+And now press the reset button! The board starts again, and says `I never stopped counting.` It lost only the time that you needed to press the button, and the clock didn't even lose that.
+
+::: {.callout-note}
+## Try the best part yourself
+Set the time, switch the board off, count to twenty, and switch it on again. The right time should still be there. We tested the reset, but there was nobody at our board to pull the plug. If you see 1970 again, look at the coin battery first.
+:::
+
+::: {.mascot .romanesco}
+A coin battery lasts for years, but not forever. If your board has been in a drawer for a long time, it may be empty. The clock still works then, as long as the cable is in.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why does the interrupt only set a flag, and doesn't print the time itself?
+
+Because printing a line takes about two milliseconds, and an interrupt should be quick. It rings the bell, and `main` does the work, as soon as it has time.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## A crystal is wrong by 20 beats in a million. How much is that in a month?
+
+About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a cheap watch. (The RTC can even correct it a little, if you know how wrong yours is.)
+:::
+
+## Can you spot the bug?
+
+This clock works perfectly, for years. But on the last day of 2028, it says "2029, month 13, day 1". Why only then?
+
+```c
+while (days >= 365) {
+    if (is_leap(year)) {
+        if (days >= 366) days -= 366;
+        else {
+            year++;
+            break;
+        }
+    } else {
+        days -= 365;
+    }
+    year++;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+On the last day of a leap year, `days` is exactly 365. That's enough to get into the loop, but not enough for a whole leap year. So it goes into the `else`, and there somebody wrote `year++` by mistake. The year is over one day too early, and all the 365 days are still waiting to be put into months. There aren't enough of them, so you get a 13th.
+
+This isn't invented. It's in the original program, and it only happens once every four years. That's why we've tested ours with every single day!
+:::
+
+## Your turn
+
+1. Build an alarm clock: when the time is right, let the buzzer beep. (The RTC even has a register for that, with `RTC_SetAlarm`. It can wake the chip from standby, too.)
+2. Write into a second backup register how often the board has been started, and print it.
+3. If somebody types the 31st of February, what happens? Try it, and then do something about it.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 34 of the original guide (PDF pages 384 to 400), with a few differences:
+
+- Its time is written into the program. Ours can be typed in.
+- It prints from the interrupt. We do that in `main`.
+- We wrote our own calendar, because of the 31st of December.
+- Its tip on how to change the time belongs to a different library. With ours, you don't need it.
