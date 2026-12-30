@@ -90,3 +90,6 @@
 | 168 | Pressing the button separates the legs that were connected | They stay connected; pressing joins the two pairs | How such a button is built; the picture on the same page shows the pairs |
 | 173 | With plain `if`s, all buttons get the same priority | The first one still wins, because each branch returns | `KEY_Scan` on page 172 |
 | 174 | The LED changes every 200 ms | Mostly. The counter is 8 bits wide, so after 240 it wraps to 0 early | `u8 i` on page 173 |
+| 180 | The grouping is set with `HAL_NVIC_SetPriorityGrouping()` | `NVIC_PriorityGroupConfig()` in this library | The listing on the same page |
+| 181 | A misspelled interrupt name in the form means that the interrupt never comes | It does not even compile. The silent mistake is a misspelled handler | We tried the handler on the board |
+| 181 | `TAMP_STAMP_IRQn` | `TAMPER_IRQn` | `stm32f10x.h`, version 3.5.0 |

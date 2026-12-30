@@ -1100,4 +1100,59 @@
   }
   customElements.define('button-bounce', ButtonBounce);
 })();
+(() => {
+  const SVG = 'http://www.w3.org/2000/svg';
+  const WORK = 22;
+  const START = 12;
+  const END = 80;
+  const LANES = { main: 145, first: 95, second: 45 };
+  const x = (time) => 95 + time * 6;
+
+  function whoRunsWhen(first, second, isTogether) {
+    const secondStart = isTogether ? START : START + WORK / 2;
+    const rank = (bell) => bell.preempt * 10 + bell.sub;
+    if (isTogether) {
+      const [winner, loser] = rank(second) < rank(first) ? ['second', 'first'] : ['first', 'second'];
+      return { secondStart, blocks: [[winner, START, START + WORK], [loser, START + WORK, START + 2 * WORK]] };
+    }
+    if (second.preempt < first.preempt) {
+      return {
+        secondStart,
+        blocks: [['first', START, secondStart], ['second', secondStart, secondStart + WORK], ['first', secondStart + WORK, START + 2 * WORK]],
+      };
+    }
+    return { secondStart, blocks: [['first', START, START + WORK], ['second', START + WORK, START + 2 * WORK]] };
+  }
+
+  class BellFight extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const number = (name) => Number(this.querySelector(`[data-choice=${name}]`).value);
+      const isTogether = this.querySelector('[data-choice=when]').value === 'together';
+      const { secondStart, blocks } = whoRunsWhen(
+        { preempt: number('first-preempt'), sub: number('first-sub') },
+        { preempt: number('second-preempt'), sub: number('second-sub') },
+        isTogether,
+      );
+      const lastEnd = blocks.at(-1)[2];
+      const all = [['main', 0, START], ...blocks, ['main', lastEnd, END]];
+      this.querySelector('[data-blocks]').replaceChildren(...all.map(([lane, from, to]) => {
+        const block = document.createElementNS(SVG, 'rect');
+        const place = { x: x(from), y: LANES[lane], width: x(to) - x(from), height: 34, rx: 5, class: lane };
+        for (const [name, value] of Object.entries(place)) block.setAttribute(name, value);
+        return block;
+      }));
+      const bells = [['first', START], ['second', secondStart]];
+      this.querySelector('[data-bells]').replaceChildren(...bells.map(([lane, time]) => {
+        const bell = document.createElementNS(SVG, 'path');
+        bell.setAttribute('d', `M${x(time)} ${LANES[lane] - 6}V${LANES[lane] + 40}`);
+        return bell;
+      }));
+    }
+  }
+  customElements.define('bell-fight', BellFight);
+})();
 </script>

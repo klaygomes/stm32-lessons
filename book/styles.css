@@ -434,3 +434,8 @@ beep-circuit.sounding [data-waves] path { stroke: var(--purple-900); }
 button-bounce svg { max-width: 38rem; margin-inline: auto; }
 button-bounce path { fill: none; stroke: var(--purple-900); stroke-width: 3; }
 button-bounce circle { fill: var(--lab-compare); }
+bell-fight svg { max-width: 40rem; margin: 1rem auto 0; }
+bell-fight rect { fill: #d9cde4; }
+bell-fight rect.first { fill: var(--yellow); }
+bell-fight rect.second { fill: var(--purple-900); }
+bell-fight path { fill: none; stroke: var(--lab-compare); stroke-width: 3; }

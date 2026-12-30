@@ -527,3 +527,15 @@ PE3:
 PE2:
   kind: chip
   tip: "Pin 2 of port E. On the Z500 it listens to the button KEY2."
+NVIC:
+  kind: chip
+  tip: "The part of the processor that decides which interrupt gets its turn, and when."
+EXTI0:
+  kind: chip
+  tip: "The interrupt that belongs to all the pins with the number 0."
+EXTI1:
+  kind: chip
+  tip: "The interrupt that belongs to all the pins with the number 1."
+EXTI:
+  kind: chip
+  tip: "The part of the chip that watches the pins and rings when one of them changes."

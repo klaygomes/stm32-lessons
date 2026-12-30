@@ -1,0 +1,15 @@
+```{=html}
+<bell-fight class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>EXTI0: preemption</span><select data-choice="first-preempt"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
+    <label><span>EXTI0: sub</span><select data-choice="first-sub"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+    <label><span>EXTI1 rings</span><select data-choice="when"><option value="later">while EXTI0 is working</option><option value="together">at the same moment</option></select></label>
+    <label><span>EXTI1: preemption</span><select data-choice="second-preempt"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+    <label><span>EXTI1: sub</span><select data-choice="second-sub"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+  </form>
+  <svg viewBox="0 0 590 200" role="img" aria-label="Who is running at each moment: the main program, EXTI0, or EXTI1">
+    <text x="0" y="67">EXTI1</text><text x="0" y="117">EXTI0</text><text x="0" y="167">main</text>
+    <g data-blocks></g><g data-bells></g><text x="575" y="197" text-anchor="end">time →</text>
+  </svg>
+</bell-fight>
+```
