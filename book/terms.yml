@@ -1004,3 +1004,13 @@ CTRL_SYNC:
 T9:
   kind: idea
   tip: "Text on 9 keys: press each key once, and the phone finds out which word you mean."
+IAP:
+  kind: idea
+  tip: "In-application programming: a program that puts another program into the flash."
+VTOR:
+  kind: chip
+  tip: "Vector table offset register. It says where the list of the interrupt functions begins."
+CRC:
+  kind: idea
+  tip: "A checksum that notices almost every mistake. Our chip has a part that can work it out very quickly."
+  manual: "4.1"

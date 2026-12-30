@@ -638,3 +638,9 @@ t9-lab .characters button:hover, t9-lab .typed button:hover { background: var(--
 t9-lab .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
 t9-lab .keys button { display: grid; justify-self: stretch; justify-items: center; padding: 0.4rem; font-weight: 400; }
 t9-lab .keys b { font-size: 1.35rem; }
+launch-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+launch-lab rect { fill: #ffffff; stroke: #cfc5da; stroke-width: 2; }
+launch-lab .plain rect { fill: #f1eef4; stroke: none; }
+launch-lab .full rect { fill: var(--lilac); stroke: var(--accent); }
+launch-lab .running rect { fill: var(--accent); }
+launch-lab .running text { fill: #ffffff; }

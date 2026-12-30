@@ -16,7 +16,7 @@ The music player. The upper one of the two yellow sockets is for your headphones
 :::
 
 ::: {.danger}
-**Don't have the headphones on your ears when you try this for the first time.** Put them on the table and start the program. If you can hear something from there, it's much too loud. Then turn it down with KEY1 before you put them on.
+**Don't have the headphones on your ears when you try this for the first time.** Put them on the table and start the program. If you can hear something from there, it's much too loud. Then make `volume` in `main.c` smaller before you put them on.
 
 And please connect only headphones to that socket. Its outer ring is *not* the ground of the board, so a cable to your stereo or your computer could break the chip.
 :::
@@ -57,7 +57,7 @@ Copy your project from @sec-file-system and call it `music`. The new files are `
 
 The names in the middle are numbers of registers in the music chip. And at the bottom, there are bits for its MODE register. `NEW_WAY` has to be on all the time. Without it, the chip behaves like a much older one, with only one door.
 
-The pins are nothing new:
+The pins are nothing new. They go into a function of their own, `static void pins_init(void)`:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="pins"}
 ```
@@ -200,6 +200,11 @@ We find the songs in the same way as the photos in our frame:
 The volume goes up and down in steps of 5:
 
 ```{.c include="../../examples/51-music/main.c" snippet="volume"}
+```
+
+Now the buttons. We've always asked `KEY_Scan`, but it takes 10 milliseconds each time. And you've just seen that with a song from a CD, the stomach is empty after 12! So this time, we only look very quickly, and we only wait a moment when something has changed:
+
+```{.c include="../../examples/51-music/main.c" snippet="key"}
 ```
 
 And here's the heart of it. We read 4096 bytes, and bring them to the chip, bite by bite. While it's full, we look at the buttons:

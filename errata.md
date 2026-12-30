@@ -218,6 +218,9 @@
 | 781 | The player stops feeding when the file ends | Up to 2048 bytes are still in the chip, so the end of the song is cut off | VS1053b datasheet, "Playing a whole file" |
 | 787 | The size of the format chunk is 20, and `0x10` means linear PCM | For PCM, the size is 16 (`0x10`) and the format is 1, as in the code on page 792 | VS1053b datasheet, 10.8.3 |
 | 788 | The size of the data is the file size minus 60 | Minus 44. 60 belongs to IMA ADPCM, with its longer header | VS1053b datasheet, 10.8.3 and 10.8.4 |
-| 791 | MODE is `0x5804`, "MIC" | Bit 14 chooses the line input. For the microphone, it has to be 0: `0x1804` | VS1053b datasheet, 10.8.1 |
+| 791 | MODE is `0x5804`, "MIC" | Bit 14 chooses the line input. On this board, the microphone is on the same pin, so it still works, but without its amplifier. `0x1804` was ten times louder when we measured it | VS1053b datasheet, 10.8.1, and the schematic on page 772 |
 | 811-812 | The buffer has 7 bytes, and `inputlen` can become 7 | With `inputstr[7] = 0`, it writes behind the end. 6 keys are the most | The listing: `inputstr[inputlen]=key+'0'; if(inputlen<7)inputlen++;` |
 | 812 | After a partial match, the result of the second search is used as the number of matches | Bit 7 can still be set, so there seem to be more than 128 matches | The listing, line 198 |
+| 818-819 | The vector table starts at `0x08000004`, and in the new program, an interrupt still goes there first | It starts at `0x08000000`, with the stack. With VTOR changed, the chip goes directly to the new table | Cortex-M3 Programming Manual (PM0056), and our own test: without the VTOR line, the program ends up in the loader's `Default_Handler` |
+| 826 | The buffer for the serial port has 55 KB | Together with the 4 KB in front of it, that leaves 5 KB of RAM, and a program in the RAM can only have 48 KB | Page 821 |
+| 829 | "Erase FLASH APP" | It only sets the length of the received program to 0. Nothing is erased | The listing |

@@ -1,6 +1,264 @@
+---
+description: "Your washing machine gets an update over Wi-Fi, and nobody comes with a debugger. So who puts the new program in there? Another program! Today, you write one."
+---
+
 # Updating our program over serial {#sec-bootloader}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 54 of the original guide (PDF pages 816 to 832).
+Imagine that you've built something with your board, a hundred people have bought it, and it's hanging on their kitchen walls. And then you find a mistake.
+
+Do you drive to a hundred kitchens with your debugger? Of course not. You'd like to send them a file. But who's going to put it into the flash? There's nobody in there, except for your own program.
+
+So that's the idea: we put *two* programs into the chip. The first one is small, never changes, and has only one job. It takes a new program, puts it in its place, and starts it. It's called a **bootloader**. The second one is the real thing, and you can replace it as often as you like.
+
+You've been using one all the time, by the way. When you type `make flash-usb`, a small program answers that ST has put into every chip at the factory. This time, we make our own. (In books, you'll find this under the name IAP, *in-application programming*.)
+
+## Two programs, one chip
+
+Until now, our programs have always started at `0x08000000`. That's where the chip looks when you press reset. So this place belongs to the loader from now on, and we give it 64 KB. That's far too much, but it may want to grow one day.
+
+The new program moves in behind it, at `0x08010000`.
+
+And there's a second way! In @sec-external-sram, we had lots of memory, and you may have thought: "Couldn't a program live in there, too?" It can live in *any* memory. So we can also leave it in the normal RAM, where it has just arrived, and start it right there. That's quick, and it doesn't wear out the flash. But when you switch the board off, it's gone.
+
+Try it out first. This is a little copy of the board:
+
+::: {#fig-launch-lab}
+{{< include ../diagrams/_launch-lab.qmd >}}
+
+Send `flash.bin`, press KEY_UP to move it in, and KEY1 to start it. Then press reset. Is it still there? And now do the same with `ram.bin` and KEY0!
 :::
+
+## A program that lives somewhere else
+
+Let's begin with the new program. How do you tell it that it lives at another address? You know the place for that: `linker.ld`, the seating plan from @sec-project-files.
+
+Copy your project from @sec-timers and call it `new-program`. Now we make two seating plans out of the one. Rename `linker.ld` to `flash.ld`, and change the two lines for the memory:
+
+```{.c include="../../examples/54-new-program/flash.ld" start-line=3 end-line=7}
+```
+
+And this is `ram.ld`. Everything else in it is the same:
+
+```{.c include="../../examples/54-new-program/ram.ld" start-line=3 end-line=7}
+```
+
+Here, the program itself is in the RAM, too, and its variables get the last 12 KB. For the linker, that's all the same. It only wants numbers.
+
+In the `Makefile`, `PORT` isn't needed anymore. Instead of one `main.bin`, we make both files. So delete everything from `main.bin: main.elf` on, and write this:
+
+```{.makefile include="../../examples/54-new-program/Makefile" start-line=27 end-line=37}
+```
+
+`%` stands for any name. So `flash.bin` is made from `flash.elf`, and that's made with `flash.ld`. `$<` is the first thing on the right side, and `$@` is what we want to have. Take `-T linker.ld` out of `LDFLAGS`, because it's in the rule now.
+
+## Take your phone book with you
+
+There's one more thing, and it's the most important one of this chapter.
+
+Do you remember the *vector table*? It's the list at the very beginning of a program, and it says who's responsible for which interrupt. Now we've got two programs, and so there are *two* lists. When the timer rings, where does the chip look?
+
+It has a register for that, **VTOR**. At the start of every program, ST's `SystemInit` writes `0x08000000` into it. That's always been right, but now it's the list of the *loader*! So the first thing that our new program does is to say: "From now on, please use *my* list."
+
+```{.c include="../../examples/54-new-program/main.c" snippet="main"}
+```
+
+`vectors` is the list in `startup.c`. We had hidden it there with a `static`, so take that word away: `const void *const vectors[16 + 60]`. This way, we don't have to write down any address, and the same line is right for both files.
+
+(The list mustn't start just anywhere. The address has to be a multiple of `0x200`, because the chip puts the number of the interrupt into the lower bits. `0x08010000` and `0x20001000` are both fine.)
+
+`main.c` needs `delay.h`, `led.h`, `timer.h`, and `usart.h`. Bring `usart.c` and `usart.h` from @sec-fonts, and add them to the `Makefile`, together with `stm32f10x_usart.c`. Then type `make`, and you should have a `flash.bin` and a `ram.bin`. We don't flash them. They'll go by mail!
+
+## A mailbox in the RAM
+
+Now the loader. Copy your project from @sec-internal-flash and call it `bootloader`. You don't need `settings.c` and `settings.h`. But bring `usart.c` and `usart.h` again. This time, cut the last part out of `usart.c`, from `char line[LINE_SIZE];` to the end, because we write our own.
+
+Its own seating plan is quite strict:
+
+```{.c include="../../examples/54-bootloader/linker.ld" start-line=3 end-line=8}
+```
+
+The loader has to get by with 4 KB of RAM. The next 48 KB are the mailbox, and we don't touch the rest. At the end of the file, there's a new part that puts the mailbox in its place, like with the external memory in @sec-external-sram:
+
+```text
+    .room (NOLOAD) : {
+        *(.room*)
+    } > ROOM
+```
+
+`mailbox.h` tells us what it can do:
+
+```{.c include="../../examples/54-bootloader/mailbox.h"}
+```
+
+And in `mailbox.c`, with `delay.h`, `mailbox.h`, and `usart.h`, the interrupt catches every byte:
+
+```{.c include="../../examples/54-bootloader/mailbox.c" snippet="catch"}
+```
+
+How do we know that the letter is complete? There's no "The End" in a program. We do it like the original: when nothing has come for a while, it's probably finished. We wait for 200 milliseconds.
+
+```{.c include="../../examples/54-bootloader/mailbox.c" snippet="size"}
+```
+
+After that, we close the box. If something else comes later, it's a new letter, and it starts from the beginning.
+
+## Is that really a program?
+
+Somebody may send us a photo of their cat. If we start that, the chip does whatever the cat looks like in machine language. So we look carefully before we jump.
+
+Every program begins with two numbers: where its stack is, and where its first function is. You know that from your very own `startup.c`! If the first one doesn't point into the RAM, or the second one not into the program itself, it's no program for this place. This is in `launcher.c`, with `launcher.h` and `stm32f10x.h`:
+
+```{.c include="../../examples/54-bootloader/launcher.c" snippet="check"}
+```
+
+Why must the first function be an *odd* number? It's an old habit of ARM. The lowest bit says "this is Thumb code", and our chip doesn't know any other kind.
+
+Moving in is easy now. You know from @sec-internal-flash how to do it: erase a page, and then write two bytes at a time. After each pair, we look whether it has really arrived.
+
+```{.c include="../../examples/54-bootloader/launcher.c" snippet="copy"}
+```
+
+## The jump
+
+And now the big moment. How do you start another program? You do what the chip does after a reset. Take the first number as the stack, and jump to the second one.
+
+```{.c include="../../examples/54-bootloader/launcher.c" snippet="start"}
+```
+
+First, we wait until our last words are through the wire. Then we tidy up, and switch off everything that we've used. Otherwise the serial port could ring while the new program is still putting on its shoes.
+
+The last line is in the language of the chip itself, because C has no word for "take another stack". `msr msp` sets it, and `bx` jumps. `%0` and `%1` are the two numbers. And after that, there's no way back. Our loader doesn't exist anymore, until you press reset.
+
+`launcher.h` has the three functions in it:
+
+```{.c include="../../examples/54-bootloader/launcher.h"}
+```
+
+## The loader
+
+`main.c` needs `delay.h`, `key.h`, `launcher.h`, `led.h`, `mailbox.h`, and `usart.h`. We leave out `printf`, because a loader should be small. So we print numbers ourselves:
+
+```{.c include="../../examples/54-bootloader/main.c" snippet="places"}
+```
+
+```{.c include="../../examples/54-bootloader/main.c" snippet="help"}
+```
+
+Before we move something in, we check that it was made for the flash. The upper half of its first function's address has to be `0x0801`:
+
+```{.c include="../../examples/54-bootloader/main.c" snippet="move"}
+```
+
+When a letter has come, we say how big it is, and switch on DS1:
+
+```{.c include="../../examples/54-bootloader/main.c" snippet="news"}
+```
+
+And the rest are only the four buttons:
+
+```{.c include="../../examples/54-bootloader/main.c" snippet="main"}
+```
+
+In the `Makefile`, take out `settings.c`. Add `mailbox.c`, `launcher.c`, `usart.c`, `misc.c`, and `stm32f10x_usart.c`. Then `make flash-usb`, for the last time in this chapter. The whole loader has less than 7 KB.
+
+## You've got mail
+
+Open the serial window, and leave it open. Then go to `new-program` with a second terminal, and send the file. You don't need any special tool, because a serial port is a file, too:
+
+::: {.panel-tabset}
+## Mac
+```bash
+cat flash.bin > /dev/cu.usbserial-120
+```
+
+## Linux
+```bash
+cat flash.bin > /dev/ttyUSB0
+```
+
+## Windows
+PuTTY doesn't share the port with anybody. So close it first, and type this into a normal command prompt (`cmd`):
+```text
+mode COM3 baud=115200 parity=n data=8 stop=1
+copy /b flash.bin COM3
+```
+When DS1 goes on, the letter has arrived.
+:::
+
+Then press KEY_UP and KEY1. And with `ram.bin`, press KEY0. On our board, it looked like this:
+
+```text
+Send me a program!
+I've got 7772 bytes.
+Moved in.
+Off we go!
+I'm new here, and I live in the flash.
+```
+
+DS0 is blinking now, and DS1 as well, but slower. That's the new program, and the timer has found the new list!
+
+Now press reset, and only KEY1. It's still there. You've just updated a device without a debugger, and without ST's program. And if you make a mistake in the next version, you send another one.
+
+::: {.callout-note}
+## What we've tried
+All of this ran on our board, with both files, from a Mac. We haven't been able to try the lines for Linux and Windows. If yours need something else, please tell us!
+:::
+
+::: {.mascot .broccoli}
+"I've got 7313 bytes", but the file has 7772? Then some have been lost on the way. Send it again, and compare the number with the size of the file. And if there's only garbage, the port has the wrong speed. On a Mac or on Linux, that happens when the serial window isn't open.
+:::
+
+::: {.mascot .cauliflower}
+A real loader does more. It doesn't wait for a button. It starts the new program by itself, unless somebody holds a key. It checks a sum at the end, so that not a single bit can be wrong. And good ones check a signature, so nobody can send your washing machine a program that you don't know about.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## The power goes out in the middle of moving in. Is the board broken?
+
+No! The new program is only half there, and it won't run. But we've never touched the loader, and it still starts after every reset. Just send the file again. That's why a loader never replaces itself.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You send `flash.bin`, but you press KEY0 instead of KEY_UP. What happens?
+
+"There's no program that could run here." It's in the RAM, but its first function says `0x0801`, and that's in the flash. All the addresses inside of it were made for that place. It's like a letter that says "take the second door on the left", but you're in a different house.
+:::
+
+## Can you spot the bug?
+
+This new program says hello, DS0 blinks for half a second, and then everything stops. In the project from @sec-timers, it was perfect!
+
+```c
+int main(void)
+{
+    NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
+    LED_Init();
+    USART1_Init(115200);
+    TIM4_Init(7200, 5000);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The line with `VTOR` is missing. After half a second, the timer rings, and the chip looks into the list of the *loader*. The loader doesn't know any timer, so there's only our `Default_Handler`, and that's an endless loop.
+
+We tried it, and stopped the chip with the debugger. It was sitting exactly there, at `0x080002C8`, in a program that shouldn't be running anymore.
+:::
+
+## Your turn
+
+1. Let the loader start the new program by itself after two seconds, unless you hold KEY2.
+2. After a reset, `ram.bin` is still in the RAM. How could the loader find out that it's still good? (We noticed this by accident, when it started an old program that we'd already forgotten.)
+3. Add a checksum. The chip has a part for that, it's called CRC. How do you get the sum into the file?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 54 of the original guide (PDF pages 816 to 832), with a few differences:
+
+- It sets the addresses in the windows of Keil, and turns the result into a `.bin` with another program. We have a linker file and one line in the `Makefile`.
+- It sends the programs from the chapters about the screen. Ours only blinks and says hello, so everybody can see it.
+- Its mailbox has 55 KB, and a program in the RAM can only have 48. We use 48 for both.
+- When KEY_UP has nothing to move, it says so on the screen. We use the serial window.
+- It checks only the first digits of an address. We check a bit more before we jump.

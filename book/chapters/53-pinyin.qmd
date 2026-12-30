@@ -63,7 +63,7 @@ Now it's hard to believe how short the rest is. This is all of `pinyin.c`, with 
 ```{.c include="../../examples/53-pinyin/pinyin.c" snippet="find"}
 ```
 
-It goes through the whole table, line by line, and compares the beginning. If you've pressed 9, 4 and 6 so far, it finds everything that starts with 946.
+It goes through the whole table, line by line, and compares the beginning. If you've pressed 9, 4 and 6 so far, it finds everything that starts with 946. But never more than ten, because nobody wants to read through seventy.
 
 The table is sorted, with the short ones first. So when something fits exactly, it's always in front of the longer ones. *xin* comes before *zhong*.
 

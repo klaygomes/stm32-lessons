@@ -2790,7 +2790,7 @@
   const number = (value) => value.toLocaleString('en-US');
   const fields = [
     { at: 0, size: 4, name: 'riff', say: (v, text) => `The letters "${text}". That's how the file introduces itself.` },
-    { at: 4, size: 4, name: 'rest', say: (v) => (v ? `${number(v)} more bytes are coming after this number.` : "0. We don't know yet how long it's going to be!") },
+    { at: 4, size: 4, name: 'rest', say: (v) => `${number(v)} more bytes are coming after this number.${v === HEADER - 8 ? ' So far, only the label itself!' : ''}` },
     { at: 8, size: 4, name: 'wave', say: (v, text) => `The letters "${text}". So it's sound, and not something else.` },
     { at: 12, size: 4, name: 'format', say: (v, text) => `The letters "${text}". Here begins the part that says how to read the numbers.` },
     { at: 16, size: 4, name: 'format_size', say: (v) => `This part has ${v} more bytes.` },
@@ -2813,7 +2813,7 @@
     letters(8, 'WAVE');
     letters(12, 'fmt ');
     letters(36, 'data');
-    view.setUint32(4, seconds ? size + HEADER - 8 : 0, true);
+    view.setUint32(4, size + HEADER - 8, true);
     view.setUint32(16, 16, true);
     view.setUint16(20, 1, true);
     view.setUint16(22, ears, true);
@@ -3018,5 +3018,67 @@
     }
   }
   customElements.define('t9-lab', T9Lab);
+})();
+
+(() => {
+  const NOBODY = "There's no program that could run here.";
+  const NOTHING = "There's nothing that belongs into the flash.";
+  const names = { loader: 'the loader', flash: 'flash.bin', ram: 'ram.bin' };
+  const tables = { loader: '0x08000000', flash: '0x08010000', ram: '0x20001000' };
+
+  class LaunchLab extends HTMLElement {
+    connectedCallback() {
+      this.mail = null;
+      this.home = null;
+      this.running = 'loader';
+      this.message = 'Send me a program!';
+      this.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-do]');
+        if (!button) return;
+        this.act(button.dataset.do);
+        this.draw();
+      });
+      this.draw();
+    }
+    act(what) {
+      if (what === 'reset') {
+        this.running = 'loader';
+        this.mail = null;
+        this.message = 'Send me a program!';
+        return;
+      }
+      if (this.running !== 'loader') {
+        this.message = "(Nothing. The new program doesn't listen to that.)";
+        return;
+      }
+      if (what.startsWith('send-')) {
+        this.mail = what.slice(5);
+        this.message = "I've got 7772 bytes.";
+      } else if (what === 'up') {
+        this.home = this.mail === 'flash' ? 'flash' : this.home;
+        this.message = this.mail === 'flash' ? 'Moved in.' : NOTHING;
+      } else {
+        const place = what === 'key1' ? 'flash' : 'ram';
+        const isThere = what === 'key1' ? this.home === 'flash' : this.mail === 'ram';
+        this.running = isThere ? place : 'loader';
+        this.message = isThere ? `I'm new here, and I live in the ${place === 'ram' ? 'RAM' : 'flash'}.` : NOBODY;
+      }
+    }
+    draw() {
+      const inside = { loader: 'loader', flash: this.home, ram: this.mail };
+      for (const block of this.querySelectorAll('[data-block]')) {
+        const place = block.dataset.block;
+        const program = inside[place];
+        block.classList.toggle('full', Boolean(program));
+        block.classList.toggle('running', this.running === place);
+        const label = block.querySelector('[data-name]');
+        if (label) label.textContent = program ? names[program] : place === 'ram' ? 'the mailbox' : 'free';
+        block.querySelector('[data-table]').textContent = this.running === place ? 'running' : '';
+      }
+      const show = { running: names[this.running], vtor: tables[this.running], message: this.message };
+      for (const [name, words] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = words;
+    }
+  }
+  customElements.define('launch-lab', LaunchLab);
 })();
 </script>

@@ -66,7 +66,6 @@ static int save(const uint8_t *bytes)
     uint32_t seconds = size / BYTES_PER_SECOND;
 
     if (f_write(&file, bytes, SOUND_HEARD, &written) != FR_OK || written < SOUND_HEARD) {
-        printf("The disk is full.\r\n");
         return 0;
     }
     size += written;
@@ -188,6 +187,7 @@ int main(void)
 
         const uint8_t *bytes = Listener_Next();
         if (bytes && is_recording && !is_paused && !save(bytes)) {
+            printf("The disk is full.\r\n");
             stop_recording();
         }
     }

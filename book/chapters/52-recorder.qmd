@@ -242,7 +242,7 @@ While it's listening, you hear yourself in the headphones. That's practical, but
 :::
 
 ::: {.mascot .broccoli}
-Is every number very small, no matter how loud you talk? Go through the 30 numbers in `repair` again. And check the MODE: if you also switch on bit 14, the chip doesn't listen to the microphone. It listens to the lower yellow socket.
+Is every number very small, no matter how loud you talk? Go through the 30 numbers in `repair` again. And check the MODE! If you also switch on bit 14, the microphone loses its amplifier, and everything gets about ten times quieter. That bit is meant for loud things, like a radio in the lower yellow socket.
 :::
 
 ::: {.mascot .cauliflower}
@@ -260,12 +260,12 @@ One second has 16,000 bytes. So that's two million seconds, or 23 days without a
 ::: {.callout-tip collapse="true" icon="false"}
 ## You pull out the plug while it's recording. What's in the file?
 
-Probably nothing that you can use. The label still says "0 bytes", and FatFs hasn't written down how long the file is. That's why real recorders call `f_sync` every few seconds. It saves everything, but the file stays open.
+Probably nothing that you can use. The label still says "0 bytes", and FatFs hasn't written down how long the file is. That's why real recorders write a new label every few seconds, and then call `f_sync`. It saves everything, but the file stays open.
 :::
 
 ## Can you spot the bug?
 
-Someone wants to see each time when something has been caught. After that, the program stops completely, sometimes after a second, and sometimes after a minute. Why?
+Someone wants to see each time when something has been caught. After that, the program stops right at the beginning, and never does anything again. Why?
 
 ```c
 void TIM4_IRQHandler(void)
@@ -281,7 +281,7 @@ void TIM4_IRQHandler(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-It's not only that an interrupt shouldn't wait. There's just one SysTick, and `KEY_Scan` in `main` is using it for its own `delay_ms`. The interrupt comes in the middle, sets the alarm clock for itself, and switches it off when it's done. Then `main` goes on waiting for an alarm that never rings.
+It's not only that an interrupt shouldn't wait. There's just one SysTick, and `KEY_Scan` in `main` is using it for its own `delay_ms`. The interrupt comes in the middle of it, sets the alarm clock for itself, and switches it off when it's done. Then `main` goes on waiting for an alarm that never rings.
 
 That's also why `wait_until_ready` in `sound.c` only counts, and doesn't use a delay.
 :::
@@ -291,14 +291,14 @@ That's also why `wait_until_ready` in `sound.c` only counts, and doesn't use a d
 1. Record with 16,000 numbers per second. What do you have to change? And how long does the waiting room last then?
 2. Make it start by itself when it gets loud. Now you know what your cat does all day.
 3. Play the recording backwards! (You have to turn around the numbers, and not the bytes.)
-4. Call `f_sync` every five seconds. Then pull the plug in the middle of a recording. Is it there?
+4. Every five seconds, write the label again, go back to the end of the file with `f_lseek(&file, f_size(&file))`, and call `f_sync`. Then pull the plug in the middle of a recording. Is it there?
 
 ## What we changed from the original {.unnumbered}
 
 This chapter follows chapter 52 of the original guide (PDF pages 785 to 799), with a few differences:
 
 - It reads the chip and writes to the card in the same loop. We catch the sound with a timer, so a slow card can't make holes in it.
-- It sets the bit for the line input. We use the microphone.
+- It sets the bit for the line input. On this board, that's the same pin, but without the amplifier for the microphone. We leave the bit off.
 - It plays the last recording with the touch key. We use KEY2.
 - It also explains the "fact" part of a WAV file, which is only for squeezed ones.
 - It shows everything on the screen. We use the serial window.

@@ -20,7 +20,7 @@ static int is_song(const char *name)
     static const char *const endings[] = {".mp3", ".wav", ".aac", ".m4a", ".ogg", ".wma"};
     const char *dot = strrchr(name, '.');
 
-    for (int i = 0; dot && name[0] != '.' && i < 6; i++) {
+    for (unsigned i = 0; dot && name[0] != '.' && i < sizeof(endings) / sizeof(endings[0]); i++) {
         if (strcasecmp(dot, endings[i]) == 0) {
             return 1;
         }
@@ -62,6 +62,22 @@ static void change_volume(int by)
 }
 // end snippet volume
 
+// start snippet key
+static int new_key(void)
+{
+    static int last;
+    int now = KEY_UP ? KEY_UP_PRESSED : !KEY0 ? KEY0_PRESSED
+            : !KEY1 ? KEY1_PRESSED : !KEY2 ? KEY2_PRESSED : NO_KEY;
+
+    if (now == last) {
+        return NO_KEY;
+    }
+    delay_ms(5);
+    last = now;
+    return now;
+}
+// end snippet key
+
 // start snippet play
 static int play(const char *path)
 {
@@ -79,7 +95,7 @@ static int play(const char *path)
     while (f_read(&song, bytes, sizeof(bytes), &size) == FR_OK && size > 0) {
         for (UINT at = 0; at < size; at += SOUND_BITE) {
             while (!Sound_is_hungry()) {
-                switch (KEY_Scan(0)) {
+                switch (new_key()) {
                 case KEY_UP_PRESSED: change_volume(5);  break;
                 case KEY1_PRESSED:   change_volume(-5); break;
                 case KEY0_PRESSED:   go = 1; goto finished;
