@@ -621,3 +621,7 @@ CC1:
 GPIOA:
   kind: chip
   tip: "Port A: the block that controls pins PA0 to PA15."
+SR:
+  kind: chip
+  tip: "Status register: one bit for each thing that has happened."
+  manual: "15.4.5"

@@ -56,7 +56,7 @@ And then something new, the form for a channel that listens:
 ```{.c include="../../examples/25-input-capture/capture.c" snippet="channel" dedent=4}
 ```
 
-`TIM_ICPolarity` is the direction we're waiting for, and at first that's up. `DirectTI` means "listen to your own pin". (A channel can also listen to its neighbor's pin. That's for measuring two things at once.) The *prescaler* could skip a few edges and only write down every second, fourth, or eighth one. And the *filter* could ignore very short disturbances. We want to see everything, so we leave them both off.
+`TIM_ICPolarity` is the direction we're waiting for, and at first that's up. `DirectTI` means "listen to your own pin". (A channel can also listen to its neighbor's pin. Then two channels can watch the same signal, one waits for *up* and the other for *down*. That's how you measure the frequency and the duty cycle of a PWM.) The *prescaler* could skip a few edges and only write down every second, fourth, or eighth one. And the *filter* could ignore very short disturbances. We want to see everything, so we leave them both off.
 
 Last, the bells. There are two reasons to ring this time. `CC1` is a new note on channel 1, and `Update` is when the counter starts over:
 
@@ -70,9 +70,9 @@ Here's the handler. It looks long, but it does only two things:
 ```{.c include="../../examples/25-input-capture/capture.c" snippet="handler"}
 ```
 
-If the counter has started over, we count one more round. And if there's a new note, we work out what time it is: all the rounds so far, and the ticks on top.
+First we look at both bells, in one single glance. (`SR` is the timer's status register. If we asked for one after the other, something could happen in between.) If the counter has started over, we count one more round. And if there's a new note, we work out what time it is: all the rounds so far, and the ticks on top. (Reading the note with `TIM_GetCapture1` also crosses it out.)
 
-Then it depends. If the pin has just gone up, we remember the time as `start`. If it has come down, we subtract, and we're done. And each time, we tell the channel to wait for the *other* direction next. (The function for that is called `TIM_OC1PolarityConfig`, with *OC* for output compare. It's really made for the other job, but it flips the same switch.)
+Then it depends. If the pin has just gone up, we remember the time as `start`. If it has come down, we subtract, and we're done. If the main program hasn't picked up the last result yet, we leave it there, so nothing gets lost. And each time, we tell the channel to wait for the *other* direction next. (The function for that is called `TIM_OC1PolarityConfig`, with *OC* for output compare. It's really made for the other job, but it flips the same switch.)
 
 What are those three lines in the middle, with 32768? That's for a very rare moment. Imagine the counter starts over at almost the same instant in which the pin changes. Then both bells ring together, and we can't tell which one came first. But we can guess it from the number on the note. If it's a big one, it was written *before* the start of the new round, and we've counted one round too many. It hardly ever happens. But "hardly ever" is exactly the kind of bug that you never find again.
 
@@ -83,28 +83,28 @@ Put `capture.c` and `$(DRIVER)/src/stm32f10x_tim.c` on the list in your `Makefil
 ```{.c include="../../examples/25-input-capture/main.c" snippet="main"}
 ```
 
-`make flash-usb`, open the serial window, and press KEY_UP. A normal press, then a long one, and then the shortest you can do:
+`make flash-usb`, open the serial window, and press KEY_UP. A normal press, then a long one, and then the shortest you can do. This is what it looks like (we let the debugger do the pressing for these):
 
 ```text
 Press KEY_UP.
-153204 microseconds
+258022 microseconds
 1010071 microseconds
 68004 microseconds
 ```
 
-That last one is 68 milliseconds. Can you beat it?
+That last one is 68 milliseconds. Can your finger beat it?
 
 You might also see a few very small numbers now and then, like 40 or 300 microseconds. Nobody is that fast! That's the little lie from @sec-buttons. For the first time, you can see your button bounce. (The original guide has a picture of its serial window, with 70, 48, and 993,242 microseconds in it. Now you know what the first two were.)
 
-How precise is it? We let the chip press its own pin 9,000 times, for a length that we knew, and compared. It was never off by more than a few microseconds.
+How precise is it? We let the chip press its own pin 9,000 times, for about 700 microseconds each, and compared. It was never off by more than a few.
 
 ::: {.mascot .broccoli}
-No numbers at all? Check that the clock for GPIOA is on, and that it says `TIM5` everywhere. And if the numbers have nothing to do with how long you press, you're probably measuring the pauses between your presses. Then `Rising` and `Falling` are mixed up.
+No numbers at all? Check the last line, `TIM_Cmd`, then the name of the handler, and that it says `TIM5` everywhere. And if the numbers have nothing to do with how long you press, you're probably measuring the pauses between your presses. Then `Rising` and `Falling` are mixed up.
 :::
 
 ## What else is it good for?
 
-You'd be surprised how many things in the world talk in pulses. A distance sensor sends a pulse that's as long as the way to the wall. A remote control sends long and short ones, and that's its whole language. And on a fan or a motor there's often a wire that gives one pulse for each turn, so you can find out how fast it's running.
+You'd be surprised how many things in the world talk in pulses. A distance sensor sends a pulse that's as long as the way to the wall. And on a fan or a motor there's often a wire that gives one pulse for each turn, so you can find out how fast it's running.
 
 And of course, you can measure what another timer makes. That's the first exercise.
 
@@ -126,6 +126,8 @@ More than an hour! `now` is a 32-bit number, and it runs over after about 4295 s
 
 This handler works fine when you press the button for a short time. But a long press of one second comes out as 16,960 microseconds. What's missing?
 
+(`(uint16_t)` keeps only the lowest 16 bits.)
+
 ```c
 if (is_high) {
     pulse_length = (uint16_t)(TIM_GetCapture1(TIM5) - start);
@@ -141,15 +143,19 @@ It doesn't count the rounds. In one second, the counter starts over 15 times, an
 
 ## Your turn
 
-1. Measure your breathing LED. Take a wire, and connect PB5 to PA0. Then let TIM3 make its PWM, as in @sec-pwm, and print how long the pulses are. Can you see them grow and shrink? (Keep your fingers off KEY_UP while the wire is in place. It would connect PB5 straight to 3.3 V.)
+1. Measure your breathing LED. Let TIM3 make its PWM, as in @sec-pwm, take a wire, connect PB5 to PA0, and print how long the pulses are. Can you see them grow and shrink? (When the light is almost off or almost at its brightest, you may see odd numbers. Then the pulse was over before we could turn around.)
 2. Make a game of it. The board says "press for exactly one second", and then it tells you how far off you were.
 3. Measure the pauses instead of the presses.
+
+::: {.danger}
+Don't press KEY_UP while the wire from the first exercise is in place. The button would connect PB5 straight to 3.3 V, and that can burn the pin.
+:::
 
 ## What we changed from the original {.unnumbered}
 
 This chapter follows chapter 25 of the original guide (PDF pages 273 to 285), with a few differences:
 
 - It sets the counter to 0 at the start of each pulse. We let it run and subtract, so nothing gets lost in between.
-- It counts 65,535 microseconds for each round. It's one more. After an hour, that adds up!
+- It counts 65,535 microseconds for each round. It's one more, so it loses about 15 microseconds in every second.
 - It gives up after about four seconds. Ours goes on for 71 minutes.
 - We tested it with pulses of a known length.

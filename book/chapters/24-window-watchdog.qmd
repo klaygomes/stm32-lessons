@@ -54,7 +54,7 @@ And here's the function that starts it all. Compare it with the other dog. This 
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="start"}
 ```
 
-The bell gets priority 0, the highest there is. When you only have a millisecond, you can't stand in line.
+First we cross out any old note, and then we allow it to ring. The bell gets priority 0, the highest there is. When you only have a millisecond, you can't stand in line.
 
 Feeding it means putting the counter back to the top:
 
@@ -75,7 +75,7 @@ In the `Makefile`, change `watchdog.c` to `window.c`, and `stm32f10x_iwdg.c` to 
 ```{.c include="../../examples/24-window-watchdog/main.c" snippet="main"}
 ```
 
-It pretends to work. `KEY_Scan` takes 10 milliseconds, then come 30 more, and then it feeds the dog. That's 40, right in the middle of the window.
+It pretends to work. `KEY_Scan` takes 10 milliseconds, then come 30 more, and then it feeds the dog. That's 40, right in the middle of the window. And that's how you choose the number for your own programs: let the window open a little *before* your work is done.
 
 With the buttons you can break it. KEY_UP makes one round much too short, and KEY1 makes one much too long. `make flash-usb`, open the serial window, and try both:
 
@@ -92,7 +92,7 @@ Can you tell which one was which? When we were too late, there was still time fo
 And DS0 lights up for half a second at every start, so you can see a reset from across the room, even without the cable. DS1 changes with every feeding. At 40 milliseconds that's so fast that it only seems to shimmer.
 
 ::: {.mascot .broccoli}
-It bites all the time, even when you don't touch anything? Then something in your loop has changed its rhythm. A `printf` in there is enough! A line of 40 letters takes 3.5 milliseconds. Work out how long one round takes, and look at the picture again.
+It bites all the time, even when you don't touch anything? Then something in your loop has changed its rhythm. A few long `printf`s are enough! Six lines with 40 letters take 21 milliseconds, and 40 plus 21 is too late. Work out how long one round takes, and look at the picture again.
 :::
 
 ## Which dog do I take?
@@ -122,7 +122,7 @@ Then the window is open for just one step, less than a millisecond, right before
 
 ## Can you spot the bug?
 
-This program starts, runs for a moment, and bites. Always. But there's a `Window_Feed` in the loop, and nothing takes long. What's wrong?
+This program starts, and gets bitten right away. Always. But there's a `Window_Feed` in the loop, and nothing takes long. What's wrong?
 
 ```c
 Window_Start();

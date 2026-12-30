@@ -57,8 +57,9 @@ void TIM5_IRQHandler(void)
     static uint32_t rounds, start;
     static int is_high;
 
-    int new_round = TIM_GetITStatus(TIM5, TIM_IT_Update) != RESET;
-    int new_edge  = TIM_GetITStatus(TIM5, TIM_IT_CC1) != RESET;
+    uint16_t bells = TIM5->SR;
+    int new_round = bells & TIM_FLAG_Update;
+    int new_edge  = bells & TIM_FLAG_CC1;
 
     if (new_round) {
         TIM_ClearITPendingBit(TIM5, TIM_IT_Update);
@@ -73,8 +74,10 @@ void TIM5_IRQHandler(void)
         }
 
         if (is_high) {
-            pulse_length = now - start;
-            pulse_is_ready = 1;
+            if (!pulse_is_ready) {
+                pulse_length = now - start;
+                pulse_is_ready = 1;
+            }
             TIM_OC1PolarityConfig(TIM5, TIM_ICPolarity_Rising);
         } else {
             start = now;

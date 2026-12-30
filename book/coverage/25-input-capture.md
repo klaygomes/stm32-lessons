@@ -58,7 +58,7 @@ Every point in the original, and where it went.
 | 279 | Code listing TIM5_CH1_Input_Init(arr, psc) (279 to 280): clocks, PA0 input pull-down, time base (up counting, CKD_DIV1), IC channel 1 rising, TIM_ITConfig update and CC1, NVIC TIM5_IRQn preemption 2 sub 0, TIM_Cmd | kept | A channel gets its form |
 | 280 | Explanation of the init function: clocks, pin, time base, channel (no filter, rising, divide by 1, direct to TI1), interrupts, priority, start | kept | A channel gets its form |
 | 280 | Its two parameters set reload value and prescaler so the counting frequency is easy to change (see the timer interrupt chapter); TIM5 is 16-bit so arr is u16 | dropped | Our function has no numbers to choose; one microsecond per tick is what we want |
-| 281 | Once you can use TIM5 CH1 for capture, other general timer channels work the same way | kept | Your turn, by using another pin and timer |
+| 281 | Once you can use TIM5 CH1 for capture, other general timer channels work the same way | kept | Meet the family in 19 says that they are all alike |
 | 281 | A rising edge on CH1 raises the capture interrupt; a counter overflow raises the update interrupt | kept | A channel gets its form |
 | 281 | Code listing globals: u8 TIM5_CH1_CAPTURE_STA (capture state), u16 TIM5_CH1_CAPTURE_VAL (captured value) | kept | Who rang, and what now?, with two simple variables |
 | 281 | Code listing handler, overflow part (281): only while bit 7 is clear; on update, if bit 6 set: if the count bits are 0x3F, set bit 7 and VAL=0xFFFF (high for too long), else increment STA | kept | Who rang, and what now?, with two simple variables |
