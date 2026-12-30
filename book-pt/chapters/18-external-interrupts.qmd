@@ -1,0 +1,185 @@
+---
+description: "Quatro botões, quatro campainhas e um programa principal que não sabe nada de botão."
+---
+
+# O botão toca a campainha {#sec-external-interrupts}
+
+No @sec-interrupts, quem tocou a campainha fomos nós. Foi divertido, mas sejamos sinceros, é meio como ligar para o próprio telefone. Hoje quem toca são os botões.
+
+O que vamos montar é exatamente igual ao do @sec-buttons: dois botões para o DS1, dois para o buzzer. Olhando a placa, você não vai notar diferença nenhuma. Mas repare no laço da `main` no final. Ele não vai dizer uma palavra sobre botões.
+
+## Do pino até a campainha
+
+Entre os pinos e o NVIC tem uma partezinha do chip que não faz nada além de vigiar. O nome dela é **EXTI**, de *external interrupt* (interrupção externa). Para ela, tanto faz se um pino está em nível alto ou baixo. Ela só acorda quando alguma coisa *muda*, e aí toca.
+
+Ela tem 16 fios para os pinos, numerados de 0 a 15. (No código eles aparecem como *Line*, linha.) Mas peraí. A gente tem 112 pinos! Então vão ter que dividir, e a regra é simples: o número do pino é o número do fio. PA0, PB0, PC0 e todos os outros pinos zero só podem usar o fio 0. Os pinos um, só o fio 1. E cada fio se liga a um pino de cada vez.
+
+Isso quer dizer que não dá para escutar o PA0 e o PB0 ao mesmo tempo. Bom saber antes de desenhar a própria placa! Com os nossos quatro botões a gente deu sorte: eles estão no 0, 2, 3 e 4, e cada um fica com um fio só seu.
+
+(Existem mais três fios, para coisas que não são pinos: um para quando a alimentação cai demais, um para o alarme do calendário e um para o USB. Estão todos [no manual]{manual="10.2.5"}.)
+
+## Subindo ou descendo?
+
+Um pino pode mudar em duas direções, de nível baixo para alto ou de alto para baixo. Você diz à EXTI qual delas interessa. A ST chama de borda de subida (*rising*) e borda de descida (*falling*).
+
+E a gente precisa de qual? Lembre como os botões estão ligados. O KEY_UP traz 3,3 V, então quando você aperta, o pino sobe. Os outros três trazem o terra, então ali o pino desce.
+
+::: {#fig-bell-wire}
+{{< include ../diagrams/_bell-wire.qmd >}}
+
+Escolha um botão e uma borda e veja quando toca. Não ligue para o código por enquanto, já já a gente escreve.
+:::
+
+Pegue o KEY_UP e escolha *descer*. Continua funcionando, só que agora toca quando você solta. Às vezes é exatamente isso que você quer!
+
+Experimentou os dois últimos pinos da lista? Olhe o nome dos tratadores deles. Os fios 0 a 4 têm uma campainha cada. Já os fios 5 a 9 dividem uma só, a `EXTI9_5`, e os de 10 a 15 dividem a `EXTI15_10`. Então, se dois botões caem na mesma campainha, o tratador tem que perguntar primeiro quem foi. É para isso que serve `EXTI_GetITStatus(EXTI_Line7)`. (No código dos outros você vai ver essa pergunta em todo tratador, até onde só tem um fio. Mal não faz.)
+
+::: {.pencil}
+Você desenha uma placa, com botões no PB6, no PC8 e no PA12. Quantos tratadores vai ter que escrever, e como se chamam? E daria para colocar um quarto botão no PD8?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Dois. O PB6 e o PC8 dividem a `EXTI9_5_IRQHandler`, então essa tem que perguntar quem tocou. O PA12 vai para a `EXTI15_10_IRQHandler`. E nada de PD8: o fio 8 já é do PC8.
+::::
+:::
+
+## Vamos ligar os fios
+
+Copie o projeto do @sec-interrupts, chame de `external-interrupts` e traga o `key.c`, o `key.h`, o `beep.c` e o `beep.h` do @sec-buttons. A gente continua precisando da `KEY_Init`, porque os pinos continuam tendo que ser entradas com o resistor certo. A EXTI só fica escutando.
+
+A parte nova ganha dois arquivos, `exti.h` e `exti.c`. O `.h` é curtinho:
+
+```{.c include="../../examples/18-external-interrupts/exti.h"}
+```
+
+No `exti.c`, inclua o `exti.h`, o `beep.h`, o `key.h` e o `led.h`. E agora precisamos dos três passos da última vez, mais um no começo: ligar os fios. Tudo isso vai dentro da `Button_Bells_Init`.
+
+**Primeiro, os fios.** A central telefônica que liga pinos e fios é uma parte do chip chamada AFIO, e ela dorme que nem as outras. Então temos que dar um clock para ela primeiro. (É fácil esquecer. A EXTI não precisa de clock, mas a central precisa.) Depois de um reset, todos os fios ficam plugados na porta A.
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="wire" dedent=4}
+```
+
+**Segundo, a EXTI pode tocar.** Também tem ficha para isso. A gente diz que quer uma interrupção, em quais fios e em qual borda. Os três botões que vão para o terra querem a mesma coisa, então cabem numa ficha só:
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="edges" dedent=4}
+```
+
+(No lugar de `EXTI_Mode_Interrupt` você também pode escolher `EXTI_Mode_Event`. Aí ela nem toca no processador. Em vez disso, dá um tapinha no ombro de outra parte do chip, para começar uma medição, por exemplo, e o programa nem precisa ficar sabendo.)
+
+**Terceiro, o NVIC tem que escutar.** Essa ficha você conhece do capítulo passado. Precisamos dela quatro vezes, e só duas linhas mudam, então ela ganha uma funçãozinha própria, acima da `Button_Bells_Init`:
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="nvic"}
+```
+
+E aí é uma linha para cada campainha:
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="listen" dedent=4}
+```
+
+Todas têm a mesma prioridade de preempção, então nenhuma interrompe a outra. O segundo número só conta quando duas estão esperando ao mesmo tempo.
+
+## Quatro visitas rapidinhas à porta
+
+E agora os tratadores, no fim do `exti.c`. Este é o do KEY_UP:
+
+:::: {.code-notes}
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="handler"}
+```
+
+1. `EXTI0_IRQHandler` O nome que vem do arquivo de inicialização, para o fio 0.
+2. `EXTI_ClearITPendingBit` A EXTI deixa um recado quando toca, e continua tocando até alguém riscar o recado. Se esquecer isso, o chip corre até a porta, volta, ouve a campainha, corre até a porta... e o programa principal nunca mais tem vez.
+::::
+
+Os outros três são a mesma coisa:
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="others"}
+```
+
+::: {.questions}
+Peraí, e a mentira? Botão quica, e a gente não está esperando nada!
+:   Verdade. Aperte o KEY_UP uma vez e pode ser que toque cinco. Só que aí a gente acende uma luz que já está acesa, mais quatro vezes, e ninguém vê.
+
+Então com interrupção o quique não importa?
+:   Não importa *aqui*, porque cada botão faz uma coisa só. Se um botão tivesse que acender *e* apagar a luz, você estaria encrencado de novo.
+:::
+
+## E a main não faz nada
+
+Coloque os arquivos novos na lista do `Makefile`. Desta vez são mais três nossos, e mais um da ST:
+
+```{.makefile include="../../examples/18-external-interrupts/Makefile" start-line=5 end-line=10}
+```
+
+Agora o `main.c`. Jogue fora tudo o que sobrou da última vez, porque agora o tratador mora no `exti.c`. Inclua `beep.h`, `delay.h`, `exti.h`, `key.h` e `led.h`, e depois é só isto:
+
+```{.c include="../../examples/18-external-interrupts/main.c" snippet="main"}
+```
+
+Esse laço não faz a menor ideia de que existe botão no mundo. Ele pisca o DS0 e ainda tira longos cochilos na `delay_ms`. No @sec-buttons, um cochilo desses teria sido um desastre. Agora não tem problema. Aperte um botão bem no meio dele, e o DS1 reage na hora.
+
+`make flash-usb`, e experimente: o KEY_UP acende o DS1, o KEY1 apaga, o KEY2 solta o buzzer e o KEY0 manda parar.
+
+::: {.mascot .broccoli}
+Só um botão está mudo? Olhe os números: o fio combina com o pino, e o tratador combina com o fio?
+:::
+
+::: {.recap}
+- A EXTI vigia a mudança, não o nível: borda de subida, de descida ou as duas.
+- O número do pino escolhe o fio, e cada fio escuta uma porta de cada vez.
+- O caminho: pinos como entrada, clock do AFIO, fios, EXTI, NVIC, tratadores.
+- A EXTI guarda o recado até o tratador riscar.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você esquece o clock do AFIO. Quais botões continuam funcionando?
+
+Só o KEY_UP. A central está dormindo, então as quatro linhas de ligação se perdem e todos os fios ficam na porta A. Para o PA0, por sorte, está certo. Os outros três fios agora escutam o PA2, o PA3 e o PA4, onde não tem nenhum dos nossos botões.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você segura o KEY2 para o buzzer tocar e, sem soltar, aperta o KEY0. Ele para?
+
+Para! Cada botão tem o seu fio e a sua campainha, então ninguém espera todos serem soltos, como a `KEY_Scan` fazia. (Quando você soltar o KEY2, o quique dele pode até ligar o buzzer de novo.)
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Alguém se lembra da mentira e quer fazer a coisa direito. Então espera 10 milissegundos dentro do tratador, como no @sec-buttons. O DS1 funciona. Mas depois do primeiro aperto o DS0 para de piscar e não volta nunca mais! O que aconteceu?
+
+```c
+void EXTI0_IRQHandler(void)
+{
+    EXTI_ClearITPendingBit(EXTI_Line0);
+    delay_ms(10);
+    if (KEY_UP == 1) {
+        LED1 = 0;
+    }
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Só existe um SysTick, e agora tem duas pessoas usando. O programa principal está parado na `delay_ms`, encarando a flag. Aí a campainha toca, o tratador usa o *mesmo* timer para os 10 milissegundos dele e desliga quando termina. O programa principal volta a encarar a flag, só que o timer está desligado, e a flag não vai subir nunca mais.
+
+Testamos na nossa placa, e é isso mesmo que acontece. Então nunca espere dentro de um tratador.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça o DS1 apagar quando você soltar o KEY_UP, em vez de usar o KEY1. (Uma dica de amigo: escute as duas bordas e pergunte ao pino qual foi.)
+2. Faça a placa acender o DS1 sozinha, três segundos depois de ligar. Sem mexer nos tratadores e sem escrever `LED1` na `main`. (Uma dica de amigo: você já tocou uma campainha na mão.)
+3. Deixe o tratador só anotar um recado, numa variável declarada com `volatile`. O laço olha, espera um instante, olha o botão de novo e faz o serviço. Agora um botão consegue acender *e* apagar a luz. (Uma dica de amigo: escreva `volatile int pressed;` no `exti.c` e `extern volatile int pressed;` no `exti.h`, para o `main.c` saber que ela mora em outro lugar. E o cochilo no laço tem que ser curto, senão o dedo já foi embora antes de alguém olhar.)
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 18 do guia original (páginas 184 a 195 do PDF), com algumas diferenças:
+
+- Lá, o diagrama de blocos da EXTI é percorrido porta lógica por porta lógica. A gente acompanha um aperto, do botão até o tratador.
+- O guia fala em 20 fios. Este chip tem 19.
+- Ele risca o recado no fim do tratador. A gente faz isso primeiro, para um aperto que chegue nesse meio-tempo não se perder.
+- Ele deixa uma `delay_ms` no tratador, comentada, e diz que dá para usar contra o quique. Melhor não, como você viu.
+- O tratador de lá olha o botão mais uma vez antes de mexer na luz. Para os nossos quatro servicinhos, não precisa.
+- A lição de casa de lá muda o som do buzzer. A nossa continua com a luz.

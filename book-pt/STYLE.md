@@ -97,5 +97,18 @@ Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma 
 | low-power, standby | baixo consumo, standby | |
 | remap | remapear, remapeamento | |
 | chapter, section | capítulo, seção | |
+| handler | handler (*interrupt handler* na primeira vez) | tratador |
+| main loop | laço principal | |
+| note (a flag's) | recado | |
+| tick, beat | tick, batida | |
+| knob | botão giratório | |
+| pad (touch) | área de toque | |
+| input capture | captura de entrada (*input capture*) | |
+| step (ADC) | degrau | |
+| bus | barramento | |
+| bootloader, linker | iguais | |
+| stack, heap | pilha, heap | |
+| offset | offset (deslocamento, na primeira vez) | |
+| crystal | cristal | |
 
 Os três vegetais não mudam de nome: romanesco, brócolis, couve-flor.

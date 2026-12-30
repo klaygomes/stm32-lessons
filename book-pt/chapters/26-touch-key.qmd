@@ -1,0 +1,206 @@
+---
+description: "Um botão sem nenhuma peça que se mexe. Na verdade, é um botão sem botão."
+---
+
+# O botão de toque, o botão que não está lá {#sec-touch-key}
+
+Olhe o canto de baixo da placa, à direita, do lado dos botões amarelos. Tem um quadradinho azul com quatro caracteres chineses, 触摸按键. Quer dizer só *botão de toque*. Aperte. Nada se mexe, nada faz clique. É só um pedaço de cobre achatado debaixo de uma camada de tinta.
+
+E mesmo assim é um botão. Você tem dezenas deles em casa, no fogão, na máquina de lavar, e a frente do celular é um inteirinho. Eles não gastam nunca, porque não têm nada dentro para quebrar. Mas como é que um pedaço de metal sabe que você está ali? A resposta passa pelo cronômetro do @sec-input-capture.
+
+## Você é um balde
+
+Lembra do capacitor do @sec-minimal-system, aquele baldinho de eletricidade? O engraçado é que nem precisa comprar um. Dois pedaços de metal pertinho um do outro já formam um pequeno, sozinhos. A área de toque (o *pad*, como se diz na bancada) e o metal em volta dela são um par desses. É um balde minúsculo, mas está lá.
+
+E aí chega o seu dedo. Você é, em boa parte, água salgada, que conduz eletricidade muito bem. Então, quando você põe o dedo na área de toque, passa a fazer parte do balde. E você é grande!
+
+O truque inteiro é esse. Não dá para ver o balde, mas dá para medir quanto tempo ele leva para encher. E com o seu dedo em cima, leva mais.
+
+::: {#fig-touch-lab}
+{{< include ../diagrams/_touch-lab.qmd >}}
+
+A tensão na área de toque enquanto ela enche. A linha clarinha é sem dedo.
+:::
+
+Entre a área de toque e os 3,3 V, a placa tem um resistor, o R25, de um milhão de ohms. É bastante, então o balde enche por um canudo muito fino, devagar o suficiente para a gente assistir. Quer dizer, *devagar*. Sem dedo, são uns 20 milionésimos de segundo. Só que o seu chip tem um cronômetro que conta 72 ticks em cada um deles. Então não tem problema nenhum!
+
+## Um jumper para mudar de lugar
+
+Primeiro, a área de toque tem que chegar ao chip. Ela não vem ligada. Do lado do botãozinho azul giratório tem uma fileira de cinco pinos amarelos, o **J8**, e é ali que vai um jumper. Já tem um lá, só que na ponta errada, entre `ADC` e `RAD`.
+
+::: {#fig-touch-parts}
+:::: {.board-photo show="16 33"}
+::::
+
+O J8 fica do lado do botão giratório azul. A área de toque fica no canto.
+:::
+
+De cima para baixo, está escrito `DAC`, `P_T`, `ADC`, `ADC` e `RAD`. Desligue a placa e coloque o jumper no segundo e no terceiro pino, ligando **`P_T` com `ADC`**. (`P_T` é a área de toque. `ADC` vai até o PA1, e o PA1 é o canal 2 do nosso amigo TIM5.) Conte duas vezes! É fácil ir parar um pino acima. A gente sabe porque aconteceu aqui.
+
+## Esvaziar, soltar e esperar
+
+Copie o projeto do @sec-input-capture e chame de `touch-key`. Os arquivos da captura dão lugar a `touch.h` e `touch.c`:
+
+```{.c include="../../examples/26-touch-key/touch.h"}
+```
+
+::: {.think}
+Você tem um balde que não dá para ver, e quer saber quanto tempo ele leva para encher. Por onde começaria?
+:::
+
+Por um balde vazio! O pino vira saída e vai para nível baixo, e tudo escorre. Aí você solta. O pino vira entrada flutuante, ou seja, só escuta, e agora o resistor enche o balde, sozinho. E o timer anota quando o pino passa de baixo para alto.
+
+O pino troca de função o tempo todo, então isso ganha uma funçãozinha. O `touch.c` começa assim:
+
+```c
+#include "touch.h"
+#include "delay.h"
+
+uint32_t touch_untouched;
+```
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="pin"}
+```
+
+E aqui está a medição em si. Dá para ler como uma receita:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="measure"}
+```
+
+Não precisa de interrupção. É tão rápido que dá para ficar ali parado esperando a anotação. Mas e se o pino *nunca* subir, porque o jumper está fora do lugar? A gente ficaria ali para sempre. Então, se o contador deu a volta inteira, a gente desiste e devolve o maior número que existe.
+
+## Como é o "não tem ninguém"?
+
+A função `Touch_Init` começa com coisas que você já sabe de cor. Os clocks, e um timer que desta vez não divide nada, porque a gente quer os ticks mais fininhos possíveis:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="timer" dedent=4}
+```
+
+Depois o canal. É a mesma ficha do capítulo passado, só que com um 2:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="channel" dedent=4}
+```
+
+Mas a última parte é nova, e é a esperta:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="learn" dedent=4}
+```
+
+::: {.questions}
+Por que não escrever 1480 direto no programa?
+:   Porque cada placa dá um número. Muda até um pouco com o tempo lá fora. Então a placa descobre sozinha, logo que liga. Mede 16 vezes e tira a média.
+
+E se eu estiver com o dedo na área de toque quando ela liga?
+:   Aí ela acha que o dedo faz parte da mobília. Na hora de ligar, mãos longe!
+:::
+
+## Isso é um dedo?
+
+Agora ficou fácil. Mede e compara:
+
+```{.c include="../../examples/26-touch-key/touch.c" snippet="scan"}
+```
+
+Se demorar pelo menos um quarto a mais que o normal, tem alguém ali. E, como nos botões de verdade, a gente só quer ouvir a notícia uma vez. Então um toque só vale se antes passaram pelo menos três medições em silêncio.
+
+Por que um quarto, e não outro número? Olhe o que a nossa área de toque disse:
+
+| | Ticks |
+|---|---|
+| Ninguém | uns 1480, e nunca acima de 1600 |
+| Um toquinho rápido | uns 2400 |
+| Um dedo descansando em cima | uns 3550, chegando a 4900 |
+
+O toquinho dá menos que o dedo descansando, porque o dedo não chega a se espalhar tanto.
+
+::: {.pencil}
+A nossa primeira tentativa foi pedir metade a mais. Um toquinho dá uns 2400, então parecia seguro. Só que gravamos 20 toques de um dedo de verdade, e ele perdeu 4! Onde ficava essa linha, em ticks? E onde fica a linha com um quarto? Como as duas coisas podem ser verdade?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Metade a mais dá 2220, e um quarto a mais dá 1850. "Uns 2400" é só o meio de muitos toquinhos, e alguns ficam abaixo de 2220. Com 1850, o programa pegou os 20, e isso ainda está bem acima dos 1600 que a área vazia nunca passou.
+::::
+:::
+
+E com o dedo pairando logo *acima* da área? Nada. Testamos também, e tem que encostar mesmo.
+
+## Testando
+
+No `Makefile`, troque `capture.c` por `touch.c`. E no `main.c`, peça o `touch.h` no lugar do `capture.h`, e escreva isto:
+
+```{.c include="../../examples/26-touch-key/main.c" snippet="main"}
+```
+
+`make flash-usb`, abra a janela serial e dê uma cutucadinha na placa:
+
+```text
+Untouched: 1480 ticks
+Hey, that tickles!
+Hey, that tickles!
+```
+
+A primeira linha é a medida sem ninguém encostando, e a outra é a placa reclamando: "Ei, isso faz cócega!". O DS1 muda a cada toque. Experimente com uma luva, com um lápis, com uma colher. O que a sua placa acha que é um dedo?
+
+::: {.mascot .broccoli}
+Apareceu "Untouched: 65535 ticks", ou um número bem pequeno? Então a área de toque não está ligada. Olhe o jumper no J8. E se ela quase nunca sente você, o dedo provavelmente estava em cima quando ela ligou. Tire o dedo e aperte o botão de reset.
+:::
+
+::: {.recap}
+- A área de toque e o metal em volta fazem um baldinho, e o seu dedo aumenta o balde. Aí ele enche mais devagar.
+- O R25 enche o balde através de um milhão de ohms, devagar o bastante para o TIM5 cronometrar a 72 MHz.
+- A área de toque só chega ao PA1 com o jumper do J8 entre `P_T` e `ADC`.
+- A placa aprende o tempo sem toque quando liga. Um quarto a mais quer dizer dedo.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Funcionaria com um resistor de 1K no lugar do de um milhão de ohms?
+
+Não. O balde ia encher mil vezes mais rápido, em uns 20 *bilionésimos* de segundo. Isso dá um ou dois ticks, com ou sem dedo. Tem que ser um canudo fino, senão não há o que medir.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Um lápis de plástico e uma colher de metal na sua mão: qual dos dois a área de toque deveria sentir?
+
+A colher. Metal conduz, então através dela a área ainda sente você. Plástico não conduz, e o balde continua pequeno. (Deite a colher na área. Se só a pontinha encostar, pode ser pouco.)
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Esta versão da função de medir devolve sempre 65535, como se não houvesse jumper no J8. Mas há! O que fizeram de errado? (O laço de espera, depois destas linhas, é igual ao nosso.)
+
+```c
+GPIO_ResetBits(GPIOA, GPIO_Pin_1);
+set_pin(GPIO_Mode_Out_PP);
+delay_ms(1);
+
+TIM_SetCounter(TIM5, 0);
+TIM_ClearFlag(TIM5, TIM_FLAG_CC2);
+set_pin(GPIO_Mode_IN_FLOATING);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Riscaram só um dos dois recados. O contador dá a volta inteira a cada 0,91 milissegundo, e está rodando desde a `Touch_Init`. Então o recado `TIM_FLAG_Update`, "dei a volta", já está lá.
+
+O laço dá a primeira espiada na mesma hora. Captura ainda não tem, porque o balde precisa de uns 20 milionésimos de segundo. Mas tem aquele recado velho, aí a função acha que já esperou uma volta inteira e desiste. Todas as vezes.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Imprima os ticks enquanto você toca. Aperte mais forte, depois mais fraco. Dá para transformar o dedo num botão de volume?
+2. Deixe o buzzer apitar enquanto você estiver encostando na área de toque. (Uma dica de amigo: a `Touch_Scan` só avisa dos toques novos. Para este, compare você mesmo o que a `Touch_Measure` devolve.)
+3. Monte um detector de mentiras para plantas. Ligue um fio do pino `ADC` livre do J8 (o de baixo do jumper, que vai para o mesmo lugar) na folha de uma planta, e toque na folha. (É sério! Planta também é água salgada. Este a gente não testou, então conte para nós como foi.)
+
+Quando terminar, devolva o jumper do J8 para onde estava, entre `ADC` e `RAD`.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 26 do guia original (páginas 286 a 297 do PDF), com algumas diferenças:
+
+- Lá, o programa faz dez medições, coloca em ordem e usa as do meio. Só que há um erro na ordenação, e alguns números se perdem. A gente tira uma média simples de 16.
+- O limite de lá é um número fixo de ticks. O nosso é uma fração do que a própria placa mediu.
+- Na hora de esvaziar a área de toque, o código de lá põe o pino errado em nível baixo, o PA0 em vez do PA1. Funciona assim mesmo, porque o PA1 por acaso já está baixo.
+- Os números deste capítulo vieram de um dedo de verdade, na nossa placa.

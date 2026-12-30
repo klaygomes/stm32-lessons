@@ -1,0 +1,13 @@
+16-buttons:
+  subject: "Ler os quatro botões para controlar um LED e o buzzer"
+  goals:
+    - goal: "Ler o circuito dos botões e dizer que nível um aperto produz"
+      where: "Quatro botões amarelos"
+    - goal: "Escolher entrada com pull-up ou com pull-down para cada botão"
+      where: "O que o pino escuta quando ninguém aperta?"
+    - goal: "Explicar o bounce dos contatos e acabar com ele por software"
+      where: "A mentirinha"
+    - goal: "Escrever uma função de leitura dos botões com os modos aperto único e segurando"
+      where: "Dois arquivos para os botões"
+    - goal: "Ligar e desligar o LED e o buzzer com os botões"
+      where: "Um serviço para cada botão"

@@ -27,7 +27,13 @@ Each of them works in three directions: **x** points to the right, **y** to the 
 The motion sensor.
 :::
 
-And there are three words for tilting, and pilots use the same ones. (For us, the right edge of the board is the nose of the plane.) Try them out:
+And there are three words for tilting, and pilots use the same ones: *pitch* (nose up or down), *roll* (one wing down) and *yaw* (turning flat). (For us, the right edge of the board is the nose of the plane.)
+
+::: {.think}
+Your board lies flat on the table, and you spin it round like a record. Does the pull on it change? Decide first, then go and drag *yaw*.
+:::
+
+Now try all three:
 
 ::: {#fig-tilt-lab}
 {{< include ../diagrams/_tilt-lab.qmd >}}
@@ -62,7 +68,7 @@ After it gets power, the sensor sleeps. So we reset it, wait, and wake it up:
 And what are the other numbers?
 
 - `POWER` gets a 1, and that also chooses a better clock, one that comes from the gyroscope itself.
-- `TURN_RANGE` says how quick a turn may be before the number is too big. We take 500 degrees per second. That's more than one turn, quite enough for a hand.
+- `TURN_RANGE` says how quick a turn may be before the number is too big. We take 500 degrees per second. That's more than one full turn every second, quite enough for a hand.
 - `PULL_RANGE` stays at 2 g, the finest one.
 - `SMOOTHING` takes out the quick trembling, everything above about 42 times per second.
 - `SPEED` gives us fresh numbers 200 times per second.
@@ -82,25 +88,48 @@ So we've got a sensor that knows where down is. Isn't that enough? Let's see wha
 
 Then let's take the other one! It feels how fast you turn. If you turn with 10 degrees per second for 3 seconds, you've turned by 30 degrees. You just have to add it all up. And shaking doesn't bother it much.
 
-But it's got a different problem. We put our board on the table, and didn't touch it. The sensor said that it was turning, by **2.3 degrees per second**. That's a tiny mistake, but you're adding it up! After a minute, you'd be off by 140 degrees.
+But we put our board on the table, didn't touch it, and the sensor said that it was turning, by **2.3 degrees per second**. That's only a tiny mistake, isn't it?
 
-| | in a moment | after a long time |
-|---|---|---|
-| The pull | jumps around | always right |
-| The turning | very good | drifts away |
+::: {.pencil}
+Add it up faithfully, like a program would. How far off are you after one minute? And after an hour?
 
-Do you see it? Each of them is good at exactly the thing that the other one is bad at.
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+After a minute, nearly 140 degrees. After an hour, 8,280 degrees, which is 23 full turns. And the board never moved!
+::::
+:::
+
+So which one do we trust? Let's ask them.
+
+::: {.talk}
+**Pull:** Me. I always know where down is.
+
+**Turn:** Until somebody shakes the board. Then you think the shaking is the floor.
+
+**Pull:** Says the one who did 23 turns on a quiet table.
+
+**Turn:** Give me the next tenth of a second, and nobody's better than me.
+
+**Pull:** And give me the next hour.
+:::
 
 So we mix them! We believe the turning for 98 percent, because it's good at quick things. And with the other 2 percent, the pull gently draws us back to the truth, again and again. That's all there is to it:
 
+:::: {.code-notes}
 ```{.c include="../../examples/44-mpu6050/angles.c" snippet="update"}
 ```
 
-(`remainderf` takes care that 179 and -179 degrees are neighbors, and not worlds apart. The whole thing is called a *complementary filter*. `atan2f` is the function that turns two sides of a triangle into an angle. And the 57.3 makes degrees out of it, because C prefers a different unit.)
+1. `remainderf(from_pull` This keeps 179 and -179 degrees neighbors, and not worlds apart.
+2. `(1 - TRUST_TURN)` The gentle 2 percent. Only this little bit of the disagreement gets corrected each time.
+3. `atan2f(-m->pull.x` `atan2f` turns two sides of a triangle into an angle. `DEGREES` is 57.3, because C counts angles in another unit.
+4. `a->yaw` Do you see a `mix` here? No. There's nobody to mix it with.
+::::
 
-Is it any good? We tried it with an invented board on a computer that tilts back and forth, while somebody shakes it. With the pull alone, the angle was up to 26 degrees wrong. With the mix, it was less than 5.
+The whole trick is called a *complementary filter*.
 
-Only for the yaw, there's nobody who draws us back. So we add up the turning, and hope for the best.
+Is it any good? On a computer, we invented a board that tilts back and forth while somebody shakes it, and tried it on that. With the pull alone, the angle was up to 26 degrees wrong. With the mix, it was less than 5.
+
+So for the yaw, we add up the turning, and hope for the best.
 
 Put this into `angles.c`. It needs `math.h` and `angles.h`, and two numbers: `#define DEGREES 57.29578f` and `#define TRUST_TURN 0.98f`. And this is `angles.h`:
 
@@ -116,7 +145,7 @@ And what about these 2.3 degrees that aren't there? That mistake stays nearly th
 ```{.c include="../../examples/44-mpu6050/main.c" snippet="rest"}
 ```
 
-DS0 is on while we do that. Then come the angles, about 70 times per second:
+DS0 is on while we do that. Then come the angles, about 70 times per second, and every hundredth time, the temperature on a line of its own:
 
 ```{.c include="../../examples/44-mpu6050/main.c" snippet="main"}
 ```
@@ -132,7 +161,9 @@ In the `Makefile`, add `i2c.c`, `motion.c`, `angles.c`, `stopwatch.c`, `key.c`, 
 -7.1 -4.3 -0.1
 ```
 
-That's our board, lying on the table. It isn't quite level, is it? But the yaw is good. After 50 seconds, it had only moved by 0.2 degrees.
+That's our board, lying on the table. Every second and a half or so, a line with a `C` at the end slips in between. That's how warm the sensor is, in degrees.
+
+And the angles? It isn't quite level, is it? But the yaw is good. After 50 seconds, it had only moved by 0.2 degrees.
 
 ## And now for the fun part
 
@@ -153,6 +184,13 @@ We've measured the sensor on a board that was lying still, and tried the angles 
 
 ::: {.mascot .cauliflower}
 The sensor has a little processor of its own that can do the mixing for you, the *DMP*. But you have to load a program into it first that only its maker knows. The original guide does that. If you ever build a drone, have a look at it.
+:::
+
+::: {.recap}
+- One sensor feels the pull, so it knows where down is. But every shake fools it.
+- The other one feels how fast you turn. It's quick and calm, but its tiny mistake piles up.
+- Mix them, 98 parts turning and 2 parts pull, and each covers for the other.
+- Measure the turning while the board rests, and take it away from then on.
 :::
 
 ## Before you go on, take a guess

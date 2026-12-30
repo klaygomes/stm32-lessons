@@ -1,0 +1,187 @@
+---
+description: "De onde ele vem, o que quer dizer aquele nome enorme e o que acontece lá dentro."
+---
+
+# Afinal, o que é um STM32? {#sec-the-chip}
+
+STM32F103ZET6. Quem é que inventa um nome desses? Parece mais senha de Wi-Fi do que chip. E, se quem fabrica é a ST, por que também está escrito ARM nele?
+
+Vamos resolver isso primeiro, e depois a gente abre a tampa e dá uma olhada lá dentro. Uma parte vai grudar na cabeça, outra não, e tudo bem. Este é um capítulo para voltar.
+
+## O que um nome desses quer dizer?
+
+Desmontando peça por peça, nem é tão feio. O **ST** e o **M** vêm da empresa que fabrica, a STMicroelectronics. O M ainda calha de combinar com "microcontrolador", o que ajuda a lembrar. E o **32** quer dizer que ele trabalha com 32 bits de cada vez, enquanto os chipinhos que vieram antes costumam trabalhar com 8.
+
+Aliás, micro*controlador* não é a mesma coisa que micro*processador*. O processador do seu notebook precisa de uma placa inteira de outros chips em volta para conseguir fazer alguma coisa. Um microcontrolador já vem com memória própria e com as próprias ligações para o mundo lá fora, tudo no mesmo pacote. É muito mais lento, mas é pequeno, barato e gasta pouquíssima energia.
+
+E o resto? Aí é que fica bom, porque cada letra conta alguma coisa:
+
+::: {#fig-chip-name}
+{{< include ../diagrams/_chip-name.qmd >}}
+
+O seu chip, soletrado. Troque uma letra e veja que chip sairia. (A ST não fabrica todas as combinações.)
+:::
+
+Com a @fig-chip-name, você já consegue ler o rótulo de qualquer chip dessa família. O nosso tem 144 pinos, 512 KB de flash, um formato achatado, e vive feliz em qualquer lugar entre um freezer e um carro torrando no sol.
+
+::: {.pencil}
+Agora ao contrário. Você quer um chip como o nosso, só que menor: 64 pinos e 256 KB de flash, no mesmo formato, para as mesmas temperaturas. Qual é o nome dele?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+STM32F103RCT6. O R quer dizer 64 pinos, e o C, 256 KB. O T e o 6 continuam onde estavam.
+::::
+:::
+
+## E esse tal de ARM?
+
+Olhe de perto o chip e você vai achar outro nome impresso: ARM. Afinal, quem fez, a ST ou a ARM?
+
+As duas! É um pouco como carro. A ARM, uma empresa britânica, projeta o motor e vende o projeto. Outras compram e constroem o próprio carro em volta. Os projetos menores, chamados Cortex-M, foram feitos para tomar o lugar dos velhos chips de 8 bits. A ST pegou um chamado **Cortex-M3**, colocou em volta memória e um monte de coisas úteis, e esse é o nosso STM32. Essas coisas têm um nome que você vai ouvir o tempo todo: **periféricos**. Os timers, as portas seriais e os circuitos atrás dos pinos são todos periféricos. Muitas outras empresas fazem a mesma coisa, então o que você aprender aqui sobre o processador também vale para os chips delas.
+
+A ARM faz três tipos de projeto, e alguém lá claramente se divertiu com as letras:
+
+- **A** é de *aplicação*: celulares, tablets e computadores.
+- **R** é de *tempo real* (*real-time*): coisas que precisam reagir na hora exata, como os freios de um carro.
+- **M** é de *microcontrolador*, e é aí que a gente entra.
+
+## Uma família grande
+
+É claro que a ST não parou em um só. São centenas de chips, e a letra com o número depois de "STM32" diz de qual família se está falando. Estes são os nomes que vão aparecer toda hora. (MHz conta milhões de batidas por segundo, ou seja, mostra a velocidade do chip.)
+
+| Família | Processador | Famosa por |
+|---|---|---|
+| F0 | Cortex-M0 | simples e barata |
+| **F1** | **Cortex-M3** | **pau para toda obra, até 72 MHz** |
+| L0, L1, L4 | Cortex-M0+, M3, M4 | gastar muito pouco, para o que roda na bateria |
+| F3 | Cortex-M4 | serviços com muita tensão para medir |
+| F2 | Cortex-M3 | a irmã mais rápida da F1 |
+| F4 | Cortex-M4 | rápida, algumas até 180 MHz |
+| F7 | Cortex-M7 | mais rápida ainda |
+
+A maioria das pessoas aprende numa F1 ou numa F4. Os chips maiores da F4 fazem coisas chiques com telas, câmeras e memórias grandonas (SDRAM), mas tanto poder também traz mais coisas para dar errado. A F1 é mais camarada, e o que você entender aqui ajuda em todas as outras.
+
+::: {.questions}
+Quer dizer que número maior é sempre chip melhor?
+:   Não é bem assim. O número é nome de família, não é nota. A F3 tem um número maior que a F2, mas foi feita para outro tipo de serviço. (E hoje já existem até mais famílias do que as desta lista.)
+
+Como é que eu escolheria um para um aparelho meu?
+:   Comece pelo outro lado. Nada de pegar um chip e depois pensar no que fazer com ele. Anote do que você precisa e procure o menor chip que tenha tudo isso.
+
+Meu programa roda no Cortex-M3 de outra empresa?
+:   O processador fala a mesma língua, mas os periféricos em volta quase sempre são diferentes. Então as linhas que mexem no hardware precisam ser escritas de novo.
+:::
+
+## E o que tem dentro do nosso?
+
+Agora a tampa sai. É difícil acreditar no tanto de coisa que colocaram num negócio do tamanho de um selo:
+
+- **Processador:** um Cortex-M3 de 32 bits, até 72 MHz. Ele multiplica num passo só e sabe dividir direto no hardware.
+- **Memória:** 512 KB de flash para o programa e 64 KB de RAM para os dados.
+- **Pinos:** são 144, e 112 deles você usa como quiser. Muitos aguentam 5 V, mas não todos, então consulte o datasheet antes de ligar qualquer coisa acima de 3,3 V.
+- **Energia:** de 2,0 a 3,6 V. O chip reinicia sozinho quando a energia está fraca demais, e consegue avisar o programa antes disso.
+- **Clocks:** um clock é uma batida constante, como a de um metrônomo, e tudo dentro do chip se mexe no ritmo dela. Dois já vêm embutidos, um rápido (8 MHz) e um lento (40 kHz). Dá para acrescentar cristais para ter mais precisão (de 4 a 16 MHz no rápido, 32,768 kHz no lento), e uma parte chamada PLL multiplica um clock para ele ficar mais rápido.
+- **Dormir:** três jeitos de economizar energia, chamados sleep, stop e standby. Uma bateria pequena consegue guardar a hora, e umas anotações, enquanto o resto está desligado.
+- **Medir tensões:** três conversores (ADC), de 12 bits cada, para até 21 pinos. O chip tem até um termômetro próprio.
+- **Criar tensões:** dois conversores (DAC), também de 12 bits.
+- **Mais memória:** uma parte chamada FSMC liga memória extra, ou uma tela.
+- **Depuração:** o depurador só precisa de dois fios, usando um negócio chamado SWD. Também existe o JTAG, mais antigo, que precisa de mais.
+- **DMA:** 12 canais que levam dados de um lado para outro enquanto o processador cuida da vida dele.
+- **Timers:** oito ao todo, sendo quatro de uso geral, dois básicos e dois avançados. Fora um pequenininho dentro do processador e dois *watchdogs*, os cães de guarda, que reiniciam o programa quando ele trava.
+- **Conversar com o mundo:** cinco portas seriais, três SPI, dois I2C, uma USB, uma CAN e uma SDIO para cartões de memória.
+
+::: {.mascot .cauliflower}
+É letra que não acaba mais, eu sei. Não decore. Cada uma ganha o próprio capítulo, ou pelo menos uma apresentação decente, quando chegar a hora.
+:::
+
+E como se descobre qual pino faz o quê? Está no datasheet, numa tabela chamada "pin definitions" (definições dos pinos). Ela tem uma linha para cada pino, com o nome, o que ele faz quando o chip começa e o que mais ele sabe fazer.
+
+## As ruas lá dentro
+
+Essa gente toda precisa conversar. A conversa passa pelos *barramentos* (em inglês, *bus*), que são como ruas para os dados. No meio tem um grande cruzamento, a **matriz de barramento**, que não deixa ninguém bater em ninguém.
+
+::: {#fig-chip-roads}
+{{< include ../diagrams/_chip-roads.qmd >}}
+
+As ruas dentro do nosso chip. Escolha o que ele deve fazer e siga o caminho.
+:::
+
+::: {.think}
+O processador quer uma coisa da RAM. Bem nesse instante, o DMA também quer uma coisa da RAM. Se o cruzamento fosse seu, o que você faria?
+:::
+
+Teste as viagens na @fig-chip-roads, e você vai reparar em algumas coisas:
+
+- A leitura do programa tem uma rua só dela, direto da flash para o processador. Isso acontece o tempo todo, então é ótimo que nunca precise esperar no cruzamento.
+- Todo o resto passa pela matriz de barramento. Se dois querem ir pelo mesmo caminho no mesmo instante, cada um espera a sua vez.
+- O DMA também dirige por essas ruas, então busca dados sem pedir ajuda ao processador.
+- Os periféricos moram em três ruas. Alguns ficam na avenida principal, chamada **AHB**. Os outros estão em duas ruas laterais que saem dela por pequenas pontes: a **APB2**, a rápida, até 72 MHz, e a **APB1**, que só vai até 36 MHz.
+
+E aqui está a pegadinha. Quando o chip começa, quase todos os periféricos estão desligados, para economizar energia. Antes de usar um deles, é preciso ligar o clock dele, porque sem batida ele não se mexe.
+
+::: {.mascot .romanesco}
+Primeiro o clock, depois o resto. É um passo muito fácil de esquecer!
+:::
+
+Se quiser ver o mapa completo, com todos os nomes, ele está no [manual da ST]{manual="3.1"}.
+
+## Dá para construir o quê com isso?
+
+E o que o pessoal faz com tudo isso, afinal? Quase qualquer coisa que precise sentir, decidir e se mexer, desde que não exija uma tela grande nem um monte de memória. Pulseiras fitness, drones pequenos, patinetes que se equilibram sozinhos, robôs, aspiradores que acham o próprio caminho, impressoras 3D, maquininhas de cartão, panelas elétricas de arroz e controles de aquecimento muitas vezes têm um chip desses lá dentro.
+
+E se você quiser ligar alguma coisa por conta própria, tem um truque simples: descubra que língua ela fala. Se o nosso chip fala a mesma, negócio fechado.
+
+| Conexão | O que dá para ligar, por exemplo |
+|---|---|
+| Porta serial | módulos de Wi-Fi, Bluetooth, GPS e celular, leitores de impressão digital |
+| I2C | sensores de movimento, telinhas, chips de memória, telas de toque |
+| SPI | chips de flash, telas, módulos de rede e de som |
+| Pinos analógicos | sensores de luz, fumaça e gás, ou até um osciloscópio simples |
+
+## Como aprender isso sem enlouquecer
+
+Aqui os autores originais deram uns conselhos aos leitores, e eles continuam bons:
+
+1. **Comece pelo básico.** Controlar pinos, interrupções, timers e a porta serial. Quem entende essas quatro coisas se vira em quase qualquer microcontrolador.
+2. **Depois vá para as conexões:** SPI, I2C, o ADC e companhia. Funcionam quase do mesmo jeito em todo chip.
+3. **Deixe as coisas grandes para mais tarde,** como sistemas operacionais, redes e sistemas de arquivos.
+4. **Fique à vontade com a linguagem C,** principalmente com ponteiros. Se eles forem um sofrimento, o *Pointers on C*, do Kenneth Reek, é um bom livro (em inglês).
+5. **Digite o código você mesmo.** Lendo, todo mundo entende um programa. Aí a pessoa senta na frente de um arquivo vazio e não sabe por onde começar, ou passa uma hora caçando uma letra maiúscula. Não é tempo perdido. É assim que a coisa entra nos dedos.
+6. **Pergunte e pesquise.** Alguém já teve o seu problema. A ST tem uma [comunidade](https://community.st.com) bem receptiva, em inglês.
+
+::: {.recap}
+- O nome conta a família, o número de pinos, a flash, o formato e as temperaturas.
+- A ARM projetou o processador, um Cortex-M3. A ST construiu a memória e os periféricos em volta.
+- Os dados viajam pelos barramentos: AHB, APB2 (até 72 MHz) e APB1 (até 36 MHz).
+- Um periférico não faz nada enquanto você não liga o clock dele.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Uma plaquinha barata tem um chip chamado STM32F103C8T6. O que você sabe sobre ele?
+
+Ele tem 48 pinos e 64 KB de flash, no mesmo tipo de formato achatado do nosso. O processador é o mesmo Cortex-M3, então quase tudo o que você aprender aqui funciona nele também. Ele só tem menos pinos, menos memória e menos periféricos.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## O nosso tem 144 pinos, mas só 112 são seus. O que os outros 32 estão fazendo?
+
+Mantendo o chip vivo, na maior parte. Mais de vinte levam energia para dentro, em vários lugares ao mesmo tempo. Os outros cuidam de serviços como o cristal ou o reinício do chip, e um não está ligado a nada.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Ache o rótulo no seu próprio chip e leia letra por letra. Que parte do texto a @fig-chip-name não explica? (Uma dica de amigo: tem coisa ali que só diz onde e quando o chip foi fabricado.)
+2. Escolha uma coisa na sua casa que tenha um microcontrolador dentro. O que ela sente, o que decide e o que mexe?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 3 do guia original (páginas 27 a 37 do PDF), com algumas diferenças:
+
+- Lá, todo periférico é ligado num registrador só, o RCC_AHBENR. Esse só vale para o que está no barramento AHB. O APB1 e o APB2 têm os deles.
+- O original conta 11 timers. A gente conta à parte o pequeno do processador e os dois watchdogs.
+- O guia diz que a maioria dos pinos aguenta 5 V e cita só os analógicos como exceção. Há mais alguns, por isso mandamos você para o datasheet.
+- Lá aparecem processadores ARM antigos, os nomes das arquiteturas da ARM, uma comparação do STM32 com os chips de 8 bits da ST e um desenho com os 144 pinos. Tudo isso ficou de fora.
+- O original diz que dá para rodar o chip um pouco acima de 72 MHz. A ST não garante que funcione, então a gente não recomenda.
+- Os livros e fóruns de lá são em chinês, então sugerimos alguns em inglês.

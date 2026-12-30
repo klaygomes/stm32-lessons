@@ -1,0 +1,11 @@
+18-external-interrupts:
+  subject: "Controlar os LEDs com os botões por meio de interrupções externas"
+  goals:
+    - goal: "Explicar como a mudança num pino passa pela EXTI até o NVIC"
+      where: "Do pino até a campainha"
+    - goal: "Escolher borda de subida ou de descida e verificar qual linha tocou"
+      where: "Subindo ou descendo?"
+    - goal: "Configurar o pino, a linha e a interrupção com a biblioteca"
+      where: "Vamos ligar os fios"
+    - goal: "Escrever tratadores que agem a cada botão enquanto a main faz outra coisa"
+      where: "Quatro visitas rapidinhas à porta"

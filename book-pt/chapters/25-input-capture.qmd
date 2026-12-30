@@ -1,0 +1,191 @@
+---
+description: "Quanto tempo você segurou aquele botão? Nada de chute. Em microssegundos."
+---
+
+# Input capture, o cronômetro do chip {#sec-input-capture}
+
+Quanto tempo dá para segurar um botão apertado? Quer dizer, quanto *pouco*? Tente apertar o KEY_UP o mais rápido que conseguir. Foi um décimo de segundo? Um vigésimo?
+
+Não dá para saber, e até agora a placa também não sabia. Com o que a gente tem, o jeito seria perguntar ao pino sem parar e ir contando. Só que a `KEY_Scan` olha de 10 em 10 milissegundos, então mais preciso que isso não ia ficar. E o seu chip sabe contar microssegundos!
+
+No @sec-timers eu contei que os timers têm canais, e que eles sabem anotar *quando* alguma coisa acontece num pino. Na época a gente deixou quieto. Hoje é a vez deles. O nome disso é *input capture*, ou captura de entrada.
+
+## O photo finish
+
+Pense numa corrida. Antigamente ficava alguém na linha de chegada com um cronômetro na mão, e apertava o botão quando via o corredor chegar. Sempre saía um pouco atrasado, porque primeiro a pessoa vê, depois mexe o dedo.
+
+Hoje o corredor corta um feixe de luz, e o relógio tira uma foto de si mesmo. Ninguém precisa reagir, então ninguém se atrasa.
+
+::: {.think}
+Daria para fazer com o que você já sabe: o pino toca uma interrupção, como no @sec-external-interrupts, e o handler olha o contador. O que poderia deixar esse número atrasado?
+:::
+
+A *captura de entrada* é o feixe de luz. O timer vai contando, o tempo todo. Quando o pino muda, o canal copia o contador para um registrador só dele, o `CCR1` no caso do primeiro canal. Não precisa de programa nenhum rodando para isso. *Depois* ele toca a campainha, e o seu handler busca a anotação quando der. Mesmo que ele esteja preso em outra coisa, o número anotado está certo.
+
+## Duas anotações e uma subtração
+
+Para descobrir quanto tempo o botão ficou apertado, a gente precisa de duas anotações: uma quando o pino sobe, e outra quando ele desce. A diferença é o tempo.
+
+Tem só um porém. O timer vai contar microssegundos, e só tem 16 bits. Então, depois de 65.536 deles, mais ou menos um quinze avos de segundo, ele recomeça do 0. Se você segurar o botão mais que isso, o segundo número pode até sair menor que o primeiro! Por isso a gente também tem que contar quantas vezes ele recomeçou.
+
+::: {#fig-capture-lab}
+{{< include ../diagrams/_capture-lab.qmd >}}
+
+Duas anotações, e quanto elas somam.
+:::
+
+Primeiro segure pouquinho, para o contador não recomeçar no meio. Depois vá segurando mais, e acompanhe a conta.
+
+## Um canal preenche a ficha
+
+A gente precisa de um pino ligado num canal. O PA0 serve, e é o canal 1 do TIM5. E quem mora no PA0? O KEY_UP! Que coincidência.
+
+Copie o projeto do @sec-printf e chame de `capture`. Os arquivos novos são `capture.h` e `capture.c`. Este é o `.h`, e a essa altura você já lê como quem lê o jornal:
+
+```{.c include="../../examples/25-input-capture/capture.h"}
+```
+
+No `capture.c`, depois do `#include "capture.h"`, a gente escreve a função `Capture_Init`. Primeiro os clocks e o pino. Ele é uma entrada com pull-down, como no @sec-buttons, e o timer só fica ouvindo junto:
+
+```{.c include="../../examples/25-input-capture/capture.c" snippet="pin" dedent=4}
+```
+
+Agora o timer. 72 milhões divididos por 72 dá um milhão por segundo, então cada tick é um microssegundo. E a gente deixa ele contar até onde aguentar:
+
+```{.c include="../../examples/25-input-capture/capture.c" snippet="timer" dedent=4}
+```
+
+E aí vem novidade, a ficha de um canal que escuta:
+
+```{.c include="../../examples/25-input-capture/capture.c" snippet="channel" dedent=4}
+```
+
+`TIM_ICPolarity` é o sentido que a gente está esperando, e no começo é a subida. `DirectTI` quer dizer "escute o seu próprio pino". (Um canal também pode escutar o pino do vizinho. Aí dois canais vigiam o mesmo sinal, um esperando a *subida* e o outro a *descida*. É assim que se mede a frequência e o duty cycle de um PWM.) O *prescaler* poderia pular umas bordas e anotar só uma a cada duas, quatro ou oito. E o *filtro* poderia ignorar perturbações muito curtinhas. A gente quer ver tudo, então os dois ficam desligados.
+
+Por último, as campainhas. Desta vez há dois motivos para tocar. `CC1` é anotação nova no canal 1, e `Update` é quando o contador recomeça:
+
+```{.c include="../../examples/25-input-capture/capture.c" snippet="bell" dedent=4}
+```
+
+## Quem tocou, e agora?
+
+Este é o handler. Parece comprido, mas só faz duas coisas: conta as voltas e anota.
+
+:::: {.code-notes}
+```{.c include="../../examples/25-input-capture/capture.c" snippet="handler"}
+```
+
+1. `TIM5->SR` O `SR` é o registrador de status do timer. A gente olha as duas campainhas numa olhada só. Perguntando uma depois da outra, alguma coisa podia acontecer no meio.
+2. `rounds * 65536 + ticks` Que horas são de verdade? Todas as voltas até agora, mais os ticks por cima. (Buscar a anotação, ali em cima, também já riscou ela.)
+3. `if (is_high)` O pino desceu, então é hora de subtrair. Se o programa principal ainda não pegou o resultado anterior, a gente deixa aquele lá.
+4. `TIM_ICPolarity_Falling` Agora é esperar o *outro* sentido. (O *OC* no nome é de *output compare*, comparação de saída. A função foi feita para o outro serviço, mas mexe na mesma chavinha.)
+::::
+
+E as três linhas com 32768? São para um momento muito raro: o contador recomeça quase no mesmo instante em que o pino muda. Aí as duas campainhas tocam juntas.
+
+::: {.talk}
+**Update:** Toquei! O contador recomeçou. Soma uma volta aí.
+
+**CC1:** Eu toquei também. Só que eu anotei antes ou depois de você?
+
+**Update:** E faz diferença? A gente tá aqui junto.
+
+**CC1:** Faz uma diferença de 65.536 microssegundos.
+
+**Update:** Tá bom. E como é que se descobre?
+
+**CC1:** Olha o meu número. Se for pequeno, tipo 3, anotei depois de você, e tá tudo certo. Se for enorme, tipo 65.533, anotei antes, e contaram uma volta a mais.
+:::
+
+Quase nunca acontece. Mas "quase nunca" é exatamente o tipo de bug que você nunca mais acha.
+
+## O seu dedo é rápido?
+
+Coloque `capture.c` e `$(DRIVER)/src/stm32f10x_tim.c` na lista do `Makefile`. Este é o `main` novo, com `<stdio.h>`, `capture.h`, `delay.h`, `led.h` e `usart.h` lá no topo:
+
+```{.c include="../../examples/25-input-capture/main.c" snippet="main"}
+```
+
+`make flash-usb`, abra a janela serial e aperte o KEY_UP. Um aperto normal, depois um demorado, e depois o mais curto que der. Fica assim (nestes aqui, quem apertou foi o depurador):
+
+```text
+Press KEY_UP.
+258022 microseconds
+1010071 microseconds
+68004 microseconds
+```
+
+A primeira linha pede para apertar o KEY_UP, e as outras são o tempo de cada aperto, em microssegundos. O último deu 68 milissegundos. Até onde o seu dedo chega?
+
+Pode ser que de vez em quando apareçam uns números bem pequenos, tipo 40 ou 300 microssegundos. Ninguém é tão rápido assim! É aquela mentirinha do @sec-buttons. Pela primeira vez, dá para ver o botão quicar. (O guia original tem uma foto da janela serial com 70, 48 e 993.242 microssegundos. Agora você sabe o que eram os dois primeiros.)
+
+E a precisão? Fizemos o chip apertar o próprio pino 9.000 vezes, por uns 700 microssegundos cada, e comparamos. Nunca errou por mais que uns poucos.
+
+::: {.mascot .broccoli}
+Não aparece número nenhum? Confira a última linha, a do `TIM_Cmd`, depois o nome do handler, e se está escrito `TIM5` em todo canto. E se os números não têm nada a ver com o tempo do aperto, é bem provável que você esteja medindo as pausas entre um aperto e outro. Aí o `Rising` e o `Falling` estão trocados.
+:::
+
+## E serve para mais o quê?
+
+Tem muita coisa no mundo que conversa por pulsos, mais do que parece. Um sensor de distância manda um pulso do tamanho do caminho até a parede. E num ventilador ou num motor, muitas vezes há um fio que dá um pulso a cada giro, e dá para saber a velocidade dele.
+
+E claro que você pode medir o que outro timer produz. É o primeiro exercício.
+
+::: {.recap}
+- O hardware copia o contador na hora da borda, então um programa ocupado não estraga o número.
+- O canal espera um sentido de cada vez. O handler vira a chave depois de cada borda.
+- Divida os 72 MHz por 72, e um tick vale um microssegundo.
+- Duas campainhas dividem um handler só, que olha as duas numa olhada só.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## A primeira anotação diz 60000, a segunda diz 5000, e o contador recomeçou uma vez. Quanto durou o pulso?
+
+10.536 microssegundos. Uma volta são 65.536, com mais 5.000 dá 70.536, e tirando os 60.000 da primeira anotação sobra isso.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Quanto tempo dá para segurar o botão antes de o nosso programa errar?
+
+Mais de uma hora! O `now` é um número de 32 bits, e só estoura depois de uns 4295 segundos, ou seja, 71 minutos. O seu dedo cansa antes.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Este handler funciona direitinho com um aperto curto. Mas um aperto de um segundo sai como 16.960 microssegundos. O que está faltando?
+
+(O `(uint16_t)` fica só com os 16 bits de baixo.)
+
+```c
+if (is_high) {
+    pulse_length = (uint16_t)(TIM_GetCapture1(TIM5) - start);
+    pulse_is_ready = 1;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Ele não conta as voltas. Em um segundo, o contador recomeça 15 vezes, e no resultado só aparece o que sobrou depois da última volta: 1.000.000 menos 15 vezes 65.536 dá 16.960. Enquanto o pulso for menor que uma volta, você não nota nada, e é isso que faz este bug ser tão traiçoeiro.
+:::
+
+## Agora é com você {#your-turn}
+
+::: {.danger}
+Não aperte o KEY_UP enquanto o fio do primeiro exercício estiver no lugar. O botão ligaria o PB5 direto nos 3,3 V, e isso pode queimar o pino.
+:::
+
+1. Meça o seu LED que respira. Deixe o TIM3 fazer o PWM, como no @sec-pwm, pegue um fio, ligue o PB5 no PA0 e imprima a duração dos pulsos. Dá para ver eles crescendo e encolhendo? (Quando a luz está quase apagada ou quase no máximo, podem aparecer uns números estranhos. Aí o pulso acabou antes de a gente conseguir virar a chave.)
+2. Faça um jogo. A placa diz "segure por exatamente um segundo" e depois conta por quanto você errou.
+3. Meça as pausas em vez dos apertos.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 25 do guia original (páginas 273 a 285 do PDF), com algumas diferenças:
+
+- Lá, o contador volta para 0 no começo de cada pulso. A gente deixa ele correr e subtrai, para nada se perder no meio.
+- Lá, cada volta vale 65.535 microssegundos. É um a mais, então perde uns 15 microssegundos a cada segundo.
+- O programa de lá desiste depois de uns quatro segundos. O nosso aguenta 71 minutos.
+- Testamos com pulsos de duração conhecida.

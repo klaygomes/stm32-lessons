@@ -21,7 +21,11 @@ You might think that a card is just a piece of memory. But there's a little comp
 
 So you don't *wire* a card, you *talk* to it. There's one wire for the beat, one for questions and answers, called **CMD**, and four for the data. Our chip has a part that speaks this language, the **SDIO**. It sends the questions, waits for the answers, and adds a checksum to all of it.
 
-Every question has a number. And before you may read a single byte, you have to be polite and go through a little ceremony. It has been the same for more than twenty years:
+::: {.think}
+Somebody has put a card into your slot, and you've never met it. What would you want to ask it before you dare to read a byte?
+:::
+
+Every question has a number. And before you may read a single byte, you have to be polite and go through a little ceremony. Its first steps go back more than twenty years:
 
 ::: {#fig-card-lab}
 {{< include ../diagrams/_card-lab.qmd >}}
@@ -29,7 +33,7 @@ Every question has a number. And before you may read a single byte, you have to 
 Go through the conversation. Then try it with a very old card, and with an empty slot.
 :::
 
-Why so complicated? Because nobody knows what you've put into the slot! It could be a card with 64 MB from the year 2001, or one with 32 GB from last week. Both of them have to work, and the old one has never heard of the new questions. So we ask, listen to what comes back, and sometimes also to what *doesn't* come back.
+Why so complicated? Because nobody knows what you've put into the slot! It could be a card with 64 MB from 2006, or one with 32 GB from last week. Both of them have to work, and the old one has never heard of the new questions. So we ask, listen to what comes back, and sometimes also to what *doesn't* come back.
 
 ## Ask a question
 
@@ -74,16 +78,28 @@ And here's how we ask something. We fill in a form, send it, and wait until ther
 
 When the language was invented, there weren't enough numbers for everything. So some questions are *special*. You first say number 55, "the next one is special", and only then the real one.
 
-Did you notice `CCRCFAIL`? It means that the checksum of the answer was wrong. And we treat it like a good answer! That's because a few answers simply don't have a checksum, but our chip always checks it. (For the others, we're a bit careless here. If you build something important, look more closely.)
+::: {.questions}
+`CCRCFAIL` means that the checksum was wrong. And we treat that like a good answer?!
+:   We do. A few answers simply have no checksum, but our chip checks for one anyway, and complains.
+
+So we never check any of them?
+:   Here, we don't, and that's a bit careless. If you build something important, look more closely.
+:::
 
 ## The ceremony
 
 Now comes the conversation from the figure. First, we wake the card up, and find out what kind it is:
 
+:::: {.code-notes}
 ```{.c include="../../examples/47-sd-card/card.c" snippet="wake"}
 ```
 
-The card needs a while to wake up, so we ask up to a thousand times. In the answer, bit 31 says "I'm awake", and bit 30 says "I'm a big one".
+1. `WHAT_VOLTAGE, 0x1AA` "We run on about 3.3 V. All right?" A modern card answers, an old one stays silent, and that's how we tell them apart.
+2. `1u << 30 : 0` With this bit we say: "Big cards are fine with us." We only say it to a card that answered.
+3. `ms < 1000` A card needs a while to wake up. So we ask again and again, but not forever.
+4. `1u << 31` "I'm awake!"
+5. `answer & 1u << 30` "And I'm a big one."
+::::
 
 And the rest of the ceremony:
 
@@ -104,14 +120,14 @@ The most important part is short. We say that we expect 512 bytes, and which way
 ```{.c include="../../examples/47-sd-card/card.c" snippet="data"}
 ```
 
-A big card counts in sectors, a small one in bytes. That's what `place_of` is for. If you forget it, a big card gives you completely wrong data, and never complains.
+A big card counts in sectors, a small one in bytes. That's what `place_of` is for.
 
 The bytes arrive in a waiting room, a *FIFO* with 32 places for four bytes each. We pick them up as quickly as we can:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="read"}
 ```
 
-As quickly as we can? How quick is that? We measured our loop, and it needs 118 beats of our processor for four bytes. The card could send them in 24! Then the waiting room would overflow, and that's exactly what the flag `RXOVERR` is for. So we've chosen `FAST` in a way that the card leaves us 160 beats. That's still almost 2 MB per second, and there's some air for an interrupt in between. (If you want more, you need the DMA from @sec-dma.)
+As quickly as we can? How quick is that? We measured our loop on the board, counting the processor's own beats. With no card, so without any waiting for data, it needs 118 beats for four bytes. The card could send them in 24! Then the waiting room would overflow, and that's exactly what the flag `RXOVERR` is for. So we've chosen `FAST` in a way that the card leaves us 160 beats. That's still almost 2 MB per second, and there's some air for an interrupt in between. (If you want more, you need the DMA from @sec-dma.)
 
 Writing is the same thing the other way round. But at the end, we ask "how are you?", again and again, until the card says that it's ready. It's still busy with putting our data away, and that can take a while:
 
@@ -127,7 +143,7 @@ Our program only *reads*. If you call `Card_Write`, it overwrites whatever is in
 ```{.c include="../../examples/47-sd-card/main.c" snippet="main"}
 ```
 
-In `main.c`, ask for `card.h`, and in the `Makefile`, add `card.c` and `stm32f10x_sdio.c`. Then `make flash-usb`, open the serial window, and push your card into the slot until it clicks:
+In `main.c`, ask for `card.h`, and in the `Makefile`, add `card.c` and `stm32f10x_sdio.c`. Then `make flash-usb`, open the serial window, and push your card into the slot:
 
 ```text
 Is there a card in the slot?
@@ -140,10 +156,17 @@ The first sector ends with 55 AA.
 
 `55 AA` at the end of the first sector is a very old sign. It says "this disk has been set up properly", and nearly every card and every hard disk has it.
 
-And why does a card with 8 GB only have 7580 MB? The companies count in thousands, 1000 x 1000 x 1000, and we count in 1024s. It sounds better on the package.
+And why does a card with 8 GB only have 7580 MB? Mostly because the companies count in thousands, 1000 x 1000 x 1000, and we count in 1024s. It sounds better on the package.
 
 ::: {.mascot .broccoli}
-The program doesn't see your card? Take it out, and look at the contacts. Then try a different one, and if you can, an older one. If it's found, but reading doesn't work, make `FAST` bigger. That makes the beat slower. Cards with more than 32 GB often work, but nobody has promised you that.
+The program doesn't see your card? Take it out, and look at the contacts. Then try a different one, and if you can, an older one. If it's found, but reading doesn't work, make `FAST` bigger. That makes the beat slower. This program was written for cards up to 32 GB. We don't know how bigger ones behave.
+:::
+
+::: {.recap}
+- A card has its own little computer, so you don't poke at its memory. You send it numbered commands.
+- First the ceremony: wake it, learn its kind, give it a number, ask its size, and only then work.
+- Begin with a slow beat, and speed up once you know each other.
+- Everything moves in sectors of 512 bytes, through a small waiting room that must not overflow.
 :::
 
 ## Before you go on, take a guess
@@ -155,9 +178,9 @@ Read the whole sector, change the byte in memory, and write all 512 back. There'
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Why does every card have to start with a slow beat?
+## While your program runs, you pull the card out and push it back in. Can you just carry on reading?
 
-Because we don't know yet who's there. It's like talking to a stranger: you speak slowly and clearly at first. Every card in the world understands 400 kHz. When we've got to know each other, we can go faster.
+No. Without power, the card forgets everything: that it's awake, its number, the four wires. To the card, you're a stranger again, so you need `Card_Init` once more.
 :::
 
 ## Can you spot the bug?

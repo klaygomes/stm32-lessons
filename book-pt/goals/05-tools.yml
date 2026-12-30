@@ -1,0 +1,11 @@
+05-tools:
+  subject: "Instalar as ferramentas de desenvolvimento no computador"
+  goals:
+    - goal: "Instalar as ferramentas necessárias para compilar e gravar programas"
+      where: "Mãos à obra"
+    - goal: "Conferir se cada ferramenta está instalada e responde"
+      where: "Diga oi para cada uma"
+    - goal: "Dizer às ferramentas qual chip você usa e ver o que o compilador produz"
+      where: "Deixe o compilador se exibir"
+    - goal: "Manter simples os caminhos das ferramentas e dos projetos, para não aparecerem erros estranhos"
+      where: "Dois bons costumes"

@@ -1,0 +1,11 @@
+15-buzzer:
+  subject: "Acionar o buzzer ativo da placa com um único pino de E/S"
+  goals:
+    - goal: "Distinguir buzzer ativo de passivo, e piezoelétrico de magnético"
+      where: "Quem é que apita aí?"
+    - goal: "Explicar por que quem alimenta o buzzer é um transistor, e não o pino"
+      where: "Muita fome para um pino só"
+    - goal: "Escrever um driver de buzzer que muda de pino trocando só as macros"
+      where: "Mais dois arquivos"
+    - goal: "Fazer o buzzer apitar e parar junto com um LED"
+      where: "Bipe, bipe, bipe"

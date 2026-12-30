@@ -41,7 +41,11 @@ It's a bit shorter than for the screen, because reading and writing are equally 
 
 `FSMC_DataSetupTime` is the interesting one. Our chip says "I'd like to have number 4711", and then it has to give the memory some time to find it. How much? The datasheet of the memory says 55 billionths of a second.
 
-We wanted to know what happens if you're too impatient. So we tried all the values, wrote into the whole megabyte, and read it back:
+::: {.think}
+Suppose we wait far too little. Would everything fall apart at once, so that you'd notice right away? Or could it be sneakier than that?
+:::
+
+We wanted to know what happens if you're too impatient. So we tried the values from 1 to 8, wrote into the whole megabyte, and read it back:
 
 ::: {#fig-patience-lab}
 {{< include ../diagrams/_patience-lab.qmd >}}
@@ -74,13 +78,22 @@ And this is what belongs in there. Put it at the very end, in front of the last 
 } > EXTRA
 ```
 
-`NOLOAD` means that there's nothing to load into it at the start. That also means that nobody cleans it up! Normal variables are 0 when your program begins, because `startup.c` takes care of that. These here contain whatever was left over. So always fill them yourself before you use them.
+::: {.questions}
+What's that `NOLOAD`?
+:   It says that there's nothing to load into this part when the program starts.
+
+So my array in there starts full of zeros, like my other variables?
+:   No! `startup.c` sets the normal ones to 0, but nobody cleans up out here. You get whatever was left over. So fill it yourself before you read it.
+
+Can a variable inside a function live there, too?
+:   Only if it's `static`. An ordinary one lives on the stack, and the stack stays inside.
+:::
 
 ## A megabyte full of prime numbers
 
 What do you do with a megabyte? We'll do something that's more than 2000 years old. A Greek called Eratosthenes had a beautiful idea for finding prime numbers. Write down all the numbers. Take the first one, 2, and cross out all of its multiples. Then the next one that isn't crossed out, that's 3, and cross out all of *its* multiples. And so on. What's left in the end can't be divided by anything. Those are the primes.
 
-He used wax, or maybe sand. We use one byte for each number:
+We'll use one byte for each number:
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="array"}
 ```
@@ -90,7 +103,18 @@ That's one single array with a million places. Try that without the pantry, and 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="sieve"}
 ```
 
-But first, we check that all of the memory is really there. Would you believe that many people do this wrong? They write a number into each place, and read it back at once. Then it could be the same place every time, and you'd never notice! So we fill *everything* first, with a different number in each place, and only then look at it again:
+But first, we check that all of the memory is really there.
+
+::: {.pencil}
+Here's a plan. Write a number into the first place, read it back, compare. Then do the next place, and so on. Now imagine that a broken address wire turns two places into one. Does your test notice?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+Not at all. You write, you read the same spot, it matches. The next round lands on that spot again, and matches again.
+::::
+:::
+
+So we fill *everything* first, with a different number in each place, and only then look at it again:
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="test"}
 ```
@@ -117,12 +141,19 @@ Only a few KB are fine, or none at all? Then make `FSMC_DataSetupTime` bigger fi
 There's something funny in the circuit. Two of the address wires are swapped! Does that matter? Not at all. Every number still has its own place, it's just a different one than you'd think. It's like a street where two houses have swapped their numbers: the mail still arrives, as long as everybody uses the same ones.
 :::
 
+::: {.recap}
+- The FSMC does all the wiring work, and the extra megabyte simply appears at `0x68000000`.
+- Too little waiting can look fine at first. So take a time that the datasheet promises, with a bit of air.
+- `IN_EXTRA_MEMORY` and a few lines in `linker.ld` move an array into the pantry, and nobody cleans it for you.
+- To test a memory, fill all of it first, and only then check.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## A picture for the whole screen has 320 x 480 pixels with two bytes each. How many of them fit?
 
-Three. One of them takes 307,200 bytes, and we have 1,048,576. That's enough for a trick that every game uses: you paint the next picture in the pantry, where nobody's looking, and only show it when it's finished.
+Three, with some room left over. One of them takes 307,200 bytes, and we have 1,048,576.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -133,7 +164,7 @@ You could! The chip can run programs from this memory. But it's slower, and it's
 
 ## Can you spot the bug?
 
-This program crashes at once, before it has printed anything. What's wrong?
+This program should print a friendly greeting. But switch the board off and on, and it prints garbage instead. No crash, no warning, nobody complains. What's wrong?
 
 ```c
 static IN_EXTRA_MEMORY char greeting[100];
@@ -149,15 +180,15 @@ int main(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-It wants to put something into the pantry before the door is open. Without `Extra_Init`, there's nothing at `0x68000000`. The chip writes into nowhere, and that's a hard fault.
+It puts the greeting into the pantry before the door is open. We tried it on our board: before `Extra_Init`, a write to `0x68000000` is simply lost, without a word. So `printf` shows whatever was lying there.
 
-You have to be careful about that with every variable that lives there. Call `Extra_Init` first, before anything else.
+And here's the trap. A reset doesn't empty that memory, only switching off does. If you've just run a correct version, the old greeting is still there, and the broken program seems to work! Call `Extra_Init` first, before anything else.
 :::
 
 ## Your turn
 
 1. The sieve wastes a lot of room. Use one *bit* for each number instead of a byte. How far do you get now?
-2. If you have a screen: paint your picture in the pantry, and then send it all at once. Does it look calmer?
+2. If you have a screen: paint your picture in the pantry, and then send it all at once. Can you still watch it being painted?
 3. Record the light sensor 100 times per second. How many hours fit in there?
 
 ## What we changed from the original {.unnumbered}

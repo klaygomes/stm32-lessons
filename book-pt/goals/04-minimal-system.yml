@@ -1,0 +1,13 @@
+04-minimal-system:
+  subject: "O menor circuito de que um STM32 precisa para rodar e receber um programa"
+  goals:
+    - goal: "Explicar o que o circuito de alimentação entrega ao chip"
+      where: "Saco vazio não para em pé: a alimentação"
+    - goal: "Explicar o papel dos cristais que dão o clock ao chip"
+      where: "Um coração batendo: o clock"
+    - goal: "Explicar como funcionam o pino de reset, o botão e o reset ao ligar"
+      where: "Começar de novo: o reset"
+    - goal: "Escolher o modo de boot com BOOT0 e BOOT1"
+      where: "Por onde eu começo?"
+    - goal: "Dizer como um programa entra pela serial ou por SWD e JTAG"
+      where: "A outra porta: o depurador"

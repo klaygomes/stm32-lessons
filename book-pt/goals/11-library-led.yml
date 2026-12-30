@@ -1,0 +1,11 @@
+11-library-led:
+  subject: "Acender um LED com as funções da biblioteca"
+  goals:
+    - goal: "Escrever um driver de LED em arquivos próprios, com macros que facilitam mudar de placa ou de pino"
+      where: "Uma casinha para os LEDs"
+    - goal: "Configurar o pino com o clock da porta e a GPIO_Init"
+      where: "Direto para a cozinha"
+    - goal: "Acender o LED a partir do main com uma chamada da biblioteca"
+      where: "E o main? Três linhas"
+    - goal: "Usar as funções de set e reset para fazer o LED piscar"
+      where: "Pisca de novo"

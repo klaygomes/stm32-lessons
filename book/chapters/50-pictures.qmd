@@ -26,11 +26,36 @@ You remember `packed` from the fonts, don't you? The file has no gaps, so our `s
 
 There are only two funny things about it. The first line in the file is the one at the *bottom* of the picture. It's how you do it in math, where up is up. (If the height is a negative number, it's the right way up. We didn't believe that anybody does that, until our Mac did.) And every line is filled up, until its length can be divided by 4.
 
-It's simple, but it's huge. A photo from your phone would have 36 megabytes. If you've ever sent one to somebody, you know that it's more like 3. So where's the rest?
+It's simple. But how big does it get?
+
+::: {.pencil}
+A photo from a phone is 4000 dots wide and 3000 high. How many bytes is that as a BMP?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+4000 x 3000 x 3 makes 36 million, so 36 megabytes. For one photo!
+::::
+:::
+
+If you've ever sent a photo to somebody, you know that it's more like 3. So where's the rest? Somebody has an explanation, and somebody else doesn't like it.
+
+::: {.talk}
+**BMP:** Every dot you give me, you get back. Exactly as it was.
+
+**JPEG:** And you need 36 megabytes for it. I send the same beach in 3.
+
+**BMP:** Because you threw most of it away!
+
+**JPEG:** I did. Did anybody notice?
+
+**BMP:** Somebody with a magnifying glass would.
+
+**JPEG:** Then don't give them one.
+:::
 
 ## JPEG, the clever cheater
 
-The rest was thrown away! And you've never noticed. That's the genius of **JPEG**. It knows exactly what your eyes can't see.
+How does **JPEG** get away with it? It leaves out mostly what your eyes would hardly notice.
 
 It cuts the picture into little tiles, 8 dots wide and 8 dots high. And then it asks: "Which *patterns* do I need to paint this tile?" There are 64 of them, from "all the same" to a wild checkerboard. Every tile in the world can be made by mixing those 64, a bit of this one, a bit more of that one.
 
@@ -85,7 +110,13 @@ And here's how we show a BMP. We read the table, check that it's a kind that we 
 
 ## Give and take
 
-TJpgDec knows nothing about files, and nothing about screens. Does that remind you of something? It's the same idea as with FatFs. We give it two functions. With one of them, it *asks us for bytes*. With the other one, it *hands us a tile* that's ready:
+TJpgDec knows nothing about files, and nothing about screens.
+
+::: {.think}
+So how can it unpack a photo from your card onto your screen? What would it have to ask you for? Think of how you got on with FatFs.
+:::
+
+It's the same idea as back then. We give it two functions. With one of them, it *asks us for bytes*. With the other one, it *hands us a tile* that's ready:
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="jpeg"}
 ```
@@ -106,14 +137,14 @@ All the pictures are in a folder called `pictures`. On the card if there is one,
 ```{.c include="../../examples/50-pictures/main.c" snippet="find"}
 ```
 
-And then the frame. Every five seconds or so, there's a new picture. KEY_UP goes on, KEY1 goes back, and KEY0 stops, when you want to look at one a bit longer:
+And then the frame. Every five seconds or so, there's a new picture. KEY_UP goes on, KEY1 goes back, and KEY0 stops, when you want to look at one a bit longer. DS1 lights up while it's paused:
 
 ```{.c include="../../examples/50-pictures/main.c" snippet="main"}
 ```
 
 Write `#define PAUSE_LOOPS 500` at the top. Each `KEY_Scan` takes 10 milliseconds, so that's five seconds.
 
-In the `Makefile`, add `lcd.c`, `draw.c`, `font.c`, `picture.c`, `tjpgd/tjpgd.c`, and `stm32f10x_fsmc.c`. Take a card, make a folder `pictures` on it (the board really looks for that name), and copy a few photos into it. Then `make flash-usb`, and enjoy the show!
+In the `Makefile`, add `lcd.c`, `draw.c`, `font.c`, `picture.c`, `tjpgd/tjpgd.c`, and `stm32f10x_fsmc.c`. Take a card, make a folder `pictures` on it (the board really looks for that name), and copy a few photos into it. Then `make flash-usb`, and enjoy the show! (With a real screen and card, this is the part we couldn't try.)
 
 ::: {#fig-broccoli-frame}
 ![](../art/lcd-broccoli.png){fig-alt="A black screen with a photo in the middle: a happy broccoli with a yellow helmet and a wrench." width="240"}
@@ -126,7 +157,15 @@ The first guest in our frame. The board needed a third of a second to unpack it.
 :::
 
 ::: {.mascot .cauliflower}
-There's a third famous one, the **GIF**. It can only have 256 colors, but it can move. The original guide can show them, too. We've left that out, because the code is long, and it wouldn't teach you anything new. If you love dancing cats, have a look at it!
+There's a third famous one, the **GIF**. It can only have 256 colors, but it can move. The original guide can show them, too. We've left that out, because the code is long. If you love dancing cats, have a look at it!
+:::
+
+::: {.recap}
+- A BMP keeps every single dot. That's honest, easy to read, and huge.
+- A JPEG keeps only the patterns that matter, tile by tile, and what's gone stays gone.
+- TJpgDec asks you for bytes, and hands you finished tiles.
+- A picture that's too big gets shrunk by leaving things out.
+- We tell the kind of file by the end of its name.
 :::
 
 ## Before you go on, take a guess
@@ -140,7 +179,7 @@ There's a third famous one, the **GIF**. It can only have 256 colors, but it can
 ::: {.callout-tip collapse="true" icon="false"}
 ## You open a JPEG, save it, open it again, save it again, a hundred times. What happens?
 
-It gets a bit worse each time. Every time you save, some patterns are thrown away again. That's why photographers keep the original, and only make a JPEG at the very end.
+It can get worse, because every save rounds things off again. Saving alone soon stops doing much harm. But if you crop or brighten it in between, the damage piles up. That's why photographers keep the original, and only make a JPEG at the very end.
 :::
 
 ## Can you spot the bug?

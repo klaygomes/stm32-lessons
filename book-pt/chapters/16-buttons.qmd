@@ -1,0 +1,189 @@
+---
+description: "Até agora só o chip falava. Hoje ele aprende a escutar, e descobre que botão mente."
+---
+
+# Tem alguém apertando esse botão? {#sec-buttons}
+
+Até aqui, a conversa foi meio de mão única. A gente manda, o chip acende umas luzes, e ele nem desconfia que você existe. Hoje isso muda. Você aperta um botão, e a placa responde.
+
+Tem cara de ser o capítulo mais fácil de todos. Ou o botão está apertado ou não está, o que poderia dar errado? Pois é, você vai ver. Botão é um mentirosinho, e o chip é tão rápido que pega cada uma das mentiras.
+
+## Quatro botões amarelos
+
+Olhe a beirada de baixo da placa, do lado direito. Tem quatro botões amarelos, com o nome impresso do lado: KEY_UP, KEY0, KEY1 e KEY2. (O branco é o reset, esse você já conhece.)
+
+Dentro de cada um tem só um pedacinho de metal com mola. Apertou, dois fios se encostam. Soltou, ele pula de volta. E para que quatro perninhas, se duas davam conta? Elas vêm em dois pares. As duas pernas de um par estão sempre ligadas, e apertar o botão junta um par com o outro.
+
+E como eles estão ligados na placa? Três fazem a mesma coisa, e um é do contra:
+
+| Botão | Pino | O outro lado vai para | Apertado quer dizer |
+|---|---|---|---|
+| KEY_UP | PA0 | 3,3 V | nível alto |
+| KEY0 | PE4 | GND | nível baixo |
+| KEY1 | PE3 | GND | nível baixo |
+| KEY2 | PE2 | GND | nível baixo |
+
+Por que o KEY_UP é tão especial? O pino dele faz um bico: consegue acordar o chip quando ele está dormindo, e para isso precisa ir de nível baixo para nível alto. Mais para a frente a gente chega lá.
+
+## O que o pino escuta quando ninguém aperta?
+
+Pegue o KEY0. Quando você aperta, o PE4 fica ligado no terra e o chip lê 0. Essa parte está clara. E quando você não aperta? Aí o pino não está ligado em nada. E você sabe, desde o @sec-first-led, o que uma entrada lê quando não está ligada em nada: o que der na telha.
+
+É para isso que servem os dois resistorzinhos dentro do pino. No KEY0 a gente liga o *pull-up*, que segura o pino em 1 com delicadeza. Quando você aperta o botão, o terra é muito mais forte, e o pino vai para 0. No KEY_UP é o contrário. Apertar traz os 3,3 V, então precisamos do *pull-down*, que segura o pino em 0 até aparecer alguém.
+
+## A mentirinha
+
+Agora, a mentira. Você aperta o botão uma vez. Só que metal tem mola, e quando dois pedaços batem um no outro, eles não grudam de primeira. Ficam quicando, que nem bola que cai no chão. Levam uns 5 a 10 milissegundos para sossegar, e quando você solta acontece tudo de novo.
+
+Você nunca ia perceber. Para o chip, porém, 10 milissegundos são uma eternidade. Ele olha o pino várias e várias vezes e vê: apertado, solto, apertado, solto, apertado. "Nossa, que pressa", ele pensa, e conta todas.
+
+::: {.think}
+Não tem como impedir o metal de quicar. Mas dá para mudar o jeito como o seu programa olha. Você só tem o `delay_ms` e os dois olhos no pino. O que *você* faria?
+:::
+
+::: {#fig-bounce}
+{{< include ../diagrams/_bounce.qmd >}}
+
+Um aperto só, visto bem de perto. Cada bolinha é um aperto em que o chip acredita.
+:::
+
+A saída é esta: não acredite em tudo logo de cara. Olhe o botão, espere um instante e olhe de novo. Se as duas olhadas dizem a mesma coisa, é verdade. Se não, foi só um quique, e você deixa para lá. Arraste o controle até o chip acertar! Este aperto aqui se resolve com 3 milissegundos. O próximo pode quicar um pouco mais, então vamos de 10 e dormir tranquilos.
+
+O nome disso é *debounce*. Também dá para fazer com umas pecinhas a mais do lado do botão, mas aí você teria que comprar para cada um. Esperar dez milissegundos sai de graça.
+
+## Dois arquivos para os botões
+
+Copie o projeto do @sec-buzzer e chame de `buttons`. Você já conhece o esquema: um `key.h` e um `key.c`. No `key.h` a gente dá nome a tudo. As primeiras linhas são a ligação, como no `led.h`. E as quatro últimas usam as portinhas do @sec-bit-band. Desta vez queremos escutar, então é `in`, e não `out`:
+
+```{.c include="../../examples/16-buttons/key.h" snippet="pins"}
+```
+
+Depois, um nome para cada resposta que a nossa função pode dar. `KEY1_PRESSED` é muito mais gostoso de ler que um 3:
+
+```{.c include="../../examples/16-buttons/key.h" snippet="names"}
+```
+
+Embaixo vêm as duas funções, e em volta de tudo as três linhas de sempre e o `#include "bits.h"`, como no `beep.h`:
+
+```c
+void KEY_Init(void);
+int KEY_Scan(int repeat);
+```
+
+Agora o `key.c`. Ele precisa do `key.h` e também do `delay.h`, porque vamos ter que esperar. Primeiro, deixar os pinos prontos:
+
+```{.c include="../../examples/16-buttons/key.c" snippet="init"}
+```
+
+`IPD` é entrada com pull-*down*, e `IPU` é entrada com pull-*up*. Os três botões da porta E querem a mesma coisa, então dividem uma ficha só.
+
+Depois, uma ajudante pequena que dá uma espiada rápida nos quatro e diz qual está apertado:
+
+```{.c include="../../examples/16-buttons/key.c" snippet="which"}
+```
+
+Ela vai de cima para baixo, e o primeiro ganha. Então, se você apertar KEY_UP e KEY2 juntos, só vai saber do KEY_UP. (A palavra `static` na frente quer dizer que essa aqui fica na cozinha. Ninguém fora do `key.c` consegue ver.)
+
+E esta é a função que você vai usar de verdade:
+
+:::: {.code-notes}
+```{.c include="../../examples/16-buttons/key.c" snippet="scan"}
+```
+
+1. `static int is_held` Variável dentro de função costuma sumir quando a função acaba. Com `static` na frente, ela fica, e na próxima vez ainda tem o valor. (A mesma palavra de ali em cima, com outro sentido. Quem inventou o C devia andar com pouco vocabulário.)
+2. `key != which_key()` Olhe, espere 10 ms, olhe de novo. Duas respostas diferentes? Era um quique, esqueça.
+3. `key == NO_KEY` Todos os botões estão soltos, então estamos prontos para um novo aperto.
+4. `is_held && !repeat` "Desse aqui eu já te contei."
+::::
+
+Mas para que o `is_held`? O debounce já não está feito?
+
+::: {.pencil}
+Você segura o KEY1 por meio segundo, e o laço chama `KEY_Scan(0)` a cada 10 ms. Quantas vezes ela responde `KEY1_PRESSED`? E se o `is_held` não existisse?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Uma vez, logo na primeira. Daí em diante o `is_held` vale 1 e você recebe `NO_KEY`. Sem ele, seriam uns 50 apertos, um a cada 10 ms. Até um toquinho de um décimo de segundo contaria como dez!
+::::
+:::
+
+Só que às vezes você *quer* ouvir de novo e de novo, como quando segura um botão para aumentar o volume. Aí é só chamar `KEY_Scan(1)`.
+
+## Um serviço para cada botão
+
+Coloque o `key.c` na lista do `Makefile`:
+
+```{.makefile include="../../examples/16-buttons/Makefile" start-line=5 end-line=5}
+```
+
+No `main.c`, inclua o `key.h`, chame `KEY_Init()` abaixo das outras duas e ponha isto no lugar do laço antigo:
+
+```{.c include="../../examples/16-buttons/main.c" snippet="loop" dedent=4}
+```
+
+O KEY_UP acende o DS1, e o KEY1 apaga. O KEY2 solta o buzzer, e o KEY0 (obrigado!) faz ele calar a boca.
+
+E aquilo ali no fim? É o que deixa o DS0 piscando o tempo todo, como um coração batendo. Cada volta do laço leva 10 milissegundos, porque é isso que a `KEY_Scan` espera, então a cada 20 voltas o DS0 muda. É um hábito que vale a pena: enquanto essa luz pisca, você sabe que o programa está vivo. Se um botão não funciona e a luz continua piscando, o problema é o botão. Se a luz parou, é o programa.
+
+Digite `make flash-usb` e saia apertando!
+
+::: {.mascot .broccoli}
+O DS0 pisca, mas um botão não faz nada? Confira o pino e a porta dele no `key.h`. E se nenhum faz nada enquanto o DS0 pisca todo feliz, olhe a `KEY_Init` com muita calma.
+:::
+
+::: {.recap}
+- O KEY_UP lê nível alto quando apertado, por isso ganha um pull-down. Os outros três leem nível baixo, por isso ganham um pull-up.
+- Botão quica. Olhe, espere 10 ms e olhe de novo.
+- `KEY_Scan(0)` avisa o aperto uma vez só. `KEY_Scan(1)` continua avisando enquanto você segura.
+- O DS0 piscando conta que o seu laço continua rodando.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você configurou o KEY0 com `GPIO_Mode_IPD` sem querer. O que acontece?
+
+O chip acha que o KEY0 está apertado o tempo todo. O pull-down segura o pino em 0, e para o KEY0 um 0 quer dizer "apertado". Apertar de verdade só liga o pino no terra, que também é 0. E como a `KEY_Scan` espera todos os botões serem soltos, os outros três param de funcionar também!
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## O DS1 está aceso. Você segura o KEY2 e aí aperta também o KEY1. O DS1 apaga?
+
+Não. A `KEY_Scan` já avisou de um aperto e agora espera *todos* os botões serem soltos. Para quase tudo, isso está ótimo. Para um piano, você ia precisar de outra função, que soubesse contar de vários botões ao mesmo tempo.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Isto aqui deveria acender o DS1 quando você aperta o KEY_UP. Mas um toque rápido quase sempre não faz nada. Tem que segurar o botão um tempinho. Por quê?
+
+```c
+while (1) {
+    if (KEY_Scan(0) == KEY_UP_PRESSED) {
+        LED1 = 0;
+    }
+    LED0 = !LED0;
+    delay_ms(1000);
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+O programa está dormindo. Ele olha os botões por 10 milissegundos e depois fica parado na `delay_ms` por um segundo inteiro. Se você apertar e soltar nesse meio-tempo, ninguém vê. É por isso que o nosso laço conta voltas e nunca espera muito.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça um botão só dar conta dos dois serviços: o KEY_UP acende o DS1, e na vez seguinte apaga.
+2. Segure o KEY1 para o DS0 piscar cada vez mais rápido, e o KEY2 para ir mais devagar. (Uma dica de amigo: é serviço para a `KEY_Scan(1)`. As respostas chegam cem vezes por segundo, então talvez seja bom dar ouvidos só a cada décima. E quando o 20 virar variável, compare com `>=` em vez de `==`, senão a luz pode parar.)
+3. Monte um jogo de reflexo. O DS1 acende, e você tem que apertar o KEY0 o mais rápido que puder. Conte as voltas do laço. Se precisou de menos de 30, o buzzer dá os parabéns.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 16 do guia original (páginas 167 a 174 do PDF), com algumas diferenças:
+
+- Lá está escrito que apertar o botão separa as pernas que estão ligadas. Elas continuam ligadas.
+- A função do guia olha duas vezes quando você aperta, mas uma só quando solta. A nossa olha duas vezes nos dois casos.
+- A lição de casa de lá muda o som do buzzer com os botões. Na nossa, eles mudam a velocidade da luz.
+- O guia diz que todos os botões ficam com a mesma prioridade se forem só `if`s simples. Como cada um dá `return`, o primeiro continua ganhando.
+- Testamos o programa sem encostar na placa: o depurador apertou os botões por nós. Ele apertou o KEY2 60 vezes, com quiques e tudo, e o chip contou 60.

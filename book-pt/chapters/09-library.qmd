@@ -1,0 +1,179 @@
+---
+description: "Você já fez do jeito difícil uma vez. Agora tem permissão para pegar o atalho."
+---
+
+# A biblioteca da ST, e por que tanta gente usa {#sec-library}
+
+Confesse: quantas vezes você rolou a página de volta para ver se era o bit 3 ou o bit 2? Com um LED só, tudo bem, é até divertido. Mas este chip tem centenas de registradores. Só uma telinha já ocupa dezenas deles, e um único bit errado pode levar a sua noite inteira embora.
+
+A ST pode devolver essas noites. Ela escreveu uma função para quase tudo o que o chip faz, são mais de quatrocentas, e chama a coleção toda de *Standard Peripheral Library*, a biblioteca padrão de periféricos. Você diz o que quer, e quem lembra o bit é a função.
+
+## O mesmo serviço, duas vezes
+
+Parece mágica? Então olhe isto. Em cima, a linha que você já conhece. Embaixo, a mesma coisa com a biblioteca. E no fim, o que a biblioteca faz quando ninguém está olhando:
+
+::: {#fig-same-job}
+{{< include ../diagrams/_same-job.qmd >}}
+
+Um serviço, três maneiras de enxergar. Escolha outro serviço lá em cima.
+:::
+
+Viu? Mágica nenhuma, são registradores com nomes mais bonitos. Às vezes a biblioteca vai por um caminho um pouco diferente do seu. Para colocar um pino em nível baixo, ela usa o BRR, um registrador que só faz isso: escreveu um 1, o pino vai para 0. E para uma saída, primeiro você preenche uma fichinha, uma struct que aqui se chama `pin`, e depois entrega. (E um nome como `GPIO_Pin_5` não é o número 5. É um número com um único 1 no bit 5.)
+
+Foi por isso que você fez do jeito difícil primeiro: de agora em diante, quando uma dessas funções aprontar alguma, dá para abrir e entender o que está lá dentro.
+
+E por que se dar ao trabalho? Principalmente por causa de você no mês que vem, que vai ter que ler tudo isso de novo. `GPIO_ResetBits(GPIOB, GPIO_Pin_5)` já conta o que faz. `1u << 21` obriga a contar nos dedos. E quando o LED mudar de pino, você troca duas palavras, e não uma fileira de números.
+
+::: {.pencil}
+Agora fale em bibliotequês. Escreva a linha que *acende* o DS1. (Ele está no PE5, lembra?)
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+`GPIO_ResetBits(GPIOE, GPIO_Pin_5);`. Se "reset" para *acender* soou errado por um segundo, ótimo! Os nossos LEDs continuam acendendo em nível baixo.
+::::
+:::
+
+::: {.mascot .romanesco}
+Você vai ler na internet que esta biblioteca é velha, e é verdade. Hoje a ST recomenda uma mais nova, a HAL, junto com um programa que escreve parte do código para você. Só que ela é bem maior e esconde muito mais coisa. Esta aqui é fininha o bastante para dar para ver do outro lado, então é ótima para aprender. Se um dia você mudar para a HAL, vai saber o que acontece lá embaixo.
+:::
+
+::: {.questions}
+Qual é a pegadinha?
+:   O programa fica um pouco maior e um pouco mais lento, porque toda função ocupa um espacinho e gasta um tempinho. Na maioria dos projetos você nem vai notar.
+
+Se eu entrar na biblioteca, fico preso nela?
+:   Preso coisa nenhuma. Quando cada byte contar, volte para os registradores, ou misture os dois no mesmo programa. O chip não liga.
+:::
+
+## Falando a mesma língua
+
+Lembra que a ARM só desenha o motor, e que um monte de empresas monta o carro em volta? Imagine se cada uma colocasse os pedais num lugar diferente. A cada carro novo, você teria que aprender a dirigir outra vez.
+
+Foi o que quase aconteceu com o software desses chips. Aí a ARM e os fabricantes de chips sentaram, combinaram algumas coisas e deram ao combinado um nome comprido: *Cortex Microcontroller Software Interface Standard*, ou **CMSIS**, o padrão de interface de software dos microcontroladores Cortex.
+
+::: {#fig-layers}
+{{< include ../diagrams/_layers.qmd >}}
+
+Da sua ideia até o chip. Escolha uma camada.
+:::
+
+Graças ao CMSIS, a função que ajusta o clock se chama `SystemInit` em todos esses chips, e se chega ao processador sempre do mesmo jeito. Já os nomes dos pinos e dos timers continuam por conta de cada empresa, porque cada uma fabrica os seus.
+
+## Pegando a sua cópia
+
+A biblioteca é de graça e vem da própria ST. Entre [na página dela](https://www.st.com/en/embedded-software/stsw-stm32054.html), ou procure pelo nome, STSW-STM32054. Vão pedir um e-mail ou um cadastro. É meio chato, mas em troca você sabe que ninguém mexeu em nada lá dentro.
+
+Descompacte, dê à pasta o nome `library` e coloque dentro de `stm32`, bem do lado dos seus projetos. Agora vamos ver o que veio:
+
+::: {#fig-library-folders}
+{{< include ../diagrams/_library-folders.qmd >}}
+
+O que vem na caixa. (O número da sua versão pode ser um pouco maior que o nosso. A gente usa a 3.5.0.)
+:::
+
+Não se assuste com a montoeira de arquivos. A maior parte são exemplos, e do resto a gente só vai precisar de um punhado.
+
+## Quem inclui quem
+
+Eis o punhado. O seu programa inclui um único arquivo `.h`, e esse inclui os próximos. Siga as setas:
+
+::: {#fig-library-files}
+{{< include ../diagrams/_library-files.qmd >}}
+
+Os arquivos que importam, e quem inclui quem. Aponte para um deles para saber para que serve.
+:::
+
+Os nomes são todos parecidos, mas tem um sistema por trás. Tudo o que começa com `stm32f10x_` é desta família de chips, e o final diz de qual parte ele trata: `gpio` é dos pinos, `tim` dos timers, `rcc` dos clocks. O arquivo `.h` é o cardápio, e o `.c` é a cozinha.
+
+Mais dois vão cruzar o seu caminho. O `stm32f10x_it.c` é o lugar das funções que reagem a acontecimentos de supetão. Ele mora na mesma pasta do `stm32f10x_conf.h`. Dá para usar, mas não é obrigatório. E você sabe que nada roda sem um arquivo de startup, então a ST também escreveu alguns. Estão numa pasta chamada `startup`, um para cada tamanho de chip. O nosso seria o que termina em `_hd`, de *high density*, que é o jeito deles de dizer "um monte de flash". Mas a gente já tem um arquivo de startup, e conhece cada linha dele.
+
+## Como procurar as coisas
+
+Ninguém sabe quatrocentas funções de cor. Nem quem usa todo santo dia. Todo mundo procura, e você também vai procurar.
+
+No Windows, dá para abrir o arquivo de ajuda, aquele que termina em `.chm`. Vá em *Modules*, depois em *STM32F10x_StdPeriph_Driver*, escolha uma parte do chip, *GPIO* por exemplo, e lá está a lista de funções.
+
+Só que tem um jeito que funciona em qualquer lugar e que, sinceramente, é o melhor: entrar na cozinha. O arquivo de ajuda foi feito a partir dos comentários dos arquivos `.c`, então está tudo lá também. Abra o `stm32f10x_gpio.c` no seu editor, procure por `GPIO_ResetBits`, e você vai achar isto, em inglês mesmo:
+
+:::: {.code-notes}
+```c
+/**
+  * @brief  Clears the selected data port bits.
+  * @param  GPIOx: where x can be (A..G) to select the GPIO peripheral.
+  * @param  GPIO_Pin: specifies the port bits to be written.
+  *   This parameter can be any combination of GPIO_Pin_x where x can be (0..15).
+  * @retval None
+  */
+void GPIO_ResetBits(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
+{
+  /* Check the parameters */
+  assert_param(IS_GPIO_ALL_PERIPH(GPIOx));
+  assert_param(IS_GPIO_PIN(GPIO_Pin));
+
+  GPIOx->BRR = GPIO_Pin;
+}
+```
+
+1. `@brief` O que a função faz, numa linha: zera os bits escolhidos da porta. Leia esta primeiro.
+2. `@param  GPIOx` O que ela quer de você, uma linha dessas para cada coisa: aqui, qual porta, de A a G, e quais pinos, um ou vários. `@retval` é o que ela devolve: desta vez, nada (*None*).
+3. `assert_param(IS_GPIO_ALL_PERIPH` Uma conferida para ver se você não entregou bobagem. Normalmente não faz nada, a não ser que você ligue.
+4. `GPIOx->BRR` O serviço de verdade, uma linha. Já se conhecem, né?
+::::
+
+Quase toda função ali vem escrita desse jeito. Leu uma, sabe ler todas.
+
+::: {.mascot .broccoli}
+Precisa de uma função, mas não sabe o nome? Abra o arquivo `.h` daquela parte e role até o final. Lá tem a lista de todas as funções dela, e a maioria dos nomes se explica sozinha.
+:::
+
+::: {.recap}
+- Por baixo, a biblioteca é registrador puro, só que com nomes que dá para ler.
+- CMSIS é o combinado que faz chips de fabricantes diferentes se parecerem.
+- O seu programa inclui o `stm32f10x.h`, e esse traz o resto.
+- `gpio`, `rcc`, `tim`: o final do nome do arquivo diz de qual parte do chip ele trata.
+- Esqueceu uma função? Procure no arquivo `.h` ou `.c`. É para isso que eles estão lá.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## O que `GPIO_SetBits(GPIOB, GPIO_Pin_5 | GPIO_Pin_6)` faz?
+
+Coloca os dois pinos em nível alto, de uma tacada só. Dá para juntar com `|` quantos nomes `GPIO_Pin_...` você quiser. O comentário chama isso de "any combination", qualquer combinação.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## `GPIO_SetBits(GPIOB, GPIO_Pin_5)` atrapalha os outros 15 pinos da porta B?
+
+Nem um pouco. Ela escreve no BSRR, e lá os zeros não fazem nada.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+A ideia era colocar o PB5 em nível alto. O compilador está felicíssimo, mas dois pinos completamente diferentes mudam. Quais, e por quê?
+
+```c
+GPIO_SetBits(GPIOB, 5);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+PB0 e PB2. A função não quer o *número* do pino, quer o *bit* dele. Em binário, 5 é 101, ou seja, um 1 para o pino 0 e um 1 para o pino 2. O nome do bit certo é `GPIO_Pin_5`, que vale 0x20.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Procure estas três na biblioteca: `GPIO_Init`, `GPIO_SetBits` e `GPIO_ReadInputDataBit`. O que cada uma quer de você, e o que ela devolve?
+2. Descubra o que significam as letras de `GPIO_Mode_Out_PP`. (Uma dica de amigo: a biblioteca não vai contar. Pense no que existe dentro de um pino.)
+3. Que função você usaria para inverter um pino sem saber se ele está em 1 ou em 0? Dê uma olhada na lista. Se não achar nenhuma, como faria com outras duas?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 9 do guia original (páginas 93 a 101 do PDF), com algumas diferenças:
+
+- Ele diz que o CMSIS também padroniza nomes como `GPIO_SetBits`. Não padroniza. Esse nome é da própria ST.
+- Ele procura as funções no arquivo de ajuda do Windows. A gente quase sempre lê o código-fonte, porque isso funciona em qualquer sistema.
+- Ele recomenda uma tradução chinesa do manual da biblioteca. Deixamos de fora.
+- Ele usa o arquivo de startup da ST para o Keil. A gente continua com o nosso.
+- Acrescentamos a comparação lado a lado e uma palavrinha sobre a HAL.

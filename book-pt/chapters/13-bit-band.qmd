@@ -1,0 +1,169 @@
+---
+description: "Cada bit ganha uma porta da frente só para ele, e acender um LED vira LED0 = 0."
+---
+
+# Um bit de cada vez, com bit-banding {#sec-bit-band}
+
+Não seria uma maravilha escrever `LED0 = 0;` e a luz acender? Sem função, sem porta, sem pino. Quem já mexeu num velho chip 8051 conhece isso de lá: ele tem uma palavra especial, `sbit`, que dá nome a um pino, e daí em diante é só usar como uma variável.
+
+O STM32 não tem essa palavra. Mas tem uma coisa escondida no mapa de memória que é no mínimo tão boa quanto, e com umas poucas linhas a gente consegue exatamente o mesmo. O nome é *bit-banding*. Parece nome de banda punk, mas é um truque muito esperto.
+
+## Uma portinha para cada bit
+
+Imagine um registrador como uma casa com 32 quartos, um para cada bit, e uma porta da frente só: o endereço. Para mudar alguma coisa no quarto 5, você entra por essa porta, anota o que tem em todos os outros quartos, muda o que queria e coloca tudo de volta. É exatamente o que fazem o `|=` e o `&= ~`.
+
+Aí alguém na ARM teve uma ideia. Lembra da rua comprida do @sec-registers, cheia de terrenos vazios? Por que não aproveitar alguns e dar a cada quarto uma porta da frente só dele?
+
+E foi o que fizeram. Em outro canto da cidade existe uma rua comprida em que cada portinha leva a um único bit. Abriu, tem um 1 ou um 0. Coloque um 1 ou um 0 ali, e só esse bit muda. O bit não saiu do lugar. Só que agora existem dois caminhos até ele.
+
+::: {#fig-bit-band}
+{{< include ../diagrams/_bit-band.qmd >}}
+
+Escolha um bit e ache a portinha dele.
+:::
+
+::: {.questions}
+Por que as portinhas ficam de 4 em 4, se um bit é tão pequeno?
+:   Cada bit ganha como portinha uma palavra inteira de 32 bits, e uma palavra ocupa 4 bytes. Um byte tem 8 bits, então as portinhas dele ocupam 8 vezes 4, que dá 32. A matemática toda é essa.
+
+E essas portinhas novas... não comem a minha memória?
+:   Não. São só endereços. Ninguém construiu 32 MB de coisa nenhuma, e você nem tem tudo isso!
+:::
+
+A gente testou na nossa placa. Escrevemos um 1 em `0x42218194`, e o bit 5 do ODR subiu. Depois escrevemos um 1 na portinha do lado, `0x42218198`, e lá foi o bit 6. Os outros bits nem ficaram sabendo.
+
+## Onde ficam essas portinhas?
+
+Não é em todo lugar. São duas as regiões em que cada bit tem a sua:
+
+| O que mora ali | As casas | As portinhas |
+|---|---|---|
+| O primeiro 1 MB da RAM | `0x20000000` a `0x200FFFFF` | `0x22000000` a `0x23FFFFFF` |
+| O primeiro 1 MB dos periféricos | `0x40000000` a `0x400FFFFF` | `0x42000000` a `0x43FFFFFF` |
+
+A ST chama as casas de *bit-band region*, a região de bit-band, e a rua das portinhas de *alias region*, a região dos apelidos. (O manual tem [uma página sobre isso]{manual="3.3.2"}, com a mesma fórmula.) A segunda linha é a que interessa. Todos os pinos, timers e clocks estão ali. Da primeira você quase nunca vai precisar.
+
+## O compilador que faça as contas
+
+Ninguém quer calcular `0x42218194` na mão toda vez. Copie o projeto do @sec-library-led, chame de `bit-band` e crie nele um arquivo novo, `bits.h`. Ele começa e termina como todo arquivo `.h`, e inclui o `stm32f10x.h`:
+
+```c
+#ifndef BITS_H
+#define BITS_H
+
+#include "stm32f10x.h"
+
+#endif
+```
+
+No meio vai a fórmula. Sim, ela é feia de doer. Vá um pedaço de cada vez e acompanhe o `0x40010C0C`, o ODR da porta B, passando por ela:
+
+:::: {.code-notes}
+```{.c include="../../examples/13-bit-band/bits.h" snippet="alias"}
+```
+
+1. `(address) & 0xF0000000` Fica só com o primeiro dígito, `0x40000000`, e assim a mesma linha serve para a RAM, que começa com 2. Somar `0x02000000` leva a gente até a rua das portinhas.
+2. `(address) & 0x000FFFFF` O contrário: joga o começo fora. Sobra `0x10C0C`, o número de bytes antes do nosso registrador. Cinco dígitos hexadecimais bastam, porque cada região com portinhas tem só 1 MB.
+3. `<< 5` Vezes 32: são 32 portinhas para cada byte antes da gente. E o `<< 2`, vezes 4, soma mais 4 para cada bit antes do nosso.
+4. `*(volatile uint32_t *)` Um velho amigo do @sec-registers: "este número é um endereço, vá lá".
+::::
+
+::: {.mascot .cauliflower}
+Não precisa saber escrever isso de cabeça. Digite uma vez e, daqui em diante, é só usar.
+:::
+
+## Um nome para cada pino
+
+Agora fica gostoso. Cada pino ganha um nome curtinho, um para escrever e outro para ler:
+
+```{.c include="../../examples/13-bit-band/bits.h" snippet="pins"}
+```
+
+`PBout(5)` é o que a gente *manda* para o pino 5 da porta B, o bit dele no ODR. E `PBin(5)` é o que a gente *ouve* daquele pino, o bit dele no IDR. O número vai de 0 a 15, porque uma porta tem 16 pinos.
+
+::: {.mascot .romanesco}
+Agora são dois nomes para um pino só, então cuidado para não pegar o errado. Para mandar, `out`. Para escutar, `in`.
+:::
+
+Mais um passo. No `led.h`, inclua o `bits.h` no lugar do `stm32f10x.h` (ele já traz o outro junto) e acrescente duas linhas acima da `LED_Init`:
+
+```c
+#define LED0  PBout(5)
+#define LED1  PEout(5)
+```
+
+E é isso! De agora em diante, `LED0 = 0;` acende a luz e `LED0 = 1;` apaga.
+
+## Piscar numa linha só
+
+Você ainda precisa chamar a `LED_Init()` primeiro. Portinha não adianta nada em casa sem clock. Mas olhe o que aconteceu com o laço:
+
+```{.c include="../../examples/13-bit-band/main.c" snippet="blink" dedent=4}
+```
+
+`LED0 = !LED0` quer dizer "seja o que você não é agora". Ele lê o bit, inverte e coloca de volta. Acabou o acende, espera, apaga, espera.
+
+Digite `make flash-usb`, e o DS0 pisca como antes. (No `Makefile` não muda nada, porque arquivo `.h` não entra na lista.)
+
+## Então é melhor que a biblioteca?
+
+Em algumas coisas, sim:
+
+- **É curtinho.** `LED0 = 1` é difícil de superar, e dá para ler de relance.
+- **É bom para sacudir pinos.** Tem chip que quer receber os dados bit por bit num pino, enquanto outro pino marca o ritmo. É sobe, desce, sobe, desce, centenas de vezes, e aí cada linha curta é uma bênção.
+- **Muda um bit, e só ele.** Você escreve um 1 ou um 0 pela portinha, e o chip faz o resto de uma tacada. O programa nem precisa olhar os outros bits antes.
+
+Para um pino, o BSRR também dá conta desse último. Só que BSRR é coisa de pino. As portinhas existem para quase todos os registradores do chip.
+
+E quando a ideia é mudar vários pinos no mesmo instante, a biblioteca continua sendo a melhor escolha. Uma portinha só leva a um quarto.
+
+::: {.recap}
+- Cada bit dos periféricos, e do primeiro MB da RAM, tem uma palavra só dele que leva até lá.
+- Escrever por essa portinha muda um bit e deixa os outros 31 em paz.
+- A fórmula é serviço do compilador. Você só escreve `LED0`.
+- Portinha é ótima para um pino. Para vários no mesmo instante, use a biblioteca.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## O que acontece se você escrever `LED0 = 2;`?
+
+O LED acende! Atrás daquela portinha só cabe um bit, então o chip olha o último bit do número e ignora o resto. 2 em binário é `10`, ou seja, termina em 0. A gente testou o 3 também. Esse termina em 1, então apaga o LED.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## A portinha do bit 5 é `0x42218194`. Onde fica a do bit 7?
+
+Em `0x4221819C`. São duas portinhas adiante, cada uma com largura 4, então mais 8. (Em hexadecimal, 4 mais 8 é C.)
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Era para acender o DS0. Compila sem aviso, e não acontece nada. Por quê?
+
+```c
+LED_Init();
+PBin(5) = 0;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Está escrevendo no IDR, que só serve para escutar. O chip não reclama, só ignora você. Tinha que ser `PBout(5)`.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça o DS1 piscar, com uma linha só e a espera dentro do laço.
+2. Faça o DS0 e o DS1 se revezarem de novo, como no @sec-library-led. Quão curto você consegue deixar?
+3. O interruptor de um clock também é só um bit. Dá para ligar o clock da porta E com `BIT(RCC->APB2ENR, 6) = 1;`, sem a biblioteca? Na `LED_Init`, tire o `| LED1_CLOCK` da linha da biblioteca, coloque a sua logo abaixo e veja se o DS1 continua funcionando.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 13 do guia original (páginas 145 a 153 do PDF), com algumas diferenças:
+
+- Ele escreve os endereços de todos os 14 registradores, um por um. A gente deixa o compilador tirar da struct da ST.
+- Os comentários ao lado dos endereços de lá estão errados para as portas F e G. (O programa em si está certo.)
+- Ele coloca tudo num arquivo chamado `system.h`, numa pasta do que é comum a todos os projetos. O nosso se chama `bits.h`, porque é o que tem dentro.
+- Testamos duas das portinhas na placa, e também o que acontece com um 2 e com um 3.

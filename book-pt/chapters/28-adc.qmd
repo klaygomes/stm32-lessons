@@ -1,0 +1,199 @@
+---
+description: "O mundo não é só nível alto ou baixo. Veja como o chip aprende a enxergar tudo o que tem no meio."
+---
+
+# O ADC, ou como medir uma tensão {#sec-adc}
+
+Até agora o nosso chip via o mundo em preto e branco. O pino está em nível alto ou em nível baixo. O botão está apertado ou não está.
+
+Só que o mundo de verdade tem meios-tons. Não faz só calor ou frio, faz 21,5 graus. A pilha não está só cheia ou vazia. Um microfone não conhece as palavras sim e não. Todas essas coisas entregam uma tensão, em algum ponto entre nada e o máximo, e você quer saber *quanto*.
+
+Esse é o serviço do **ADC**, o *conversor analógico-digital*. Ele olha uma tensão e devolve um número. E faz isso de um jeito que você conhece desde criança.
+
+## Adivinhe o número
+
+"Pensei num número de 1 a 100." Você podia chutar 1, depois 2, depois 3. Mas claro que não faz isso. Você pergunta: "É maior que 50?" E aí: "Maior que 75?" Cada pergunta joga fora metade do que sobrou. Com sete, você acerta.
+
+O ADC joga o mesmo jogo com a tensão. É mais que a metade de 3,3 V? É? Então é mais que três quartos? Cada resposta é um bit, 1 para sim e 0 para não. Depois de doze perguntas, ele tem um número de doze bits.
+
+::: {.pencil}
+Você é o ADC. Há 2,0 volts no pino. Jogue as três primeiras perguntas. Que três bits saem?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Mais que 1,65 V? Sim, 1. Mais que 2,475 V, três quartos? Não, 0. Então tente o meio do caminho: mais que 2,06 V? Não, 0. Saiu `100`, e a tensão está em algum lugar entre 1,65 e 2,06 V. Faltam nove perguntas.
+::::
+:::
+
+::: {#fig-adc-lab}
+{{< include ../diagrams/_adc-lab.qmd >}}
+
+A parte amarela é onde a tensão ainda pode estar. Faça uma pergunta atrás da outra.
+:::
+
+Doze bits são 4096 números diferentes, do 0, que é nada, ao 4095, que é o máximo. Um degrau é menos de um milésimo de volt. (Os engenheiros chamam isso de *aproximações sucessivas*. Existem outros tipos de ADC, mas este é rápido, e por isso está em quase todo microcontrolador.)
+
+Rápido quanto? Dá para fazer em pouco mais de um milionésimo de segundo.
+
+## Sem muita pressa
+
+Antes de começar a adivinhação, o ADC precisa segurar a tensão. Ele tem um baldinho lá dentro, igual ao do @sec-touch-key. Liga o balde no pino por um instante, deixa encher e fecha a porta. *Aí* joga o jogo, com o que ficou no balde.
+
+Se a tensão chega por um canudo fino, o balde demora mais para encher. Se você fecha a porta cedo demais, mede errado. Por isso dá para escolher quanto tempo ela fica aberta, de 1,5 batida do clock do ADC até 239,5. Com a porta fechada, a adivinhação leva mais 12,5 batidas. A gente não está com pressa, então deixa a porta aberta o máximo que dá.
+
+E a gente viu como isso pesa. Quando o jumper do J8 ainda ligava o PA1 à área de toque, medimos aquilo. A área vai até os 3,3 V, através do milhão de ohms, então o esperado seria o número cheio, 4095. Deu 3728. Nem 239,5 batidas bastaram para um canudo tão fino!
+
+## Para onde ele pode olhar?
+
+O chip tem três ADCs, e o primeiro consegue olhar 16 pinos diferentes, um de cada vez. São os *canais*. Do PA0 ao PA7 são os canais 0 a 7, o PB0 e o PB1 são o 8 e o 9, e do PC0 ao PC5 são o 10 a 15. Quem sabe ler um, sabe ler todos. Só confira antes se não há outra coisa da placa usando aquele pino.
+
+Há mais dois canais que nem pino são. O número 16 é um pequeno termômetro dentro do chip, e o número 17 é uma tensão de referência. Este a gente vai usar já, já.
+
+Na placa, ao lado do J8, há um botão giratório azul. É um resistor que dá para girar, um *potenciômetro*. Uma ponta está ligada nos 3,3 V, a outra no terra, e no meio dá para pegar qualquer valor entre os dois. Perfeito para brincar!
+
+Desligue a placa e coloque o jumper do J8 nos dois pinos de baixo, **`ADC` e `RAD`**. (É onde ele estava quando a placa veio.) Agora o botão giratório está no PA1, que é o canal 1.
+
+::: {.danger}
+Nunca coloque mais que 3,3 V num pino que está medindo. Isso pode destruir o chip. E nada abaixo de 0 V também. Para medir uma bateria de 9 V, primeiro é preciso diminuir a tensão, com dois resistores.
+:::
+
+## Arrumando tudo
+
+Copie o projeto do @sec-printf e chame de `adc`. Os arquivos novos são `adc.h` e `adc.c`:
+
+```{.c include="../../examples/28-adc/adc.h"}
+```
+
+O `adc.c` inclui o `adc.h` e o `delay.h`, e começa pela `ADC1_Init`. Primeiro os clocks. O ADC mora no APB2, com seus 72 MHz, mas lembra como ele é cuidadoso? Não aceita mais que 14. Dividindo por 6, ficamos com 12. E o pino vira um *analógico* de verdade, `AIN`, para nada mais atrapalhar:
+
+```{.c include="../../examples/28-adc/adc.c" snippet="clock" dedent=4}
+```
+
+Depois a ficha. Parece muita coisa, mas quase tudo ali diz "sem complicar":
+
+```{.c include="../../examples/28-adc/adc.c" snippet="form" dedent=4}
+```
+
+- `Independent` quer dizer que os ADCs não trabalham em equipe.
+- O `ScanConvMode` percorreria uma lista inteira de canais, e o `ContinuousConvMode` recomeçaria sem parar, sozinho. A gente quer um canal, uma vez, quando pedir.
+- O `ExternalTrigConv` deixaria um timer dar a partida, e `None` quer dizer que quem dá somos nós.
+- O `DataAlign` diz em qual ponta dos 16 bits os nossos 12 vão se sentar. À direita, para ser um número normal.
+
+E agora uma coisa que você ainda não viu. O ADC faz um exame em si mesmo:
+
+```{.c include="../../examples/28-adc/adc.c" snippet="calibrate" dedent=4}
+```
+
+Não existem dois chips idênticos, e cada ADC erra um pouquinho do seu jeito. Então ele mede o próprio erro uma vez e passa a descontar dali em diante. É a *calibração*. Você precisa pedir, e depois esperar terminar. (Antes disso, a gente espera 10 microssegundos, porque o ADC precisa de um momento para acordar.)
+
+## Fazendo uma medição
+
+:::: {.code-notes}
+```{.c include="../../examples/28-adc/adc.c" snippet="measure"}
+```
+
+1. `ADC_RegularChannelConfig` Qual canal, e quanto tempo a porta fica aberta. O `1` quer dizer "primeiro da lista". Essa lista aceita até 16 itens, na ordem que você quiser. A nossa tem um só.
+2. `ADC_FLAG_EOC` A gente deu a largada, e agora espera o `EOC`, *end of conversion*, fim da conversão.
+3. `ADC_GetConversionValue` Busca o número. Ler já abaixa a flag.
+4. `sum / 16` Por que medir 16 vezes? Sempre há algum ruído num fio. Medimos 2000 vezes uma tensão perfeitamente parada, e os números dançaram entre 2043 e 2056. A média quase não se mexe.
+::::
+
+::: {.mascot .cauliflower}
+Existe também uma segunda lista, para canais que podem furar a fila, como uma interrupção. São os canais *injetados*. E há um vigia que chama você quando a tensão sai de uma certa faixa. O ADC pode até disparar uma interrupção quando termina, para ninguém ter que ficar ali esperando. Talvez você nunca precise de nada disso, mas agora sabe que existe.
+:::
+
+## Gire o botão
+
+Coloque `adc.c` e `$(DRIVER)/src/stm32f10x_adc.c` na lista do `Makefile`. No `main.c`, peça o `adc.h`, e o `main` novo é curtinho:
+
+```{.c include="../../examples/28-adc/main.c" snippet="main"}
+```
+
+Como sair do número e chegar em volts? 4096 degraus são 3,3 V, então um degrau vale 3,3 / 4096, e você tem tantos desses.
+
+`make flash-usb`, abra a janela serial e gire o botão devagar, de uma ponta à outra. O número deve ir de quase 0 a quase 4095, e a tensão vai atrás.
+
+::: {.callout-note}
+## A gente ainda não girou o botão
+Testamos o programa com tensões que o próprio chip criou. No meio da faixa, o erro ficou abaixo de 25 degraus em 4096, o que dá uns 0,02 V. Se o seu botão fizer algo diferente do que prometemos aqui, conte para a gente!
+:::
+
+::: {.mascot .broccoli}
+Girou e nada mudou? Olhe o jumper do J8, ele vai nos dois pinos de baixo. Se você encosta na área de toque e o número se mexe, o jumper ainda está onde ficou dois capítulos atrás.
+:::
+
+## A sua régua está certa?
+
+Olhe só uma coisa que pegou a gente de surpresa. Estamos falando "3,3 V" o tempo todo, e o programa acredita.
+
+::: {.think}
+Suponha que a alimentação tenha na verdade só 3,0 V, e você mede exatamente a metade disso. Que número sai do ADC? E o que o programa imprime?
+:::
+
+O ADC não tem como saber que há algo errado. Para ele, 4095 quer dizer "o mesmo tanto que a minha alimentação", seja qual for. É como medir com uma régua que alguém pode ter esticado.
+
+É para isso que serve o canal 17. Lá no fundo do chip há uma tensãozinha que é sempre a mesma, mais ou menos 1,2 V, não importa o quanto a alimentação tenha. Medindo essa tensão, dá para descobrir o comprimento real da sua régua. Coloque estas linhas no `main`, logo depois de `ADC1_Init();`:
+
+```c
+ADC_TempSensorVrefintCmd(ENABLE);
+delay_ms(1);
+uint32_t reference = ADC1_Measure(ADC_Channel_17);
+float supply = 1.2f * 4096 / reference;
+printf("%lu, so my ruler is %.2f V long\r\n", reference, supply);
+```
+
+A frase que sai na tela quer dizer "então a minha régua tem tantos volts". Aqui saiu 1556, o que dá **3,16 V**, e não 3,3! Ou seja, tudo o que o nosso programa imprime está uns 4 por cento acima. Num botão giratório, tanto faz. Mas para medir uma bateria, é a diferença entre "ainda dá" e "quase morta". (Para ser justo, os 1,2 V também não são perfeitos. A ST promete algo entre 1,16 e 1,24.)
+
+::: {.recap}
+- Doze perguntas de sim ou não dão um número de 0 a 4095.
+- Esses 4096 degraus vão do terra até a tensão de alimentação, seja ela qual for de verdade.
+- O baldinho lá dentro precisa de tempo para encher, por isso a porta fica aberta por 239,5 batidas.
+- Ligou o ADC, deixe ele se calibrar.
+- Nada acima de 3,3 V no pino, nunca.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## O ADC diz 1024. Quanto é isso em volts?
+
+Um quarto de 4096, então um quarto de 3,3 V. Dá 0,825 V. E em binário é `010000000000`: não, sim, e depois dez vezes não.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Quanto demora uma única conversão com os nossos ajustes?
+
+21 microssegundos. A porta fica aberta por 239,5 batidas, e a adivinhação leva mais 12,5. São 252 batidas, a 12 MHz. No ajuste mais curto seriam 14 batidas, pouco mais de um microssegundo.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+O botão está no meio, e a placa imprime um belo 2048. Mas a tensão sai sempre 0.00, não importa para onde você gire. Por quê?
+
+```c
+uint32_t value = ADC1_Measure(ADC_Channel_1);
+float voltage = value / 4096 * 3.3f;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+O C vai da esquerda para a direita, então primeiro faz `value / 4096`. Os dois são números inteiros, então o resultado também é, e tudo o que viria depois da vírgula vai para o lixo. 2048 / 4096 dá 0. E 0 vezes 3,3 continua 0.
+
+No nosso programa, o 3,3 vem primeiro. Assim a conta já começa com casas decimais.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Deixe o botão giratório controlar a velocidade do pisca do DS0.
+2. Monte uma barrinha de tensão na janela serial. Quanto maior a tensão, mais `#` em fila.
+3. Imprima duas tensões a cada volta, uma com 3,3 e outra com o seu próprio `supply`. Gire o botão. Onde a distância entre as duas é maior, e por que ali?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 28 do guia original (páginas 306 a 323 do PDF), com algumas diferenças:
+
+- Lá, o interior do ADC é percorrido em sete etapas, com o nome de todos os registradores. A gente conta as partes da história que você precisa para a primeira medição.
+- O código de lá inicia uma medição no fim da configuração e esquece de buscar o resultado. Por isso a primeira média sai com um número errado no meio.
+- Lá, a régua é 3,3 V. A gente conferiu a nossa.
+- Testamos com tensões do próprio chip.

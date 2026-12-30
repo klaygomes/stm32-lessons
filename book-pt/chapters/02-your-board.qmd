@@ -1,0 +1,153 @@
+---
+description: "Dê uma boa olhada nela, ligue na tomada e faça alguma coisa acontecer."
+---
+
+# Muito prazer, sua placa {#sec-your-board}
+
+Vista de cima, a sua placa parece uma cidadezinha. Tem uma praça grande no meio, duas avenidas compridas e um monte de casinhas, todas com a mesma cara. Então, antes de inventar moda, vamos dar uma volta por ela. Depois a gente liga tudo e faz uma luz piscar, sem escrever uma linha de código.
+
+## O que tem nela?
+
+Ponha a placa na mesa, com o chipão preto no meio e os dois conectores verde-azulados à direita. Depois olhe a @fig-board-map e ache as mesmas partes na placa de verdade.
+
+::: {#fig-board-map}
+{{< include ../diagrams/_board-map.qmd >}}
+
+A Z500. Aponte para uma parte para saber o que ela é, ou jogue uma rodada de "Consegue achar?".
+:::
+
+Uma multidão, né? Não tente decorar ninguém. Você vai conhecer um por um, e hoje só precisa de três:
+
+- **O microcontrolador**, no meio. É um computadorzinho inteiro num chip só, com processador, memória e *pinos*: as perninhas de metal em toda a volta, que ligam o chip a todo o resto. O resto da placa existe para trabalhar com ele.
+- **A USB2**, embaixo à esquerda. Se uma placa tem porta da frente, é essa.
+- **A chave liga/desliga**, logo abaixo.
+
+::: {.mascot .romanesco}
+São duas portas micro-USB do lado esquerdo, e elas são iguaizinhas! A que você quer é a USB2, a de baixo, logo acima da chave liga/desliga.
+:::
+
+## Hora de ligar
+
+Pegue o cabo micro-USB, conecte a USB2 ao computador e ligue a chave. Acendeu uma luzinha do lado? Então a sua placa está viva! Daqui em diante, esse cabo faz tudo: alimenta a placa, leva os seus programas até ela e, mais para a frente, traz mensagens de volta.
+
+Só tem um probleminha. Nesse cabo, o computador fala USB, e o microcontrolador espera uma coisa bem mais simples, chamada *serial*. Por isso a placa tem um intérprete sentado no meio do caminho, um chip chamado CH340. O computador nem desconfia. Para ele, está conversando com uma porta serial.
+
+Vamos ver se os dois se encontraram. Para isso, você precisa de um *terminal*, uma janela onde se digitam comandos em vez de clicar. A gente vai usar muito, então é bom saber onde fica o seu.
+
+| Seu computador | Como procurar | O que deve aparecer |
+|---|---|---|
+| Mac | Abra o app Terminal e digite `ls /dev/cu.*` | algo como `/dev/cu.usbserial-120` |
+| Linux | Abra um terminal e digite `ls /dev/ttyUSB*` | algo como `/dev/ttyUSB0` |
+| Windows | Clique com o botão direito no botão Iniciar, escolha Gerenciador de Dispositivos e abra "Portas" | algo como `USB-SERIAL CH340 (COM3)` |
+
+Apareceu mais de uma? Desconecte a placa, olhe de novo e veja qual sumiu. Essa é a sua.
+
+O número no final provavelmente vai ser outro. Anote, que daqui a pouco a gente precisa dele.
+
+::: {.mascot .broccoli}
+Não apareceu nada? Antes de tudo, tente outro cabo. Muito cabo USB só serve para carregar, e é igualzinho aos bons. Depois confira se você está na USB2. Se o computador perguntar se pode liberar o dispositivo novo, diga que sim. No Windows, talvez falte o driver: procure por "CH341SER" no site do fabricante, a [WCH](https://www.wch-ic.com), e instale com a placa conectada.
+:::
+
+## Olhe os jumpers amarelinhos
+
+Antes de gravar um programa, procure dois grupos de pinos com umas pecinhas amarelas em cima, chamados P4 e BOOT. O P4 fica à esquerda, um pouco acima da USB2. O BOOT fica na ponta de baixo da fileira comprida de pinos da direita. (Os dois estão na @fig-board-map, em "Jumpers".) Essas pecinhas são os *jumpers*. Um jumper só faz uma coisa: liga os dois pinos onde está encaixado, como um interruptorzinho que você muda com a mão.
+
+::: {#fig-jumpers}
+{{< include ../diagrams/_jumpers.qmd >}}
+
+É assim que os dois grupos de jumpers devem estar.
+:::
+
+O **P4** liga o intérprete ao microcontrolador. O **BOOT** decide o que o microcontrolador faz quando começa, e com os dois jumpers no GND (o 0 V da placa, também chamado de *terra*), ele roda o seu programa. A placa já vem assim de fábrica, então quase sempre não há nada para fazer. Mas, se alguém andou brincando com a sua, compare com a @fig-jumpers.
+
+::: {.pencil}
+Um amigo pega a sua placa emprestada e arranca os dois jumpers do P4. Você conecta o cabo e liga a chave. O computador ainda vai achar a porta? E um programa novo consegue chegar ao chip?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Sim e não. O intérprete fica do lado da USB, antes dos jumpers, então o computador acha a porta como sempre. Só que o caminho do intérprete até o microcontrolador está cortado, e tudo o que você mandar para ali mesmo.
+::::
+:::
+
+## Grave um programa
+
+Hora de colocar alguma coisa lá dentro! O nome disso é *gravar* (em inglês, *to flash*), porque o programa vai para um tipo de memória chamado flash, e ali ele fica, mesmo que você tire da tomada.
+
+Quem faz o serviço é uma ferramenta chamada `stm32flash`, que você instala uma vez só:
+
+- **Mac:** `brew install stm32flash` (para isso, é preciso ter o [Homebrew](https://brew.sh))
+- **Linux:** `sudo apt install stm32flash` no Ubuntu e no Debian. Também falta permissão para usar a porta: digite `sudo usermod -aG dialout $USER`, depois saia da sua conta e entre de novo.
+- **Windows:** baixe a versão para Windows na [página da ferramenta](https://sourceforge.net/projects/stm32flash/) e descompacte. Depois abra o PowerShell naquela pasta: segure Shift, clique com o botão direito num espaço vazio e escolha "Abrir janela do PowerShell aqui".
+
+Antes de mandar qualquer coisa, vamos só bater na porta e ver se tem alguém em casa. O comando é o mesmo em qualquer sistema. Só o finzinho muda, porque ali vai o nome da sua porta, como `COM3` no Windows. (O PowerShell também exige um `.\` na frente, então lá o comando começa com `.\stm32flash`.)
+
+```bash
+stm32flash -b 115200 -i "-rts&-dtr,,rts,dtr,-dtr,,:-rts,dtr,-dtr" /dev/cu.usbserial-120
+```
+
+Pois é, esse trecho do meio parece que um gato passeou em cima do teclado. Ele está aí para poupar trabalho: põe o microcontrolador no modo "pode mandar o programa novo" e depois reinicia o chip. Em algumas placas, isso é feito na mão, com botões e jumpers. Aqui é só copiar e nunca mais pensar no assunto.
+
+Se der tudo certo, o chip responde e diz quem é:
+
+```text
+Version      : 0x22
+Device ID    : 0x0414 (STM32F10xxx High-density)
+- RAM        : Up to 64KiB  (512b reserved by bootloader)
+- Flash      : Up to 512KiB (size first sector: 2x2048)
+```
+
+Você está conversando com a sua placa! (Ela responde em inglês: é a versão, o modelo do chip, e quanta RAM e quanta flash ele tem.) Agora vamos entregar um programa para ela. Baixe o [first-program.bin](../downloads/first-program.bin). Depois vá, no terminal, até a pasta onde ele está: digite `cd`, um espaço, e arraste a pasta para dentro da janela. (No Windows, é só mover o arquivo para junto do `stm32flash.exe`.) Agora rode o mesmo comando, com duas coisas a mais: `-w` e o arquivo que vai ser gravado, e `-v` para conferir depois.
+
+```bash
+stm32flash -b 115200 -i "-rts&-dtr,,rts,dtr,-dtr,,:-rts,dtr,-dtr" -w first-program.bin -v /dev/cu.usbserial-120
+```
+
+Leva mais ou menos um segundo. E então:
+
+```text
+Wrote and verified address 0x080000e8 (100.00%) Done.
+```
+
+Gravado, conferido e pronto. Agora olhe a placa, bem no meio da borda de baixo, onde está escrito LED. Uma luzinha chamada DS0 está piscando. É o *seu* programa, rodando no *seu* chip.
+
+::: {.mascot .broccoli}
+"Failed to open port" quer dizer que o nome da porta está errado, que outro programa está usando a porta ou (no Linux) que você ainda não tem permissão. "Failed to init device" quer dizer que a porta está boa, mas o chip não responde: olhe os jumpers e a chave liga/desliga. E se a gravação começa e morre no meio, vá mais devagar, trocando `115200` por `57600`.
+:::
+
+::: {.questions}
+O que aconteceu com o programa que estava lá antes?
+:   Foi embora. O novo tomou o lugar dele.
+
+E se eu gravar um programa muito ruim? A placa estraga?
+:   Não. A parte do chip que fica escutando para receber programas novos veio de fábrica, e o `stm32flash` não consegue escrever por cima dela. É só gravar um programa bom, e tudo volta ao normal.
+:::
+
+## Tem outra porta de entrada
+
+Reparou no conector cinza grandão do lado esquerdo? É para um *depurador*, uma caixinha que se compra à parte. Ele também grava programas, mas o talento dele mesmo é outro: parar o chip a qualquer momento e olhar lá dentro enquanto o programa roda.
+
+Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não passe adiante. No dia em que um programa deixar você de cabelo em pé, ele vai virar o seu melhor amigo.
+
+::: {.recap}
+- Três coisas para saber hoje: o microcontrolador, a USB2 e a chave liga/desliga.
+- A USB2 passa por um intérprete, o CH340, e o computador enxerga uma porta serial. Anote o nome dela.
+- Dois jumpers no P4, e os dois do BOOT no GND.
+- O `stm32flash` com `-w` grava um programa, e com `-v` confere se ele chegou direito.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Jogue "Consegue achar?" na @fig-board-map. Quantas você acerta de primeira? (Uma dica de amigo: muitas partes têm o nome impresso do lado.)
+2. Aperte o botão branco. O que acontece com a luz, e por que você acha que é assim?
+3. Com a DS0 piscando, bata na porta de novo, com o comando sem o `-w`. Fique de olho na luz. O que acontece com ela, e por quê?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 2 do guia original (páginas 18 a 26 do PDF), com algumas diferenças:
+
+- Lá, usam um programa da própria PRECHIN para Windows, o PZ-ISP, e gravam um dos exemplos do disco deles. A gente usa o `stm32flash`, que funciona em mais sistemas, e um programinha nosso. Testamos num Mac. Se no seu sistema for diferente, conte pra gente.
+- O original fala do depurador da PRECHIN. Qualquer depurador para chips ARM com o mesmo conector deve servir.
+- O jogo e os exercícios são nossos.
+- Lá, as portas USB são chamadas de Mini USB. São micro-USB.
+- Quando o driver do Windows não instala, o guia sugere copiar arquivos do sistema na mão ou desligar a verificação de assinatura de drivers. Deixamos isso de fora, porque o computador fica menos seguro.
+- A velocidade lá é 460800. A nossa é 115200, mais lenta, mas de sobra para programas pequenos.

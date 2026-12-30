@@ -1,0 +1,252 @@
+---
+description: "Cinco arquivinhos, e nenhum deles faz mágica."
+---
+
+# Seu primeiro projeto, a partir de uma pasta vazia {#sec-project-files}
+
+Quase toda ferramenta guarda essa parte para si. Você clica em "New project", vinte arquivos aparecem do nada, e ninguém conta para que servem. A gente vai fazer o contrário: começar sem nada, escrever cada arquivo na mão e saber por que ele está ali.
+
+Hoje demora um pouco mais, é verdade. Mas é uma vez só. Essa pasta vai ser o começo de tudo o que você construir daqui em diante, e, no dia em que alguma coisa quebrar, você vai saber qual gaveta abrir.
+
+## O que vai lá dentro?
+
+Crie uma pasta nova dentro de `stm32`, chame de `empty-project` (projeto vazio) e abra no seu editor. Vão ser cinco arquivos:
+
+::: {#fig-project-files}
+{{< include ../diagrams/_project-files.qmd >}}
+
+O projeto inteiro. Escolha um arquivo para ver o que ele faz.
+:::
+
+Se preferir não digitar tudo, [a pasta pronta está aqui](../downloads/empty-project.zip). Mesmo assim, tente acompanhar com ela aberta do lado. A graça deste capítulo não é ter os arquivos. É perder o medo deles.
+
+## main.c, o que é seu
+
+Vamos começar pelo fácil:
+
+```{.c include="../../examples/07-empty-project/main.c"}
+```
+
+Isso é um programa completo. Ele não faz nada, mas faz isso com uma dedicação admirável.
+
+Por que o laço sem fim? Quando um programa no computador chega ao final, ele devolve a máquina para o Windows ou o macOS. O nosso chip não tem para quem devolver nada. Só tem você. Por isso um programa de microcontrolador nunca termina: ele arruma as coisas e depois fica dando voltas até alguém puxar o fio da tomada.
+
+## registers.h, um caderno em branco
+
+No @sec-registers, a gente deu nomes a endereços. Eles precisam de uma casa, e é esta:
+
+```{.c include="../../examples/07-empty-project/registers.h"}
+```
+
+Por enquanto não há muito o que ver. As três linhas em volta do espaço vazio são uma espécie de porteiro: não deixam os mesmos nomes entrarem duas vezes, quando um arquivo inclui outro que já tinha passado pela porta. Você vai encontrar essas linhas em quase todo arquivo `.h` do mundo.
+
+## startup.c, para os primeiros microssegundos
+
+Agora fica interessante. Você deve achar que um programa começa na `main`. Não começa!
+
+Digamos que você tenha escrito `int lives = 3;` em algum lugar (*lives* são as vidas de um jogo). Onde é que esse 3 deve morar?
+
+::: {.talk}
+**Flash:** Comigo. Eu não esqueço quando a energia acaba.
+
+**RAM:** *Comigo.* O programa vai querer tirar vidas, e ele não pode simplesmente sair escrevendo em você.
+
+**Flash:** E o que é que você tem guardado quando o chip acorda?
+
+**RAM:** ...Lixo. Totalmente aleatório.
+
+**Flash:** Então eu fico com o 3, e alguém leva ele até você antes da `main` começar.
+
+**RAM:** Alguém? Quem?
+:::
+
+Esse alguém é este arquivo. Ele arruma a casa, para a `main` poder entrar e encontrar as coisas do jeito que espera:
+
+::: {#fig-wake-up}
+{{< include ../diagrams/_wake-up.qmd >}}
+
+O que acontece entre o reset e a main, num programa com duas variáveis: lives, que começa em 3, e score, a pontuação.
+:::
+
+O arquivo começa apresentando uns nomes. Eles são de endereços que outra pessoa vai preencher, e essa pessoa a gente conhece daqui a pouco:
+
+```{.c include="../../examples/07-empty-project/startup.c" snippet="names"}
+```
+
+E aqui está a função que faz todo o trabalho, a `Reset_Handler`. É mais curta do que se imagina:
+
+:::: {.code-notes}
+```{.c include="../../examples/07-empty-project/startup.c" snippet="reset"}
+```
+
+1. `from = &_data_load` É aqui, na flash, que os valores iniciais ficam esperando.
+2. `*to++ = *from++` O primeiro laço carrega os valores para a RAM, quatro bytes de cada vez.
+3. `*to++ = 0` O segundo laço enche as outras variáveis de zeros. Acabou o lixo.
+4. `main();` Só agora chegou a sua vez. E, se um dia a `main` voltar, o laço sem fim ali embaixo segura.
+::::
+
+Mas como o chip sabe que é para começar *aqui*? É surpreendentemente simples. No @sec-minimal-system, a gente viu que o chip começa na flash. Lá, ele sempre lê dois números: o primeiro diz onde começa a *pilha* (em inglês, *stack*), o bloquinho de rascunho que o programa usa enquanto trabalha. O segundo é o endereço onde começa o código. Então é só colocar os dois números certos bem no comecinho:
+
+```{.c include="../../examples/07-empty-project/startup.c" snippet="vectors"}
+```
+
+Lá estão eles, logo no topo: `_stack_top` e `Reset_Handler`. A lista inteira se chama *tabela de vetores*. As outras entradas são para ocasiões especiais, quase todas para quando alguma coisa dá muito errado. Por enquanto, todas levam a uma função que simplesmente para.
+
+::: {.mascot .cauliflower}
+Aquela linha com `__attribute__` é feia de doer, eu sei. Ela só diz "guarde esta tabela numa gaveta chamada `.vectors`, e não jogue fora". Dá para passar a vida inteira sem escrever uma.
+:::
+
+## linker.ld, o mapa dos lugares
+
+O compilador transforma cada arquivo `.c` num pedaço de programa. Uma segunda ferramenta, o *linker*, junta os pedaços e decide o endereço de cada um. Só que ele não faz ideia de como é o nosso chip, então a gente precisa contar:
+
+```{.c include="../../examples/07-empty-project/linker.ld" start-line=1 end-line=7}
+```
+
+Esses números você já viu. São os dois endereços do mapa do @sec-registers e os tamanhos que apareceram no @sec-the-chip.
+
+O resto do arquivo diz quem senta onde:
+
+```{.c include="../../examples/07-empty-project/linker.ld" start-line=9 end-line=36}
+```
+
+Não se assuste com tanta pontuação. São só três grupos, e os nomes que começam com `_` são os que o startup.c usa nos dois laços:
+
+- `.text` é o código, e vai para a flash. A tabela com os nossos dois números vem primeiro, do jeito que o chip quer.
+- `.data` são as variáveis com valor inicial. Elas moram na RAM, mas os valores ficam esperando na flash.
+- `.bss` são as que começam em zero. (É um nome antigo e esquisito. Ninguém vai criticar você por consultar duas vezes.)
+
+E a pilha? Ela começa bem no fim da RAM e cresce para baixo, na direção das variáveis. Assim os dois lados têm o máximo de espaço possível.
+
+## Makefile, para você não digitar tudo aquilo
+
+Lembra do comando do compilador no @sec-tools? O de verdade é mais comprido ainda, e ninguém quer digitar aquilo cinquenta vezes por dia. É para isso que existe o `make`. O arquivo dele começa com alguns ajustes, e mais adiante `$(CC)` quer dizer apenas "ponha aqui o ajuste CC":
+
+```{.makefile include="../../examples/07-empty-project/Makefile" start-line=1 end-line=3}
+```
+
+`-mcpu` e `-mthumb` você já conhece. O resto é a gente sendo chato:
+
+- `-Og -g` deixa o programa fácil de acompanhar com um depurador.
+- `-Wall -Wextra` quer dizer "reclame de tudo o que parecer suspeito". É irritante, e quase sempre tem razão.
+- `-ffreestanding` avisa que não tem sistema operacional por perto para ajudar. A opção comprida depois dele impede o compilador de dar uma de esperto: ele adoraria trocar os nossos dois laços por funções prontas, e a gente não tem essas funções.
+- `-nostdlib` deixa de fora as bibliotecas de sempre, e `-T linker.ld` entrega o nosso mapa dos lugares.
+
+Depois vem um trecho que descobre em qual sistema você está. O Windows chama as portas de `COM3` e apaga arquivos do jeito dele, e isto resolve:
+
+```{.makefile include="../../examples/07-empty-project/Makefile" start-line=5 end-line=12}
+```
+
+E aí vem o coração do arquivo, as *regras*. Elas produzem dois arquivos: o `main.elf`, o programa pronto com umas anotações extras para nós, humanos, e o `main.bin`, só os números crus que vão para dentro do chip.
+
+```{.makefile include="../../examples/07-empty-project/Makefile" start-line=14 end-line=19}
+```
+
+Uma regra é como uma receita de livro de cozinha. Antes dos dois-pontos está o que você quer fazer, depois deles os ingredientes, e embaixo o modo de preparo. Então, quando você pede o `main.bin`, o make vê que primeiro precisa do `main.elf`, e para esse precisa dos nossos quatro arquivos. E, se nenhum deles mudou desde a última vez, ele não faz absolutamente nada. (Quando um dia você acrescentar um arquivo `.c` seu, ponha o nome dele nessa regra, nas duas linhas.)
+
+::: {.pencil}
+Você compilou o projeto. Depois abre o `Makefile`, troca `-Og` por `-Os`, salva e digita `make`. O que acontece?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Nada! O make diz que o `main.bin` está atualizado (em inglês, "up to date"). O próprio `Makefile` não está na lista de ingredientes do `main.elf`, então o make nem liga para a sua mudança. Digite `make clean`, depois `make`, e aí a mudança vale.
+::::
+:::
+
+As últimas servem para mandar o programa para a placa e para fazer faxina:
+
+```{.makefile include="../../examples/07-empty-project/Makefile" start-line=21 end-line=30}
+```
+
+Olhe ali o comando comprido do @sec-your-board, e você nunca mais vai ter que digitar aquilo. Basta `make flash-usb`.
+
+::: {.mascot .broccoli}
+Cuidado com os espaços neste arquivo. As linhas embaixo de uma regra precisam começar com um *tab* de verdade, não com espaços. Se o make disser "missing separator" (falta um separador), foi isso, e o número mostra a linha. É um erro traiçoeiro, porque não dá para ver a diferença.
+:::
+
+## Hora de compilar
+
+Abra o terminal na sua pasta e digite:
+
+```bash
+make
+```
+
+O compilador põe a mão na massa, e no final deve aparecer algo assim:
+
+```text
+   text    data     bss     dec     hex filename
+    136       0       0     136      88 main.elf
+```
+
+Nenhum erro, nenhum aviso, e um programa inteiro em 136 bytes. O texto que você está lendo agora não caberia ali. As três primeiras colunas são os nossos três grupos: `text` e `data` ocupam flash, `data` e `bss` ocupam RAM. (As outras duas são só a soma, uma vez em decimal e outra em hexadecimal.)
+
+## Agora na placa
+
+Conecte a USB2, ligue a placa e digite:
+
+```bash
+make flash-usb
+```
+
+(No Windows, copie antes o `stm32flash.exe` para a sua pasta. Se a porta não for `COM3`, acrescente o nome dela: `make flash-usb PORT=COM5`. Isso vale para os outros sistemas também, caso o make escolha a porta errada.)
+
+E aí... a luz apaga. A DS0 estava piscando toda feliz, e agora está no escuro. Quebramos alguma coisa?
+
+Não! Esse é o seu programa. Você mandou o chip não fazer nada, e é exatamente o que ele está fazendo, alguns milhões de vezes por segundo. O pisca-pisca foi embora, porque você acabou de gravar por cima dele. Do primeiríssimo número depois do reset até aquele laço solitário na `main`, tudo o que o chip executa agora veio de você. Nada mau para um programa que não faz nada.
+
+Tem um depurador dando sopa? Chegou a hora dele: `make flash` usa o depurador, pelos dois fios do SWD, e já reinicia o chip. Ele precisa falar *CMSIS-DAP*, como muitos dos baratinhos falam, e você vai precisar de uma ferramenta chamada OpenOCD (`brew install open-ocd`, `sudo apt install openocd` ou `scoop install openocd`).
+
+::: {.recap}
+- Um programa num chip nunca termina, por isso a `main` tem o laço sem fim.
+- O `startup.c` arruma a RAM e só então chama a `main`.
+- O `linker.ld` diz onde ficam a flash e a RAM, e o que vai em cada uma.
+- O `make` compila, e o `make flash-usb` manda o resultado para a placa.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## O que acontece se você apagar o laço sem fim da main?
+
+Nada de mau. A `main` chega ao fim e volta para onde foi chamada, que é a `Reset_Handler`. Lá tem outro laço sem fim esperando, só por garantia.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você acrescenta `int lives = 3;` e `int score;` acima da main. Que números mudam?
+
+`data` passa para 4, por causa do `lives`, e `bss` passa para 4, por causa do `score`. No nosso chip, um `int` ocupa quatro bytes. Experimente!
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Desta vez o make ficou bem chateado. No meio de um monte de nomes compridos de arquivos, ele diz isto. O que deu errado?
+
+```text
+startup.c:20:(.text+0x28): undefined reference to `main'
+collect2: error: ld returned 1 exit status
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Alguém escreveu `int mian(void)`. O compilador nem ligou, porque uma função pode ter o nome que você quiser. Mas aí o linker (o `ld`) foi procurar a `main`, porque o startup.c quer chamar essa função, e não achou em lugar nenhum. "Undefined reference" (referência não definida) quase sempre é isso: um nome digitado errado, ou um arquivo que ficou esquecido.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça uma cópia da pasta e dê um nome novo para a cópia. É assim que cada projeto seu vai começar.
+2. Coloque de volta na placa o programa que pisca, o do @sec-your-board. O comando você já sabe.
+3. No `linker.ld`, troque `MEMORY` por `MEMRY` e rode o make. Como é a reclamação? (Depois desfaça a troca!)
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 7 do guia original (páginas 67 a 76 do PDF), mas chega lá por outro caminho:
+
+- O original cria o projeto no Keil5, com umas dez janelas cheias de ajustes. A gente escreve as mesmas coisas em arquivos de texto, para você poder ler, copiar e ver o que cada uma faz.
+- Lá se usa um arquivo de partida da ST, escrito em assembly. O nosso faz o mesmo serviço em C.
+- O guia separa os arquivos em duas pastas, uma para o código e outra para o que o compilador produz. Com cinco arquivos, uma pasta basta.
+- No caminho, o original configura um depurador. A gente só comenta sobre ele, porque não é necessário.
+- Lá se liga uma biblioteca pequena para o `printf`. O nosso projeto ainda não usa biblioteca, então isso ficou para depois.
+- O guia precisa de uma função vazia chamada `SystemInit`, porque o arquivo de partida da ST chama essa função. O nosso não chama.
+- O original não testa o programa vazio na placa. A gente testou, e ele não faz nada, exatamente como deveria.

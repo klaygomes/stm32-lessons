@@ -1,0 +1,242 @@
+---
+description: "Você digita, a placa responde. Bastam dois fios e um pouco de confiança."
+---
+
+# USART, ou como a sua placa aprende a falar {#sec-usart}
+
+Até agora, o vocabulário da placa era bem curtinho. Uma luz, outra luz e um bipe. Se alguma coisa dava errado, o jeito era adivinhar pelas piscadas. Não seria muito melhor se ela pudesse *contar* o que houve?
+
+Pode, e o fio já está aí. O mesmo cabo que leva os programas até o chip consegue levar palavras, nos dois sentidos. No fim deste capítulo, você vai digitar alguma coisa no computador, apertar Enter, e a placa vai responder.
+
+## Um fio só, um bit atrás do outro
+
+Como se manda a letra A por um fio? Empurrar ela lá para dentro não dá. Mas para o chip letra é número mesmo, e o A é o 65, ou `01000001` em binário. E oito uns e zeros, isso um fio sabe mandar.
+
+Você poderia usar oito fios e mandar todos os bits de uma vez. Isso se chama *paralelo*, e é rápido. Só que oito fios custam caro, atrapalham, e em distâncias maiores os bits não chegam exatamente juntos. Então quase sempre se usa um só, com os bits indo um atrás do outro. Isso é *serial*, e é daí que vem o nome da porta serial.
+
+Escolha uma letra e veja o que o fio faz:
+
+::: {#fig-letter-lab}
+{{< include ../diagrams/_letter-lab.qmd >}}
+
+Uma letra a caminho. Nível alto é 1, nível baixo é 0.
+:::
+
+Quando ninguém tem nada a dizer, o fio fica em nível alto. Aí ele vai para nível baixo pelo tempo de um bit. É o *start bit* (bit de partida), e quer dizer "atenção, lá vem coisa". Depois vêm os oito bits da letra, o menor primeiro, por isso você tem que ler da direita para a esquerda. E no fim o fio volta para nível alto por um bit, o *stop bit* (bit de parada), e assim sempre sobra uma pausa para respirar. São dez bits por letra.
+
+::: {.pencil}
+Agora leia uma você. Depois do start bit, o fio mostra 1, 1, 0, 0, 0, 0, 1, 0, nesta ordem. Que letra é? (A é 65, B é 66, e por aí vai.)
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Um C. O primeiro bit no fio é o menor, então vire tudo ao contrário: `01000011`. Dá 64 + 2 + 1 = 67.
+::::
+:::
+
+## A gente fala na mesma velocidade?
+
+Agora pense no outro lado. Ele só enxerga um fio subindo e descendo. Como vai saber onde um bit acaba e o seguinte começa? Não tem fio de clock para avisar.
+
+Os dois lados precisam combinar a velocidade antes. O nome dela é *baud rate*, e diz quantos bits passam pelo fio por segundo. Você vai encontrar muito 9600, e 115.200. Vamos de segundo, que dá umas 11 mil letras por segundo. O start bit acorda quem está ouvindo, e daí em diante cada um olha o próprio relógio.
+
+Se um lado acha que é 9600 e o outro 115.200, sai um disparate completo, tipo `�x�⸮`. Guarde essa imagem! Quando ela aparecer, confira primeiro a velocidade.
+
+Tem sempre alguém que pergunta: *baud* não é só outro nome para bits por segundo? No nosso fio, é. Mas uns sistemas espertos usam quatro tensões diferentes em vez de duas e mandam dois bits a cada mudança. Aí as duas coisas deixam de ser iguais.
+
+Dá para combinar mais algumas coisas. Você pode acrescentar um bit para pegar erros, o *bit de paridade*. Ele deixa a quantidade de uns sempre par, ou sempre ímpar, e assim quem escuta percebe quando um bit chegou errado. Ou pode usar dois stop bits em vez de um. Quase ninguém usa. A receita de sempre é oito bits, *sem* paridade, um stop bit, e você vai ver isso escrito como **8N1**.
+
+## Dois fios, cruzados
+
+Para conversar nos dois sentidos, são precisos dois fios, um para cada. (Isso é *full duplex*, como no telefone, em que os dois podem falar ao mesmo tempo. No walkie-talkie é um de cada vez, e aí é *half duplex*. Um fio que só vai num sentido é *simplex*.) Cada lado tem um pino para mandar, o **TX**, e um para receber, o **RX**. E agora vem a pegadinha clássica. Qual pino vai aonde?
+
+::: {.talk}
+**TX:** Achei o TX da outra placa! A gente tem o mesmo nome, então nasceu um pro outro!
+
+**O outro TX:** E aí os dois falam juntos. Quem é que escuta?
+
+**RX:** Ninguém. O ouvido sou eu, e me deixaram de fora.
+
+**TX:** Então a minha boca vai no seu ouvido?
+
+**RX:** Agora pegou. E a boca deles vem no meu. Cruza tudo!
+
+**GND:** Me leva junto. Sem um terra em comum, os volts de vocês dois não são medidos a partir do mesmo chão.
+:::
+
+Na placa, tudo isso já vem feito. O chip manda pelo PA9 e escuta pelo PA10. E, como vimos no @sec-minimal-system, os jumpers do P4 ligam esses dois ao CH340. Ele passa tudo adiante pelo cabo USB, então um cabo só resolve.
+
+::: {.mascot .cauliflower}
+Você também vai achar na placa dois conectores grandões e antigos, de nove pinos. É o **RS232**, o jeito como se fazia no século passado. A ideia é a mesma, mas as tensões são bem mais altas, e de ponta-cabeça: um 1 fica em algum lugar entre -3 e -15 volts. Por isso tem outro chipzinho do lado fazendo a tradução.
+:::
+
+::: {.danger}
+Nunca ligue um plugue RS232 direto num pino do STM32. As tensões dele destroem o chip.
+:::
+
+## Cinco portas seriais à escolha
+
+A parte do chip que faz tudo isso se chama **USART**. O nome comprido é *universal synchronous asynchronous receiver transmitter* (receptor e transmissor universal, síncrono e assíncrono), e você pode esquecer na mesma hora. (*Assíncrono* é o que acabamos de ver, cada um com o seu relógio. *Síncrono* seria com um fio a mais para o clock. As mais simples não sabem fazer isso, então nelas falta o S, e se chamam UART.)
+
+O nosso chip tem cinco: USART1 a USART3, mais UART4 e UART5. A USART1 é a que está ligada no nosso cabo. Ela ainda mora no caminho rápido, o APB2, e as outras quatro ficam no APB1. Elas sabem fazer [muito mais do que a gente precisa]{manual="27.2"}. Só queremos mandar e receber.
+
+## Preparando tudo
+
+Copie o projeto do @sec-interrupts e chame de `serial`. Os arquivos novos são `usart.h` e `usart.c`. O `.h` a gente preenche no final, quando souber o que vai no cardápio. No `usart.c`, comece com `#include "usart.h"` e uma função vazia:
+
+```c
+void USART1_Init(uint32_t baud_rate)
+{
+
+}
+```
+
+**Primeiro, os clocks e os dois pinos.** O PA9 é uma saída, mas quem mexe nele não é o nosso programa, é a USART. Então ele precisa da *função alternativa* do @sec-first-led, a `AF_PP`. O PA10 só escuta:
+
+```{.c include="../../examples/21-usart/usart.c" snippet="pins" dedent=4}
+```
+
+**Depois, a ficha.** Consegue achar o 8N1 aí dentro?
+
+```{.c include="../../examples/21-usart/usart.c" snippet="form" dedent=4}
+```
+
+A biblioteca pega o baud rate, calcula como dividir os 72 MHz e escreve o resultado num registrador para nós. Para 115.200 dá exatamente 625, sem sobrar nada. *Flow control* (controle de fluxo) seriam mais dois fios para dizer "para, que eu não estou dando conta", e desses não precisamos.
+
+**E a campainha.** Queremos ouvir cada vez que chega uma letra. O nome disso é `RXNE`, *read data register not empty* (registrador de leitura não está vazio). Ou seja: tem carta na caixa de correio! Depois ligamos o conjunto todo:
+
+```{.c include="../../examples/21-usart/usart.c" snippet="bell" dedent=4}
+```
+
+## Mandando
+
+Para mandar uma letra, você põe ela na caixa de correio, e a USART cuida de todo o sobe e desce. Mas isso leva um tempinho, uns 87 microssegundos. Se você chegar com a próxima cedo demais, empurra a antiga para fora. Então a gente espera a caixa esvaziar, e essa flag se chama `TXE`, *transmit register empty* (registrador de transmissão vazio):
+
+```{.c include="../../examples/21-usart/usart.c" snippet="send"}
+```
+
+A segunda função faz o serviço com um texto inteiro. Faz tempo que você não precisa desse tipo de C, então devagar: um `char` guarda uma letra, e um texto é só uma fileira delas na memória, com um zero no final. `text` é o endereço da primeira. `*text` é a letra que mora ali, e `text++` anda até a casa seguinte. Quando dá de cara com o zero, para. (O `const` é uma promessa: a gente só olha, não muda nada.)
+
+(Se quiser saber quando o último bit saiu mesmo pelo fio, existe outra flag, a `TC`, *transmission complete*, transmissão completa. Você precisa dela se for desligar alguma coisa logo depois de mandar.)
+
+## Escutando
+
+Receber é mais difícil, porque nunca se sabe quando alguém vai falar. É serviço para uma interrupção. O tratador vai juntando as letras, uma atrás da outra, e quando você aperta Enter ele levanta uma flag e avisa: chegou uma linha inteira.
+
+:::: {.code-notes}
+```{.c include="../../examples/21-usart/usart.c" snippet="receive"}
+```
+
+1. `USART_ReceiveData` A gente esvazia a caixa mesmo que não tenha letra nova. Isso também risca o recado. E por que até nesse caso? A campainha também toca quando uma letra se perde, e só sossega com a caixa vazia.
+2. `!is_new || line_is_ready` A main ainda não cuidou da última linha? Então deixamos essa letra ir embora. É falta de educação, mas é melhor que escrever por cima de uma linha que alguém está lendo.
+3. `'\r' ||` Apertar Enter pode mandar qualquer uma de duas letras invisíveis, `\r` ou `\n`, ou as duas. Aceitamos todas, e o `length > 0` não deixa a segunda contar como linha vazia.
+4. `LINE_SIZE - 1` Qualquer outra letra vai para o fim da linha. Mas se a linha está cheia, paramos de escrever!
+::::
+
+Essa última conferida é fácil de esquecer. Sem ela, uma linha muito comprida passaria do fim do nosso vetor e invadiria o que vem depois. É o tipo de bug que tira o sono.
+
+Agora já sabemos o que vai no cardápio, então aqui está o `usart.h`:
+
+```{.c include="../../examples/21-usart/usart.h"}
+```
+
+## A sua placa diz olá
+
+Coloque o `usart.c` na lista do `Makefile`, e também a gaveta da ST, `$(DRIVER)/src/stm32f10x_usart.c`, numa linha só dela. Depois jogue fora tudo o que está no `main.c`, inclua `delay.h`, `led.h` e `usart.h` e escreva isto:
+
+```{.c include="../../examples/21-usart/main.c" snippet="main"}
+```
+
+O laço olha a flag cem vezes por segundo. Se chegou uma linha, devolve com "You said" (você disse) na frente. E o DS0 pisca, para a gente ver que o programa está vivo.
+
+Digite `make flash-usb`. Agora você precisa de um programa que saiba conversar com uma porta serial. A porta é a mesma que você usa para gravar:
+
+::: {.panel-tabset}
+## Mac
+```bash
+screen /dev/cu.usbserial-120 115200
+```
+Use o nome da sua porta. Para sair, aperte Ctrl e A juntos, depois K, depois Y.
+
+## Linux
+```bash
+sudo apt install screen
+screen /dev/ttyUSB0 115200
+```
+Para sair, aperte Ctrl e A juntos, depois K, depois Y.
+
+## Windows
+```powershell
+scoop install putty
+putty -serial COM3 -sercfg 115200,8,n,1,N
+```
+Use o número da sua porta. Para sair, feche a janela.
+:::
+
+E olha ela aí! (Abrir a janela dá um resetzinho na placa, pelos mesmos fios que o `make flash-usb` usa. Se não aparecer nada, ou só a metade, aperte o botão de reset.)
+
+```text
+Hello! Type something and press Enter.
+You said: couve-flor
+```
+
+A primeira frase quer dizer "Olá! Digite alguma coisa e aperte Enter". Enquanto digita, você não vê as suas letras, porque ninguém mostra. É só apertar Enter, que a resposta vem. Mandamos 60 linhas, cada uma assim que chegava a resposta da anterior, e a placa acertou todas as letras. (Se você colar duas linhas de uma vez, a segunda se perde, porque a placa ainda está ocupada com a primeira. A gente trabalha com recursos bem modestos!)
+
+::: {.mascot .broccoli}
+Só sai disparate? Confira o baud rate, nos dois lados. Não aparece nada? Os jumpers do P4 estão no lugar? Se estão, talvez outro programa ainda esteja agarrado na porta, e só um pode ficar com ela de cada vez. Vale também para o `make flash-usb`: feche o `screen` antes de usar, senão ele reclama que a porta está ocupada.
+:::
+
+::: {.recap}
+- Uma letra viaja em dez bits: start, oito bits de dados começando pelo menor e stop.
+- Não tem fio de clock, então os dois lados combinam a velocidade e o formato. O nosso é 115.200 e 8N1.
+- TX vai no RX, RX no TX, e os terras se juntam.
+- Para mandar, se espera o `TXE`. Receber acontece numa interrupção, uma letra de cada vez.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Quanto tempo leva para mandar "couve-flor" a 9600 baud?
+
+Uns 10,4 milissegundos. São 10 letras (o hífen também conta) com 10 bits cada, ou seja, 100 bits, e num segundo passam 9600. A 115.200, leva menos de um.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Por que a gente manda `\r\n` no final, e não só `\n`?
+
+Pense numa máquina de escrever antiga. O `\r` leva o carro de volta para a esquerda, e o `\n` gira o papel uma linha para cima. Um programa simples como o `screen` ainda leva isso ao pé da letra. Só com `\n`, o texto ia descer pela janela feito uma escada. Experimente!
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Compila tudo, e a primeira letra chega. Mas aí a placa congela: o DS0 para, e só o botão de reset resolve. Este é o tratador. O que está faltando?
+
+```c
+void USART1_IRQHandler(void)
+{
+    if (USART_GetITStatus(USART1, USART_IT_RXNE) != RESET) {
+        LED1 = !LED1;
+    }
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Ele ouve a campainha, mas nunca esvazia a caixa de correio. A USART toca enquanto tiver alguma coisa lá dentro. Então, mal o tratador termina, ele é chamado de novo, e de novo, e a `main` nunca mais tem vez. O `USART_ReceiveData` tem que estar ali, mesmo que a letra não interesse.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Ensine um comando para a placa. Quando você digitar `liga`, o DS1 acende, e quando digitar `desliga`, ele apaga. (Uma dica de amigo: compare as letras uma a uma. O `line[0]` já basta para saber qual é qual.)
+2. Faça a placa mostrar cada letra conforme você digita. Onde é que isso entra? (A `send_char` pode ter que esperar, e você sabe o que dissemos sobre esperar num tratador. Mas ninguém digita tão rápido, então só desta vez pode.)
+3. Crie um segredinho: a placa responde com cada letra deslocada de uma, ou seja, A vira B. Você consegue ler?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 21 do guia original (páginas 224 a 247 do PDF), com algumas diferenças:
+
+- Lá, os antigos conectores RS232 são explicados em detalhe, pino por pino. A gente só diz o que são e usa o cabo USB.
+- O guia espera as duas letras `\r` e `\n`, nesta ordem. Se o programa mandar só uma, a placa nunca responde. A nossa aceita qualquer uma.
+- Quando a linha fica comprida demais, o guia começa de novo, e a gente guarda o começo.
+- Ele usa um programa de Windows para conversar com a placa. Acrescentamos o jeito de Mac e de Linux.
+- A lição de casa de lá é sobre a segunda porta serial, no conector antigo. Para isso você precisaria de outro cabo, então ficou de fora.

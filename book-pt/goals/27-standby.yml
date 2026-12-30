@@ -1,0 +1,11 @@
+27-standby:
+  subject: "O modo standby, de baixo consumo, e como acordar dele"
+  goals:
+    - goal: "Comparar os modos de baixo consumo sleep, stop e standby"
+      where: "Cochilo, sono pesado e quase morto"
+    - goal: "Entrar em standby com o pino de despertar habilitado"
+      where: "A caminho da cama"
+    - goal: "Descobrir, depois de recomeçar, que o chip acordou do standby"
+      where: "Bom dia, quem foi que chamou?"
+    - goal: "Rodar um programa que entra em standby depois de alguns segundos e acorda com o KEY_UP"
+      where: "Canção de ninar"

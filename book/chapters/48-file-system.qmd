@@ -12,11 +12,22 @@ The best thing is that everybody has agreed on *how* it's done. If we follow the
 
 ## Every book needs a table of contents
 
-These rules are called **FAT**, and they're from 1977. They've been used on floppy disks, and they're still used on every USB stick. The idea is simple.
+These rules are called **FAT**, and they're from 1977. They've been used on floppy disks, and they're still used on most USB sticks. The idea is simple.
 
 The disk is cut into pieces of the same size. At the front, there's a list with the names of all the files. Next to each name, it says how long the file is, and where its *first* piece is.
 
 And the rest of them? For that, there's a big table with one number for each piece. It says where to go *next*. So you go from piece to piece, like on a treasure hunt, until there's one that says "end".
+
+::: {.pencil}
+The list says that `notes.txt` starts at piece 2. The table says: after 2 comes 5, after 5 comes 6, and 6 says "end". It also says: after 3 comes 4, and 4 says "end". Which pieces are your notes, in which order?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+2, then 5, then 6. Nothing on that trail leads to 3 or 4, so they belong to somebody else, even though they sit right in the middle.
+::::
+:::
+
+Now be the disk yourself:
 
 ::: {#fig-fat-lab}
 {{< include ../diagrams/_fat-lab.qmd >}}
@@ -67,7 +78,7 @@ Our side of the border is in `disk.c`. It asks for `string.h`, `fatfs/ff.h`, `fa
 ```{.c include="../../examples/48-file-system/disk.c" snippet="names"}
 ```
 
-We only give the first 12 megabytes of the flash chip to FatFs. Behind that, there are the letters from the factory. And do you remember the small, empty disk at the beginning that we found? That's the one we're going to use now.
+We only give the first 12 megabytes of the flash chip to FatFs. Behind that, there are the letters from the factory. And do you remember the small disk at the beginning that we found? On our board, it turned out to be a FAT disk called PRECHIN, without a single file on it. That's the one we're going to use now.
 
 *Get ready*, and *how are you*:
 
@@ -79,7 +90,13 @@ We only give the first 12 megabytes of the flash chip to FatFs. Behind that, the
 ```{.c include="../../examples/48-file-system/disk.c" snippet="read"}
 ```
 
-Writing on the card is just as easy. But the flash chip is a problem! FatFs writes in small pieces with 512 bytes. And do you remember that you can only erase a whole sheet with 4096? So we take the sheet, change the small piece on it, and write everything back:
+Writing on the card is just as easy. But the flash chip is a problem! FatFs writes in small pieces with 512 bytes. And do you remember that you can only erase a whole sheet with 4096?
+
+::: {.think}
+You're holding 512 new bytes, and they belong somewhere in the middle of a sheet. How do you get them in there without losing the other 3584?
+:::
+
+We take the sheet, change the small piece on it, and write everything back:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="flash"}
 ```
@@ -128,7 +145,13 @@ Now everything together:
 ```{.c include="../../examples/48-file-system/main.c" snippet="main"}
 ```
 
-*Mounting* a disk means: "Have a look at it, and remember what's where." If there's no file system yet, FatFs says so, and we make one with `f_mkfs`. That's called *formatting*.
+::: {.questions}
+What's *mounting*?
+:   It means: "Have a look at this disk, and remember what's where."
+
+And if the disk is completely new?
+:   Then there's no file system on it. FatFs says so, and we make one with `f_mkfs`. That's called *formatting*.
+:::
 
 ::: {.danger}
 `f_mkfs` wipes the whole disk. We only do it on the flash chip, and only if FatFs can't find anything there. Never let a program do that with a card without asking first!
@@ -153,6 +176,13 @@ On the flash chip, all of this works, we've tried it. For the card, we let the s
 FatFs always tells you what's wrong, as a number. Print it! 1 means that reading or writing failed, so look at `disk.c`. 3 means that the disk isn't ready, and 4 that there's no such file. 13 means that there's no file system. You'll find the whole list in `ff.h`, under `FRESULT`.
 :::
 
+::: {.recap}
+- FAT keeps a list of names, and a table that says which piece follows which.
+- FatFs knows all about files. You only answer its five questions about sectors.
+- The flash chip can't swap 512 bytes alone, so we rewrite the whole sheet around them.
+- Formatting wipes a disk, so never do it to a card without asking.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -162,9 +192,9 @@ A whole piece, and there may be thousands of bytes in one. Nobody can share a pi
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Your computer wants you to "eject" a USB stick before you pull it out. Now you can guess why.
+## You copy the diary to the card, and later you press KEY1 again. Are there two copies now?
 
-Because the last changes may still be waiting in memory, to save time. FatFs does the same! If you forget `f_close` and pull the plug, the new text is gone, and in the worst case, the table is only half right.
+Just one. `FA_CREATE_ALWAYS` means "make a new file, even if there's one already". The old copy is thrown away, and nobody asks you first.
 :::
 
 ## Can you spot the bug?
@@ -183,9 +213,11 @@ f_close(&file);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-The program never comes to `f_close`. The numbers are on the card, but nobody has written into the list how long the file is now. So it's still 0.
+The program never comes to `f_close`. Nearly all the numbers are on the card, but nobody has written into the list how long the file is now. So it's still 0.
 
 There's a function for that, `f_sync`. It brings everything up to date, and leaves the file open. Call it once a minute, and you'll lose one minute at most.
+
+That's also why your computer wants you to "eject" a USB stick: some changes may still be waiting in memory.
 :::
 
 ## Your turn

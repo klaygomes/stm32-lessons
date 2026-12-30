@@ -1,0 +1,233 @@
+---
+description: "Como é que uma linha de C estica o braço e encosta no hardware de verdade? Tudo se resume a endereços."
+---
+
+# Como o código alcança o hardware {#sec-registers}
+
+Se você já brincou com outros chips pequenos, deve ter usado registradores. Mas conseguiria explicar para um amigo o que um registrador *é*? Se não conseguir, tudo bem. Vá com essa pergunta na cabeça enquanto lê, e tenho quase certeza de que no final você vai ter a resposta.
+
+## Uma rua que não acaba mais
+
+Imagine uma rua compridíssima, com um pouco mais de quatro bilhões de casas. Cada casa tem um número, e em cada uma mora um único byte. É assim que o chip enxerga o mundo. O nosso programa, as nossas variáveis e cada pedacinho de hardware moram na mesma rua, e os números das casas se chamam **endereços**.
+
+Memória não vem de fábrica com endereço. Quem projeta o chip é que decide o que fica com qual número, e isso se chama **mapa de memória**. A ARM, que projetou o processador, dividiu a rua em oito quadras de 512 MB e disse para que serve cada uma. Depois a ST decidiu o que construir nelas. Como dá para imaginar, a maior parte da rua é terreno baldio, porque memória custa dinheiro e um chip pequeno precisa de muito pouca.
+
+::: {#fig-memory-map}
+{{< include ../diagrams/_memory-map.qmd >}}
+
+Oito quadras, e quase tudo vazio. Digite um endereço, ou escolha uma quadra.
+:::
+
+Dê um passeio pela @fig-memory-map. Três quadras interessam para a gente:
+
+- A **flash** é onde o nosso programa mora. Começa em `0x08000000`, e a gente tem 512 KB, o que dá e sobra para quase tudo. O bootloader também mora nessa quadra. É ele que recebe o nosso programa pela porta serial (a placa transforma a USB em serial para a gente), e a ST o colocou lá na fábrica, então não dá para apagar sem querer.
+- A **RAM** é onde moram as variáveis: são 64 KB, a partir de `0x20000000`.
+- A quadra dos **periféricos** é onde está a diversão. As portas de GPIO, os timers e todo o resto do hardware moram aqui, a partir de `0x40000000`.
+
+Agora escolha a quadra lá de baixo e olhe o endereço 0. Ele é um espelho: dá um segundo endereço a uma memória que já tem o seu, e isso se chama [*remapeamento*]{.plain}. O processador sempre começa a ler no 0, e os pinos de BOOT decidem o que ele encontra lá. Esse é o truque por trás dos modos de boot do @sec-minimal-system.
+
+Os periféricos não estão todos amontoados. Cada um mora numa das três ruas que a gente viu no @sec-the-chip: APB1, APB2 ou AHB. Saber em qual rua está um periférico faz falta na hora de dar o clock para ele, e [esta tabela]{manual="3.3"} do manual da ST mostra.
+
+Os pinos do chip vêm em grupos de 16 chamados **portas**, de A a G. PB5 é o pino 5 da porta B. O hardware que cuida deles se chama GPIO, de *general purpose input/output*, entrada e saída de uso geral.
+
+::: {.think}
+Escreva um número na RAM, e um número na memória muda. Não acontece mais nada. Então como é que escrever um número poderia mudar a tensão numa perninha do chip?
+:::
+
+## Então, o que é um registrador?
+
+Aí vem a resposta. Na quadra dos periféricos, as casas não guardam dados comuns. Atrás de cada uma tem um pedaço de hardware, de orelha em pé. Escreva um número em `0x40010C10`, por exemplo, e dá para fazer um pino mudar de tensão.
+
+Um lugar desses se chama **registrador**: um pedaço de memória, de quatro bytes, ligado por fios ao hardware.
+
+Mas quem é que quer decorar `0x40010C10`? Então a gente dá um nome, GPIOB_BSRR. Dar nome a esses endereços tem um título pomposo, *mapeamento de registradores*, mas é só isso mesmo.
+
+## Achando o endereço
+
+De onde sai um número como `0x40010C10`? Dá para calcular, um pouco como um endereço de carta: primeiro o país, depois a cidade, depois a rua e por fim a casa.
+
+::: {#fig-address}
+{{< include ../diagrams/_address-builder.qmd >}}
+
+Todo endereço de registrador é uma soma de quatro números.
+:::
+
+O GPIOB está no barramento APB2, que começa em `0x40010000`. Já os periféricos do barramento AHB, como o RCC (a parte que distribui os clocks), são contados a partir de `0x40020000`. Toda porta tem os mesmos registradores, na mesma ordem, e cada uma começa `0x400` depois da anterior. Sabendo onde começa uma porta, você conhece todas. O começo de um barramento ou de um periférico se chama *endereço base*, e a distância a partir dali se chama *offset* (deslocamento).
+
+::: {.pencil}
+Onde fica o GPIOD_CRH? O GPIOB começa em `0x40010C00`, as portas vêm uma depois da outra, e o CRH é o segundo registrador da porta. Faça a conta no papel primeiro.
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+`0x40011404`. A porta B começa em `0x40010C00`, então a C está em `0x40011000` e a D em `0x40011400`. O CRH vem 4 bytes depois.
+::::
+:::
+
+Agora experimente outros na @fig-address.
+
+## Lendo uma página do manual
+
+Os offsets, e o que cada bit faz, estão no manual de referência da ST. São mais de mil páginas, o que assusta, mas ninguém lê de ponta a ponta. A gente consulta um registrador de cada vez, e todas essas páginas têm a mesma cara.
+
+::: {#fig-register-page}
+{{< include ../diagrams/_register-page.qmd >}}
+
+Uma página de registrador, um pouco simplificada. Escolha uma parte para saber o que ela conta.
+:::
+
+Essa é a página do BSRR ([aqui está a de verdade]{manual="9.2.5"}). Uma palavrinha sobre *reset* e *set*, porque você vai ver as duas em toda página: fazer **set** é "colocar em 1", e fazer **reset** é "colocar em 0". Aqui, um 1 num bit BR põe o pino em nível baixo, e um 1 num bit BS põe em nível alto.
+
+::: {.mascot .romanesco}
+Vá com calma nesta. Quem aprende a ler uma página de registrador sabe ler todas, e são centenas. Nunca mais você vai precisar esperar por um tutorial.
+:::
+
+## Conversando com ele em C
+
+Digamos que a gente queira o pino 5 da porta B em nível baixo. O endereço a gente tem, e pelo manual sabe que precisa de um 1 no bit 16 + 5. Em C, fica assim:
+
+```c
+*(volatile unsigned int *)0x40010C10 = 1u << (16 + 5);
+```
+
+Que trava-língua! Vamos ler devagar. Para o compilador, `0x40010C10` é só um número. O pedaço entre parênteses diz "não, isto é o endereço de um valor de 32 bits". O `*` na frente diz "vá até lá". E aí a gente escreve o nosso número.
+
+E o `volatile`? Ele avisa o compilador que aquilo não é memória comum, e que cada leitura e cada escrita contam.
+
+Uma pequena confissão: sozinha, essa linha ainda não mexe o pino. A porta B continua dormindo, e o pino 5 nem sabe que era para ser uma saída. As duas coisas se resolvem escrevendo em mais alguns registradores, exatamente do mesmo jeito.
+
+Para ler é a mesma coisa. Com a porta acordada, isto conta o que os pinos dela estão fazendo:
+
+```c
+unsigned int pins = *(volatile unsigned int *)0x40010C08;
+```
+
+::: {.questions}
+E por que o compilador pularia alguma coisa que eu escrevi?
+:   Para poupar trabalho. Se você escreve duas vezes numa variável comum, sem olhar no meio, ninguém tem como saber que a primeira escrita aconteceu. Então ele pode jogar fora. Num pino, aquela primeira escrita podia ser uma piscada!
+
+Então um registrador é só uma variável com um endereço esquisito?
+:   Em C, parece. Mas quem decide o que acontece é o hardware atrás dele. O BSRR, por exemplo, só escuta: dá para escrever nele, mas não conte com ler nada de volta.
+:::
+
+## Dando nome aos bois
+
+Ninguém quer escrever aquilo toda vez, então a gente deixa o pré-processador fazer isso. O endereço vai sendo montado por etapas, igualzinho à @fig-address:
+
+```c
+#define REGISTER(address) (*(volatile unsigned int *)(address))
+
+#define PERIPH_BASE     0x40000000u
+#define APB2PERIPH_BASE (PERIPH_BASE + 0x00010000u)
+#define GPIOB_BASE      (APB2PERIPH_BASE + 0x0C00u)
+
+#define GPIOB_CRL  REGISTER(GPIOB_BASE + 0x00u)
+#define GPIOB_IDR  REGISTER(GPIOB_BASE + 0x08u)
+#define GPIOB_BSRR REGISTER(GPIOB_BASE + 0x10u)
+```
+
+Só demos nome aos três que vamos usar agora; os outros seguem a mesma receita. E olhe a mesma linha de antes:
+
+```c
+GPIOB_BSRR = 1u << (16 + 5);
+```
+
+Bem melhor! Faz exatamente a mesma coisa, só que agora dá para ler. E, para pôr o pino em nível alto, a gente usa a metade de baixo: `GPIOB_BSRR = 1u << 5;`.
+
+## Uma struct para todas as portas
+
+São sete portas com sete registradores cada. Vai ser preciso escrever 49 linhas daquelas?
+
+Ainda bem que não. Em C, os membros de uma struct ficam um do lado do outro na memória, na ordem em que a gente escreve. E os registradores de uma porta também ficam um do lado do outro. Então dá para descrever uma porta uma vez só:
+
+```c
+typedef struct {
+    volatile unsigned int CRL;   /* 0x00 */
+    volatile unsigned int CRH;   /* 0x04 */
+    volatile unsigned int IDR;   /* 0x08 */
+    volatile unsigned int ODR;   /* 0x0C */
+    volatile unsigned int BSRR;  /* 0x10 */
+    volatile unsigned int BRR;   /* 0x14 */
+    volatile unsigned int LCKR;  /* 0x18 */
+} GPIO_TypeDef;
+```
+
+Cada membro tem quatro bytes, então os offsets saem certos sozinhos. Aí a gente deita essa struct em cima do começo de cada porta:
+
+```c
+#define GPIOA ((GPIO_TypeDef *)0x40010800u)
+#define GPIOB ((GPIO_TypeDef *)0x40010C00u)
+```
+
+E, daqui em diante, dá para escrever assim:
+
+```c
+GPIOB->BSRR = 1u << (16 + 5);
+```
+
+É exatamente assim que a biblioteca da própria ST faz, com os mesmos nomes. Os timers, a porta serial e todo o resto ganham uma struct dessas. Então, quando alguém entregar para você um arquivo com milhares de linhas assim, você vai saber que não tem mágica nenhuma ali.
+
+::: {.mascot .cauliflower}
+Struct e ponteiro ainda estão meio nebulosos? Tudo bem. Os nomes simples fazem o mesmo serviço, e dá para voltar aqui quando quiser.
+:::
+
+E aí, já dá para explicar para aquele amigo o que é um registrador?
+
+::: {.recap}
+- Flash, RAM e hardware têm endereços na mesma rua comprida.
+- Um registrador são quatro bytes dessa rua com hardware atrás.
+- O endereço dele é uma soma: começo do barramento, mais a porta, mais o offset.
+- O `volatile` não deixa o compilador pular uma leitura ou uma escrita.
+- Em C, dá para dar um nome a um registrador, ou deitar uma struct em cima de uma porta inteira.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## O que tem no endereço 0x40011010?
+
+É o GPIOC_BSRR. O barramento começa em `0x40010000`, a porta C fica `0x1000` mais adiante, e o BSRR, `0x10` depois dela. Dá para conferir na @fig-address.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## E se você escrever num endereço onde não mora ninguém?
+
+Muitas vezes o processador percebe que ninguém atende e para o programa com um *hard fault*. É um jeito muito comum de travar um chip pequeno, e quase sempre quer dizer que tem um endereço digitado errado. E às vezes não acontece absolutamente nada, o que é mais difícil ainda de achar.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Alguém escreveu esta struct de cabeça. CRL, CRH e IDR funcionam direitinho, mas o BSRR se comporta de um jeito muito estranho. Por quê?
+
+```c
+typedef struct {
+    volatile unsigned int CRL;
+    volatile unsigned int CRH;
+    volatile unsigned int IDR;
+    volatile unsigned int BSRR;
+} GPIO_TypeDef;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Faltou o ODR. O BSRR devia estar em `0x10`, mas aqui ele vai parar em `0x0C`, que é onde mora o ODR. Toda escrita no BSRR está batendo na casa errada.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Calcule no papel o endereço do GPIOE_ODR e depois confira na @fig-address.
+2. O timer 3 começa em `0x40000400`. Em qual barramento ele está? (Uma dica de amigo: a @fig-memory-map sabe.)
+3. Procure o IDR no manual da ST. O que dá para fazer com ele: ler, escrever ou os dois? E por que isso faz sentido?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 6 do guia original (páginas 55 a 66 do PDF), com algumas diferenças:
+
+- Lá está escrito `*(unsigned int *)GPIOB_BSRR`, mas o GPIOB_BSRR deles já inclui o `*`. Um dos dois está sobrando, e mandaria o seu número para o lugar errado.
+- Na struct do original, o LCKR tem 16 bits. São 32, como todos os outros.
+- O guia deixa o `volatile` de fora. A gente colocou desde o começo.
+- Lá, as portas vão de A até E. O nosso chip tem sete, de A até G.
+- O original diz que o maior STM32F103 tem 512 KB de flash. O nosso tem, mas existem maiores, com até 1 MB.
+- Para o guia, o AHB começa em `0x40018000`. Só o SDIO fica ali. O RCC e os outros são contados a partir de `0x40020000`, e é assim que a gente faz.
+- Lá, a RAM também pode aparecer no endereço 0. Neste chip, a RAM só tem o endereço dela, `0x20000000`.
+- A lista completa de faixas de endereços está na @fig-memory-map, e não no texto.

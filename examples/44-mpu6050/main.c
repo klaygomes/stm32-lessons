@@ -32,6 +32,7 @@ int main(void)
 {
     motion m;
     angles a = {0, 0, 0};
+    int rounds = 0;
 
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
     LED_Init();
@@ -59,6 +60,10 @@ int main(void)
         Angles_Update(&a, &m, Stopwatch_Lap());
 
         printf("%.1f %.1f %.1f\r\n", a.pitch, a.roll, a.yaw);
+        if (++rounds == 100) {
+            printf("%.1f C\r\n", m.degrees);
+            rounds = 0;
+        }
     }
 }
 // end snippet main

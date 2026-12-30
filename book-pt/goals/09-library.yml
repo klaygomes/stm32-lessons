@@ -1,0 +1,11 @@
+09-library:
+  subject: "A Standard Peripheral Library da ST e como os arquivos dela se encaixam"
+  goals:
+    - goal: "Explicar por que uma biblioteca poupa trabalho em comparação com escrever nos registradores"
+      where: "O mesmo serviço, duas vezes"
+    - goal: "Explicar para que serve o padrão CMSIS"
+      where: "Falando a mesma língua"
+    - goal: "Baixar a biblioteca e dizer para que serve cada arquivo"
+      where: "Quem inclui quem"
+    - goal: "Procurar na documentação uma função da biblioteca, como a GPIO_Init"
+      where: "Como procurar as coisas"

@@ -1,0 +1,9 @@
+01-using-this-course:
+  subject: "Como usar este curso para aprender rápido a programar o STM32F103"
+  goals:
+    - goal: "Descrever as partes de um capítulo, de como um periférico funciona até o que você deve ver no final"
+      where: "Como é um capítulo"
+    - goal: "Encontrar o manual de referência e o livro do Cortex-M3 quando precisar de mais detalhes"
+      where: "Quando bater a vontade de saber mais"
+    - goal: "Saber onde procurar ajuda e relatar erros quando travar"
+      where: "Quando alguma coisa dá errado"

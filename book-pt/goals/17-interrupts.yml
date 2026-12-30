@@ -1,0 +1,11 @@
+17-interrupts:
+  subject: "O sistema de interrupções do STM32 e o NVIC"
+  goals:
+    - goal: "Explicar o que é uma interrupção e o que o NVIC faz"
+      where: "O que acontece quando ela toca?"
+    - goal: "Prever qual interrupção ganha pelas prioridades de preempção e de resposta"
+      where: "Duas campainhas ao mesmo tempo"
+    - goal: "Escolher um grupo de prioridade que divide os quatro bits"
+      where: "Repartindo quatro bits"
+    - goal: "Habilitar uma interrupção e escrever o tratador com o nome que está no arquivo de inicialização"
+      where: "E o que você tem que fazer?"

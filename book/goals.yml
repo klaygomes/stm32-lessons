@@ -553,9 +553,9 @@
       where: "Every letter in the world has a number"
     - goal: "Find a glyph in the font table and draw it"
       where: "A dictionary in the middle"
-    - goal: "Show mixed Chinese and Latin text on the screen"
+    - goal: "Show mixed Chinese and Latin text in the serial window, dot by dot"
       where: "Paint with blocks"
-    - goal: "Copy the font files from the SD card into flash"
+    - goal: "Explain how the font files get from an SD card into flash"
       where: "How do they get in there?"
 50-pictures:
   subject: "A digital photo frame showing pictures from the SD card"

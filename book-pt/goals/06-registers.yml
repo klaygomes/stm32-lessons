@@ -1,0 +1,13 @@
+06-registers:
+  subject: "Mapeamento de memória e registradores, o jeito como o código alcança o hardware"
+  goals:
+    - goal: "Descrever como flash, SRAM e periféricos dividem um só espaço de endereços"
+      where: "Uma rua que não acaba mais"
+    - goal: "Explicar o que é um registrador"
+      where: "Então, o que é um registrador?"
+    - goal: "Calcular o endereço de um registrador a partir da base do barramento e dos offsets"
+      where: "Achando o endereço"
+    - goal: "Ler a descrição de um registrador no manual de referência, bit a bit"
+      where: "Lendo uma página do manual"
+    - goal: "Acessar registradores em C por ponteiros, nomes e structs"
+      where: "Uma struct para todas as portas"

@@ -1,0 +1,233 @@
+---
+description: "Toda jornada com um chip novo começa do mesmo jeito: com uma luzinha."
+---
+
+# Olá, LED! {#sec-first-led}
+
+Quem aprende uma linguagem de programação começa escrevendo "Hello, world!" na tela, o famoso "olá, mundo". Só que o nosso chip não tem tela nenhuma. Então a gente vai dizer olá com uma luz.
+
+Parece pouco, mas é um momentão. No @sec-registers a gente viu que se manda no hardware pelos registradores, e no @sec-project-files montamos um projeto vazio. Agora é juntar as duas coisas e fazer acontecer algo que dá para ver com os próprios olhos.
+
+## Muito prazer, pinos
+
+Olhe de pertinho o chip preto grandão da placa: tem perninha nos quatro lados. É o nosso STM32F103ZET6. São 144, e a maioria é **GPIO**, de *general purpose input/output*, ou entrada e saída de uso geral. Traduzindo: quem decide o que elas fazem é *a gente*. Um pino pode mandar um sinal para fora, para acender um LED, ou receber um, para saber se alguém apertou um botão. É também por eles que o chip conversa com outros chips e pega os dados dos sensores.
+
+Mas nem todos estão livres. Alguns já têm emprego:
+
+- **Alimentação:** VDD, VSS e companhia dão de comer ao chip.
+- **Cristais:** OSC_IN e OSC_OUT, mais o PC14 e o PC15, são dos cristais do clock. Se não houver cristal no PC14 e no PC15, dá para usar os dois como pinos comuns. Só que eles são fraquinhos, então nada de pendurar um LED ali.
+- **Reset:** o NRST reinicia o chip, e só faz isso.
+- **Depuração:** PA13, PA14, PA15, PB3 e PB4 são do depurador quando o chip liga. Dá para pegar emprestado depois, mas antes a porta de depuração tem que largar o osso.
+- **Boot:** BOOT0 e PB2 (que também atende por BOOT1) decidem de onde o chip começa, como a gente viu no @sec-minimal-system.
+
+Os outros se dividem em portas de 16, com letras por nome. PB5 é o pino 5 da porta B, e a porta A vai do PA0 ao PA15.
+
+E como descobrir o que um pino sabe fazer? A resposta completa está no datasheet do chip, na tabela de pinos, que também conta quais deles aguentam 5 V (procure por "FT"). Mas tem um caminho mais fácil: o esquema da placa já traz as funções escritas do lado de cada pino.
+
+## O que tem dentro de um pino?
+
+Dá para pular esta parte e acender o LED assim mesmo. Só que vale a olhada: quando este desenho fizer sentido, todos aqueles modos de nome esquisito vão fazer também.
+
+::: {#fig-pin-inside}
+{{< include ../diagrams/_pin-inside.qmd >}}
+
+Um pino visto por dentro. Escolha um modo e veja quais peças acordam. (Nem todo pino faz de tudo: o PB5, por exemplo, não tem o lado analógico.)
+:::
+
+Comece pela metade de baixo da @fig-pin-inside, o lado da saída. A gente escreve um 1 ou um 0 num registrador chamado ODR, e dois transistores pegam no pesado. No modo **push-pull**, um deles empurra o pino para 3,3 V quando é 1, e o outro puxa para 0 V quando é 0. O pino fica sempre firme num dos dois, e troca muito rápido. É o que a gente quer para um LED, e para quase todo o resto.
+
+O **open-drain** é o diferentão. Nele o transistor de cima não liga nunca, então o pino sabe puxar para baixo, mas não sabe empurrar para cima. Mandou um 1? Ele só solta o fio. E quem vai querer uma coisa dessas? Quem tem vários chips dividindo o mesmo fio: qualquer um puxa para baixo, e ninguém briga. Um resistor do lado de fora traz o fio de volta para cima. É assim que funcionam o I2C e o SMBus, dois jeitos bem comuns de um chip falar com outro. Também é um truque para tirar 5 V de um chip de 3,3 V: é só ligar esse resistor nos 5 V, desde que o pino seja dos que aguentam.
+
+E tem hora que quem manda no pino não é o nosso programa, e sim outra parte do chip, como um timer ou a porta serial. O nome disso é **função alternativa**, e a portinha no meio do desenho escolhe quem tem a palavra. Tem gente que não gosta nada disso:
+
+::: {.talk}
+**ODR:** Escrevi um 1. Cadê? Por que o pino não me obedece?
+
+**Porta serial:** Porque agora o pino é meu. Ele está em função alternativa.
+
+**ODR:** Mas eu sou o registrador de dados de saída! Dado de saída é o meu trabalho inteiro.
+
+**Porta serial:** É o seu trabalho quando o modo deixa. Vai lá ler os quatro bits de ajuste.
+
+**ODR:** E push-pull ou open-drain? Isso você pula?
+
+**Porta serial:** Não, isso se escolhe igualzinho. Só muda quem está falando.
+:::
+
+Agora a metade de cima, a da entrada. O triângulo é um *Schmitt trigger*. Sinal de verdade é uma bagunça, e ele transforma aquilo num 0 ou num 1 bem limpinho, que a gente lê no IDR. Ele continua escutando mesmo no modo de saída (é a linha roxa do desenho), e assim dá para conferir o que o pino está fazendo de verdade. Outras partes do chip também podem escutar por aqui. É assim que a porta serial ouve o que o computador manda: o pino de recepção dela é uma entrada e pronto.
+
+Mas o que uma entrada lê quando não tem nada ligado nela? Sinceramente? Qualquer coisa. É a tal entrada **flutuante**. Encoste um multímetro num pino desses e você vai ver um volt e pouco, passeando para lá e para cá. Por isso a gente costuma ligar um dos dois resistorzinhos de dentro: com o **pull-up** o pino descansa em 1, e com o **pull-down**, em 0. Os dois usam o mesmo ajuste, e quem escolhe é o bit do pino no ODR: 1 para cima, 0 para baixo. Eles são fracos de propósito. Se precisar de mais corrente, coloque um resistor seu por fora. Ah, e é flutuando que quase todo pino acorda depois de um reset.
+
+Por último, o **analógico**. Para medir uma tensão, um 0 ou 1 limpinho não serve de nada, a gente quer o valor de verdade. Então, neste modo, o sinal vai direto para o ADC, ou vem direto do DAC, e todo o resto fica desligado.
+
+O desenho deixou uma coisa de fora: cada pino também tem dois diodinhos de proteção, que seguram tensões um pouco altas ou um pouco baixas demais.
+
+::: {.pencil}
+Dois enigmas. (a) Um botão liga o pino nos 3,3 V quando alguém aperta. Qual é o modo? (b) Alguém ligou um LED ao contrário, do pino para o 0 V. Qual modo de saída acende esse LED, e com 1 ou com 0?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+(a) Entrada com pull-down: o pino descansa em 0 e lê 1 quando apertam. Para isso, um 0 no ODR. (b) Push-pull, com um 1. O open-drain não empurra para cima, então o LED ia ficar apagado.
+::::
+:::
+
+::: {.danger}
+Aqueles diodos não são super-heróis. Nunca ligue um motor direto num pino! Na melhor das hipóteses ele não gira, e na pior você queima o chip. O pino só dá a ordem, e quem faz força é um circuito de acionamento (o *driver*).
+:::
+
+## Como o nosso LED está ligado?
+
+Antes de escrever qualquer código, a gente sempre espia o esquema. Lá estão os 3,3 V, um resistor de 1K chamado R12, depois o DS0, e depois um fio com o nome LED0. E do lado do chip, o mesmo nome aparece no PB5. Mesmo nome, mesmo fio, como a gente viu no @sec-minimal-system. O outro LED da placa, o DS1, vai para o PE5 do mesmo jeito, com um resistor só dele, o R14.
+
+Antes de mexer no desenho, faça uma aposta. Para acender o DS0, o PB5 vai em nível alto ou baixo?
+
+::: {#fig-led-circuit}
+{{< include ../diagrams/_led-circuit.qmd >}}
+
+Os 3,3 V do LED vêm da placa. Quem decide se passa corrente é o pino.
+:::
+
+Agora brinque à vontade com a @fig-led-circuit. Apostou no alto? Surpresa! O LED fica entre os 3,3 V e o nosso pino, então só passa corrente quando o pino está em **nível baixo**. Em 0 acende, em 1 apaga.
+
+A sua placa é outra? Sem problema. Procure o LED no esquema dela, troque o pino e o nível, e o resto fica igual.
+
+## Mãos à obra
+
+Faça uma cópia do projeto vazio do @sec-project-files e chame de `first-led`. É nele que a gente vai trabalhar. Primeiro vêm os endereços, calculados do mesmo jeito que no @sec-registers. A GPIOB fica no barramento APB2, e o RCC, a peça que distribui os clocks, fica no AHB.
+
+```{.c include="../../examples/08-first-led/registers.h" snippet="addresses"}
+```
+
+No `main.c` a gente também dá um nome ao pino, para ninguém ter que decorar que o DS0 está no pino 5:
+
+```c
+#define LED0_PIN 5
+```
+
+Agora a primeira linha para valer. Ela é curtinha, e é muito fácil de esquecer.
+
+```{.c include="../../examples/08-first-led/main.c" snippet="clock" dedent=4}
+```
+
+Para economizar energia, quase tudo dentro do chip fica desligado até a gente dar um clock. O bit 3 do RCC_APB2ENR é o interruptor da porta B. Se esquecer dele, não acontece nada: nem erro, nem aviso, só um LED apagado e você com aquela cara de interrogação.
+
+Depois, a gente avisa o PB5 do que ele vai ser. Cada pino ganha quatro bits num registrador de ajuste. (Ficou a curiosidade? Está tudo listado [no manual da ST]{manual="9.2.1"}.) O CRL cuida dos pinos 0 a 7, e o CRH, dos pinos 8 a 15. O PB5 está no CRL, a partir do bit 20, porque 4 × 5 = 20. Primeiro a gente zera os quatro bits dele, para não sobrar nada velho, e só então escreve a escolha. (Passe o mouse nas linhas pontilhadas, ou toque nelas, para ver os bits andando.)
+
+```{.c include="../../examples/08-first-led/main.c" snippet="pin" dedent=4}
+```
+
+::: {.pencil}
+Sua vez de contar. Em qual registrador, e em quais quatro bits, mora o PB7? E o PB9?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+O PB7 está no CRL, bits 28 a 31, porque 4 × 7 = 28. O PB9 está no CRH, que recomeça a contagem no pino 8. Então ele é o segundo grupo de lá, bits 4 a 7.
+::::
+:::
+
+Esse `0x3` quer dizer saída push-pull, até 50 MHz. A velocidade é o quão rápido o pino *consegue* trocar, e dá para escolher 2, 10 ou 50 MHz. Mais rápido gasta mais energia, então num projeto a pilha você escolheria uma lenta. Para um LED, tanto faz. (A velocidade se escolhe do mesmo jeito quando quem comanda o pino é outra parte do chip.)
+
+E agora, o momento tão esperado. Uma linha acende a luz:
+
+```c
+GPIOB_BSRR = 1u << (16 + LED0_PIN);
+```
+
+O BSRR é um registradorzinho esperto. Um 1 na metade de baixo leva o pino para nível alto. Um 1 na metade de cima leva o pino para nível baixo. Os zeros não fazem nada, então dá para mudar um pino sem incomodar os vizinhos. Por trás dos panos, é ele que muda o ODR para a gente. A gente quer o pino 5 em 0, então o nosso 1 vai no bit 16 + 5.
+
+Com um `while (1)` vazio depois, isso já é um programa completo, e o DS0 fica aceso.
+
+## Agora faça piscar
+
+Luz acesa é legal, mas luz piscando prova que o programa está vivo. Acende, espera, apaga, espera, e começa de novo.
+
+```{.c include="../../examples/08-first-led/main.c" snippet="blink" dedent=4}
+```
+
+A espera faz diferença. Sem ela, o LED piscaria tão depressa que a gente só veria um brilho meio fraco. Aqui vai a espera mais simples que existe: deixar o chip ocupado fazendo contagem regressiva.
+
+```{.c include="../../examples/08-first-led/main.c" snippet="delay"}
+```
+
+Precisão não é com ela, e o tempo que leva depende da velocidade do chip. Por enquanto serve. Mais para frente a gente aprende a esperar direito.
+
+Viu o `volatile` ali? É o mesmo truque dos registradores. Sem ele, o compilador pode reparar que o laço não faz nada de útil e jogar tudo fora, na surdina.
+
+Se você for fuçar o projeto dos outros: o arquivo de startup costuma ser escrito em assembly e, a caminho do `main`, chama uma função chamada `SystemInit`, para acelerar o clock. O nosso não faz isso, então o chip roda com o clock interno de 8 MHz.
+
+## Teste na placa
+
+```bash
+make flash-usb
+```
+
+O DS0 deve começar a piscar, um pouco mais de uma vez por segundo. Dê um oi de volta!
+
+Vai aparecer também uma linha com os tamanhos, mais ou menos assim:
+
+```text
+   text    data     bss     dec     hex filename
+    232       0       0     232      e8 main.elf
+```
+
+O programa inteiro cabe em 232 bytes. (Lembra dos três grupos do @sec-project-files? A flash guarda `text` mais `data`, e a RAM, `data` mais `bss`. É disso que um programa precisa de verdade, não importa o tamanho do arquivo no computador.)
+
+::: {.mascot .broccoli}
+Nada? Primeiro olhe a linha do clock. Depois veja se usou o bit 16 + 5, e não o bit 5, para acender. E se quem alimenta a placa é um depurador, ligue a USB2 também. Sem ela, a nossa não começou a rodar o programa depois de um reset.
+:::
+
+::: {.recap}
+- O pino faz o que os quatro bits de ajuste mandam: CRL para os pinos 0 a 7, CRH para os pinos 8 a 15.
+- Push-pull empurra e puxa, open-drain só puxa, e uma entrada precisa de pull-up ou pull-down para ter onde descansar.
+- A velocidade é o quão rápido o pino consegue trocar. Para um LED, tanto faz.
+- Os nossos LEDs estão pendurados nos 3,3 V, então acendem em nível baixo.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## E se você apagar as duas linhas que ajustam o PB5?
+
+O LED fica apagado. O PB5 continua como acordou, uma entrada flutuante. Escrever no BSRR muda o ODR direitinho, mas ninguém deixa o ODR comandar o pino.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você apaga só o segundo `delay`, o que vem depois de a luz apagar. O que aparece?
+
+Uma luz que parece acesa o tempo todo. O PB5 vai para 1, o laço dá a volta na mesma hora e puxa para 0 de novo. O apagão é curto demais para o olho perceber.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Este programa compila sem um aviso sequer, mas o LED não acende nunca. Por quê?
+
+```c
+RCC_APB2ENR |= 1u << 2;
+GPIOB_CRL &= ~(0xFu << (4 * 5));
+GPIOB_CRL |= 0x3u << (4 * 5);
+GPIOB_BSRR = 1u << (16 + 5);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+O clock, de novo. O bit 2 é da porta A, e o nosso LED está na porta B. Tem que ser o bit 3.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça o DS1 piscar no lugar do DS0. Ele está no PE5, então você vai precisar do clock e dos endereços da porta E. (Uma dica de amigo: o clock dela é o bit 6, e os registradores começam em `0x40011800`, na mesma ordem dos da porta B.)
+2. Acenda os dois LEDs usando o ODR em vez do BSRR. Ele fica no deslocamento `0x0C` de cada porta, então coloque o endereço no `registers.h` primeiro. Com o que é preciso tomar cuidado?
+3. Faça o DS0 e o DS1 se revezarem, como um mini letreiro. Se você só enxergar duas luzes paradas, a espera está curta demais.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 8 do guia original (páginas 77 a 92 do PDF), com algumas diferenças:
+
+- O texto manda ligar o clock da porta C. O código liga o da porta B, e é o código que está certo.
+- Ele cita velocidades de saída de 2, 25 e 50 MHz. Este chip tem 2, 10 e 50.
+- A primeira lição de casa de lá é ajustar o pino para 50 MHz, mas o programa já faz isso, então ficou de fora.
+- Ele sugere entrada flutuante para os botões. A gente prefere pull-up ou pull-down, para o pino ter sempre um valor claro.
+- Colocamos `volatile`, para o compilador não sumir com a espera nem com os acessos aos registradores.
+- Ele usa o Keil. A gente usa ferramentas de linha de comando gratuitas, então o relatório de tamanho é diferente.
+- Ele explica o arquivo de startup aqui. A gente fez isso no @sec-project-files, e olha a versão da própria ST no @sec-library-project.

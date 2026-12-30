@@ -30,7 +30,16 @@ Look at the yellow parts. A normal English letter begins with a `0`, and it's ju
 
 ## Put it back together
 
-Your serial window already sends UTF-8. We only have to understand it.
+Your serial window already sends UTF-8. We only have to understand it. Try it by hand first.
+
+::: {.pencil}
+Three bytes arrive: `11100010`, `10000010`, `10101100`. Cross out the signs for the reader, and glue the rest together. Which number is it?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+You're left with `0010`, `000010` and `101100`. Together that's `0x20AC`, or 8364. It's the euro sign, €.
+::::
+:::
 
 Copy your project from @sec-spi-flash and call it `fonts`. You don't need `key.c` and `key.h` this time. The first new file is `utf8.h`. It asks for `stdint.h`, and has only one line in it: `uint32_t next_letter(const char **text);`.
 
@@ -47,7 +56,15 @@ Why are there *two* stars in `const char **text`? Because the function has to do
 
 So now we've got a number, for example 20,320. Can we go to the flash chip and fetch character 20,320?
 
-Not quite. The font comes from China, and it's sorted by a Chinese list called **GBK**, which is older than Unicode. There, *你* has the number `0xC4E3`. So we need a dictionary that translates between the two. And the factory has put that into the chip as well!
+Not quite. The font comes from China, and it's sorted by a Chinese list called **GBK**. It grew out of a list from 1980, from before there was any Unicode. There, *你* has the number `0xC4E3`. So we need a dictionary that translates between the two. And the factory has put that into the chip as well!
+
+::: {.questions}
+Two lists for the same letters? Couldn't the font just be sorted by Unicode?
+:   It could, if you made the font yourself. This one was made for the Chinese list, so we have to translate.
+
+Can't we calculate the GBK number from the Unicode one?
+:   No. The two lists put the characters in different orders. You have to look each one up.
+:::
 
 At the beginning, there's a little table of contents. It says where everything is, and how big it is. This goes into `bigfont.c`, which asks for `bigfont.h` and `storage.h`:
 
@@ -63,12 +80,15 @@ The dictionary has 21,793 entries, sorted by their Unicode number. How do you fi
 
 With the GBK number, we can work out where the character is. The list is like a street with 126 houses, and there are 190 people in each house. The first byte is the house, and the second one the person. Every character needs 32 bytes:
 
+:::: {.code-notes}
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="find"}
 ```
 
-(There's one empty chair in each house, at `0x7F`, so everybody behind it moves up by one.)
-
-And the first few lines? That's a small trick. The font also has all the normal English letters, but as wide as a Chinese character. In Unicode, they begin at `0xFF01`, so we just add something to our number.
+1. `letter += 0xFEE0` A small trick. The font has the English letters as wide as Chinese ones, too. In Unicode, they begin at `0xFF01`, so we only have to shift our number.
+2. `letter <= 0xFFFF` The dictionary only holds numbers that fit into two bytes. Sorry, broccoli.
+3. `< 0x7F ? 0x40 : 0x41` There's an empty chair in each house, at `0x7F`. Everybody behind it moves up by one.
+4. `row * 190 + column` House times 190, plus the person. Times 32 bytes, and there's your character.
+::::
 
 `bigfont.h` is short:
 
@@ -116,12 +136,19 @@ The factory did it in three steps. First, a program on a computer paints every c
 
 You know how to do all of that! Reading files is in @sec-file-system, and writing into the flash chip in @sec-spi-flash. So if you'd like to have a font with *ã* and *ø*, or one with only cats, nothing can stop you. Just put it somewhere else, please, and not over the old one.
 
+::: {.recap}
+- Unicode gives every letter one number, and UTF-8 packs it into one to four bytes.
+- A font from the factory sits in the flash chip, from the 12th megabyte on.
+- A dictionary turns Unicode into GBK, and halving finds the entry quickly.
+- The GBK number tells you where the 32 bytes of dots are.
+:::
+
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## In our course, `line` has room for 200 bytes. How many Chinese characters fit in there?
+## Suppose the factory had forgotten to sort the dictionary. What would that cost us?
 
-66. Each of them needs three bytes, and there's one for the end of the text. That's a mistake that many programs make: they count letters, and get bytes.
+Halving wouldn't work anymore. You'd have to read one entry after the other, up to 21,793 trips to the flash chip instead of 15, for every single letter.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -146,9 +173,9 @@ void shorten(char *text)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-It counts bytes, not letters. If there's an *ü* at the end, the knife may go right through the middle of it. Then the first half is still there, and the second one is gone.
+It counts bytes, not letters. So with a few umlauts, you get fewer than ten letters. And if the knife lands in the middle of an *ü*, its first half stays, and that's your strange sign.
 
-You have to look where a letter begins. As long as the byte at the cut starts with the bits `10`, go one step back.
+Count only the bytes that *don't* start with the bits `10`, because each letter has exactly one of those. Then cut just before the eleventh.
 :::
 
 ## Your turn

@@ -5,7 +5,7 @@ Every point in the original, and where it went.
 | PDF page | Point in the original | Status | Where, or why |
 |---|---|---|---|
 | 730 | Chapter 49 "FLASH font experiment": the LCD chapter could show only a few Chinese characters; whole fonts do not fit in the MCU, so they go in external flash | kept | The title, the introduction and Paint with blocks |
-| 730 | What the program does: find the SD card, mount SD and flash, check for fonts, show them; KEY_UP updates the fonts from SD with progress; DS0 blinks | kept | The title, the introduction and Paint with blocks |
+| 730 | What the program does: find the SD card, mount SD and flash, check for fonts, show them; KEY_UP updates the fonts from SD with progress; DS0 blinks | kept | The title, the introduction and Paint with blocks; the update from the card is only explained, in How do they get in there? |
 | 730 | Reading: the font documents on the disc; chapter map 49.1 to 49.5 | dropped | We tell what's needed here |
 | 731 | Encodings GB2312, GB13000, GBK, BIG5; GB2312 has only a few thousand characters, GBK contains it plus traditional forms, over 20,000 | kept | A dictionary in the middle, only the list that our font uses |
 | 731 | A character on the LCD is a pattern of lit and unlit dots, like the ASCII characters before | kept | The introduction |
@@ -29,7 +29,7 @@ Every point in the original, and where it went.
 | 737 | Point size = dot size x 6/8, so 16 dots is size 12 | dropped | We use the fonts that are already on the board |
 | 737 | Rename the .DZK output to .FON by hand: GBK16.FON | dropped | We use the fonts that are already on the board |
 | 738 | Also make GBK12, GBK24 and GBK32: four fonts, ready made on the disc under FONT; see the tool's manual for more | kept | How do they get in there?, without the Windows programs |
-| 738 | Hardware used: DS0, KEY_UP, serial port 1, TFTLCD, SD card, EN25Q128; role of each | kept | Paint with blocks |
+| 738 | Hardware used: DS0, KEY_UP, serial port 1, TFTLCD, SD card, EN25Q128; role of each | dropped | Our program uses the flash chip and the serial window, no key, card or screen |
 | 738 | Program outline: display functions, update function, main | kept | The order of the sections |
 | 738-739 | Project 41 adds a Font group with font_show.c and font_update.c and the include path | kept | The order of the sections |
 | 739 | A marker is stored before the fonts to tell whether the flash holds them | kept | A dictionary in the middle |
@@ -41,16 +41,16 @@ Every point in the original, and where it went.
 | 742-743 | Code: LCD_ShowFontString: mixed Chinese and ASCII (ASCII half width), wrapping and newline | dropped | Our program prints one line after the other |
 | 743 | Code: LCD_ShowFontStringMid: centre a string in a given width | dropped | Our program prints one line after the other |
 | 743 | Explanation of the four functions; a first byte above 0x80 marks a Chinese character | dropped | Our program prints one line after the other |
-| 744-745 | Code: updata_fontx: record each file's address (each follows the previous) and size, copy it to flash in 4 KB pieces with progress | kept | How do they get in there?, in words |
-| 745-746 | Code: update_font: allocate buffers, check that all five files open | kept | How do they get in there?, in words |
-| 746 | Code: update_font: erase the font area sector by sector, skipping blank sectors, with progress | kept | How do they get in there?, in words |
-| 746-747 | Code: update_font: write the five files, then set fontok = 0x55 and save the info struct; return codes | kept | How do they get in there?, in words |
-| 747 | The source drive is a parameter ("0:" SD, "1:" flash, others) | kept | How do they get in there?, in words |
+| 744-745 | Code: updata_fontx: record each file's address (each follows the previous) and size, copy it to flash in 4 KB pieces with progress | dropped | We explain the steps in How do they get in there?, but give no program: the fonts are already on the board |
+| 745-746 | Code: update_font: allocate buffers, check that all five files open | dropped | We explain the steps in How do they get in there?, but give no program: the fonts are already on the board |
+| 746 | Code: update_font: erase the font area sector by sector, skipping blank sectors, with progress | dropped | We explain the steps in How do they get in there?, but give no program: the fonts are already on the board |
+| 746-747 | Code: update_font: write the five files, then set fontok = 0x55 and save the info struct; return codes | dropped | We explain the steps in How do they get in there?, but give no program: the fonts are already on the board |
+| 747 | The source drive is a parameter ("0:" SD, "1:" flash, others) | dropped | We explain the steps in How do they get in there?, but give no program: the fonts are already on the board |
 | 747 | Code: GBK_PATH: /FONT/UNIGBK.BIN, GBK12, GBK16, GBK24, GBK32 .FON; the SD card must use these paths | dropped | We use the fonts that are already on the board |
 | 747-748 | Code: main setup: init, titles, wait for the SD card (blinking DS1), FATFS_Init, mount both drives | dropped | We use the fonts that are already on the board |
 | 748-749 | Code: main: while font_init fails, update from "0:", stop on failure, report success | dropped | We use the fonts that are already on the board |
-| 749 | Code: main: show four lines with the flash font; KEY_UP jumps back to the update; toggle DS0 every 10 x 10 ms | kept | Paint with blocks |
+| 749 | Code: main: show four lines with the flash font; KEY_UP jumps back to the update; toggle DS0 every 10 x 10 ms | kept | Paint with blocks, in the serial window, without the key and the update |
 | 749 | Explanation of main | kept | Paint with blocks |
 | 750 | Result: Chinese and Latin text on the LCD, DS0 blinks, "SD Card Error!" without a card; figure | kept | Paint with blocks |
-| 750 | KEY_UP updates with progress shown; the board ships with fonts already, so no need, and it takes a while | kept | The introduction and Paint with blocks, Broccoli |
+| 750 | KEY_UP updates with progress shown; the board ships with fonts already, so no need, and it takes a while | kept | The introduction: the fonts are already there; we give no update program |
 | 750 | Homework: make and show a font of another size | kept | Your turn |

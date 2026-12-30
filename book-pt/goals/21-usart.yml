@@ -1,0 +1,13 @@
+21-usart:
+  subject: "Conversar com um computador pela porta serial USART"
+  goals:
+    - goal: "Explicar como a serial assíncrona manda um byte como um quadro de bits"
+      where: "Um fio só, um bit atrás do outro"
+    - goal: "Configurar o mesmo baud rate e o mesmo formato de quadro nas duas pontas"
+      where: "A gente fala na mesma velocidade?"
+    - goal: "Ligar TX, RX e terra, inclusive através de um chip USB-serial"
+      where: "Dois fios, cruzados"
+    - goal: "Configurar a USART1 com os pinos e a interrupção de recepção"
+      where: "Preparando tudo"
+    - goal: "Devolver ao computador o que ele manda para a placa"
+      where: "A sua placa diz olá"

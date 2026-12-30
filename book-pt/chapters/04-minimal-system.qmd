@@ -1,0 +1,190 @@
+---
+description: "Energia, um coração batendo e um jeito de começar de novo. Não muito diferente da gente."
+---
+
+# O que um chip precisa para acordar {#sec-minimal-system}
+
+Tire o microcontrolador da placa, ponha em cima da mesa, e ele não faz absolutamente nada. Sozinho, um chip não funciona. Ele precisa de algumas coisas em volta, e o menor circuito que dá vida a ele se chama *sistema mínimo*.
+
+Vale a pena conhecer, porque toda placa com um STM32 tem um, por mais diferente que seja o resto. Um dia você pode querer fazer a sua própria placa, e é por aqui que se começa. O jeito mais fácil é copiar um circuito que já funciona, como este.
+
+Um sistema mínimo tem três partes:
+
+1. Uma **fonte de energia**, porque de barriga vazia ninguém trabalha.
+2. Um **clock**, que é o coração batendo.
+3. Um **reset**, para quando dá tudo errado e o melhor é começar de novo.
+
+A nossa placa acrescenta uma quarta: um jeito de gravar programas. Sem isso o chip até rodaria, mas você nunca conseguiria dar um serviço novo para ele.
+
+::: {#fig-minimal-parts}
+:::: {.board-photo show="25 26 38 23 40 41 32 24 35 36 18"}
+::::
+
+As partes da placa de que este capítulo fala.
+:::
+
+## Saco vazio não para em pé: a alimentação
+
+Os volts (V) dizem com quanta força a eletricidade empurra. O chip quer de 2,0 a 3,6 deles, e a gente dá 3,3 V. Com pouco, ele não roda. Com muito, queima, então este é um lugar onde vale a pena tomar cuidado.
+
+Só que a USB entrega 5 V. Por isso a placa tem uma pecinha chamada *regulador*, o V1. Ele pega os 5 V e transforma em 3,3 V bem firmes.
+
+::: {#fig-power}
+{{< include ../diagrams/_power.qmd >}}
+
+O caminho da tomada até o chip. Mexa na chave e escolha de onde vem a energia.
+:::
+
+USB2, USB1 ou o conector redondo para uma fonte de 5 V: escolha a entrada que quiser, todas acabam no mesmo fio. Só não use duas ao mesmo tempo. Depois da chave, os 5 V vão para o regulador, e dali saem 3,3 V para todo o resto. A placa também tem dois grupos de pinos, o J3 com 5 V e o J4 com 3,3 V, para as coisas que você mesmo quiser ligar.
+
+::: {.danger}
+O conector redondo quer exatamente 5 V, com o positivo do lado de dentro do plugue. Muita fonte com o mesmo plugue entrega 9 ou 12 V, e isso vai direto para as portas USB também, mesmo com a chave desligada. Pode destruir a placa, e talvez o computador ligado nela. Na dúvida, fique na USB.
+:::
+
+Reparou numa coisa na @fig-power? O chip USB-serial recebe energia *antes* da chave. Guarde essa informação.
+
+## Um coração batendo: o clock
+
+No @sec-the-chip, a gente disse que um clock é uma batida constante, e que tudo dentro do chip se mexe no ritmo dela. O STM32 tem os próprios clocks lá dentro. Então por que alguém soldou mais um do lado? É um **cristal**, uma lasquinha de quartzo que vibra, e os dois não se dão lá muito bem:
+
+::: {.talk}
+**Clock interno:** Eu já venho embutido. Não preciso de peça nenhuma. O chip mal acorda, e eu já estou batendo.
+
+**Cristal:** Batendo em que velocidade, exatamente?
+
+**Clock interno:** Oito milhões de vezes por segundo. Mais ou menos.
+
+**Cristal:** *Mais ou menos.* Eu chego bem mais perto do meu número do que você.
+
+**Clock interno:** E precisa de dois pinos, de peças extras e de um tempinho até embalar.
+
+**Cristal:** Tudo verdade. E quando a hora certa importa, o programa chama quem?
+
+**Clock interno:** ...Você. Mas quem dá a partida no chip sou eu.
+:::
+
+Consegue achar o Y1 na sua placa? Depois que um programa liga o cristal, ele bate 8 milhões de vezes por segundo (8 MHz), e você não ouve nadinha. É uma escolha popular, porque o chip multiplica isso com facilidade até chegar à velocidade máxima, 72 MHz. Ele está ligado em dois pinos do chip, OSC_IN e OSC_OUT (pinos 23 e 24). Com o programa já rodando, dá para passar a usar o cristal.
+
+Um cristal precisa de uma ajudinha para balançar direito. É para isso que servem os dois *capacitores* pequenos ao lado dele, C28 e C29. Um capacitor é como um baldinho de eletricidade: ele enche e esvazia. O tamanho certo depende do cristal. A medida é o picofarad (pF), em geral alguma coisa entre 10 e 33, e aqui são 22.
+
+Tem um segundo cristal, mais lento, o Y2, com 32.768 batidas por segundo.
+
+::: {.pencil}
+Que número esquisito! Comece com 32.768 e vá dividindo por dois. Quantas vezes até chegar em 1? E por que alguém que faz relógios adoraria isso?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+Quinze vezes, e você cai exatamente no 1. A eletrônica é ótima em contar de dois em dois, então dá para dividir esse cristal até sobrar um tique por segundo, na medida.
+::::
+:::
+
+O chip usa esse cristal para marcar as horas, mesmo quando o resto está dormindo. Ele também tem dois capacitorzinhos, C26 e C27.
+
+Todas essas ligações estão desenhadas no *esquemático* da placa, uma espécie de mapa dos fios. Na hora de ler um, repare nos nomes escritos nos fios. Se dois fios têm o mesmo nome, estão ligados, mesmo sem nenhuma linha desenhada entre eles. O fio do cristal e o pino 23 do chip se chamam OSC_IN, então são o mesmo fio.
+
+## Começar de novo: o reset
+
+Todo programa trava, mais cedo ou mais tarde. E aí o remédio mais rápido é o de sempre: desligar e ligar de novo.
+
+O chip tem um pino para isso, o NRST. Um pino só conhece dois estados: **nível baixo**, que é perto de 0 V, e **nível alto**, perto de 3,3 V. Enquanto o NRST está em nível baixo, o chip fica parado. Quando sobe para o nível alto, o chip acorda e começa o seu programa do começo. (O N no nome avisa que ele age quando está em nível baixo.)
+
+::: {#fig-reset}
+{{< include ../diagrams/_reset.qmd >}}
+
+O circuito de reset. Aperte o botão, ou ligue a energia, e veja o que a tensão faz.
+:::
+
+Esse circuitinho faz dois serviços:
+
+- **O botão.** No dia a dia, o R19 segura a linha em 3,3 V. Ele é um *resistor*, uma peça que só deixa passar um pouquinho de eletricidade. Quando você aperta o botão, liga a linha direto no 0 V (o GND), e o chip para. Solte, e ele começa do início.
+- **O primeiro instante.** Quando a energia chega, o capacitor C32 está vazio, e um capacitor vazio segura a linha lá embaixo. Ele leva mais ou menos um milésimo de segundo para encher através do resistor. Nesse tempinho a energia se acomoda, e aí o chip acorda sozinho. (O chip também tem um vigia próprio. Ele espera a energia ficar alta o bastante, e depois mais uns milésimos de segundo, só por garantia.)
+
+Ou seja, toda vez que você liga a placa, ela já faz um reset, sem precisar apertar nada.
+
+::: {.think}
+Imagine que alguém troque o C32 por um capacitor dez vezes maior. Você perceberia alguma coisa ao ligar a placa? E na hora de soltar o RST?
+:::
+
+## Por onde eu começo?
+
+Agora o chip está acordado. Mas começar onde? São três lugares à escolha:
+
+- **A flash**, onde fica o seu programa.
+- **O bootloader**, um programinha que a ST coloca em todo chip na fábrica. Ele fica esperando na porta serial um programa novo e grava na flash. Foi assim que a gente gravou um no @sec-your-board.
+- **A RAM**, a memória que esquece tudo quando a energia acaba. É provável que você nunca precise dela, mas é útil para alguns testes.
+
+Para escolher, o chip olha dois pinos, BOOT0 e BOOT1. BOOT0 em nível baixo quer dizer flash. BOOT0 em nível alto e BOOT1 em nível baixo, bootloader. Os dois em nível alto, RAM.
+
+::: {#fig-boot}
+{{< include ../diagrams/_boot.qmd >}}
+
+Mude os jumpers de lugar e veja por onde o chip começaria depois de um reset.
+:::
+
+Na nossa placa, os dois jumpers vêm de fábrica no GND. Então o BOOT0 está em nível baixo, e o chip sempre roda o seu programa. (O BOOT1 divide um pino com o PB2, por sinal.)
+
+## Cadê o gato do teclado?
+
+Peraí. Se os jumpers estão no GND, como é que a gente entrou no bootloader? Ninguém tocou neles!
+
+O truque é este. O chip USB-serial tem duas linhas sobrando, RTS e DTR, e os projetistas ligaram uma ao BOOT0 e a outra à linha de reset, cada uma através de uma chavinha eletrônica. Assim o computador faz o que você teria que fazer na mão: puxa o BOOT0 para cima, aperta o reset, grava o programa, solta tudo e aperta o reset de novo.
+
+E era para isso que servia o pedaço estranho do nosso comando. Lembra dele? Não era gato nenhum:
+
+::: {#fig-auto-load}
+{{< include ../diagrams/_auto-load.qmd >}}
+
+A parte feia do comando, um passo de cada vez.
+:::
+
+Avance pela @fig-auto-load e veja tudo se encaixar. As vírgulas são pequenas pausas, para o chip ter tempo de reagir.
+
+O programa em si viaja por outros dois fios, do chip USB-serial, passando pelos jumpers do P4, até os pinos PA9 e PA10. É por isso que aqueles jumpers precisam ficar lá. Se um dia você tirar os dois, essa parte da placa passa a servir para gravar programas em *outros* chips, e o nosso fica com a porta serial só para ele.
+
+## A outra porta: o depurador
+
+E aquele conector cinza grandão, do depurador? Vinte pinos! Calma, mais ou menos metade é só GND. O padrão antigo para o qual ele foi feito, o JTAG, conversa com o chip por cinco deles, e o mais novo, o SWD, precisa de só dois desses cinco: o SWDIO para os dados e o SWCLK para o clock. Os dois também precisam do GND, e alguns depuradores querem os 3,3 V do pino 1, para saber com que tensão trabalhar.
+
+Se o seu depurador tem um plugue diferente, vire a placa. Os pinos certos estão identificados no verso.
+
+::: {.mascot .broccoli}
+O depurador também consegue apertar o reset por você, se o fio de reset dele estiver no pino 15 desse conector. Se o programa novo só começa depois que você aperta o botão, confira esse fio.
+:::
+
+::: {.recap}
+- O chip precisa de 2,0 a 3,6 V. Um regulador faz 3,3 V a partir de 5 V, e o conector redondo nunca pode receber mais que 5 V.
+- O Y1 dá uma batida precisa de 8 MHz, e o pequeno Y2 serve para contar os segundos.
+- NRST em nível baixo: o chip fica parado. NRST em nível alto: o programa começa do começo.
+- Com os dois jumpers no GND, o chip roda o seu programa, direto da flash.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você passa o jumper do BOOT0 para o 3.3V com o programa rodando. O que acontece?
+
+Nada! O chip só olha o BOOT0 quando começa. Mas, no próximo reset, ele vai para o bootloader e fica esperando, e parece que o seu programa sumiu. Não sumiu. Ponha o jumper de volta, aperte o reset, e lá está ele.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## O computador enxerga a placa, mas nenhum programa grava, e o LED de força está apagado. O que houve?
+
+A chave está desligada. O chip USB-serial recebe energia antes da chave, por isso o computador continua achando a porta. Já o microcontrolador não recebe nada.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Ache na sua placa as partes da @fig-minimal-parts. Consegue achar também os capacitorzinhos, do C26 ao C29? (Uma dica de amigo: estão coladinhos nos cristais.)
+2. Você vai segurar o botão RST apertado. Antes disso, diga o que cada luz vai fazer, a DS0 e o LED de força. Depois tente.
+3. Agora faça o seu programa desaparecer, e depois traga de volta! Desligue a placa. Mude o jumper que une BT0 e GND para unir BT0 e 3.3V, um degrau acima, e deixe o outro jumper quieto. Ligue de novo. Cadê a luz piscando? Então desligue, ponha o jumper no lugar e ligue.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 4 do guia original (páginas 38 a 45 do PDF), com algumas diferenças:
+
+- Lá, o chip funciona de 1,8 a 3,3 V. São 2,0 a 3,6 V, como o próprio original diz um capítulo antes.
+- O guia diz que os capacitores ao lado do cristal combatem uma perturbação na partida. Eles estão lá porque um cristal precisa da carga certa para balançar na velocidade certa.
+- O original diz que a placa usa o botão de reset, e não o reset automático. Mas o circuito que ele mostra faz as duas coisas.
+- Lá não se diz que o conector redondo precisa receber exatamente 5 V, nem que só se deve usar uma fonte de cada vez. Isso a gente leu no esquemático.
+- O guia diz que o RTS sozinho põe a placa no modo de gravação. O DTR precisa ajudar, porque o chip só olha o BOOT0 quando começa.
+- A alimentação veio para o começo, e acrescentamos a explicação do comando feio do @sec-your-board, que é nosso.

@@ -1,0 +1,11 @@
+19-timers:
+  subject: "Interrupções de timer com um timer de uso geral"
+  goals:
+    - goal: "Distinguir timers básicos, de uso geral e avançados"
+      where: "Apresentando a família"
+    - goal: "Calcular o período da interrupção a partir do prescaler, do valor de auto-reload e do clock do timer"
+      where: "Três números e uma campainha"
+    - goal: "Configurar passo a passo a interrupção de update de um timer"
+      where: "A receita"
+    - goal: "Piscar um LED pela interrupção do timer enquanto a main pisca outro"
+      where: "Duas luzes, dois ritmos"

@@ -1,0 +1,159 @@
+---
+description: "Um pino, um transistor e um som que não vai fazer de você a pessoa mais querida da casa."
+---
+
+# Hora do barulho: o buzzer {#sec-buzzer}
+
+Chega de luzinha. Tem uma pecinha redonda e preta na placa que está há um tempão quietinha, esperando a vez. Hoje ela ganha voz, e você vai se assustar com o barulho que uma coisa desse tamanho consegue fazer. (Talvez seja bom esperar o pessoal acordar.)
+
+Para o programa, é tão fácil quanto um LED: um pino, nível alto ou nível baixo. Só que desta vez a ligação tem um truque, e você vai topar com ele de novo e de novo: em motor, em lâmpada e em tudo quanto é coisa comilona.
+
+## Quem é que apita aí?
+
+Existem duas famílias de buzzer, e é bom saber qual é qual antes de comprar buzzer para um projeto seu.
+
+O buzzer **ativo** tem um circuitinho por dentro que faz o som. Você liga a energia e ele apita, sempre com a mesma voz. Esse *ativo* não tem nada a ver com ser potente: quer dizer só que ele se vira sozinho.
+
+O buzzer **passivo** está mais para um alto-falante em miniatura. Ligue a energia e ele faz "clique", e acabou. Ele quer ser empurrado e puxado alguns milhares de vezes por segundo, em geral entre 1.500 e 5.000. Dá mais trabalho, mas aí ele toca a nota que você quiser.
+
+O da placa é dos ativos. Então hoje não tem aula de música. Com energia, apito. Sem energia, silêncio.
+
+(Você também vai esbarrar em buzzer *piezoelétrico* e *magnético*. A diferença é o jeito de sacudir o ar. O primeiro entorta um disquinho fino, e o segundo puxa um disco com uma bobina e um ímã. O nosso é magnético. E qualquer um dos dois tipos pode ser ativo ou passivo.)
+
+## Muita fome para um pino só
+
+Então é só ligar no pino, que nem o LED, e pronto? Melhor perguntar para os dois primeiro. (Eles conversam em mA, miliampères, que dizem quanta eletricidade está passando.)
+
+::: {.talk}
+**Buzzer:** Oi, pino! Me vê uns 30 mA, por favor.
+
+**PB8:** Trinta? Com 25 eu já começo a me machucar. Isso aí não é onde eu fico confortável, é onde eu queimo.
+
+**Buzzer:** Ah, vai, são só cinco a mais.
+
+**PB8:** Cinco a mais que o máximo que eu sobrevivo. E o chip inteiro tem 150 pra *todo mundo*.
+
+**Buzzer:** Então eu vou ficar mudo pra sempre?
+
+**PB8:** Nada disso. Eu dou a ordem, e alguém mais forte carrega a sua corrente.
+:::
+
+::: {.pencil}
+Digamos que você ignorou o PB8 e pendurou cinco buzzers desses em cinco pinos. Quanto o chip vai ter que entregar quando todos apitarem?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+5 vezes 30, ou seja, 150 mA. É tudo o que o chip inteiro aguenta, sem sobrar nada para mais ninguém. E cada um dos pinos ainda estaria acima dos 25 dele.
+::::
+:::
+
+Esse alguém mais forte é o *driver* de que você ouviu falar no @sec-first-led, o que faz o serviço pesado. O nosso é um **transistor**, e dá para pensar nele como uma torneira. Abrir uma torneira é moleza, você faz com dois dedos. Mas sai água à beça. Do mesmo jeito, uma correntinha do pino abre o transistor, e aí a corrente grandona passa pelo buzzer:
+
+::: {#fig-beep-circuit}
+{{< include ../diagrams/_beep-circuit.qmd >}}
+
+O PB8 só abre a torneira. A energia do buzzer vem da placa.
+:::
+
+O pino é o PB8, e ele manda menos de 3 mA pelo R37. O transistor, o Q2, deixa passar os 30 mA que o buzzer quer, direto dos 3,3 V da placa. O chip quase nem percebe.
+
+E o R38, está ali para quê? Logo depois de um reset, ninguém disse ainda ao PB8 o que fazer. Ele não está nem em nível alto nem em nível baixo, fica boiando. O R38 puxa o coitado de leve para 0 V, e assim a placa não berra na sua orelha toda vez que você liga.
+
+Reparou que aqui é o contrário dos nossos LEDs? No buzzer, **nível alto** quer dizer ligado.
+
+## Mais dois arquivos
+
+Essa parte você já tira de letra. Copie o projeto do @sec-systick, chame de `buzzer` e dê ao buzzer dois arquivos só dele. Este é o `beep.h`:
+
+```{.c include="../../examples/15-buzzer/beep.h"}
+```
+
+E este é o `beep.c`:
+
+```{.c include="../../examples/15-buzzer/beep.c"}
+```
+
+É a mesma receita dos LEDs: primeiro o clock, depois o valor com que a gente quer começar, depois a ficha. Desta vez começamos em nível baixo, porque é melhor começar em silêncio.
+
+Imagine que um dia você monta a própria placa e o buzzer vai parar no PA5. Aí você muda quatro palavras no `beep.h` (`GPIOB` duas vezes, `GPIO_Pin_8` e `PBout(8)`) e nem encosta no `beep.c`. É por isso que a gente se dá a esse trabalho todo com os nomes.
+
+## Bipe, bipe, bipe
+
+Acrescente o `beep.c` na primeira linha da lista do `Makefile`:
+
+```{.makefile include="../../examples/15-buzzer/Makefile" start-line=5 end-line=5}
+```
+
+E no `main.c`, inclua também o `beep.h`, chame `BEEP_Init()` logo abaixo de `LED_Init()` e use este laço:
+
+```{.c include="../../examples/15-buzzer/main.c" snippet="loop" dedent=4}
+```
+
+`make flash-usb`, e olha ele aí. O DS0 acende e o buzzer apita, meio segundo ligado, meio segundo desligado. Parabéns, você construiu um despertador irritante demais!
+
+Dê mais uma olhada no laço. Uma linha diz ao LED "vire o que você não é", e a de baixo diz o mesmo ao buzzer. Os dois começam opostos, o LED em nível alto e o buzzer em nível baixo, e para um deles nível alto quer dizer apagado. Por isso os dois sempre ligam juntos.
+
+::: {.mascot .broccoli}
+Nem um pio? Olhe primeiro o DS0. Se ele está piscando, o programa está rodando, então veja se o `BEEP_Init()` está sendo chamado e se o `beep.h` diz pino 8. Se o DS0 também está apagado, o problema é outro.
+:::
+
+::: {.recap}
+- Buzzer ativo só precisa de energia. O passivo precisa de um sinal que sobe e desce sem parar.
+- Um pino não dá conta de alimentar o nosso buzzer. Ele só comanda um transistor, e o transistor faz o serviço pesado.
+- PB8 em nível alto quer dizer apito. O R38 garante um começo tranquilo para o transistor.
+- Tudo o que tem a ver com a ligação mora no `beep.h`.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você coloca um `LED0 = 0;` logo antes do laço. O que muda?
+
+Agora eles se revezam! A luz começa acesa e o buzzer desligado. Na primeira volta os dois viram, e a luz apaga bem na hora em que o bipe começa.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Dá para comandar um motorzinho do mesmo jeito?
+
+Quase! A ideia é a mesma, mas um motor pede um transistor bem maior. E pede um diodo do lado: quando você desliga um motor, a bobina dá um coice com uma tensão alta, e isso pode matar o transistor. (O nosso buzzer também tem bobina, mas é minúscula, e a placa se vira sem o diodo.)
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Alguém quer um bipe curto, um só, quando a placa liga. Mas o apito não para nunca! Por quê?
+
+```c
+int main(void)
+{
+    LED_Init();
+    BEEP_Init();
+
+    BEEP = 1;
+    delay_ms(100);
+    BEEP == 0;
+
+    while (1) {
+    }
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+`BEEP == 0` é uma pergunta ("é 0?"), e ninguém escuta a resposta. O certo é `BEEP = 0`, com um `=` só. Com as nossas configurações, o compilador avisa sobre essa, então leia o que ele diz, mesmo quando ainda compila.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Deixe a coisa menos irritante: um bipe curtinho de 50 milissegundos e depois dois segundos de silêncio.
+2. A placa sabe falar! Pegue o SOS do @sec-systick e deixe o buzzer dizer.
+3. Ligue e desligue o buzzer bem depressa, com `delay_us` no lugar de `delay_ms`. Experimente 200, 500 e 1.000 microssegundos, e depois um tempo ligado maior que o desligado. O som fica mais agudo ou mais grave, mais alto ou mais baixo? (O buzzer ativo tem voz própria, então não espere que ele cante afinado.)
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 15 do guia original (páginas 161 a 166 do PDF), com algumas diferenças:
+
+- Lá está escrito que buzzer magnético só precisa de energia, e que o piezoelétrico precisa de um sinal. Na verdade, essa é a diferença entre ativo e passivo.
+- O guia diz que o pino entrega menos de 1 mA. Com um resistor de 1K, fica em torno de 2,6.
+- Ele chama 25 e 30 mA de "bem próximos". São, mas do lado errado.
+- A gente põe o pino em nível baixo antes de ele virar saída, como faz com os LEDs.

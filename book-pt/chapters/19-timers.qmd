@@ -1,0 +1,180 @@
+---
+description: "Oito reloginhos que continuam contando enquanto o seu programa faz outra coisa completamente diferente."
+---
+
+# Timers, ou como fazer duas coisas ao mesmo tempo {#sec-timers}
+
+Esperar com o SysTick tem um lado bem feio. Enquanto espera, o chip não faz mais nada. Fica plantado na frente do forno, encarando o relógio. Para uma luz só, tudo bem. Mas tente esta: o DS0 tem que piscar a cada 200 milissegundos, e o DS1 a cada 500. Com `delay_ms`, você teria que calcular na mão quem é o próximo, e depois de um tempo a cabeça dói.
+
+Bom mesmo seria um segundo timer de cozinha, daqueles que você dá corda uma vez e ele toca sozinho, de novo e de novo, enquanto você cozinha. No @sec-interrupts você aprendeu como o chip ouve uma campainha. Então só falta alguém que toque na hora certa.
+
+E o chip tem oito desses.
+
+## Apresentando a família
+
+Eles vêm em três tamanhos:
+
+| | Quais são | O que sabem fazer |
+|---|---|---|
+| Básicos | TIM6, TIM7 | Contar e tocar |
+| De uso geral | TIM2, TIM3, TIM4, TIM5 | O mesmo, e cada um tem quatro canais, ligados a pinos |
+| Avançados | TIM1, TIM8 | Tudo isso, mais uns extras para controlar motores grandes |
+
+Para que servem os canais? Um timer pode vigiar um pino e anotar exatamente *quando* uma coisa aconteceu. Isso se chama *input capture* (captura de entrada), e é assim que se mede quanto tempo um botão ficou apertado. Ou ele pode fazer o caminho contrário e mudar um pino bem na hora certa, e aí é *output compare* (comparação de saída). Um timer consegue até acompanhar os giros de um botão rotativo, pegar o ritmo num pino em vez do clock ou dar a partida em outro timer. Hoje vamos deixar tudo isso de lado e só contar. É o que todos têm em comum, e o resto se apoia nisso.
+
+Cada um trabalha por conta própria, e nenhum atrapalha o outro. Quem entende um já conhece quase tudo sobre os outros. Vamos pegar o TIM4. Ele está bem no meio e anda sem nada para fazer.
+
+::: {.mascot .cauliflower}
+Se você abrir o manual da ST, uma página adiante vai dar de cara com [um desenhão de um timer de uso geral]{manual="15.2"}, cheio de caixas e setas. Não se assuste. Hoje precisamos de três dessas caixas.
+:::
+
+## Três números e uma campainha
+
+O SysTick contava cada batida do clock, 72 milhões por segundo, e o espaço dele acabava depois de um quinto de segundo. Os outros timers têm menos espaço ainda. São só 16 bits, então não passam de 65.535. Naquela velocidade, tudo acabava em menos de um milissegundo!
+
+Por isso eles têm um ajudante na entrada. Ele se chama *prescaler* (divisor), ou **PSC**, e só deixa passar uma batida a cada tantas. Mande dividir por 7.200, e das 72 milhões de batidas por segundo sobram 10.000. É uma a cada décimo de milissegundo. Cada uma dessas a gente chama de *tick*.
+
+Os ticks vão para o contador, o **CNT**. Ele sobe um a cada tick, até chegar ao número que está no terceiro, o **ARR**, o *auto-reload register* (registrador de recarga automática). Aí ele recomeça do 0, e é nessa hora que pode tocar. A ST chama isso de *update* (atualização).
+
+Brinque com os números. Como se consegue exatamente um segundo?
+
+::: {#fig-timer-lab}
+{{< include ../diagrams/_timer-lab.qmd >}}
+
+Dois números decidem de quanto em quanto tempo ele toca. Cada bolinha vermelha é um toque.
+:::
+
+Olhe bem o PSC e o ARR ali dentro. Os dois são um a menos do que você escolheu!
+
+::: {.questions}
+Por que um a menos no ARR?
+:   O zero também conta, como você viu no @sec-systick. De 0 a 4999 são 5.000 ticks.
+
+E no prescaler, por quê?
+:   Porque não existe divisão por zero, então um 0 tem que querer dizer "deixe passar tudo". 0 divide por 1, 1 divide por 2, e 7199 divide por 7.200.
+:::
+
+Se você gosta de fórmula: **tempo = divisor × ticks ÷ 72.000.000**.
+
+E de onde saíram os 72 milhões? O TIM4 mora no APB1, o caminho lento, com os seus 36 MHz. Mas lembra do presente lá do @sec-clocks? Os timers dele ganham o dobro.
+
+Na maior parte do tempo você vai contar para cima. Contar para baixo demora a mesma coisa. *Sobe e desce* é coisa para motor e lâmpada, e tão cedo não vamos precisar. (Se reparar bem, cada volta fica um tick mais curta.)
+
+## A receita
+
+São cinco passos, e a maioria você já fez, com outros nomes no meio. Copie o projeto do @sec-interrupts, chame de `timers` e dê ao timer dois arquivos, `timer.h` e `timer.c`. O cardápio:
+
+```{.c include="../../examples/19-timers/timer.h"}
+```
+
+Assim você vai poder escrever `TIM4_Init(7200, 5000)`, igualzinho na figura. No `timer.c`, inclua o `timer.h` e o `led.h` e depois preencha esta função:
+
+```c
+void TIM4_Init(uint32_t divide_by, uint32_t ticks)
+{
+
+}
+```
+
+**Um, o clock.** Atenção, desta vez é `APB1`, e não `APB2`:
+
+```{.c include="../../examples/19-timers/timer.c" snippet="clock" dedent=4}
+```
+
+**Dois, a ficha.** Aqui vão os nossos dois números, e este é o único lugar onde a gente precisa lembrar do menos um:
+
+```{.c include="../../examples/19-timers/timer.c" snippet="form" dedent=4}
+```
+
+`TIM_CounterMode` diz para que lado contar (existe também um `TIM_CounterMode_Down`). Os dois seguintes não são bem para nós. `TIM_ClockDivision` serve para limpar sinais que entram por um pino, e `TIM_RepetitionCounter` só os timers avançados têm. Mas ficha com linha em branco é má ideia, porque aí o que vai parar nela é um lixo qualquer da pilha.
+
+**Três, a campainha.** O timer pode tocar quando recomeça, e o NVIC tem que escutar. A primeira linha risca um recado velho, porque preencher a ficha faz o timer tocar uma vez, sozinho, antes de a gente estar pronto:
+
+```{.c include="../../examples/19-timers/timer.c" snippet="bell" dedent=4}
+```
+
+**Quatro, valendo!** Até agora o timer estava parado:
+
+```{.c include="../../examples/19-timers/timer.c" snippet="start" dedent=4}
+```
+
+**Cinco, alguém tem que atender a porta.** Este aqui vai lá embaixo, fora da `TIM4_Init`:
+
+```{.c include="../../examples/19-timers/timer.c" snippet="handler"}
+```
+
+Por que ele pergunta primeiro quem é? Um timer tem uma campainha só para várias coisas, e ela também pode tocar quando um dos canais tem algo a dizer. A gente só deu um motivo para ele tocar, então nem precisava perguntar. Mas é um bom hábito.
+
+## Duas luzes, dois ritmos
+
+Dois arquivos vão para a lista do `Makefile`: o `timer.c` na primeira linha e, no final, a gaveta dos timers da ST:
+
+```{.makefile include="../../examples/19-timers/Makefile" start-line=10 end-line=10}
+```
+
+Depois jogue fora tudo o que está no `main.c`, inclua `delay.h`, `led.h` e `timer.h` e escreva isto:
+
+```{.c include="../../examples/19-timers/main.c" snippet="main"}
+```
+
+Olhe só. O laço cuida do DS0 e não sabe nada sobre o DS1. `make flash-usb`, e os dois piscam, cada um no seu ritmo.
+
+::: {.think}
+O TIM4 toca bem quando a `main` está no meio de um `delay_ms(200)`. O chip larga tudo e corre para o tratador. O DS0 agora pisca atrasado? Lembre quem faz a contagem dentro da `delay_ms`.
+:::
+
+A gente mediu na nossa placa. O DS0 muda a cada 200,1 milissegundos, porque a `delay_ms` sempre atrasa um tiquinho. E o DS1? A cada 500,0. O timer não quer saber o que o programa está fazendo. Ele só conta.
+
+::: {.mascot .broccoli}
+O DS1 não pisca? Olhe primeiro o clock, e veja se aquela linha diz `APB1` duas vezes. Depois confira o nome do tratador. E se o DS0 está parado e o DS1 só brilha fraquinho, o tratador não está riscando o recado.
+:::
+
+::: {.recap}
+- O PSC desacelera a batida, o CNT conta os ticks e o ARR diz onde recomeçar.
+- PSC e ARR guardam um a menos do que o número que você quer.
+- A receita: clock, ficha, campainha, partida, tratador.
+- Depois que engrena, o timer conta sozinho, não importa o que a `main` esteja fazendo.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Qual é o maior tempo que um timer desses consegue contar?
+
+Quase um minuto! 65.536 vezes 65.536 ticks, divididos por 72 milhões, dão 59,65 segundos. Se precisar de mais, o tratador pode ir contando quantas vezes tocou.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## `TIM4_Init(7200, 5000)` e `TIM4_Init(36000, 1000)`: qual pisca mais rápido?
+
+Nenhum. Os dois dão meio segundo. A diferença é a finura dos ticks, um décimo de milissegundo no primeiro, meio milissegundo no segundo. Para uma luz, tanto faz.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+"Um segundo", pensa alguém, "moleza. Divido por 1.000, fico com 72.000 ticks por segundo e conto todos." Só que o DS1 pisca feito louco. Por quê?
+
+```c
+TIM4_Init(1000, 72000);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+O contador só vai até 65.535, e 72.000 não cabe nos 16 bits dele. O que sobra são 6.464 ticks, então ele toca umas onze vezes por segundo. Ninguém avisa, porque a nossa função aceita números maiores. Quando um tempo sair curto demais, pergunte sempre: cabe? Dividir por 7.200 e contar 10.000 resolve do jeito certo.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Faça o DS1 mudar só a cada três segundos. Quais números você usa? Tem mais de uma resposta.
+2. Use o TIM3 no lugar do TIM4. Quantas palavras você precisa trocar?
+3. Dê um timer próprio para o DS0 também, de modo que a `main` termine num laço vazio. O chip agora faz duas coisas ao mesmo tempo, e o programa não faz coisa nenhuma!
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 19 do guia original (páginas 196 a 210 do PDF), com algumas diferenças:
+
+- Lá, o timer é carregado com 1.000, o que dá 1.001 ticks. Então os 500 milissegundos do guia são na verdade 500,5. A gente tira um.
+- O guia explica o interior de um timer caixa por caixa, com tudo o que ele faz. Ficamos só com o que precisa para contar.
+- Ele risca o recado no fim do tratador, e a gente faz isso primeiro.
+- Medimos as duas luzes na placa.

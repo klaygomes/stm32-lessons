@@ -1,0 +1,11 @@
+28-adc:
+  subject: "Medir uma tensão externa com o ADC"
+  goals:
+    - goal: "Explicar como o ADC transforma uma tensão num número de 12 bits"
+      where: "Adivinhe o número"
+    - goal: "Escolher o tempo de amostragem e calcular o tempo de conversão"
+      where: "Sem muita pressa"
+    - goal: "Configurar o ADC1 para conversões simples no grupo regular, disparadas por software"
+      where: "Arrumando tudo"
+    - goal: "Converter as leituras em volts, imprimir e ver elas acompanharem o botão giratório"
+      where: "Gire o botão"

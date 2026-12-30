@@ -1,0 +1,11 @@
+10-library-project:
+  subject: "Criar um projeto modelo baseado na biblioteca"
+  goals:
+    - goal: "Montar as pastas e copiar os arquivos da biblioteca para um projeto novo"
+      where: "A mudança"
+    - goal: "Listar os arquivos-fonte e o define do chip de que a compilação precisa"
+      where: "A lista de compras do make"
+    - goal: "Compilar o modelo sem erros e reaproveitar nos projetos seguintes"
+      where: "Hora de compilar"
+    - goal: "Explicar o arquivo de startup, incluindo a pilha, o heap e a chamada da SystemInit"
+      where: "E o arquivo de startup da ST, como é?"

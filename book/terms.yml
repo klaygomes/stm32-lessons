@@ -942,7 +942,7 @@ FATFS:
   tip: "FatFs: free code that knows everything about files on FAT disks. We only have to give it the sectors."
 GBK:
   kind: idea
-  tip: "A Chinese list that gives every Chinese character a number with two bytes. It's older than Unicode."
+  tip: "A Chinese list that gives every Chinese character a number with two bytes. It grew out of a list from before Unicode."
 MP3:
   kind: idea
   tip: "A way to make music files about ten times smaller. It leaves out what your ears wouldn't notice."
@@ -1072,3 +1072,6 @@ PA2:
 PA3:
   kind: chip
   tip: "Pin 3 of port A. Like every pin with a 3, it can only use EXTI wire 3."
+FA_CREATE_ALWAYS:
+  kind: idea
+  tip: "Asks FatFs for a new, empty file. If there's one with that name already, it's thrown away."

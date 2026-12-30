@@ -1,0 +1,11 @@
+26-touch-key:
+  subject: "Um botão de toque capacitivo lido com captura de entrada"
+  goals:
+    - goal: "Explicar como um dedo muda o tempo de carga da área de toque"
+      where: "Você é um balde"
+    - goal: "Descarregar a área de toque e cronometrar a carga com uma captura"
+      where: "Esvaziar, soltar e esperar"
+    - goal: "Guardar o valor sem toque e decidir quando é um toque"
+      where: "Isso é um dedo?"
+    - goal: "Alternar um LED a cada toque"
+      where: "Testando"

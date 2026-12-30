@@ -1,0 +1,215 @@
+---
+description: "Mesmo LED, mesmo pino, mesmo pisca-pisca. Só que desta vez dá para ler o programa para a sua avó."
+---
+
+# O mesmo LED, agora com uma mãozinha {#sec-library-led}
+
+Pois é, o LED de novo. DS0, no PB5, nível baixo acende. Essa você sabe de cor, e é por isso mesmo que a gente vai nele: a luz não tem novidade nenhuma, então dá para ficar com os dois olhos no código.
+
+Lembra como era no @sec-first-led? Tinha um `0x3u << (4 * LED0_PIN)` no meio, e se você olhar para ele hoje, provavelmente vai ter que parar para pensar. Vamos escrever de novo, de um jeito em que ninguém precise fazer isso.
+
+## Uma casinha para os LEDs
+
+Faça uma cópia do `library-project` do @sec-library-project e chame de `library-led`.
+
+Daria para escrever tudo no `main.c`, igual da última vez. Mas pense nos projetos que vêm por aí. Quase todos vão querer uma luzinha piscando em algum canto, e ninguém quer escrever as mesmas linhas toda hora. Então os LEDs ganham dois arquivos só para eles, `led.h` e `led.c`. Na próxima vez, é copiar os dois, e acabou.
+
+É a mesma ideia da biblioteca: o `.h` é o cardápio, e o `.c` é a cozinha. Este é o cardápio:
+
+```{.c include="../../examples/11-library-led/led.h"}
+```
+
+Qual porta, qual pino, qual clock: está tudo nessas poucas linhas. A sua placa é outra, ou você mudou o LED de pino? Então mude aqui, e em mais lugar nenhum. (Só se o seu LED acender em nível *alto*, aí também é preciso trocar `GPIO_SetBits` e `GPIO_ResetBits` de lugar.) O resto do programa só fala em `LED0_PIN`, e não quer nem saber qual pino é.
+
+(Aliás, o DS0 é o LED0 e o DS1 é o LED1. São os nomes dos fios no esquema.)
+
+## Direto para a cozinha
+
+Agora crie um arquivo chamado `led.c`. Ele tem uma função só, que deixa os dois LEDs prontos:
+
+```c
+#include "led.h"
+
+void LED_Init(void)
+{
+
+}
+```
+
+Vamos rechear, em três passos.
+
+Primeiro, o clock. Você sabe o que acontece quando a gente esquece: nada, e no maior silêncio.
+
+```{.c include="../../examples/11-library-led/led.c" snippet="clock" dedent=4}
+```
+
+`RCC_APB2PeriphClockCmd` é de enrolar a língua, mas dá para ler: RCC, os clocks do barramento APB2. Você diz quais, e depois `ENABLE` (liga) ou `DISABLE` (desliga). Como são duas portas, a gente junta as duas com um `|`.
+
+Segundo, apague os dois LEDs:
+
+```{.c include="../../examples/11-library-led/led.c" snippet="off" dedent=4}
+```
+
+::: {.think}
+Apagar antes de os pinos serem saídas? Não é como desligar um abajur antes de colocar na tomada? O que poderia dar errado na ordem contrária?
+:::
+
+Parece estranho, mas tem um bom motivo. Depois de um reset, todos os bits do ODR estão em 0. Então, na hora em que um pino vira saída, ele vai para nível baixo, e nível baixo acende. Os LEDs dariam uma piscadinha toda vez que a placa ligasse. Assim, o 1 já fica lá esperando. Com um LED quase não faz diferença, porque o clarão é rápido demais para ver. Com um motor, você ia agradecer por ter pensado nisso.
+
+E terceiro, a gente avisa os pinos do que eles vão ser:
+
+```{.c include="../../examples/11-library-led/led.c" snippet="form" dedent=4}
+```
+
+Aí está ela, a fichinha do @sec-library. `GPIO_InitTypeDef` é a ficha em branco, e `pin` é a nossa cópia. A gente preenche as linhas, e a `GPIO_Init` pega a ficha e faz todos os deslocamentos e zeramentos por nós. O `&` na frente de `pin` quer dizer "a ficha está ali": a função recebe o endereço e vai lá olhar. (`GPIOB` também é um endereço. Ele leva à struct com todos os registradores da porta B, aquela do @sec-registers.)
+
+E viu que o modo e a velocidade só foram preenchidos uma vez? O segundo LED quer os mesmos, então a gente só troca o pino e entrega a ficha de novo.
+
+Preencha uma você mesmo e veja o que sai do outro lado:
+
+::: {#fig-pin-form}
+{{< include ../diagrams/_pin-form.qmd >}}
+
+A ficha em cima, e os ajustes dos 16 pinos da porta B embaixo. Todos começam em 0100, uma entrada flutuante.
+:::
+
+São os quatro bits por pino que você calculou na mão no @sec-first-led, e a função ainda escolhe entre CRL e CRH para você. Experimente uma entrada: a velocidade some, porque só saída tem. Já pull-up e pull-down ficam igualzinhos lá embaixo. A diferença está no ODR, e disso a `GPIO_Init` também cuida.
+
+::: {.questions}
+Dá para ajustar os dois LEDs com uma `GPIO_Init` só?
+:   Esses dois, não. Uma ficha pode citar vários pinos, juntos com `|`, mas é entregue numa porta de cada vez, e os nossos estão na porta B e na porta E. Se fossem PB5 e PB6, uma vez bastava.
+
+E se dois pinos da mesma porta quiserem modos diferentes?
+:   Aí são duas entregas. Cada ficha leva um modo e uma velocidade para todos os pinos que ela cita.
+:::
+
+## E o main? Três linhas
+
+Primeiro, conte para o make que tem arquivo novo. No `Makefile`, acrescente o `led.c` à primeira linha da lista:
+
+```{.makefile include="../../examples/11-library-led/Makefile" start-line=5 end-line=5}
+```
+
+Depois vem o `main.c`, e este é por sua conta.
+
+::: {.pencil}
+Três tarefas: preparar os LEDs, acender o DS0 e ficar ali para sempre. Quais linhas você precisa, e o que vai no topo?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+```c
+#include "led.h"
+
+int main(void)
+{
+    LED_Init();
+    GPIO_ResetBits(LED0_PORT, LED0_PIN);
+
+    while (1) {
+    }
+}
+```
+
+Desta vez não tem `#include "stm32f10x.h"`, porque o `led.h` já inclui. E é `ResetBits` para *acender*, como todo macaco velho sabe.
+::::
+:::
+
+Coloque isso no `main.c`, digite `make flash-usb`, e o DS0 acende e fica aceso. Nada de registrador, nada de deslocamento, nem um único número.
+
+## Pisca de novo
+
+Você já sabe como é: acende, espera, apaga, espera. Traga a função `delay` do @sec-first-led, coloque acima do `main` e troque o laço vazio (e a linha que acendia o LED) por este:
+
+```{.c include="../../examples/11-library-led/main.c" snippet="blink" dedent=4}
+```
+
+Três milhões, em vez dos 400.000 da outra vez? É o clock mais rápido do @sec-library-project mostrando serviço. (Na nossa placa, o DS0 agora muda mais ou menos a cada 0,4 segundo.)
+
+::: {.mascot .broccoli}
+Apareceu "undefined reference to `LED_Init`"? Então o make ainda não sabe do `led.c`. E se tudo compila, mas o LED continua apagado, veja se `LED_Init()` é mesmo a primeira linha do `main`.
+:::
+
+## O que mais tem no cardápio?
+
+`GPIO_SetBits` e `GPIO_ResetBits` são as duas que você vai usar o tempo todo. Tem mais algumas, e dá para adivinhar quase todas pelo nome:
+
+| Função | O que faz | Registrador |
+|---|---|---|
+| `GPIO_SetBits` | Coloca em nível alto os pinos escolhidos | BSRR |
+| `GPIO_ResetBits` | Coloca em nível baixo os pinos escolhidos | BRR |
+| `GPIO_WriteBit` | Coloca um pino em 1 ou em 0, como você mandar | BSRR ou BRR |
+| `GPIO_Write` | Ajusta os 16 pinos de uma porta de uma vez | ODR |
+| `GPIO_ReadInputDataBit` | Este pino está em 1 ou em 0? | IDR |
+| `GPIO_ReadInputData` | A mesma pergunta, para os 16 pinos | IDR |
+| `GPIO_ReadOutputDataBit` | O que foi que *a gente* mandou este pino ser? | ODR |
+| `GPIO_ReadOutputData` | A mesma coisa, para os 16 pinos | ODR |
+
+`GPIO_WriteBit` e `GPIO_Write` vão aparecer pouco. E cuidado com a `GPIO_Write`. Quando ela diz 16, são *os 16 mesmo*: se tiver outra coisa ligada na mesma porta, ela também recebe um valor novo.
+
+::: {.recap}
+- Os LEDs moram no `led.h` e no `led.c`, e o próximo projeto é só copiar.
+- Porta, pino e clock têm nome num lugar só, então placa nova é mudar poucas linhas.
+- Primeiro o clock, depois preencher a ficha, depois entregar para a `GPIO_Init`.
+- Um LED que já está "apagado" no ODR não dá piscadinha quando o pino vira saída.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você passa o fio do DS0 para o pino 3 da porta D. No `led.h`, troca a porta e o pino, e esquece o `LED0_CLOCK`. O que acontece?
+
+O DS0 fica apagado. A `LED_Init` continua ligando o clock da porta B, e a porta D não ganha nenhum. Sem erro e sem aviso.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Logo depois de `LED_Init()`, o que `GPIO_ReadOutputDataBit(LED0_PORT, LED0_PIN)` devolve?
+
+Um 1. Ela conta o que *a gente* pediu para o pino ser, e a `LED_Init` colocou em nível alto para o DS0 ficar apagado.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Compila sem aviso, e a `LED_Init` é chamada. Mas o DS1 não está nem aí, não importa o que você faça. Por quê?
+
+```c
+void LED_Init(void)
+{
+    RCC_APB2PeriphClockCmd(LED0_CLOCK | LED1_CLOCK, ENABLE);
+
+    GPIO_SetBits(LED0_PORT, LED0_PIN);
+    GPIO_SetBits(LED1_PORT, LED1_PIN);
+
+    GPIO_InitTypeDef pin;
+    pin.GPIO_Mode  = GPIO_Mode_Out_PP;
+    pin.GPIO_Speed = GPIO_Speed_50MHz;
+
+    pin.GPIO_Pin = LED0_PIN;
+    GPIO_Init(LED0_PORT, &pin);
+
+    pin.GPIO_Pin = LED1_PIN;
+    GPIO_Init(LED0_PORT, &pin);
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Olhe a última linha: a ficha do DS1 foi entregue no guichê errado. Está escrito `LED0_PORT`, então a porta B é ajustada duas vezes, e a porta E nem fica sabendo. É no que dá copiar uma linha e mudar só metade. Quem nunca?
+:::
+
+## Agora é com você {#your-turn}
+
+1. Acenda o DS1 em vez do DS0. Quantas palavras você precisa mudar?
+2. Faça o DS0 e o DS1 se revezarem, com a luz pulando de um para o outro.
+3. No @sec-library você ficou pensando em como inverter um pino sem saber se está em 1 ou em 0. Agora faça de verdade, com o DS0, numa linha só. (Uma dica de amigo: `GPIO_WriteBit`, e um `!` em algum lugar dela.)
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 11 do guia original (páginas 123 a 132 do PDF), com algumas diferenças:
+
+- Ele transforma os pinos em saída primeiro e apaga os LEDs depois, então eles acendem por um instantinho quando a placa liga. A gente faz na ordem contrária.
+- Ele chama os LEDs de LED1 e LED2. A gente usa LED0 e LED1, como no esquema.
+- A espera de lá conta até seis milhões, e a nossa até três.
+- Ele dá uma pasta para cada driver. Com dois arquivinhos, a gente deixa junto do `main.c`.
+- Ele explica de novo como um arquivo `.h` evita ser incluído duas vezes. A gente fez isso no @sec-project-files.
+- Ele mostra como pular até uma função no Keil.

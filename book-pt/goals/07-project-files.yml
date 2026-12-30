@@ -1,0 +1,11 @@
+07-project-files:
+  subject: "Montar do zero um projeto seu, vazio, no nível dos registradores"
+  goals:
+    - goal: "Criar a pasta do projeto e dizer para que serve cada arquivo"
+      where: "O que vai lá dentro?"
+    - goal: "Explicar o que o código de partida faz antes de a main rodar"
+      where: "startup.c, para os primeiros microssegundos"
+    - goal: "Compilar o projeto para o chip certo e conferir que não há erros"
+      where: "Hora de compilar"
+    - goal: "Gravar o programa na placa"
+      where: "Agora na placa"

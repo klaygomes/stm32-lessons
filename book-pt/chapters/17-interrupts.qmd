@@ -1,0 +1,211 @@
+---
+description: "Pare de perguntar 'já chegou?' cem vezes por segundo e deixe o chip chamar você."
+---
+
+# Interrupções, ou não ligue para nós, a gente liga para você {#sec-interrupts}
+
+Lembra do programa dos botões, lá no @sec-buttons? Ele corria até o pino cem vezes por segundo e perguntava: "Tem alguém apertando? E agora? E agora?" Funcionava, mas é meio como ir até a porta de casa a cada dez segundos para ver se chegou alguém.
+
+Em casa você não faz isso. Você se joga no sofá e vê um filme. Quando chega alguém, a campainha toca. Você pausa o filme, abre a porta, pega a encomenda e depois continua assistindo exatamente de onde parou.
+
+O chip também sabe fazer isso. O nome é *interrupção*. Quase toda parte do STM32 tem a sua própria campainha: os pinos, os timers, as portas seriais e muitas outras. É um assunto grande, por isso ganha um capítulo só para ele. Hoje tem um pouco de teoria, mas no final a gente toca uma campainha de verdade.
+
+## O que acontece quando ela toca?
+
+O programa está rodando, no meio de alguma coisa, qualquer coisa. Aí a campainha toca. O processador termina a instrução em que está, anota onde parou e pula para uma função que você deixou pronta para essa campainha. Essa função se chama *tratador de interrupção* (*interrupt handler*). Quando ela termina, o processador volta exatamente para o lugar de onde saiu. E o programa? Nem percebeu que aconteceu alguma coisa.
+
+Lembra da tabela de vetores do @sec-project-files, aquela lista de endereços bem no comecinho da flash? É a lista de quem atende cada porta. Naquela época preenchemos só os primeiros lugares. Tem um lugar para cada campainha do chip, e o processador só consulta o endereço e pula para lá.
+
+Quem cuida disso tudo é o **NVIC**, o *nested vectored interrupt controller* (controlador de interrupções vetorizadas e aninhadas, se você fizer questão). Ele fica dentro do processador, coladinho no SysTick, ou seja, vem da ARM. Dá conta de 240 campainhas diferentes. A ST não precisava de tantas e ligou 60 no nosso chip. A tabela tem ainda 16 lugares para o próprio processador, para resets e acidentes. (A lista completa está [no manual]{manual="10.1.2"}, se você quiser ver quem tem campainha.)
+
+## Duas campainhas ao mesmo tempo
+
+Agora é que fica bom. Você está na porta com a encomenda, e o telefone toca. O que você faz? Depende de quem está ligando! Por isso toda interrupção ganha uma *prioridade*, e aqui vem a parte que confunde: o número **menor** é o mais importante. Zero é o chefe. (Acima dele só o reset e os dois piores acidentes, e isso você não muda.)
+
+E existem dois tipos de prioridade, a **prioridade de preempção** e a **subprioridade** (tem quem chame de prioridade de *resposta*). As duas não se entendem muito bem sobre quem manda mais:
+
+::: {.talk}
+**Preempção:** Se quem chegou tem um número menor comigo, entra direto. Interrompe até a interrupção!
+
+**Subprioridade:** Que maravilha. Às vezes o meu número também é menor. Por que eu não posso entrar?
+
+**Preempção:** Porque você só arruma a fila do lado de fora. Nunca tira ninguém lá de dentro.
+
+**Subprioridade:** Então eu sirvo pra quê?
+
+**Preempção:** Pra quando tem dois esperando ao mesmo tempo. Aí você diz quem vai primeiro.
+
+**Subprioridade:** E se der empate nas duas?
+
+**Preempção:** Aí ganha quem aparece primeiro na tabela de vetores. Alguém tem que ganhar.
+:::
+
+Esse entrar um no meio do outro é o *nested* (aninhado) do NVIC.
+
+Experimente. Você consegue fazer a EXTI1 interromper a EXTI0? E consegue fazer ela esperar?
+
+::: {#fig-bell-fight}
+{{< include ../diagrams/_bell-fight.qmd >}}
+
+Quem trabalha e quem espera. As linhas vermelhas marcam a hora em que as campainhas tocam.
+:::
+
+Agora dê a mesma preempção para as duas de novo e mude só a subprioridade. Enquanto a EXTI0 está trabalhando, não adianta nada, e a EXTI1 espera toda educada. A subprioridade só conta quando as duas estão esperando ao mesmo tempo.
+
+## Repartindo quatro bits
+
+Falta um detalhe. O chip tem quatro bits para a prioridade de cada interrupção. (A ARM deixou espaço para oito, mas a ST só construiu quatro.) Esses quatro bits têm que dar para os dois tipos. E quem decide a divisão é *você*:
+
+| Grupo | Preempção | Sub |
+|---|---|---|
+| `NVIC_PriorityGroup_0` | nenhuma | 0 a 15 |
+| `NVIC_PriorityGroup_1` | 0 a 1 | 0 a 7 |
+| `NVIC_PriorityGroup_2` | 0 a 3 | 0 a 3 |
+| `NVIC_PriorityGroup_3` | 0 a 7 | 0 a 1 |
+| `NVIC_PriorityGroup_4` | 0 a 15 | nenhuma |
+
+Você escolhe um grupo para o chip inteiro, uma vez, no começo da `main`. A gente vai sempre de grupo 2, bem no meio: quatro níveis de cada. E depois, por favor, não mexa mais. Se mudar mais tarde, todos os números passam de repente a significar outra coisa.
+
+::: {.pencil}
+Você está no grupo 2. Três campainhas tocam exatamente no mesmo instante. A porta serial tem preempção 1 e sub 3, um timer tem 1 e 0, e um botão tem 0 e 3. Quem vai em primeiro, segundo e terceiro?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+O botão, depois o timer, depois a porta serial. Quem decide primeiro é a preempção, então o botão ganha mesmo com aquele sub grandão. Os outros dois empatam ali, e sub 0 ganha de sub 3.
+::::
+:::
+
+::: {.mascot .cauliflower}
+A cabeça está girando? Normal. Com uma ou duas interrupções, você quase não vai precisar disso. Escolha o grupo 2, dê o mesmo número para todo mundo e volte aqui no dia em que duas começarem a se atrapalhar.
+:::
+
+## E o que você tem que fazer?
+
+São sempre os mesmos três passos, seja qual for a campainha que você quer ouvir:
+
+1. Dizer para aquela parte do chip que ela *pode* tocar. O timer tem uma chavinha para isso, o pino tem outra, e assim por diante. Cada um tem a sua.
+2. Dizer ao NVIC que você quer ouvir, e qual é a importância.
+3. Escrever a função que atende a porta.
+
+(Hoje a gente vai tocar na mão, então dá para pular o primeiro.)
+
+Para o passo 2 tem uma ficha para preencher, igualzinha à dos pinos:
+
+```{.c include="../../examples/17-interrupts/main.c" snippet="init"}
+```
+
+`NVIC_IRQChannel` diz qual campainha. Os nomes estão todos no `stm32f10x.h`, é só procurar `IRQn`. (IRQ é a sigla de *interrupt request*, pedido de interrupção, que no fundo é a campainha.) Depois vêm as duas prioridades, depois o `ENABLE`, e está valendo. (Com `DISABLE`, você deixaria de escutar.)
+
+O passo 3 é uma função em que não entra nada e não sai nada:
+
+```{.c include="../../examples/17-interrupts/main.c" snippet="handler"}
+```
+
+Você não chama essa função em lugar nenhum. Quem chama é o chip! Só que isso também quer dizer que o nome tem que estar certinho, letra por letra. Se você escrever `EXTI0_IRQHandlr`, o compilador não reclama. Ele só acha que você tem uma função de nome engraçado que ninguém usa.
+
+## Abrindo espaço na tabela
+
+E quem avisa o chip sobre a nossa função? Nós mesmos, no `startup.c`. A nossa tabela tem 16 lugares, e agora precisamos também dos outros 60.
+
+Copie o projeto do @sec-systick e chame de `interrupts`. Depois abra o `startup.c` dele. O plano é este: toda campainha ganha uma função com nome fixo. Se você escrever essa função, vale a sua. Se não escrever, a campainha leva para o nosso velho `Default_Handler`, aquele que só trava ali.
+
+O nosso compilador tem um truque para isso, em duas palavras. `weak` (fraco) é a educada: "se mais alguém tiver uma função com este nome, fique com a dele". E `alias` (apelido) diz o que acontece até lá: este nome é só outro nome para o `Default_Handler`.
+
+```{.c include="../../examples/17-interrupts/startup.c" snippet="weak"}
+```
+
+É um troço feio, mas você só precisa dele uma vez. Daqui para a frente é só digitar. Uma linha para cada nome e depois a tabela, com todos os nomes na ordem certa:
+
+```c
+HANDLER(EXTI0_IRQHandler);
+HANDLER(EXTI1_IRQHandler);
+/* ... e todos os outros ... */
+
+__attribute__((section(".vectors"), used))
+static const void *const vectors[16 + 60] = {
+    &_stack_top,
+    Reset_Handler,
+    /* ... */
+    EXTI0_IRQHandler,               /*  6 */
+    EXTI1_IRQHandler,               /*  7 */
+    /* ... */
+};
+```
+
+A ordem importa, e muito. Se faltar um nome no meio, todas as campainhas depois dele atendem a porta errada. São 69 nomes, e ninguém aprende nada digitando isso. Então, só desta vez, [pegue o nosso arquivo pronto](../downloads/startup.c) e coloque no projeto. Mas dê uma olhada por dentro. Você vai reconhecer cada parte.
+
+Mais um arquivo precisa entrar na lista do `Makefile`. As funções do NVIC moram numa gaveta que a ST chamou de `misc.c`, de *miscellaneous* (diversos), porque não cabiam em nenhum outro lugar:
+
+```{.makefile include="../../examples/17-interrupts/Makefile" start-line=7 end-line=7}
+```
+
+## Toque a sua própria campainha
+
+E agora a gente quer ouvir alguma coisa! Em geral quem toca a campainha é uma parte do chip. Mas tem uma função que deixa você mesmo apertar o botão, e isso é perfeito para a primeira tentativa. Vamos usar a campainha chamada EXTI0. (Ela é dos pinos de número 0, mas no momento ninguém está usando.)
+
+O `main.c` começa com `delay.h` e `led.h`, como sempre. Depois vêm o tratador e a `bell_init` ali de cima, e então isto:
+
+```{.c include="../../examples/17-interrupts/main.c" snippet="main"}
+```
+
+Olhe o laço. Ele espera um segundo e depois diz "toca". Não sabe nada de LED nenhum. Mesmo assim, quando você roda `make flash-usb`, o DS1 muda uma vez por segundo, porque a cada vez o chip larga tudo, corre para a `EXTI0_IRQHandler` e volta.
+
+O segredo é só esse. Não importa quem toca a campainha, funciona sempre assim.
+
+::: {.mascot .broccoli}
+O DS1 não se mexe nem um pouco? Então o programa deve estar preso no `Default_Handler`: a campainha tocou e ninguém veio atender. Olhe com muita atenção o que você escreveu no passo 3.
+:::
+
+::: {.recap}
+- Uma interrupção pausa o programa, roda um tratador e volta para o mesmíssimo lugar.
+- O número menor ganha. Só a preempção interrompe, a subprioridade só organiza a fila.
+- Escolha o grupo de prioridade uma vez, no começo da `main`, e deixe quieto.
+- Três passos: deixar a parte tocar, avisar o NVIC e escrever o tratador.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Alguém escolhe `NVIC_PriorityGroup_0` para o chip inteiro. Um dos seus tratadores ainda consegue interromper outro?
+
+Não. No grupo 0 não sobra bit nenhum para a preempção, então nenhuma campainha sua é mais importante que outra nesse sentido. Os quatro bits só organizam a fila. Quem está trabalhando termina o serviço.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Por que um tratador tem que ser curto?
+
+Porque todo mundo fica esperando: o programa principal e todas as interrupções que não são mais importantes. Abra a porta, pegue a encomenda, feche a porta. Se tiver muito trabalho, deixe um bilhete e deixe o programa principal fazer depois.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Compila, começa a rodar, e o DS1 fica apagado para sempre. O programa nem volta para o laço. O que tem de errado?
+
+```c
+void EXTIO_IRQHandler(void)
+{
+    LED1 = !LED1;
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Olhe o nome bem de perto. Está escrito EXTI**O**, com a letra O, e não EXTI**0**, com zero. Então o tratador de verdade continua faltando, a campainha leva para o `Default_Handler`, e de lá ninguém volta. É um errinho maldoso demais. Quando o programa congela assim que chega uma interrupção, olhe primeiro o nome.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Abra o `stm32f10x.h` e ache a lista que tem o `EXTI0_IRQn`. Depois ache a mesma campainha no `startup.c` do seu projeto. Os números batem?
+2. Toque duas vezes no laço, com dois `NVIC_SetPendingIRQ` um logo atrás do outro. O que você espera que o DS1 faça? Experimente. Parece que ninguém tocou! Só que a gente contou na nossa placa, e a função rodou as duas vezes. Então por que o DS1 fica do jeito que estava? E como dava para enxergar os dois toques?
+3. Dê uma olhada dentro do `misc.c`. É curtinho, e lá você vai achar a `NVIC_PriorityGroupConfig` e a `NVIC_Init`.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 17 do guia original (páginas 175 a 183 do PDF), com algumas diferenças:
+
+- Lá é só teoria. A gente acrescentou um programinha, para você ouvir uma campainha tocar.
+- O guia traz a lista dos registradores do NVIC. Deixamos de fora, porque a biblioteca cuida deles.
+- Ele cita uma função da biblioteca mais nova da ST, a `HAL_NVIC_SetPriorityGrouping`. Na nossa, o nome é `NVIC_PriorityGroupConfig`.
+- Ele diz que não acontece nada se você errar o nome de uma campainha. Isso vale para o nome do tratador. Se errar o nome na ficha, o compilador avisa.
+- O nosso `startup.c` agora tem lugar para as 60 interrupções deste chip.

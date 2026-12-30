@@ -1,0 +1,13 @@
+03-the-chip:
+  subject: "O que é um STM32, o que tem dentro dele e como estudar"
+  goals:
+    - goal: "Decifrar as partes do nome de um chip STM32 e situar o chip na família"
+      where: "O que um nome desses quer dizer?"
+    - goal: "Explicar a diferença entre ARM, o núcleo Cortex-M3 e um STM32"
+      where: "E esse tal de ARM?"
+    - goal: "Listar os principais recursos do STM32F103ZET6"
+      where: "E o que tem dentro do nosso?"
+    - goal: "Descrever os barramentos que ligam o núcleo, as memórias e os periféricos, e por que o clock de cada periférico precisa ser ligado"
+      where: "As ruas lá dentro"
+    - goal: "Seguir um plano de estudo, dos periféricos básicos aos projetos maiores"
+      where: "Como aprender isso sem enlouquecer"

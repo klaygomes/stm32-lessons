@@ -1,0 +1,84 @@
+---
+description: "Como tudo isso funciona, e o que fazer no dia em que nada funcionar."
+---
+
+# Antes de começar {#sec-using-this-course}
+
+É bem provável que você já tenha usado um microcontrolador hoje sem nem perceber. Tem um no seu teclado, deve ter outro na cafeteira, e mais alguns no carro. São computadores minúsculos, espremidos num único chip, e a vida deles é controlar coisas. A gente vai aprender a mandar num deles.
+
+O nosso é um STM32, e ele está bem no meio da **Z500**, a placa que a PRECHIN fez justamente para isso. Se a sua vista for boa, dá para ler o nome completo em cima do chip: STM32F103ZET6.
+
+Sua placa é outra, mas também tem um STM32F103? Dá para acompanhar, sim. Só que quando a gente disser "olhe a luzinha na borda de baixo", a sua vai estar em outro lugar, ligada em outro pino, e metade da noite vai embora nessa tradução. Se der para arranjar uma igual, faça esse favor a você.
+
+## Como é um capítulo
+
+Depois de alguns capítulos, você vai pegar o ritmo. A gente fica curioso com um pedaço do chip e vai espiar lá dentro. Descobre o que ele quer da gente e vê como está ligado na placa. Aí escreve o programa, poucas linhas de cada vez. E então vem a melhor parte: a gente roda, e alguma coisa pisca, apita ou se mexe. O que era para acontecer, a gente sempre conta, para você comparar.
+
+::: {.questions}
+Preciso ler os capítulos na ordem?
+:   Na primeira vez, por favor. Cada um se apoia nos anteriores.
+
+Vocês vão ficar me pedindo para adivinhar coisas?
+:   Vamos, sim, porque a gente lembra daquilo que teve que pensar. Pode errar à vontade.
+:::
+
+No final sempre tem alguma coisa para você tentar por conta própria. Dá uma vontade danada de pular e seguir lendo, a gente sabe. Só que dá para passar o dia inteiro lendo sobre como andar de bicicleta e, mesmo assim, levar um tombo na primeira tentativa.
+
+## Uma ajudinha pelo caminho
+
+Você vai ver palavras coloridas por todas estas páginas. A cor conta onde a coisa mora:
+
+- Verde, como em Z500: está **na placa**. Dá para pôr o dedo em cima.
+- Roxo, como em STM32F103ZET6: está **dentro do chip**, e é igual em qualquer placa que use esse chip.
+- Pontilhado embaixo: é uma **ideia**, não uma coisa.
+
+Esqueceu o que alguma delas quer dizer? Passe o mouse por cima, ou toque nela, e um bilhetinho refresca a sua memória.
+
+E não vai faltar companhia. Estes três aparecem de vez em quando:
+
+::: {.mascot .romanesco}
+Sou o do chip na mão. Sempre que tiver um detalhe da placa ou do chip que é fácil de esquecer, eu apareço para pegar no seu pé.
+:::
+
+::: {.mascot .broccoli}
+Capacete, chave de boca, pronto! Quando alguma coisa se recusar a funcionar, me procure. Eu digo o que olhar primeiro.
+:::
+
+::: {.mascot .cauliflower}
+E eu estou aqui para avisar que isso pode esperar. Ninguém precisa entender tudo hoje. Sério.
+:::
+
+## Quando bater a vontade de saber mais
+
+Mais cedo ou mais tarde, você vai querer saber alguma coisa que a gente não contou. É nestes lugares que o pessoal procura:
+
+- **O manual de referência da ST**, o RM0008 para os íntimos. Tudo sobre o chip está lá, em mais de mil páginas. Ninguém lê aquilo de cabo a rabo, e você também não precisa. Quando uma página fizer falta, a gente dá o link que abre direto nela. [Dê uma espiada]{manual="2.1"}, se quiser.
+- **O datasheet** do STM32F103ZE, também da ST. É o curtinho. Vá nele para descobrir o que um certo pino sabe fazer, e quanto ele aguenta antes de queimar.
+- **The Definitive Guide to the ARM Cortex-M3**, do Joseph Yiu, um livro de verdade (em inglês) sobre o processador que mora dentro do chip. Para este curso não precisa. Mas, se você se apaixonar por essas coisas, ponha na lista de desejos.
+
+## Quando alguma coisa dá errado
+
+Uma hora a sua placa vai ficar ali parada, sem fazer nada, e você vai ter certeza de que ela estragou. Quase sempre não estragou. É um cabo, uma chave desligada ou uma letra errada.
+
+::: {.think}
+Sua placa está ignorando você. Aí você pega outro cabo, muda para outra porta USB do computador, digita o comando de novo e tenta outra vez. Funcionou! Tá, mas o que é que estava errado?
+:::
+
+Não faz ideia, né? Por isso, na próxima, vá passar um café, refaça os últimos passos e mude uma coisa de cada vez.
+
+Às vezes o culpado nem vai ser você, vamos ser nós. Se achar um erro por aqui, [conte pra gente](https://github.com/klaygomes/stm32-lessons/issues), para a próxima pessoa não tropeçar nele. O pessoal que escreveu o guia original pedia a mesma coisa aos leitores, e a gente acha essa uma boa tradição.
+
+::: {.recap}
+- Cada capítulo olha dentro do chip e olha a placa. Depois você escreve, roda e tenta alguma coisa por conta própria.
+- Palavra verde está na placa, palavra roxa está dentro do chip, e pontilhado marca uma ideia.
+- O manual e o datasheet são para consultar, não para ler de uma vez.
+- Travou? Faça uma pausa, volte alguns passos e mude uma coisa de cada vez.
+:::
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 1 do guia original (páginas 16 e 17 do PDF), com algumas diferenças:
+
+- Lá, os dois documentos são chamados de manuais oficiais da ST. O guia do Cortex-M3 é um livro à parte, que não é da ST.
+- Para suporte, o original indica a PRECHIN, em chinês: o site [www.prechin.cn](http://www.prechin.cn), o fórum [www.prechin.net](http://www.prechin.net) e o telefone 0755-36564227. O link para a loja deles ficou de fora.
+- As cores, os bilhetes e os três amigos são por nossa conta.

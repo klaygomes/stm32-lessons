@@ -1,0 +1,198 @@
+---
+description: "Quatro ferramentas, meia dúzia de comandos, e já dá para escrever os nossos próprios programas."
+---
+
+# Arrumando as ferramentas {#sec-tools}
+
+O programa que está na sua placa foi escrito por outra pessoa. Para escrever os seus, o computador precisa de algumas ferramentas. A gente instala uma vez, vê se estão funcionando e depois pode até esquecer delas.
+
+Não custa um centavo, seja no Mac, no Linux ou no Windows. Só um pouco de paciência, porque um dos downloads é enorme.
+
+## Quatro ferramentas, um serviço só
+
+Antes de instalar qualquer coisa, vamos ver quem faz o quê.
+
+::: {#fig-tool-road}
+{{< include ../diagrams/_tool-road.qmd >}}
+
+Da ideia até o programa rodando. Escolha uma ferramenta para ver o que ela faz.
+:::
+
+Uma delas você já tem, o stm32flash, lá do @sec-your-board. Então faltam três: um editor, um compilador e o make.
+
+O compilador da @fig-tool-road tem um nome e tanto: `arm-none-eabi-gcc`. Cada pedaço quer dizer alguma coisa. **arm** é o tipo de processador para o qual ele faz programas. **none** quer dizer que lá não existe sistema operacional, nem Windows, nem Linux. **eabi** é um conjunto de regras para os pedaços de um programa se encaixarem. E **gcc** é o compilador em si, um dos mais usados do mundo.
+
+Pode ser que o seu computador já tenha um compilador, mas esse faz programas para o próprio computador. A gente precisa de um que *rode* no computador e faça programas para um chip diferente.
+
+::: {.questions}
+Não tem um programa só, com um botãozão que faz tudo?
+:   Até tem. Mas um botão esconde os passos, e quando alguma coisa quebra, você quer saber em qual passo foi.
+
+Já tenho um editor do coração. Posso ficar com ele?
+:   Claro. Um editor só salva texto, e o compilador não quer nem saber quem digitou.
+:::
+
+## Mãos à obra
+
+Abra um terminal, como no @sec-your-board, e escolha o seu sistema:
+
+::: {.panel-tabset group="system"}
+## Mac
+
+```bash
+brew install --cask gcc-arm-embedded
+brew install --cask visual-studio-code
+```
+
+O primeiro comando pede a senha do computador. Enquanto você digita, não aparece nada na tela, e é assim mesmo.
+
+O `make` vem junto com as ferramentas de desenvolvedor da própria Apple. Se o Mac se oferecer para instalar as "command line developer tools" (ferramentas de linha de comando) quando a gente for testar daqui a pouco, aceite.
+
+## Linux
+
+No Ubuntu e no Debian:
+
+```bash
+sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi make
+```
+
+Como editor, pegue o [Visual Studio Code](https://code.visualstudio.com), ou use o que você já gosta.
+
+## Windows
+
+Vamos de [Scoop](https://scoop.sh), um ajudante que baixa as ferramentas e guarda tudo arrumadinho numa pasta só. Abra o PowerShell e digite estas linhas, uma de cada vez. As duas primeiras instalam o próprio Scoop:
+
+```powershell
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+irm get.scoop.sh | iex
+scoop install git
+scoop bucket add extras
+scoop install gcc-arm-none-eabi make vscode
+```
+
+Se o Windows perguntar se você quer mudar a "execution policy" (a política de execução), responda Y. Quando terminar tudo, feche o PowerShell e abra de novo, para ele enxergar as ferramentas novas.
+:::
+
+## Diga oi para cada uma
+
+Digite estas duas linhas, uma depois da outra:
+
+```bash
+arm-none-eabi-gcc --version
+make --version
+```
+
+Cada uma deve responder com umas linhas falando de si mesma. Os números de versão não precisam ser iguais aos de ninguém, e também não precisa correr atrás da mais nova. Uma ferramenta que você conhece vale mais que uma ferramenta que acabou de sair.
+
+::: {.mascot .broccoli}
+Apareceu "command not found" (comando não encontrado) ou "não é reconhecido"? Primeiro feche o terminal e abra outro. (Se o seu terminal mora dentro de outro programa, feche o programa inteiro.) Quase sempre é só isso. Se continuar, rode o comando de instalação de novo e leia as últimas linhas. É ali que ele costuma contar o que deu errado.
+:::
+
+## Deixe o compilador se exibir
+
+Agora uma brincadeira. Crie uma pasta nova para este curso, por exemplo `stm32`, e abra no Visual Studio Code (File, depois Open Folder). Se ele perguntar se você confia em quem escreveu esses arquivos, diga que sim, porque foi você. Crie um arquivo chamado `answer.c` (*answer* é "resposta") com isto dentro, e salve:
+
+```c
+int answer(void)
+{
+    return 6 * 7;
+}
+```
+
+Não chega a ser um programa inteiro, mas para o compilador já basta.
+
+::: {.think}
+Essa função multiplica 6 por 7. Antes de continuar: o que você acha que o chip vai ter que fazer, e em quantos passos?
+:::
+
+O Visual Studio Code tem um terminal próprio (Terminal, depois New Terminal), que já abre na sua pasta. Digite isto lá:
+
+:::: {.code-notes}
+```bash
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -Os -S answer.c -o -
+```
+
+1. `-mcpu=cortex-m3` Qual é o nosso processador. Esta é a opção que importa, e é por causa dela que as mesmas ferramentas servem para centenas de chips diferentes.
+2. `-mthumb` O tipo de instrução que o nosso processador entende.
+3. `-Os` "Faça um programa pequeno, por favor."
+4. `-S` Mostre o resultado em texto. Com o `-o -`, ele sai direto na tela.
+::::
+
+Vem uma página cheia de linhas, a maioria começando com um ponto ou um @. Essas você pode ignorar. Procure estas duas:
+
+```text
+	movs	r0, #42
+	bx	lr
+```
+
+Aí está a sua função, na língua do nosso chip. A primeira linha diz "ponha 42 no lugar onde vão as respostas", e a segunda diz "volte para de onde você veio".
+
+Mas cadê a multiplicação? Sumiu! O compilador fez a conta sozinho, aqui no seu computador, para o chip não precisar. Ele vai fazer favorzinhos desse tipo o tempo todo.
+
+::: {.mascot .cauliflower}
+Não precisa decorar nenhuma dessas opções. Logo, logo, outra coisa vai digitar tudo isso por você.
+:::
+
+## Dois bons costumes
+
+Estes dois vão poupar muita dor de cabeça:
+
+- **Nomes de pasta bem simples.** Letras, números e hífens, sem espaços e sem acentos. `stm32/primeiro-teste` está ótimo, `Meus Projetos/Lição 1` é pedir para ter problema. Algumas ferramentas tropeçam nesses nomes, e a reclamação delas não diz o motivo.
+- **Tudo do curso numa pasta só.** Aí você sempre sabe onde está.
+
+::: {.recap}
+- Você escreve num editor, o compilador traduz, o `stm32flash` entrega, e o make digita os comandos compridos.
+- O `arm-none-eabi-gcc` roda no seu computador e faz programas para o nosso chip.
+- `--version` é o jeito mais rápido de perguntar a uma ferramenta se ela está lá.
+- Nomes de pasta simples, e uma pasta só para o curso inteiro.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## O que o compilador faz com `return 1 + 2 + 3 + 4;`?
+
+`movs r0, #10`. Ele soma para você também. Se já conhece todos os números de antemão, faz a conta na hora.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## E se a função fosse `int answer(int x)`, devolvendo `6 * x`?
+
+Aí não tem como fazer a conta antes, porque ninguém sabe quanto vale o `x`. Desta vez aparecem instruções que calculam no chip, com o programa rodando.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Alguém digitou o arquivo na mão e recebeu isto. O que está errado?
+
+```text
+answer.c: In function 'answer':
+answer.c:3:17: error: expected ';' before '}' token
+    3 |     return 6 * 7
+      |                 ^
+      |                 ;
+    4 | }
+      | ~
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Faltou o ponto e vírgula depois do 7. O compilador até diz onde olhar: linha 3, posição 17. E diz o que esperava: um `;` antes do `}`. Mensagem de erro assusta, mas comece de cima e leia a primeira com calma. Muitas vezes ela conta exatamente o que fazer.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Mude os números no `answer.c` e veja o resultado mudar.
+2. Tire o `-Os` e rode o comando de novo. Quantas linhas a sua função tem agora? (Antes, chute: mais ou menos?)
+3. Quebre o arquivo de propósito: tire uma chave, ou escreva `return` errado. Leia o que o compilador diz. É bom já ter visto algumas dessas antes de dar de cara com elas sem querer.
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 5 do guia original (páginas 46 a 54 do PDF), mas chega lá por outro caminho:
+
+- O original instala o Keil5, um programa grande para Windows que faz tudo num lugar só. A gente usa ferramentas pequenas e gratuitas, que funcionam em qualquer sistema e deixam você ver cada passo.
+- Boa parte do capítulo mostra como contornar a licença do Keil. Deixamos de fora. As nossas ferramentas não precisam de licença e não limitam o tamanho do programa.
+- Lá se instala um pacote que ensina o Keil sobre o chip e traz alguns arquivos para ele. A gente só diz ao compilador qual é o processador, e esses arquivos vão ser escritos por nós mesmos.
+- O conselho de não correr atrás da versão mais nova continua aqui. O guia também avisa sobre caracteres especiais no nome da pasta do Keil, e a gente diz o mesmo sobre as suas pastas.
+- O testezinho com o compilador é nosso. Testamos num Mac, mas ainda não testamos os passos de instalação em todos os sistemas. Se no seu for diferente, conte pra gente.

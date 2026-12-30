@@ -1,0 +1,225 @@
+---
+description: "Duas linhas novas de C, uma lista de compras mais comprida, e quatrocentas funções se mudam para a sua casa."
+---
+
+# Um projeto em volta da biblioteca {#sec-library-project}
+
+A biblioteca já está no seu computador, e você sabe andar lá dentro. Só que, se chamar uma função dela agora, o compilador vai olhar para você com cara de paisagem. Ninguém apresentou um ao outro ainda.
+
+É o que a gente faz hoje. Na maioria das ferramentas, isso é uma hora clicando em configurações, copiando arquivo daqui para lá e colando umas palavras mágicas que ninguém explica. Para nós, são poucas linhas de texto. E o melhor: faz uma vez, e depois é só copiar.
+
+## A mudança
+
+Faça uma cópia do `empty-project` do @sec-project-files e chame de `library-project`. Ele tem que ficar bem do lado da pasta `library`, porque a gente vai usar os arquivos direto de lá. Muita gente copia a biblioteca inteira para dentro de cada projeto. Pode, mas depois de dez projetos você tem dez bibliotecas, e um dia vai consertar alguma coisa na errada. (Uma dica de amigo: nada de espaço nem de acento nos nomes das pastas. Ferramentas como o make tropeçam neles, e as mensagens que aparecem são de arrancar os cabelos.)
+
+Depois, duas mudancinhas nos arquivos:
+
+- Apague o `registers.h`. O arquivão da ST já conhece todos os registradores do chip. Ele só escreve um pouco diferente, tipo `GPIOB->BSRR`.
+- Copie para o projeto o `stm32f10x_conf.h`, a lista de compras do @sec-library. Ele está em `library/Project/STM32F10x_StdPeriph_Template`. Desse aqui, sim, o projeto precisa de uma cópia, porque quem mexe na lista é você.
+
+Agora o `main.c`. Ele continua sem fazer nada, só que agora não faz nada com uma biblioteca:
+
+```{.c include="../../examples/10-library-project/main.c"}
+```
+
+## A lista de compras do make
+
+A biblioteca não é um trambolho único que a gente liga. É uma pilha de arquivos `.c`, e a gente conta para o compilador quais quer levar. Então abra o `Makefile` e coloque isto lá no topo:
+
+:::: {.code-notes}
+```{.makefile include="../../examples/10-library-project/Makefile" start-line=1 end-line=8}
+```
+
+1. `LIBRARY =` Esta linha e as duas seguintes só poupam digitação. A ST adora um nome de pasta comprido.
+2. `system_stm32f10x.c` É onde mora a `SystemInit`. (O `+=` quer dizer "e este aqui também".)
+3. `stm32f10x_rcc.c` Este e o `gpio` quase sempre vão junto: toda parte do chip quer um clock, e quase tudo o que a gente faz acaba num pino.
+::::
+
+Um dia vai usar um timer? Aí você acrescenta uma linha para o `stm32f10x_tim.c`, e pronto. Também daria para colocar todos agora, e ia funcionar. Só que o compilador teria que ler tudo, e o programa ficaria maior à toa.
+
+Logo abaixo, mais duas linhas:
+
+```{.makefile include="../../examples/10-library-project/Makefile" start-line=10 end-line=11}
+```
+
+`FOLDERS` é moleza. Cada `-I` mostra ao compilador mais um lugar onde procurar arquivos `.h`. O ponto é a pasta em que você está, onde fica o seu `stm32f10x_conf.h`.
+
+E no `DEFINES` entram as tais palavras mágicas, aquelas de copiar sem perguntar. Pois vamos perguntar. Um `-D` faz o mesmo que um `#define` no topo de todos os arquivos. Tire um deles e veja quem reclama:
+
+::: {#fig-two-words}
+{{< include ../diagrams/_two-words.qmd >}}
+
+Duas palavras, e o que acontece sem elas. (Encurtamos as mensagens. As de verdade são mais compridas, e vêm aos montes.)
+:::
+
+A primeira palavra responde uma pergunta. A mesma biblioteca serve para a família F1 inteira, dos pequenininhos aos gigantes, e ela quer saber qual é o seu. `HD` é o *high density* que você viu nos arquivos de startup. A segunda palavra é a que traz a lista de compras, e com ela tudo o que está na lista. Sem ela, vêm só os nomes dos registradores.
+
+Agora isso tudo precisa entrar na regra que compila o programa. Troque a antiga por esta:
+
+```{.makefile include="../../examples/10-library-project/Makefile" start-line=29 end-line=31}
+```
+
+A receita é a mesma de antes, só que agora os ingredientes têm uma lista própria. Daqui em diante, você só mexe na lista. (E `$(wildcard *.h)` quer dizer "todo arquivo `.h` desta pasta", assim o make também percebe quando você muda um deles.)
+
+## Mais um convidado antes do main
+
+Lembra da `SystemInit`? O arquivo de startup dos outros chama essa função a caminho do `main`, e o nosso nunca chamou. Agora que ela está em casa, vamos ser educados e chamar também. No `startup.c`, avise o compilador de que ela existe:
+
+```{.c include="../../examples/10-library-project/startup.c" start-line=4 end-line=5}
+```
+
+E chame logo antes do `main`:
+
+```{.c include="../../examples/10-library-project/startup.c" start-line=18 end-line=19 dedent=4}
+```
+
+Essa linhazinha é uma linhona. Até agora, o chip vinha passeando com o clock interno, a 8 MHz. A `SystemInit` passa ele para o cristal e multiplica até 72 MHz, o máximo que este chip tem permissão de correr. A gente mediu na nossa placa: antes 8, depois 72.
+
+::: {.mascot .romanesco}
+Guarde isso para quando trouxer um programa antigo para um projeto com biblioteca. Tudo o que espera contando agora vai contar bem mais depressa.
+:::
+
+## Hora de compilar
+
+::: {.think}
+O projeto vazio pesava 136 bytes. Este `main` continua sem fazer coisa nenhuma. Quanto você acha que este vai pesar?
+:::
+
+```bash
+make
+```
+
+Se os tamanhos aparecerem no final, sem reclamação, é porque todo mundo achou todo mundo:
+
+```text
+   text    data     bss     dec     hex filename
+   2284       4       0    2288     8f0 main.elf
+```
+
+Pera, 2284 bytes? Para um programa que não faz *nada*? O vazio tinha 136!
+
+A maior parte são as funções do `rcc` e do `gpio`. Ninguém chama, mas elas vêm de carona. Com 512 KB de flash, dá para nem ligar. (Se isso incomoda, veja o primeiro exercício lá embaixo.)
+
+Grave na placa com `make flash-usb`. As luzes ficam apagadas, igual da última vez, e é isso mesmo. Esta pasta é o seu novo ponto de partida: sempre que quiser montar alguma coisa com a biblioteca, faça uma cópia dela.
+
+::: {.mascot .broccoli}
+Apareceu "No such file or directory" (não existe esse arquivo ou pasta), ou "No rule to make target" (não sei como gerar esse alvo)? Então algum caminho está errado. Espie a pasta `library`: a `Libraries` tem que aparecer logo de cara. Às vezes, ao descompactar, vem mais uma pasta em volta de tudo.
+:::
+
+## E o arquivo de startup da ST, como é?
+
+Já faz um tempo que a gente fala no "arquivo de startup dos outros". Que tal abrir um? Ele se chama `startup_stm32f10x_hd.s` e está na biblioteca, na pasta `startup/arm`, ao lado do `stm32f10x.h`. A ST escreveu para o Keil, um programa que muita gente usa, então você vai esbarrar nele bastante.
+
+Ele é escrito em *assembly*, a linguagem mais perto do que o processador faz de verdade: uma linha, um passinho. Assusta por mais ou menos um minuto. Depois você percebe que já conhece essa história:
+
+::: {#fig-reset-twins}
+{{< include ../diagrams/_reset-twins.qmd >}}
+
+A mesma função duas vezes. Aponte para uma linha e ache a gêmea dela.
+:::
+
+A tabela com os dois números também está lá, só que bem mais comprida, e as funções que param tudo quando algo dá errado também. A cara é um pouco diferente, mas são os mesmos três serviços: colocar os números certos no começo, arrumar a memória e ir para o `main`. (A ST chama a `SystemInit` primeiro e arruma a memória depois. A gente faz ao contrário, e as duas ordens funcionam.)
+
+Se um dia quiser ler mais desse arquivo, aqui vai um minidicionário:
+
+| Está escrito | Quer dizer |
+|---|---|
+| `;` | Um comentário, como o `//` em C |
+| `Stack_Size EQU 0x400` | Dar um nome a um número, como o `#define` |
+| `AREA` | Começar uma gaveta nova, como as nossas `.text` e `.data` |
+| `SPACE 0x400` | Deixar esta quantidade de bytes livre |
+| `__initial_sp` | O topo da pilha. É o primeiro número da tabela |
+| `DCD Reset_Handler` | Colocar este número na memória, aqui um endereço |
+| `B .` | Pular para cá mesmo. É um `while (1) { }` |
+| `IF`, `ELSE`, `ENDIF` | Como `#if`, `#else`, `#endif` |
+| `THUMB` | Daqui para frente, usar o tipo de instrução que o nosso chip entende |
+| `PRESERVE8` | A promessa de manter a pilha arrumada, em passos de 8 bytes |
+| `END` | Fim. O que vier depois, ninguém lê |
+
+::: {.mascot .cauliflower}
+Não precisa decorar nada disso. Dá para montar quase qualquer coisa com este chip sem escrever uma linha de assembly. Só é gostoso abrir um arquivo desses e não ter medo.
+:::
+
+## Dois vizinhos que dividem a RAM
+
+No alto do arquivo da ST tem dois tamanhos: 1 KB para a *pilha* (*stack*) e 512 bytes para o *heap*. A pilha você conhece, é o bloco de rascunho do programa. Toda vez que você chama uma função, ela pega um pedacinho para as variáveis dela, e quando termina, devolve.
+
+O heap é para outra coisa. Os dois dividem a mesma RAM, e cada um cuida dela de um jeito bem diferente:
+
+::: {.talk}
+**Pilha:** Chamaram uma função, eu arrumo um cantinho. Ela voltou, eu pego o cantinho de volta. Tudo em ordem!
+
+**Heap:** Eu sou a parte da RAM que se pede com o programa rodando, com `malloc`. É pra quando só na hora se descobre quanto vai precisar.
+
+**Pilha:** E quem arruma a sua bagunça?
+
+**Heap:** Ninguém. O pedaço é seu até você devolver.
+
+**Pilha:** Eu cresço pra baixo, você cresce pra cima. E se a gente se encontrar?
+
+**Heap:** Quando não tenho mais o que dar, o `malloc` avisa. E você?
+
+**Pilha:** Eu... não aviso nada. Só vou indo.
+:::
+
+::: {#fig-stack-heap}
+{{< include ../diagrams/_stack-heap.qmd >}}
+
+A RAM vista de lado. Chame umas funções, peça um pouco de memória e veja os dois se aproximando.
+:::
+
+O perigo mora nesse silêncio da pilha. Quando ela cresce demais, não aparece mensagem de erro. Ela escreve, bem quietinha, por cima do que vier pela frente, e o programa passa a se comportar como se estivesse assombrado. Ou dá um *hard fault*, e você cai numa daquelas funções que param tudo. Então, se o programa funciona numa boa por um tempo e depois trava sem motivo, desconfie da pilha primeiro. Muitas vezes o culpado é um vetor grande *dentro* de uma função.
+
+Num projeto que usa o arquivo da ST, a saída seria aumentar o `Stack_Size`. No nosso, não tem número para mudar. Como não temos heap, a pilha pode usar toda a RAM que as variáveis deixarem sobrando.
+
+::: {.recap}
+- Uma cópia da biblioteca fica do lado dos projetos, e cada projeto leva só a própria lista de compras.
+- Duas palavras com `-D` no Makefile dizem qual é o chip e ligam a biblioteca.
+- A `SystemInit` leva o chip de 8 MHz para 72 MHz antes de o `main` começar.
+- A pilha nunca avisa. Se o programa trava sem motivo, pense nela primeiro.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## Por que agora tem um 4 embaixo de `data`?
+
+Em algum lugar existe uma variável que já nasce com um valor. Ela se chama `SystemCoreClock`, mora junto com a `SystemInit` e guarda a velocidade do chip: 72000000. Um projeto vazio não tem nada disso, por isso lá era 0.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você apaga a linha `SystemInit();` do `startup.c`. O que o `SystemCoreClock` diz agora?
+
+Continua dizendo 72000000, só que agora é mentira. O programa compila e roda, mas o chip fica nos 8 MHz preguiçosos. Ninguém avisou a variável.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+Você acrescenta uma linha no `main.c` e, de repente, o make solta isto, dizendo que não achou a `TIM_Cmd`. Mas o nome está escrito certinho! O que falta?
+
+```text
+main.c:5: undefined reference to `TIM_Cmd'
+collect2: error: ld returned 1 exit status
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+Falta o arquivo que tem a função. O compilador ficou satisfeito, porque `TIM_Cmd` está no cardápio (o arquivo `.h`). Mas o linker foi até a cozinha, e não tinha ninguém lá. Coloque o `stm32f10x_tim.c` na lista do `Makefile`.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Mande para casa as funções que ninguém usa. Coloque `-ffunction-sections` no fim da linha do `CFLAGS` e `-Wl,--gc-sections` no fim da linha do `LDFLAGS`. Depois digite `make clean` e `make`. Quantos bytes sobraram? (A gente foi de 2284 para 420.)
+2. Faça uma cópia do projeto novo e coloque nela o `main.c` e o `registers.h` do @sec-first-led. Aquele LED mudava um pouco mais de uma vez por segundo. Calcule quão rápido ele deve ficar agora, depois digite `make clean`, compile e olhe. (O `make clean` garante que o make não confunda o programa velho com o novo.)
+3. Abra o `startup_stm32f10x_hd.s` e procure por `HardFault_Handler`. Dá para ler o que ele faz?
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 10 do guia original (páginas 102 a 122 do PDF), com algumas diferenças:
+
+- Ele monta o projeto no Keil, ao longo de umas dez janelas. A gente escreve os mesmos ajustes no Makefile.
+- Ele copia a biblioteca para dentro do projeto. A gente tem uma cópia só, para todos.
+- Ele diz para não se preocupar com o significado das duas palavras das configurações. A gente tira as duas e vê o que quebra.
+- Ele usa o arquivo de startup da ST e explica palavra por palavra. A gente fica com o nosso e coloca os dois lado a lado.
+- Ele configura o depurador de novo, mais uma bibliotequinha para o `printf`. A primeira coisa a gente já fez, e da segunda ainda não precisa.

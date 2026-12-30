@@ -1,0 +1,179 @@
+---
+description: "Uma das primeiras coisas que você aprendeu em C, agora saindo por um cabo."
+---
+
+# printf, o depurador mais velho do mundo {#sec-printf}
+
+`printf("Hello World!")`. Lembra? É bem capaz de ter sido a primeira linha de C que você escreveu na vida, e as palavras apareceram na tela como mágica.
+
+A nossa placa já fala, mas só texto pronto. Quer saber o que tem dentro de uma variável? Aí complica. `send_text(voltage)` não funciona, porque um número não é um texto. Dá para escrever uma função que transforma número em letra. Só que alguém já fez isso há uns cinquenta anos, e fez muito bem. Então bora trazer o `printf` para a placa.
+
+## Uma tela que não existe
+
+O que o `printf` faz, no fundo? Ele pega a sua frase, coloca os números nos lugares certos e transforma tudo em letras. Essa é a parte difícil. Aí ele entrega as letras prontas para outro e diz: "mostra isso aqui".
+
+No computador, esse outro é o sistema operacional, que pinta as letras numa janela. No nosso chip não tem ninguém no balcão. Então a gente mesmo vai atender! A função que o `printf` chama tem um nome fixo, `_write`, e o nosso serviço é só escrever essa função:
+
+:::: {.code-notes}
+```{.c include="../../examples/22-printf/printf.c" snippet="write"}
+```
+
+1. `_write` O nome não fomos nós que escolhemos. O `printf` vai procurar exatamente por este.
+2. `(void)file;` O `file` não serve para nada aqui, e isto avisa o compilador para parar de reclamar dele.
+3. `send_char(text[i])` A `send_char` do @sec-usart, uma letra atrás da outra.
+::::
+
+O nome chique disso é *redirecionar* o `printf`. Um dia deu vontade de mandar tudo para outra porta serial, ou para um display? É só mexer aqui.
+
+## A biblioteca que ficou de fora
+
+Peraí. De onde vem o `printf`? Ele não faz parte da linguagem C em si. Ele mora na *biblioteca padrão*, um caixotão cheio de funções úteis, e no @sec-project-files a gente disse para o linker, com todas as letras, que não queria saber dela: `-nostdlib`. Pois agora a gente quer.
+
+Faça uma cópia do seu projeto do @sec-usart, chame de `printf` e procure no `Makefile` a linha do `LDFLAGS`. Deixe assim:
+
+```{.makefile include="../../examples/22-printf/Makefile" start-line=17 end-line=17}
+```
+
+- `-nostartfiles` é o que sobrou daquele desejo antigo. A biblioteca a gente quer, mas no nosso `startup.c` ela não põe a mão.
+- `--specs=nano.specs` pega a versão magrinha da biblioteca. A grande foi feita para computador, e é gorda demais para nós.
+- `-u _printf_float` traz o pedaço que sabe escrever número com casas decimais. Ele é tão grande que só vem se alguém pedir.
+
+Depois crie um arquivo novo, o `printf.c`. Ele começa com `#include <sys/stat.h>` e `#include "usart.h"`, e logo vem a `_write` lá de cima. E não esqueça de colocar o `printf.c` na lista dos seus arquivos.
+
+## Umas perguntas meio bobas
+
+Ainda falta um tantinho. A biblioteca acha que está rodando num computador de verdade, com arquivos, teclado e outros programas em volta. Então ela tem mais umas perguntas, e não deixa compilar enquanto ninguém responder.
+
+A única interessante é sobre memória. O `printf` precisa de um espaço para montar as frases, e pede esse espaço com o `malloc`. No @sec-library-project a gente disse que os nossos projetos não têm heap. Bom, agora têm:
+
+```{.c include="../../examples/22-printf/printf.c" snippet="memory"}
+```
+
+No fundo, é só um ponteiro. O heap começa onde as variáveis terminam, e cada vez que alguém pede mais, o ponteiro sobe um pouco. A gente para 4096 bytes antes do fim da RAM, para sempre sobrar lugar para a pilha, que vem descendo pelo outro lado. E aquele `(void *)-1` é o jeito que a biblioteca entende um "foi mal, acabou".
+
+As outras perguntas ficam até engraçadas numa placa como a nossa. "Isto é uma tela?" É, por que não. "Dá para ler alguma coisa dela?" Não. "Qual é o número deste programa?" Ah... um?
+
+```{.c include="../../examples/22-printf/printf.c" snippet="questions"}
+```
+
+A primeira vale a pena guardar. Como a gente responde que sim para a `_isatty` ("isto é uma tela?"), a biblioteca manda cada linha assim que ela fica pronta. Se a resposta fosse não, ela ia juntar mil letras antes de mandar qualquer coisa, e você ali, sem entender por que a placa não dá um pio.
+
+::: {.mascot .cauliflower}
+Nessas linhas você não precisa mexer nunca mais. Copie o `printf.c` para qualquer projeto que queira conversar, e pode esquecer que ele existe.
+:::
+
+## Preenchendo as lacunas
+
+E como se diz para o `printf` o que escrever? Você monta a frase e deixa uma lacuna onde for entrar um valor. A lacuna começa com `%`, e a letra que vem depois diz que tipo de coisa vai ali. Depois vêm os valores, um para cada lacuna, na mesma ordem.
+
+::: {.pencil}
+`%d` é para número inteiro, `%f` é para número com casas decimais, e `.2` quer dizer duas casas depois do ponto. Mas e o 6, faz o quê? Antes de brincar com a figura, anote o que vai aparecer, com os espaços e tudo.
+
+```c
+printf("[%6d] [%6.2f]\r\n", 42, 3.14159f);
+```
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Confira
+`[    42] [  3.14]`. Cada valor ocupa pelo menos seis lugares, e o que sobra vira espaço do lado esquerdo. É assim que os números de uma tabela ficam bonitinhos, um embaixo do outro.
+::::
+:::
+
+::: {#fig-format-lab}
+{{< include ../diagrams/_format-lab.qmd >}}
+
+Os colchetes estão ali só para os espaços aparecerem.
+:::
+
+Você vai usar `%d` para número inteiro o tempo todo, e `%.2f` para coisas como uma tensão. O `%X` é ótimo para registradores. (O `%x` faz o mesmo, com letras minúsculas.)
+
+## Testando
+
+No `main.c`, peça o `<stdio.h>` lá em cima. É o cardápio onde o `printf` está. (Os sinais de menor e maior querem dizer que o arquivo é do compilador, não seu.) Embaixo dos outros includes, jogue fora o `main` velho e escreva este:
+
+```{.c include="../../examples/22-printf/main.c" snippet="main"}
+```
+
+`make flash-usb`, abra a janela serial como no @sec-usart e olhe:
+
+```text
+number  = 1234
+in hex  = 4D2
+in octal = 2322
+voltage = 12.34
+name    = cauliflower
+```
+
+O programa fala inglês: é o número, o mesmo número em hexadecimal e em octal, a tensão e o nome, que por acaso é "couve-flor". Duas vezes por segundo, para sempre, até você fechar a janela, e o DS0 muda junto.
+
+A partir de hoje, acabou o chute. Será que essa função está sendo chamada? Imprime alguma coisa. O que tem neste registrador? Imprime. Não é elegante, e existem jeitos muito mais espertos de espiar um chip por dentro. Mas quase sempre isso basta.
+
+## E quanto custa?
+
+Viu o tamanho quando compilou? Uns 22 KB! O projeto anterior tinha só 4.
+
+Mais da metade é o pedaço das casas decimais. Tire o `-u _printf_float` e cai para uns 10. Com 512 KB de flash, a gente nem liga, mas num chip pequenininho ia dar o que pensar.
+
+::: {.questions}
+Imprimir deixa o programa mais lento?
+:   Deixa. Cada letra leva 87 microssegundos, então uma linha de 40 letras segura o programa por mais de 3 milissegundos. No laço principal, geralmente tudo bem.
+
+E dá para imprimir de dentro de uma interrupção?
+:   Por favor, não. Todo mundo ia ter que esperar enquanto você bate papo.
+:::
+
+::: {.mascot .broccoli}
+O texto não aparece, ou só aparece muito depois? Está faltando o `\n` no final. A biblioteca espera a linha acabar antes de mandar. E se os números com casas decimais sumiram, procure o `-u _printf_float` no `Makefile`.
+:::
+
+::: {.recap}
+- O `printf` monta a frase. Quem entrega as letras é a `_write`, e essa parte é sua.
+- Ele mora na biblioteca, então o `Makefile` tem que pedir por ela, com `-u _printf_float` para as casas decimais.
+- Cada lacuna com `%` pega o próximo valor da lista.
+- Termine a linha com `\n`, senão ela fica na sala de espera.
+:::
+
+## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
+
+::: {.callout-tip collapse="true" icon="false"}
+## O que o `printf("%d%%\r\n", 42)` escreve?
+
+`42%`. Um `%` sozinho abre uma lacuna, então para sair um sinal de porcentagem de verdade tem que escrever dois.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Você imprime `0.1f + 0.2f` com `%.2f`, e depois com `%.9f`. Dá 0.3 nas duas?
+
+Com `%.2f` sai 0.30. Com `%.9f` aparece algo como 0.300000012. O chip não consegue guardar o 0,1 exatinho, do mesmo jeito que você não consegue escrever um terço com umas poucas casas. Fica sempre um tiquinho fora, e o `%.2f`, muito educado, arredonda e esconde.
+:::
+
+## Achou o bug? {#can-you-spot-the-bug}
+
+A tensão é 12,34, sem discussão. Mas a placa jura que é 0. Por quê?
+
+```c
+float voltage = 12.34f;
+printf("voltage = %d\r\n", voltage);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Mostra aí
+
+O `%d` é lacuna de número inteiro, e `voltage` não é um. O `printf` não enxerga o que você entrega para ele. Ele acredita no que a frase diz, vai olhar no lugar onde estaria um número inteiro, e a tensão não está lá. Na nossa placa saiu 0, mas podia ter saído qualquer coisa.
+
+Neste caso o compilador avisa. É para isso que serve o `-Wall` no `Makefile`.
+:::
+
+## Agora é com você {#your-turn}
+
+1. Imprima a tabuada do 1 ao 9. Dá para deixar os números todos em colunas retinhas?
+2. Imprima o triângulo de Pascal, aquele em que cada número é a soma dos dois de cima. Oito linhas está de bom tamanho.
+3. Imprima o valor do `RCC->CFGR` em hexadecimal, com `%08lX`. (O `l` está ali porque os números de 32 bits da ST são do tipo *long*.) Dá para achar os ajustes do @sec-clocks no meio? ([O manual]{manual="7.3.2"} diz qual bit é qual.)
+
+## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
+
+Este capítulo segue o capítulo 22 do guia original (páginas 248 a 253 do PDF), com algumas diferenças:
+
+- No Keil, você marca uma caixinha chamada *MicroLIB* e escreve uma função chamada `fputc`. No nosso compilador, é uma linha no `Makefile`, e a função se chama `_write`.
+- As outras perguntas da biblioteca quem responde é a gente, para você ver que não tem nada misterioso ali.
+- A gente mediu o tamanho.

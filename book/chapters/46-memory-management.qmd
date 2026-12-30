@@ -42,12 +42,27 @@ In `pool.c`, ask for `stddef.h` and `pool.h`. In the morning, before the first g
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="clear"}
 ```
 
-And here's how somebody gets a room:
+Now somebody wants a room. Be the manager for a minute, before you read the code.
 
+::: {.pencil}
+Your list reads `. # . . # . . .`, and a group wants three rooms in a row. Go from the left, and after each room, say how many free ones in a row you've got. Who gets which rooms?
+
+:::: {.callout-tip collapse="true" icon="false"}
+## Check your answer
+1, 0, 1, 2, 0, 1, 2, 3. The group gets the last three rooms. You had six free ones, and only just found three together!
+::::
+:::
+
+That's exactly what the program does:
+
+:::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="take"}
 ```
 
-The line with `needed` rounds up. 257 bytes with blocks of 256 make 2. Then we walk along the corridor and count how many free ones we've seen in a row. As soon as somebody's in a room, we start counting from 0 again.
+1. `bytes + p->block_size` This rounds up. 257 bytes with blocks of 256 make 2 blocks.
+2. `free_in_a_row + 1` Your counting from just now. One taken room, and it drops back to 0.
+3. `p->list[i] = needed` Every room of the group gets the same number, the size of the group.
+::::
 
 If it doesn't work out, the answer is `NULL`, and that means "nothing". Whoever asks for memory has to check for that!
 
@@ -95,14 +110,26 @@ pantry  #####........................................................... 7%
 
 Look at our program again. It keeps every piece that it has taken, in the array `pieces`. Why do we go to so much trouble?
 
-Imagine that there was only one pointer, `p`. You press KEY_UP, and `p` gets five rooms. You press it again, and `p` gets five *new* rooms. And the old ones? Nobody has their address anymore. Nobody can give them back. They're taken, forever.
+::: {.think}
+Suppose we had only one pointer, `p`. You press KEY_UP, and `p` gets five rooms. You press it again, and `p` gets five *new* ones. Now you'd like to give back the first five. What do you hand to `pool_give_back`?
+:::
 
-That's called a *memory leak*. It's one of the most famous mistakes in the world, and it's so mean because nothing happens at first. The program runs for an hour, for a day, for a week. And then, all of a sudden, there's no room left, and nobody knows why. Have you ever heard that you should "just restart it once a week"? That's what's behind it.
+You've got nothing to hand over. Nobody has their address anymore, so nobody can give them back. They're taken, forever.
+
+That's called a *memory leak*. It's one of the most famous mistakes in the world, and it's so mean because nothing happens at first. The program runs for an hour, for a day, for a week. And then, all of a sudden, there's no room left, and nobody knows why. Have you ever heard that you should "just restart it once a week"? Quite often, that's what's behind it.
 
 So here's the rule, and it's a simple one: **whoever takes something also has to give it back.** Decide who that is before you write the first line.
 
 ::: {.mascot .cauliflower}
 Many programs for small chips don't do any of this. In an airplane or a pacemaker, it's often even forbidden! There, everything gets its fixed place at the beginning, and nobody ever has to say sorry. If you can do without it, you'll sleep better.
+:::
+
+::: {.recap}
+- Memory comes in blocks of one size, and a list says who's where and how many blocks each group took.
+- You need free blocks *next to each other*. Without them you get `NULL`, so always check for it.
+- Holes scattered all over are called fragmentation.
+- Whoever takes something has to give it back.
+- Two pools, one inside and one outside, share the same functions.
 :::
 
 ## Before you go on, take a guess
@@ -121,12 +148,15 @@ Because they've all got a key with their room number on it. Somewhere in the pro
 
 ## Can you spot the bug?
 
-This one loads a picture and shows it. It works fine. But now and then, a stripe of the picture looks like garbage. What's wrong?
+This one loads a picture, jots something down, and shows the picture. But there's always a black stripe across the top of it. What's wrong?
 
 ```c
 uint16_t *picture = pool_take(&pantry, size);
 load(picture, size);
 pool_give_back(&pantry, picture);
+
+char *notes = pool_take(&pantry, 16000);
+memset(notes, 0, 16000);
 
 draw_picture(0, 0, 320, 480, picture);
 ```
@@ -134,7 +164,7 @@ draw_picture(0, 0, 320, 480, picture);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-The guest has already given back the key, and then goes back into the room. Most of the time, the bed's still warm, and nobody notices. But if somebody else has moved in in the meantime, they'll find quite a mess.
+The guest has already given back the key, and then goes back into the room. Meanwhile, somebody else has moved in: `notes` got the very same room, the first free one, and wiped the beginning of the picture.
 
 First draw, then give back. And a good habit is to write `picture = NULL;` right after that, so that nobody can use the old key by accident.
 :::
@@ -143,7 +173,7 @@ First draw, then give back. And a good habit is to write `picture = NULL;` right
 
 1. Let KEY2 give back the *first* piece instead of the last one. Can you make holes now?
 2. Search from the other end of the corridor for big pieces, and from this one for small ones. Does it help against the holes?
-3. What happens if somebody gives back the same key twice? Change `pool_give_back` so that it notices.
+3. What happens if somebody gives back the same key twice, right away? And what if somebody else has moved in between? Make `pool_give_back` notice what it can, and find out which of the two it can't.
 
 ## What we changed from the original {.unnumbered}
 
