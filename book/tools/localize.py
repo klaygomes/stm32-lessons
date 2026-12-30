@@ -1,4 +1,5 @@
 """Builds a translated copy of the shared files. How it works: STYLE.md, "The Portuguese edition"."""
+import html
 import json
 import pathlib
 import re
@@ -8,7 +9,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SOURCE, TARGET = ROOT / "book", ROOT / "book-pt"
 COPIED = ["_extensions", "filters", "fonts", "art", "downloads", "styles.css", "theme.scss", "manual.json"]
-MARKED = ["aria-label", "title", "placeholder", "alt", "aria-valuetext"]
+MARKED = ["data-text", "data-where", "aria-label", "title", "placeholder", "alt", "aria-valuetext"]
+HYPHENATED = re.compile(r"^[A-Z][a-z]*-[a-z]+$")
 CLASS = re.compile(r"\bclass (\w+) extends")
 WORD = re.compile(r"[A-Za-z]{2,}")
 CODE_LIKE = re.compile(r"^(?:[\w-]*[_\d(){}\[\]=;#.<>/&|*+:-][\w-]*|[A-Z\d]+|[a-z]+[A-Z]\w*)$")
@@ -16,7 +18,8 @@ CODE_LIKE = re.compile(r"^(?:[\w-]*[_\d(){}\[\]=;#.<>/&|*+:-][\w-]*|[A-Z\d]+|[a-
 
 def is_prose(text):
     words = [w for w in re.sub(r"\$\{\}|&\w+;", " ", text).split() if WORD.search(w)]
-    return any(not CODE_LIKE.match(w.strip(".,!?:;()\"'")) for w in words)
+    stripped = [w.strip(".,!?:;()\"'") for w in words]
+    return any(not CODE_LIKE.match(w) or HYPHENATED.match(w) for w in stripped)
 
 
 class Book:
@@ -31,7 +34,7 @@ class Book:
             if key in self.dictionary:
                 self.used.add(key)
                 return text if self.dictionary[key] is None else text.replace(core, self.dictionary[key])
-        if is_prose(core):
+        if is_prose(core) or where.startswith("words:"):
             self.missing.setdefault(where, []).append(core)
         return text
 
@@ -80,6 +83,14 @@ def split_template(body):
     return text, codes
 
 
+def translate_parts(match, book, where):
+    parts = json.loads(html.unescape(match[1]))
+    for part in parts.values():
+        for field in ("name", "text"):
+            part[field] = book.say(part[field], where)
+    return f'data-parts="{html.escape(json.dumps(parts, ensure_ascii=False))}"'
+
+
 def translate_markup(text, book, where):
     def words(match):
         return ">" + book.say(match[1], where) + "<"
@@ -87,6 +98,7 @@ def translate_markup(text, book, where):
     def attribute(match):
         return f'{match[1]}="{book.say(match[2], where)}"'
 
+    text = re.sub(r'data-parts="([^"]*)"', lambda match: translate_parts(match, book, where), text)
     text = re.sub(r"(?<![\w-])(" + "|".join(MARKED) + r')="([^"]*)"', attribute, text)
     return re.sub(r">([^<>]+)<", words, text)
 
@@ -108,6 +120,9 @@ def translate_script(source, book, page):
         if char in "'\"":
             end = re.compile(r"(['\"])((?:\\.|(?!\1).)*)\1", re.S).match(source, i)
             body = end[2]
+            if source.endswith("words(", 0, i):
+                out.append(char + book.say(body, f"words:{where}") + char)
+                i = end.end(); last = char; continue
             out.append(char + (translate_markup(body, book, where) if re.search(r"<\w", body) else book.say(body, where)) + char)
             i = end.end(); last = char; continue
         if char == "`":

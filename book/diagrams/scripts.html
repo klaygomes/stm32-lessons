@@ -1,4 +1,6 @@
 <script type="module">
+const words = (text) => text;
+const decimal = (value, digits) => value.toLocaleString(document.documentElement.lang, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
 (() => {
   const PERIOD = 500;
   const LEFT = 80;
@@ -86,7 +88,7 @@
       this.part('ccr-value').textContent = ccr;
       this.highlight('on', on);
       this.highlight('off', !on);
-      this.part('time').setAttribute('aria-valuetext', `counter ${count}, LED ${on ? 'on' : 'off'}`);
+      this.part('time').setAttribute('aria-valuetext', on ? `counter ${count}, the LED is on` : `counter ${count}, the LED is off`);
     }
   }
   customElements.define('pwm-lab', PwmLab);
@@ -550,7 +552,7 @@
       part('curve').setAttribute('d', `M${Array.from({ length: 51 }, (_, i) => at(i / 10).join(' ')).join('L')}`);
       part('dot').setAttribute('cx', x);
       part('dot').setAttribute('cy', y);
-      part('ms').textContent = `${ms.toFixed(1)} ms`;
+      part('ms').textContent = `${decimal(ms, 1)} ms`;
       part('state').textContent = volts(ms) >= AWAKE_ABOVE ? 'free to start from the beginning.' : 'held in reset.';
     }
   }
@@ -563,13 +565,13 @@
       this.draw();
     }
     draw() {
-      const source = this.querySelector('[name=source]:checked').value;
-      const plugged = source !== 'Nothing';
+      const source = this.querySelector('[name=source]:checked');
+      const plugged = source.value !== 'nothing';
       const running = plugged && this.querySelector('[name=power-switch]:checked').value === 'on';
       const live = { in: plugged, usb: plugged, five: running, three: running, source: plugged, switch: running, usbchip: plugged, regulator: running, chip: running, light: running };
       this.querySelectorAll('[data-wire-part]').forEach((wire) => wire.classList.toggle('live', live[wire.dataset.wirePart]));
       this.querySelectorAll('[data-block]').forEach((block) => block.classList.toggle('live', live[block.dataset.block]));
-      this.querySelector('[data-source-name]').textContent = source;
+      this.querySelector('[data-source-name]').textContent = source.dataset.text;
       const volts = { in: plugged ? '5 V' : '0 V', five: running ? '5 V' : '0 V', three: running ? '3.3 V' : '0 V' };
       this.querySelectorAll('[data-volts]').forEach((label) => { label.textContent = volts[label.dataset.volts]; });
     }
@@ -829,7 +831,7 @@
       const cells = Array.from({ length: ROOM }, (_, i) => {
         if (i < this.calls) return ['stack', i === 0 ? 'the stack' : '', `${CALLS[i]}()`];
         const block = ROOM - i;
-        return block <= this.blocks ? ['heap', block === 1 ? 'the heap' : '', `block ${block}`] : ['free', '', 'free'];
+        return block <= this.blocks ? ['heap', block === 1 ? 'the heap' : '', `block ${block}`] : ['free', '', words('free')];
       });
       this.querySelector('[data-cells]').replaceChildren(...[...cells, ['variables', 'your variables', '']].map(([kind, name, value]) => {
         const cell = document.createElement('div');
@@ -1391,7 +1393,7 @@
       place('[data-early-text]', { x: (x(0) + x(from)) / 2, visibility: from > 11 ? 'visible' : 'hidden' });
       place('[data-open-text]', { x: (x(from) + x(to)) / 2, visibility: to - from > 13 ? 'visible' : 'hidden' });
       this.classList.toggle('happy', verdict === 'is happy');
-      const show = { feed: `${feed} ms`, opens: `0x${opens.toString(16).toUpperCase()}`, from: `${from.toFixed(1)} ms`, to: `${to.toFixed(1)} ms`, verdict };
+      const show = { feed: `${feed} ms`, opens: `0x${opens.toString(16).toUpperCase()}`, from: `${decimal(from, 1)} ms`, to: `${decimal(to, 1)} ms`, verdict };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
   }
@@ -1484,7 +1486,7 @@
       const label = this.querySelector('[data-ticks-text]');
       label.setAttribute('x', x(ticks));
       label.textContent = `${ticks} ticks`;
-      const show = { finger: finger === 0 ? 'none' : `${finger} %`, limit: `${Math.round(border)}`, ticks: `${ticks} ticks`, verdict: isTouched ? 'touched!' : 'nobody there' };
+      const show = { finger: finger === 0 ? words('none') : `${finger} %`, limit: `${Math.round(border)}`, ticks: `${ticks} ticks`, verdict: isTouched ? 'touched!' : 'nobody there' };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
   }
@@ -1509,7 +1511,7 @@
         const isOn = mode.on.includes(room.dataset.room);
         const isForgotten = room.dataset.room === 'memory' && !isOn;
         room.classList.toggle('on', isOn);
-        room.querySelector('span').textContent = isOn ? 'on' : isForgotten ? 'forgotten' : 'off';
+        room.querySelector('span').textContent = isOn ? words('on') : isForgotten ? words('forgotten') : words('off');
       });
       this.querySelector('[data-shown=alarm]').textContent = mode.alarm;
       this.querySelector('[data-shown=morning]').textContent = mode.morning;
@@ -1539,7 +1541,7 @@
       for (let i = 0; i < questions; i++) {
         const middle = (low + high) / 2;
         const isAbove = volts >= middle;
-        last = `more than ${middle.toFixed(3)} V? ${isAbove ? 'Yes' : 'No'}`;
+        last = `more than ${decimal(middle, 3)} V? ${isAbove ? 'Yes' : 'No'}`;
         bits += isAbove ? '1' : '0';
         if (isAbove) low = middle;
         else high = middle;
@@ -1551,11 +1553,11 @@
       this.querySelector('[data-pin-text]').setAttribute('x', Math.min(Math.max(x(volts), 60), 540));
       const number = parseInt(bits || '0', 2);
       const show = {
-        volts: `${volts.toFixed(2)} V`,
+        volts: `${decimal(volts, 2)} V`,
         questions: `${questions}`,
         last,
         bits: questions === BITS ? `${bits} = ${number}` : bits.padEnd(BITS, '·'),
-        between: `${low.toFixed(3)} and ${high.toFixed(3)} V`,
+        between: `${decimal(low, 3)} and ${decimal(high, 3)} V`,
       };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
@@ -1590,7 +1592,7 @@
       this.querySelector('[data-printed-text]').setAttribute('x', clamp(x(printed), 55, 545));
       const show = {
         real: `${real} °C`,
-        start: `${start.toFixed(2)} V`,
+        start: `${decimal(start, 2)} V`,
         voltage: `${voltage.toFixed(3)} V`,
         printed: `${printed.toFixed(1)} °C`,
         wrong: wrong === 0 ? 'nothing' : `${Math.abs(wrong)} degrees`,
@@ -1618,12 +1620,12 @@
       const resistance = DARK * (BRIGHT / DARK) ** (light / 100);
       const share = resistance / (resistance + PULL_UP);
       const number = Math.round(share * LARGEST);
-      this.querySelector('[data-volts]').textContent = `${(share * SUPPLY).toFixed(2)} V`;
+      this.querySelector('[data-volts]').textContent = `${decimal(share * SUPPLY, 2)} V`;
       this.querySelector('[data-flow]').style.strokeWidth = 2 + 10 * (1 - share);
       this.querySelector('[data-sun]').style.opacity = 0.12 + (0.88 * light) / 100;
       const show = {
         room: ROOMS.find(([limit]) => light <= limit)[1],
-        resistance: resistance >= 1000 ? `${(resistance / 1000).toFixed(1)} million ohms` : `${Math.round(resistance)}K`,
+        resistance: resistance >= 1000 ? `${decimal(resistance / 1000, 1)} million ohms` : `${Math.round(resistance)}K`,
         number: `${number}`,
         level: `light: ${100 - Math.floor((number * 100) / LARGEST)}`,
       };
@@ -1670,7 +1672,7 @@
       const show = {
         bits: value.toString(2).padStart(BITS, '0'),
         call: `DAC1_Write(${value});`,
-        volts: `${((out * SUPPLY) / STEPS).toFixed(2)} V`,
+        volts: `${decimal((out * SUPPLY) / STEPS, 2)} V`,
       };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
@@ -1723,8 +1725,8 @@
       this.querySelector('[data-pwm]').classList.toggle('chosen', place === 0);
       const show = {
         call: `(${value})`,
-        average: `${average.toFixed(2)} V`,
-        wobble: `${(Math.max(...shown[place]) - Math.min(...shown[place])).toFixed(2)} V`,
+        average: `${decimal(average, 2)} V`,
+        wobble: `${decimal(Math.max(...shown[place]) - Math.min(...shown[place]), 2)} V`,
       };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
@@ -1792,9 +1794,9 @@
       while (left >= daysInMonth(year, month)) left -= daysInMonth(year, month++);
       const clock = `${two(Math.floor(second / 3600))}:${two(Math.floor(second / 60) % 60)}:${two(second % 60)}`;
       const show = {
-        counter: (day * SECONDS_PER_DAY + second).toLocaleString('en-US'),
+        counter: (day * SECONDS_PER_DAY + second).toLocaleString(document.documentElement.lang),
         rest: clock,
-        days: day.toLocaleString('en-US'),
+        days: day.toLocaleString(document.documentElement.lang),
         years: `${year - FIRST_YEAR}, and ${afterYears} days left`,
         months: `${month}, and ${left} days left`,
         date: `${WEEKDAYS[(day + 4) % 7]}, ${left + 1} ${MONTHS[month]} ${year}, ${clock}`,
@@ -1954,7 +1956,7 @@
       this.querySelector('[data-labels]').innerHTML = received.map((bit, i) => `<text class="${bit === BITS[i] ? '' : 'wrong'}" x="${LEFT + (i + 0.5) * CELL}" y="214" text-anchor="middle">${bit}</text>`).join('');
       const wrong = received.filter((bit, i) => bit !== BITS[i]).length;
       const show = {
-        noise: `${strength.toFixed(1)} V`,
+        noise: `${decimal(strength, 1)} V`,
         sent: BITS.join(''),
         received: `${received.join('')}, ${wrong === 0 ? 'all right' : `${wrong} wrong`}`,
         rule: isPair ? 'Which of the two is higher?' : 'Is it above the middle?',
@@ -1992,7 +1994,9 @@
       }).join('');
       const wires = bitsOf(winner).map((bit, i) => cell('wires', i, bit, 'heard')).join('');
       this.querySelector('[data-bits]').innerHTML = speaker('first', first, a) + speaker('second', second, b) + wires;
-      const story = decidedAt < 0 ? 'Both say the same, and nobody notices.' : `At bit ${decidedAt + 1}, the ${first === winner ? 'second' : 'first'} one says 1 but hears 0. It stops, and tries again later.`;
+      const bit = decidedAt + 1;
+      const race = first === winner ? `At bit ${bit}, the second one says 1 but hears 0. It stops, and tries again later.` : `At bit ${bit}, the first one says 1 but hears 0. It stops, and tries again later.`;
+      const story = decidedAt < 0 ? 'Both say the same, and nobody notices.' : race;
       const show = { first: hex(first), second: hex(second), story };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
@@ -2086,7 +2090,7 @@
       context.drawImage(this.picture, 0, 0, width, height);
       this.querySelector('[data-shown=width]').textContent = `${asked} dots`;
       this.querySelector('[data-shown=size]').textContent = `${width} x ${height}`;
-      this.querySelector('[data-shown=memory]').textContent = `${((width * height * 2) / 1024).toFixed(1)} KB of 512`;
+      this.querySelector('[data-shown=memory]').textContent = `${decimal((width * height * 2) / 1024, 1)} KB of 512`;
       let pixels;
       try {
         pixels = context.getImageData(0, 0, width, height);
@@ -2368,7 +2372,7 @@
       const show = {
         wait: `${wait}, about ${Math.round((wait + 1) * NANOSECONDS_PER_STEP)} ns`,
         good: `${good} KB`,
-        slower: `${(cycles / INSIDE).toFixed(1)} times`,
+        slower: `${decimal(cycles / INSIDE, 1)} times`,
         story: story(wait),
       };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
@@ -2466,7 +2470,7 @@
       const step = STEPS[number - 1];
       const show = {
         step: `${number} of ${STEPS.length}`,
-        command: hasGivenUp ? 'none' : step.command,
+        command: hasGivenUp ? words('none') : step.command,
         us: hasGivenUp ? '(We stopped asking. There is nobody.)' : step.us,
         them: card === 'none' ? '(Silence.)' : step[card],
         wires: number === STEPS.length && card !== 'none' ? '4' : '1',
@@ -2564,7 +2568,7 @@
           const sign = document.createElement('b');
           const number = document.createElement('span');
           sign.textContent = letter;
-          number.textContent = `number ${letter.codePointAt(0).toLocaleString('en-US')}`;
+          number.textContent = `number ${letter.codePointAt(0).toLocaleString(document.documentElement.lang)}`;
           card.append(sign, number);
           bytes.forEach((byte, i) => {
             const line = document.createElement('code');
@@ -2648,7 +2652,7 @@
       const numbers = this.tiles.length * kept;
       const show = {
         kept: `${kept} of ${ALL}`,
-        numbers: numbers.toLocaleString('en-US'),
+        numbers: numbers.toLocaleString(document.documentElement.lang),
         share: `${Math.max(1, Math.round((100 * kept) / ALL))} % of the original`,
         story: story(kept),
       };
@@ -2775,7 +2779,7 @@
         rate: `${kinds[this.choice('rate')].name} kbit/s`,
         away: `${this.away} ms`,
         lasts: `${Math.round(lasts)} ms`,
-        silence: gap ? `${Math.ceil(gap)} ms, again and again` : 'none',
+        silence: gap ? `${Math.ceil(gap)} ms, again and again` : words('none'),
         verdict: gap ? 'A stuttering robot. We must come back sooner!' : 'Music!',
       };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
@@ -2787,7 +2791,7 @@
 (() => {
   const HEADER = 44;
   const RATES = [8000, 16000, 22050, 44100];
-  const number = (value) => value.toLocaleString('en-US');
+  const number = (value) => value.toLocaleString(document.documentElement.lang);
   const fields = [
     { at: 0, size: 4, name: 'riff', say: (v, text) => `The letters "${text}". That's how the file introduces itself.` },
     { at: 4, size: 4, name: 'rest', say: (v) => `${number(v)} more bytes are coming after this number.${v === HEADER - 8 ? ' So far, only the label itself!' : ''}` },
@@ -2929,7 +2933,7 @@
       set('full-text', 'y', y(room) - 10);
       set('nap', 'x', x(NAP_STARTS));
       set('nap', 'width', x(nap) - x(0));
-      this.querySelector('[data-full-text]').textContent = 'full';
+      this.querySelector('[data-full-text]').textContent = words('full');
 
       const first = steps.findIndex(({ isLost }) => isLost);
       const lost = steps.filter(({ isLost }) => isLost).length * STEP;
@@ -3072,8 +3076,8 @@
         block.classList.toggle('full', Boolean(program));
         block.classList.toggle('running', this.running === place);
         const label = block.querySelector('[data-name]');
-        if (label) label.textContent = program ? names[program] : place === 'ram' ? 'the mailbox' : 'free';
-        block.querySelector('[data-table]').textContent = this.running === place ? 'running' : '';
+        if (label) label.textContent = program ? names[program] : place === 'ram' ? 'the mailbox' : words('free');
+        block.querySelector('[data-table]').textContent = this.running === place ? words('running') : '';
       }
       const show = { running: names[this.running], vtor: tables[this.running], message: this.message };
       for (const [name, words] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = words;
@@ -3122,7 +3126,7 @@
   const HOW_BIG = 37;
   const READ = 40;
   const WRITE = 42;
-  const number = (value) => value.toLocaleString('en-US');
+  const number = (value) => value.toLocaleString(document.documentElement.lang);
   const names = { [WHO]: 'Who are you?', [HOW_BIG]: 'How big are you?', [READ]: 'Read!', [WRITE]: 'Write!' };
 
   const fieldsFor = ({ what, first, count, length }) => {

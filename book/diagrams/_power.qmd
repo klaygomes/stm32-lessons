@@ -16,10 +16,10 @@
   <form class="controls" onsubmit="return false">
     <fieldset>
       <legend>Power from</legend>
-      <label><input type="radio" name="source" value="USB2" checked> USB2</label>
-      <label><input type="radio" name="source" value="USB1"> USB1</label>
-      <label><input type="radio" name="source" value="5 V socket"> the 5 V socket</label>
-      <label><input type="radio" name="source" value="Nothing"> nothing</label>
+      <label><input type="radio" name="source" value="USB2" data-text="USB2" checked> USB2</label>
+      <label><input type="radio" name="source" value="USB1" data-text="USB1"> USB1</label>
+      <label><input type="radio" name="source" value="5 V socket" data-text="5 V socket"> the 5 V socket</label>
+      <label><input type="radio" name="source" value="nothing" data-text="Nothing"> nothing</label>
     </fieldset>
     <fieldset>
       <legend>Power switch</legend>
