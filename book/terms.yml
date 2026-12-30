@@ -753,3 +753,39 @@ PB9:
 NEC:
   kind: idea
   tip: "A very common alphabet for remote controls, invented by the company NEC."
+RS485:
+  kind: idea
+  tip: "A way to send serial data over a pair of wires, more than a kilometer far, even with a lot of noise."
+MAX3485:
+  kind: board
+  tip: "The chip that translates between the serial port and the pair of wires. Some boards have an SP3485, which does the same."
+SP3485:
+  kind: board
+  tip: "The same as the MAX3485, from a different company."
+PD7:
+  kind: chip
+  tip: "Pin 7 of port D. On the Z500 it decides whether RS485 talks or listens. It's also the reset of the network chip."
+P6:
+  kind: board
+  tip: "The jumpers that connect the second serial port either to RS485 or to an RS232 connector."
+PA3R:
+  kind: board
+  tip: "The pin on P6 that leads to PA3, where USART2 listens."
+PA2T:
+  kind: board
+  tip: "The pin on P6 that leads to PA2, where USART2 talks."
+485R:
+  kind: board
+  tip: "The pin on P6 where the RS485 chip hands over what it has heard."
+485T:
+  kind: board
+  tip: "The pin on P6 where the RS485 chip takes what it should say."
+R35:
+  kind: board
+  tip: "120 ohms between the two wires of RS485. It swallows the echo."
+R30:
+  kind: board
+  tip: "360 ohms. It pulls wire A of RS485 up a little."
+R34:
+  kind: board
+  tip: "360 ohms. It pulls wire B of RS485 down a little."

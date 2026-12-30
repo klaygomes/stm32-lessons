@@ -46,18 +46,21 @@ void Remote_Init(void)
 // start snippet bell
 static int is_about(uint16_t time, uint16_t expected)
 {
-    return time > expected - expected / 8 && time < expected + expected / 8;
+    return time > expected - expected / 11 && time < expected + expected / 11;
 }
 
 void EXTI9_5_IRQHandler(void)
 {
-    static uint16_t last;
     static int bits_missing;
 
-    uint16_t now  = TIM_GetCounter(TIM4);
-    uint16_t time = now - last;
-    last = now;
+    uint16_t time = TIM_GetCounter(TIM4);
+    TIM_SetCounter(TIM4, 0);
     EXTI_ClearITPendingBit(EXTI_Line9);
+
+    if (TIM_GetFlagStatus(TIM4, TIM_FLAG_Update) != RESET) {
+        TIM_ClearFlag(TIM4, TIM_FLAG_Update);
+        time = 0;
+    }
 
     if (is_about(time, 13500)) {
         bits_missing = 32;

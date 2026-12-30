@@ -1809,6 +1809,7 @@
   const CELL = 54;
   const ANSWER = 9;
   const END = 10;
+  const MEMORY = 0xa0;
   const SCL = { high: 28, low: 60 };
   const SDA = { high: 98, low: 130 };
   const x = (cell, part = 0) => LEFT + (cell + part) * CELL;
@@ -1823,7 +1824,8 @@
       const byte = Number(this.querySelector('[name=byte]:checked').value);
       const isThere = this.querySelector('[name=there]:checked').value === 'yes';
       const bits = Array.from({ length: 8 }, (_, i) => (byte >> (7 - i)) & 1);
-      const answer = isThere ? 0 : 1;
+      const isAnswered = isThere && byte === MEMORY;
+      const answer = isAnswered ? 0 : 1;
       const y = (bit) => (bit ? SDA.high : SDA.low);
       let scl = `M${x(0)} ${SCL.high}H${x(0, 0.8)}V${SCL.low}`;
       for (let cell = 1; cell <= ANSWER; cell++) scl += `H${x(cell, 0.35)}V${SCL.high}H${x(cell, 0.8)}V${SCL.low}`;
@@ -1841,7 +1843,7 @@
       const bit = bits[step - 1];
       const stories = {
         0: ['we are', 'falling', 'SDA drops while SCL is high. Everybody listens!'],
-        [ANSWER]: isThere ? ['the memory chip', 'low', '"Got it!"'] : ['nobody', 'high', 'Silence. Nobody has this address.'],
+        [ANSWER]: isAnswered ? ['the memory chip', 'low', '"Got it!"'] : ['nobody', 'high', isThere ? "Silence. The memory chip knows that it isn't meant." : 'Silence. Nobody is there.'],
         [END]: ['we are', 'rising', 'SDA goes up while SCL is high. The line is free again.'],
       };
       const [who, level, story] = stories[step] ?? [bit ? 'nobody, we let go' : 'we are', bit ? 'high' : 'low', `Bit ${8 - step} is a ${bit}. It counts while SCL is high.`];
@@ -1874,7 +1876,8 @@
       this.querySelector('[data-line]').setAttribute('d', `M30 ${HIGH}H${x(0)}V${LOW}H${x(rises)}L${x(rises + 1)} ${HIGH}H${x(62)}`);
       this.querySelector('[data-look]').setAttribute('d', `M${x(when)} 32V126`);
       this.querySelector('[data-look-text]').setAttribute('x', x(when));
-      const verdict = level === bit ? (when <= SAFE_UNTIL ? 'Yes!' : 'Yes, but only by luck. After 15, nothing is promised.') : when <= WE_LET_GO ? "No! That's still our own pulse." : "No! We're too late, the sensor has already let go.";
+      const isByLuck = !bit && when > SAFE_UNTIL;
+      const verdict = when <= WE_LET_GO ? "No! That's still our own pulse." : level !== bit ? "No! We're too late, the sensor has already let go." : isByLuck ? 'Yes, but only by luck. After 15, nothing is promised.' : 'Yes!';
       const show = { when: `${when} µs`, level: level ? 'high' : 'low', read: `${level}`, verdict };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
@@ -1920,5 +1923,45 @@
     }
   }
   customElements.define('remote-lab', RemoteLab);
+})();
+(() => {
+  const BITS = [0, 1, 0, 0, 1, 0, 1, 1];
+  const NOISE = [0.3, 0.9, -0.7, 1, -0.9, 0.2, -1, 0.6];
+  const HIGH = 3.3;
+  const DECIDES_AT = HIGH / 2;
+  const PAIR_HIGH = 2.5;
+  const PAIR_LOW = 0.8;
+  const LEFT = 20;
+  const CELL = 75;
+  const y = (volts) => 120 - (volts - DECIDES_AT) * 17;
+
+  class PairLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const strength = Number(this.querySelector('[data-choice=noise]').value) / 10;
+      const isPair = this.querySelector('[name=wires]:checked').value === 'two';
+      const disturbed = (volts, i) => volts + NOISE[i] * strength;
+      const line = (levels) => `M${LEFT} ${y(levels[0])}${levels.map((v, i) => `V${y(v)}H${LEFT + (i + 1) * CELL}`).join('')}`;
+      const first = BITS.map((bit, i) => disturbed(isPair ? (bit ? PAIR_HIGH : PAIR_LOW) : bit * HIGH, i));
+      const second = BITS.map((bit, i) => disturbed(bit ? PAIR_LOW : PAIR_HIGH, i));
+      const received = first.map((volts, i) => (volts > (isPair ? second[i] : DECIDES_AT) ? 1 : 0));
+      this.querySelector('[data-first]').setAttribute('d', line(first));
+      this.querySelector('[data-second]').setAttribute('d', isPair ? line(second) : '');
+      this.querySelector('[data-middle]').setAttribute('d', isPair ? '' : `M${LEFT} ${y(DECIDES_AT)}H${LEFT + 8 * CELL}`);
+      this.querySelector('[data-labels]').innerHTML = received.map((bit, i) => `<text class="${bit === BITS[i] ? '' : 'wrong'}" x="${LEFT + (i + 0.5) * CELL}" y="214" text-anchor="middle">${bit}</text>`).join('');
+      const wrong = received.filter((bit, i) => bit !== BITS[i]).length;
+      const show = {
+        noise: `${strength.toFixed(1)} V`,
+        sent: BITS.join(''),
+        received: `${received.join('')}, ${wrong === 0 ? 'all right' : `${wrong} wrong`}`,
+        rule: isPair ? 'Which of the two is higher?' : 'Is it above the middle?',
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('pair-lab', PairLab);
 })();
 </script>

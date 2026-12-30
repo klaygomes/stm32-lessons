@@ -29,7 +29,7 @@ But what if two of them speak at the same time, and one says 1 while the other o
 
 I2C has a wonderful solution: nobody ever pushes a line up. You can only pull it down, or let go. Two small resistors, 4.7K each, pull both lines up to 3.3 V when nobody touches them. So a 1 means "I let go", and a 0 means "I'm pulling". If several of them pull, nothing bad happens.
 
-Do you remember the odd output from @sec-first-led, the one that can pull but can't push? *Open-drain*? We wondered what it might be good for. This is it!
+Do you remember the odd output from @sec-first-led, the one that can pull but can't push? *Open-drain*? Here's where it shines!
 
 ## One byte, step by step
 
@@ -50,7 +50,7 @@ And where's the address? In the first byte, always. It's 7 bits long, and the ei
 
 ## Play it by hand
 
-The chip has two I2C blocks inside that can do all of this by themselves. But they're known to be a bit moody, and the author of the original guide doesn't use them. We don't either. We'd rather wiggle the two pins ourselves, because it's a great way to really understand it. And it works on any pin, of any chip.
+Our microcontroller has two I2C blocks inside that can do all of this by themselves. But they're known to be a bit moody, and the author of the original guide doesn't use them. We don't either. We'd rather wiggle the two pins ourselves, because it's a great way to really understand it. And it works on any pin, of any chip.
 
 Copy your project from @sec-printf and call it `i2c-eeprom`. In `i2c.h`, we give our two lines a name:
 
@@ -105,7 +105,7 @@ To write, we say hello, then *where* in the memory, and then the bytes. The chip
 
 Two things in there may surprise you.
 
-**It writes in small portions.** The chip collects the bytes in a little waiting room before it really writes them. If you send too many, it starts again at the beginning of the waiting room, and overwrites what you've just sent! We tried it: we sent the alphabet from A to T in one go, and got back `MNOPQRSTEFGHIJKL`. Some of these chips have room for 8 bytes, and ours has 16. With 8, you're safe with all of them.
+**It writes in small portions.** The chip collects the bytes in a little waiting room before it really writes them. If you send too many, it starts again at the beginning of the waiting room, and overwrites what you've just sent! We tried it: we sent the alphabet from A to T in one go, and got back `MNOPQRSTEFGHIJKL`. (We had started at the fifth place of a waiting room, that's why the E is still where it belongs.) Some of these chips have room for 8 bytes, and ours has 16. With 8, you're safe with all of them.
 
 **It has to wait.** Writing takes the chip some time, and while it's busy, it doesn't answer at all. That's actually handy. We simply keep asking "are you there?", until it says yes. Ours needed 1.4 milliseconds. (The original guide always waits 10, to be on the safe side.)
 
@@ -144,7 +144,7 @@ We only use the beginning of the memory. When we looked into our chip, we found 
 
 ## Who else is in the room?
 
-If you call every address from 0 to 127 and write down who answers, you get a list of all the chips on the two wires. It's the first thing you should do when something doesn't work. On our board, two of them said hello: `0x50`, that's our memory, and `0x68`. The board map in @sec-your-board tells you who that might be. It feels every movement...
+If you call every address from 0 to 127 and write down who answers, you get a list of all the chips on the two wires. It's the first thing you should do when something doesn't work. On our board, two of them said hello: `0x50`, that's our memory, and `0x68`. (That's the motion sensor.)
 
 ## Before you go on, take a guess
 

@@ -172,3 +172,6 @@
 | 434 | A minus sign is printed before a negative number | `%.2f` prints one, too, so there are two | The listing |
 | 440 | The repeat code has 2.5 ms of high level | 2.25 ms | NEC protocol |
 | 443-444 | The bits of the remote are shifted to the left | The lowest bit comes first, so every byte is backwards: key 0x19 becomes 0x98 | Page 440 and the screenshot on page 447 |
+| 451 | RO and DI go to P8 | To the header P6; P8 is the connector for the wires | The schematic on the same page |
+| 452 | R30 and R34 keep A and B more than 2 V apart | About 0.47 V (3.3 V over 360 + 120 + 360 ohms) | The schematic on page 451 |
+| 455-456 | `RS485_Receive_Data` copies up to 64 bytes into an array of 5 | Longer messages overwrite the stack | The listings on pages 455 and 457 |

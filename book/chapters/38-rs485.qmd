@@ -1,6 +1,169 @@
+---
+description: "Your board in the kitchen, the other one in the barn, and a kilometer of cable in between. Can they still talk?"
+---
+
 # RS485, for when the wire gets long {#sec-rs485}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 38 of the original guide (PDF pages 448 to 459).
+The serial port is great, as long as both ends are on the same table. But what if the thermometer is in the barn, and you're in the kitchen? Or if it's in a factory, between twenty big motors?
+
+A long wire is a wonderful antenna. It picks up every motor, every lamp and every phone, and at the other end, you can't tell a 1 from a 0 anymore.
+
+For that, there's **RS485**. It's from 1983, and it's still in elevators, in solar systems, in stage lights and in half of all the factories in the world. It gets through more than a kilometer of cable. And the trick is so simple that you'll want to clap your hands.
+
+## Two wires are better than one
+
+Take *two* wires, and twist them around each other. Now send the same thing over both, but upside down on the second one. When **A** goes up, **B** goes down.
+
+And the noise? It hits both wires, and because they're so close together, it hits them in the same way. If a motor pushes A up by a volt, it pushes B up by a volt, too. The receiver doesn't ask "how high is it?". It only asks "**which one is higher?**" And that never changes!
+
+::: {#fig-pair-lab}
+{{< include ../diagrams/_pair-lab.qmd >}}
+
+Turn up the noise, first with one wire, then with a pair.
 :::
+
+RS485 says nothing about what you send. It could be the same bytes as always, from the same serial port. We only change the wires, and there's a little translator for that on your board, the **MAX3485**. (On yours, it may say SP3485. That's its twin.)
+
+## Like a walkie-talkie
+
+But we've used up both wires for one direction. So how does the other one answer?
+
+Over the same two wires, just not at the same time. It's like with a walkie-talkie: you press the button to talk, and you let it go to listen. If two people press at once, nobody understands anything. (That's called *half duplex*. When both can talk at once, like on the phone, it's *full duplex*.)
+
+Our button is the pin **PD7**. If it's high, our translator talks. If it's low, it listens. And because it's so easy to forget to let go of the button, "low" is where it should be nearly all of the time.
+
+You can connect more than two, by the way. 32 is normal. Then one of them usually asks the questions, and the others only answer when it's their turn.
+
+## What you need for this one
+
+To really try it, you need somebody on the other side:
+
+- another board like yours, or
+- a small adapter from USB to RS485, for your computer. They cost only a few euros.
+
+Then you need two wires. They go to the green connector next to the network socket. **A goes to A, and B goes to B.** Don't cross them, this isn't TX and RX!
+
+::: {#fig-rs485-parts}
+:::: {.board-photo show="6 11"}
+::::
+
+The connector for the two wires, and the jumpers that choose who gets the serial port.
+:::
+
+And there's one more thing to do. The second serial port, USART2, is shared between RS485 and one of the big old RS232 connectors. The caps on **P6** decide who gets it. Switch the board off, and put both caps on the side of the **485**, so that they connect `485R` with `PA3R`, and `485T` with `PA2T`.
+
+::: {.callout-note}
+## We couldn't try all of this
+We've got neither a second board nor an adapter here. So we connected the serial port to itself, inside the chip, and everything that we sent came back, letter by letter. The program does its job. But the translator, the caps and the two wires still have to be tried by somebody. Is that you?
+:::
+
+## Talk and listen
+
+Copy your project from @sec-printf and call it `rs485`. This is `rs485.h`:
+
+```{.c include="../../examples/38-rs485/rs485.h"}
+```
+
+`rs485.c` asks for `bits.h` and `rs485.h`, and gives the button a name:
+
+```{.c include="../../examples/38-rs485/rs485.c" snippet="talk"}
+```
+
+Below it, make the two variables, just like you did for `line` in @sec-usart. Then comes `RS485_Init`, and it starts with the pins:
+
+```{.c include="../../examples/38-rs485/rs485.c" snippet="pins" dedent=4}
+```
+
+USART2 lives on APB1, not on APB2 like its big brother. And we let go of the button before we do anything else.
+
+The rest of `RS485_Init` is a copy of `USART1_Init`. Just turn every 1 into a 2: `USART2`, and `USART2_IRQn`. (If you'd like to compare, the whole file is [with our examples](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
+
+Now for the most important part:
+
+```{.c include="../../examples/38-rs485/rs485.c" snippet="send"}
+```
+
+Press the button, say your sentence, let go. Did you see that there are two different flags? For every letter, we wait for `TXE`, "the waiting room is empty, give me the next one". But at the end, we wait for `TC`, *transmission complete*: "the last bit has left the building". Only then may we let go.
+
+Listening is the same as in @sec-usart, only with the 2:
+
+```{.c include="../../examples/38-rs485/rs485.c" snippet="listen"}
+```
+
+## Is anybody out there?
+
+Our program is a real walkie-talkie. What you type on your computer goes out over the long wire. And what comes in from there appears on your screen:
+
+```{.c include="../../examples/38-rs485/main.c" snippet="main"}
+```
+
+In `main.c`, ask for `rs485.h`, and in the `Makefile`, add `rs485.c`.
+
+If you've got two boards, load the same program onto both, and type. If you've got the adapter, open a second serial window for it, with **9600** instead of 115200. That's slow, but slow is good for long wires. And don't mix up the two ports: one is your board, and the other one is the adapter.
+
+::: {.mascot .broccoli}
+You only get garbage? Then A and B are probably crossed, or the two sides don't use the same speed. You get nothing? Look at the caps on P6 first.
+:::
+
+::: {.mascot .romanesco}
+PD7 has a second job. It's also connected to the reset pin of the network chip. So you can't use RS485 and the network at the same time.
+:::
+
+## Long wires have echoes
+
+If you shout in the mountains, your voice comes back. A signal does the same thing at the end of a long wire! It bounces, runs back, and disturbs the next bits.
+
+A resistor of 120 ohms at each end swallows the echo. There's one on your board already, that's R35. So if you connect many boards in a long line, only the first one and the last one should have it. And it really should be a line, not a star, because every loose end makes its own echo.
+
+There are two more resistors, R30 and R34. When nobody's pressing the button, they pull A up and B down a little, so that the line doesn't hang in the air. Otherwise, everybody would hear ghosts.
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## What happens if you cross A and B?
+
+Then every 1 becomes a 0, and every 0 becomes a 1. It doesn't break anything. But what arrives is garbage.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## How long does it take to say "hello" at 9600?
+
+About 7 milliseconds. It's seven letters, with the two invisible ones at the end, and each one takes ten bits. That's 70 bits, and 9600 of them fit into one second.
+:::
+
+## Can you spot the bug?
+
+On the other side, only `hel` arrives, and sometimes a strange sign behind it. Where's the rest?
+
+```c
+TALK = 1;
+while (*text) {
+    while (USART_GetFlagStatus(USART2, USART_FLAG_TXE) == RESET) {
+    }
+    USART_SendData(USART2, *text++);
+}
+TALK = 0;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+Somebody let go of the button too early. After the last `USART_SendData`, one letter is still on its way out, and another one is sitting in the waiting room. That's 2 milliseconds, and for a processor, that's forever. With the button released, nobody hears them.
+
+That's why we wait for `TC`. Nearly everybody who works with RS485 has made this mistake once.
+:::
+
+## Your turn
+
+1. Let the other side switch your LED: if the message is "on", DS0 comes on.
+2. Give each board a number, and let it answer only if the message starts with that number.
+3. Find a really long cable. How far do you get?
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 38 of the original guide (PDF pages 448 to 459), with a few differences:
+
+- It sends back what it has received when you press KEY_UP, and only messages with exactly five letters. We made a walkie-talkie.
+- It recognizes the end of a message by a break of 10 ms. We wait for the Enter key.
+- It says that the difference between A and B is always more than 2 V on a quiet line. With the resistors on this board, it's about half a volt, and that's enough.
+- Its adapter is for an old RS232 port. Yours will probably have USB.

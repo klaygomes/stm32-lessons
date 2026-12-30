@@ -26,6 +26,7 @@ int main(void)
     }
 
     EEPROM_Read(0, secret, SECRET_SIZE);
+    secret[SECRET_SIZE - 1] = 0;
     if (secret[0] == NEVER_USED) {
         printf("Tell me a secret!\r\n");
     } else {

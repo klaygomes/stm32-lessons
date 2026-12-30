@@ -533,3 +533,9 @@ slot-lab svg, remote-lab svg { max-width: 40rem; margin: 1rem auto 0; }
 slot-lab .line, slot-lab .ours, remote-lab .line { fill: none; stroke: var(--accent); stroke-width: 3; }
 slot-lab .ours { stroke: var(--yellow); stroke-width: 7; }
 slot-lab .look { fill: none; stroke: var(--lab-compare); stroke-width: 3; stroke-dasharray: 6 4; }
+pair-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+pair-lab path { fill: none; stroke-width: 4; }
+pair-lab .first { stroke: var(--accent); }
+pair-lab .second { stroke: var(--lab-compare); }
+pair-lab .middle { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+pair-lab .wrong { fill: var(--lab-compare); font-weight: 700; }

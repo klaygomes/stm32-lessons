@@ -1,0 +1,12 @@
+```{=html}
+<pair-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>The noise around you <output data-shown="noise"></output></span><input type="range" data-choice="noise" min="0" max="30" value="8"></label>
+    <fieldset><legend>Send it over</legend><label><input type="radio" name="wires" value="one" checked> one wire</label><label><input type="radio" name="wires" value="two"> a pair of wires</label></fieldset>
+  </form>
+  <svg viewBox="0 0 640 220" role="img" aria-label="Eight bits on a noisy line. On one wire, noise turns some bits around. On a pair of wires, both are disturbed in the same way and the difference stays.">
+    <path class="middle" data-middle /><path class="second" data-second /><path class="first" data-first /><g data-labels></g>
+  </svg>
+  <dl class="line-states"><div><dt>Sent</dt><dd data-shown="sent"></dd></div><div><dt>Received</dt><dd data-shown="received"></dd></div><div><dt>How the receiver decides</dt><dd data-shown="rule"></dd></div></dl>
+</pair-lab>
+```

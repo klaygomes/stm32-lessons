@@ -33,7 +33,7 @@ int DS18B20_is_there(void)
     delay_us(70);
     int answer = WIRE_IN;
     delay_us(430);
-    return answer == 0;
+    return answer == 0 && WIRE_IN;
 }
 // end snippet there
 

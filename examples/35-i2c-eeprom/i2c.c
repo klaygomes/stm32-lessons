@@ -20,6 +20,7 @@ void I2C_Pins_Init(void)
 void I2C_Begin(void)
 {
     SDA = 1;
+    delay_us(5);
     SCL = 1;
     delay_us(5);
     SDA = 0;

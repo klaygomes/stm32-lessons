@@ -75,14 +75,14 @@ Every point in the original, and where it went.
 | 407 | The board ties A0, A1, A2 to GND: address 0x50; write byte 0xA0, read byte 0xA1 | kept | One byte, step by step |
 | 407 | The board ties WP to GND, so writing is allowed | dropped | The chip is already connected |
 | 408 | Figure: AT24C02 bus timing diagram | kept | One byte, step by step, in the diagram, without the table of limits |
-| 408 | Figure table: timing limits for 1.8/2.5 V (100 kHz max) and 4.5 to 5.5 V (400 kHz max): noise filter, tAA, tBUF, start hold and setup, SCL low and high, data hold and setup, rise, fall, stop setup, output hold | kept | One byte, step by step, in the diagram, without the table of limits |
+| 408 | Figure table: timing limits for 1.8/2.5 V (100 kHz max) and 4.5 to 5.5 V (400 kHz max): noise filter, tAA, tBUF, start hold and setup, SCL low and high, data hold and setup, rise, fall, stop setup, output hold | dropped | The times in our code are far from the limits |
 | 408 | More on the AT24C02 is in its datasheet on the disc | dropped | We tell what's needed here |
 | 408 | Hardware used: LED DS0, keys KEY_UP and KEY1, serial port 1, AT24C02 | kept | Tell it a secret |
 | 408 | The LED, key and serial port circuits were covered in earlier chapters | kept | Tell it a secret |
 | 408-409 | Figure: EEPROM schematic: U3 24C02, pins 1 to 4 to GND, WP to GND, VCC3.3 with C10 (104), R8 4.7K on SCL and R9 4.7K on SDA pulled up to 3.3 V | kept | Nobody is allowed to push and Play it by hand |
 | 409 | Figure: chip pin list, IIC_SCL on PB6 and IIC_SDA on PB7 (also I2C1_SCL and I2C1_SDA) | kept | Nobody is allowed to push and Play it by hand |
 | 409 | SCL and SDA go to PB6 and PB7, each with a 4.7K pull-up | kept | Nobody is allowed to push and Play it by hand |
-| 409 | PB6 and PB7 are also the hardware I2C1 pins, so hardware I2C would need no circuit change | kept | Nobody is allowed to push and Play it by hand |
+| 409 | PB6 and PB7 are also the hardware I2C1 pins, so hardware I2C would need no circuit change | dropped | We only use them by hand |
 | 409 | Roles: DS0 shows the program runs, KEY_UP writes, KEY1 reads, serial port 1 prints both | kept | Tell it a secret, with text instead of buttons |
 | 409 | Program outline: enable GPIO clock and set up pins; software I2C (start, stop, acknowledge); AT24C02 read and write functions; main function | kept | Play it by hand and Talk to the memory |
 | 409 | Focus of the software is I2C timing and data access, since GPIO setup is already familiar | kept | Play it by hand and Talk to the memory |
@@ -120,5 +120,5 @@ Every point in the original, and where it went.
 | 421 | To see the output: the serial assistant program on the disc, USB cable to the board's USB to serial port, jumper caps on P4 | moved | 21: Your board says hello |
 | 421 | Figure: serial terminal at 115200 showing the OK message, written value 1 and read value 1 | kept | Tell it a secret, with our own output |
 | 421 | The value stored in the EEPROM is kept with power off | kept | Tell it a secret |
-| 421 | Experiment: join PB6 and PB7 with a wire and restart; the program then reports the AT24C02 is not OK | kept | Tell it a secret, Broccoli: what it means when nobody answers |
+| 421 | Experiment: join PB6 and PB7 with a wire and restart; the program then reports the AT24C02 is not OK | dropped | With push-pull pins, that is a short circuit |
 | 421 | Homework: KEY_UP writes several bytes, such as the string "www.prechin.cn", KEY1 reads them back and prints them, using AT24CXX_Write and AT24CXX_Read | kept | Tell it a secret |

@@ -61,6 +61,8 @@ In `ds18b20.c`, ask for `bits.h`, `delay.h` and `ds18b20.h`. Then we give the li
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="there"}
 ```
 
+We look a second time at the end, and then the line has to be up again. If it's still down, that's no sensor, but something that's broken.
+
 ## Long and short pulls
 
 Now for the bits. If we want to send a **1**, we pull the line down only very briefly. For a **0**, we hold it down for the whole time, about 60 microseconds. The sensor looks somewhere in the middle, and knows what we meant.
@@ -94,7 +96,7 @@ What do we say to the sensor? Every sensor has its own number, burned in at the 
 
 And now we have to be patient. The sensor needs up to 750 milliseconds! That's because it measures very finely, in steps of a sixteenth of a degree. (You can ask it to be less exact, and then it's quicker.)
 
-When it's done, we say `TELL_ME`, and it answers with nine bytes. The first two are the temperature, in sixteenths of a degree. So you just divide by 16. And if it's freezing? Then the number is negative, in the same way as every negative `int16_t` in C, so we don't have to do anything special.
+When it's done, we say `TELL_ME`, and it answers with nine bytes. The first two are the temperature, in sixteenths of a degree. So you just divide by 16. And if it's freezing? Then the number is negative. An `int16_t` is like a `uint16_t` without the `u`, so it can be less than zero, and the sensor writes such numbers in just the same way. We don't have to do anything special.
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
 ```
