@@ -899,3 +899,9 @@ PG7:
 XPT2046:
   kind: board
   tip: "The small chip on the back of many screens that finds out where you press."
+MPU6050:
+  kind: board
+  tip: "The motion sensor at the bottom of the board. It feels a pull and a turn in three directions, and talks over I2C."
+DMP:
+  kind: idea
+  tip: "Digital motion processor: a little computer inside the motion sensor."

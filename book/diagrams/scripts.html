@@ -2290,4 +2290,63 @@
   }
   customElements.define('glass-lab', GlassLab);
 })();
+(() => {
+  const BAUD_RATE = 115200;
+  const THREE_NUMBERS = /^(-?[\d.]+) (-?[\d.]+) (-?[\d.]+)$/;
+  const radians = (degrees) => (degrees * Math.PI) / 180;
+  const half = (degrees) => ((((degrees + 180) % 360) + 360) % 360) - 180;
+
+  class TiltLab extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.addEventListener('click', (event) => {
+        if (event.target.dataset.do === 'connect') this.connect();
+      });
+      this.say('serial' in navigator ? '' : 'This needs Chrome or Edge on a computer.');
+      this.querySelector('[data-do=connect]').disabled = !('serial' in navigator);
+      this.draw();
+    }
+    say(text) {
+      this.querySelector('[data-shown=connection]').textContent = text;
+    }
+    draw() {
+      const [pitch, roll, yaw] = ['pitch', 'roll', 'yaw'].map((name) => Number(this.querySelector(`[data-choice=${name}]`).value));
+      this.querySelector('[data-board]').style.transform = `rotateZ(${-yaw}deg) rotateY(${pitch}deg) rotateX(${-roll}deg)`;
+      const pull = {
+        x: -Math.sin(radians(pitch)),
+        y: Math.cos(radians(pitch)) * Math.sin(radians(roll)),
+        z: Math.cos(radians(pitch)) * Math.cos(radians(roll)),
+      };
+      const show = { pitch: `${pitch}°`, roll: `${roll}°`, yaw: `${yaw}°`, ...Object.fromEntries(Object.entries(pull).map(([axis, g]) => [axis, `${(g + 0).toFixed(2).replace('-0.00', '0.00')} g`])) };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+    async connect() {
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: BAUD_RATE });
+        await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+        this.say('Connected. Now move your board!');
+        await this.follow(port);
+      } catch (error) {
+        this.say(error.name === 'NotFoundError' ? 'You did not choose a port.' : 'That did not work. Is your serial window still open?');
+      }
+    }
+    async follow(port) {
+      const text = new TextDecoder();
+      let rest = '';
+      for await (const bytes of port.readable) {
+        const lines = (rest + text.decode(bytes, { stream: true })).split(/\r?\n/);
+        rest = lines.pop();
+        const latest = lines.map((line) => line.match(THREE_NUMBERS)).findLast(Boolean);
+        if (!latest) continue;
+        ['pitch', 'roll', 'yaw'].forEach((name, i) => {
+          this.querySelector(`[data-choice=${name}]`).value = Math.round(half(Number(latest[i + 1])));
+        });
+        this.draw();
+      }
+      this.say('The board is gone.');
+    }
+  }
+  customElements.define('tilt-lab', TiltLab);
+})();
 </script>

@@ -198,3 +198,6 @@
 | 602 | 13*24 (314) channels | 312 | Multiplication |
 | 608 | `abs(tp_dev.xfac)>2` | `abs` cuts off the decimals, so it only reacts from 3 on; `fabs` is needed | The C library |
 | 620 | DS0 blinks every 200 ms | The delay in the loop is switched off with a comment | The listing on page 620 |
+| 630 | The driver is ported to the STM32F7 | To the STM32F1 | The project |
+| 631-632 | `mpu_dmp_init` returns 0 when the sensor doesn't answer | 0 means success, so main goes on | The listing |
+| 642-644 | The temperature is shown with `temp%10` behind the point | `(temp%100)/10`, because it is the temperature times 100 | Page 636 |

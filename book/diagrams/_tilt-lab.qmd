@@ -1,0 +1,12 @@
+```{=html}
+<tilt-lab class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>pitch <output data-shown="pitch"></output></span><input type="range" data-choice="pitch" min="-90" max="90" value="0"></label>
+    <label><span>roll <output data-shown="roll"></output></span><input type="range" data-choice="roll" min="-180" max="180" value="0"></label>
+    <label><span>yaw <output data-shown="yaw"></output></span><input type="range" data-choice="yaw" min="-180" max="180" value="0"></label>
+  </form>
+  <div class="stage" role="img" aria-label="A picture of the board that tilts and turns with the three angles"><div class="table"><div class="board" data-board></div></div></div>
+  <div class="buttons"><button type="button" data-do="connect">Connect my board</button><span data-shown="connection"></span></div>
+  <dl class="line-states"><div><dt>Pull along x</dt><dd data-shown="x"></dd></div><div><dt>Pull along y</dt><dd data-shown="y"></dd></div><div><dt>Pull along z</dt><dd data-shown="z"></dd></div></dl>
+</tilt-lab>
+```

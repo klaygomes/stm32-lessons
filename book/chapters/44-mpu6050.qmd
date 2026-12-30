@@ -1,6 +1,201 @@
+---
+description: "Tilt your board, and a second one on this page tilts with it. All it takes is a tiny chip, a bit of gravity, and a clever mix."
+---
+
 # Which way is up? Ask the MPU6050 {#sec-mpu6050}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 44 of the original guide (PDF pages 622 to 646).
+Turn your phone on its side, and the picture turns with it. Lift it up, and it wakes. It counts your steps, and it knows when you've dropped it. (Sometimes that comes a bit too late.)
+
+How does it know? There's a chip inside that feels movement. And there's one on your board as well, at the bottom, next to the temperature socket. It's an **MPU6050**. The same kind of sensor keeps drones in the air, and little robots on two wheels from falling over.
+
+Do you remember that somebody else was in the room when we talked to the memory chip over I2C? It was this one!
+
+## Two senses in one chip
+
+In fact, there are two sensors in there, and each of them feels something different.
+
+**The first one feels a pull.** It's called an *accelerometer*. Imagine a tiny weight on springs. When you tilt the chip, the weight hangs to one side, and that's what it measures. The earth pulls all the time, so this sensor always knows where *down* is. A pull as strong as gravity is called **1 g**.
+
+**The second one feels turning.** That's a *gyroscope*. It can't tell you where you are, only how fast you're turning at the moment, in degrees per second.
+
+Each of them works in three directions: **x** points to the right, **y** to the upper edge of your board, and **z** straight out of it, up into the air.
+
+::: {#fig-motion-part}
+:::: {.board-photo show="29"}
+::::
+
+The motion sensor.
 :::
+
+And there are three words for tilting, and pilots use the same ones. Try them out:
+
+::: {#fig-tilt-lab}
+{{< include ../diagrams/_tilt-lab.qmd >}}
+
+Tilt the board, and look at the pull. (The button is for later, when your program is running.)
+:::
+
+Did you notice something? *Pitch* and *roll* change the pull. But *yaw* doesn't! If the board lies flat on the table and you just turn it around, gravity still pulls straight down. So the first sensor can't feel that at all. We'll need the second one.
+
+## Wake it up
+
+The sensor is on the same two wires as the memory, and its address is `0x68`. So copy your project from @sec-printf, call it `motion`, and bring `i2c.c` and `i2c.h` from @sec-i2c-eeprom. This is `motion.h`:
+
+```{.c include="../../examples/44-mpu6050/motion.h"}
+```
+
+`motion.c` asks for `delay.h`, `i2c.h`, and `motion.h`. Inside the sensor, there are more than a hundred little drawers with numbers. We only need seven of them:
+
+```{.c include="../../examples/44-mpu6050/motion.c" snippet="names"}
+```
+
+Writing into a drawer and reading from it works just like with the memory chip. You say hello, then which drawer, and then the bytes:
+
+```{.c include="../../examples/44-mpu6050/motion.c" snippet="talk"}
+```
+
+After it gets power, the sensor sleeps. So we reset it, wait, and wake it up:
+
+```{.c include="../../examples/44-mpu6050/motion.c" snippet="init"}
+```
+
+And what are the other numbers?
+
+- `POWER` gets a 1, and that also chooses a better clock, one that comes from the gyroscope itself.
+- `TURN_RANGE` says how quick a turn may be before the number is too big. We take 500 degrees per second. That's more than one turn, quite enough for a hand.
+- `PULL_RANGE` stays at 2 g, the finest one.
+- `SMOOTHING` takes out the quick trembling, everything above about 42 times per second.
+- `SPEED` gives us fresh numbers 200 times per second.
+
+At the end, we ask for its name. It should be `0x68`, the same as its address.
+
+Now we can fetch the results. They're in 14 drawers, one behind the other, so we take them all at once:
+
+```{.c include="../../examples/44-mpu6050/motion.c" snippet="read"}
+```
+
+Each number has two bytes, the big half first. With our ranges, 16,384 means 1 g, and 65.5 means one degree per second. And in the middle, there's a thermometer, too! It tells you how warm the sensor is.
+
+## Each of them is wrong in its own way
+
+So we've got a sensor that knows where down is. Isn't that enough? Let's see what it says when you *shake* the board. Every little push is a pull, too, and the sensor can't tell your hand from the earth. The angle jumps around like mad.
+
+Then let's take the other one! It feels how fast you turn. If you turn with 10 degrees per second for 3 seconds, you've turned by 30 degrees. You just have to add it all up. And shaking doesn't bother it much.
+
+But it's got a different problem. We put our board on the table, and didn't touch it. The sensor said that it was turning, by **2.3 degrees per second**. That's a tiny mistake, but you're adding it up! After a minute, you'd be off by 140 degrees.
+
+| | in a moment | after a long time |
+|---|---|---|
+| The pull | jumps around | always right |
+| The turning | very good | drifts away |
+
+Do you see it? Each of them is good at exactly the thing that the other one is bad at.
+
+So we mix them! We believe the turning for 98 percent, because it's good at quick things. And with the other 2 percent, the pull gently draws us back to the truth, again and again. That's all there is to it:
+
+```{.c include="../../examples/44-mpu6050/angles.c" snippet="update"}
+```
+
+(It's called a *complementary filter*. `atan2f` is the function that turns two sides of a triangle into an angle. And the 57.3 makes degrees out of it, because C prefers a different unit.)
+
+Is it any good? We tried it with an invented board on a computer that tilts back and forth, while somebody shakes it. With the pull alone, the angle was up to 26 degrees wrong. With the mix, it was less than 5.
+
+Only for the yaw, there's nobody who draws us back. So we add up the turning, and hope for the best.
+
+Put this into `angles.c`. It needs `math.h` and `angles.h`, and two numbers: `#define DEGREES 57.29578f` and `#define TRUST_TURN 0.98f`. And this is `angles.h`:
+
+```{.c include="../../examples/44-mpu6050/angles.h"}
+```
+
+## A stopwatch, and a moment of silence
+
+To add up the turning, we need to know how much time has passed. For that, we use TIM4 as a stopwatch, just like for the remote control. We've put it into its own little file, [`stopwatch.c`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.c). `Stopwatch_Lap` tells you how many seconds have passed since the last time you asked.
+
+And what about these 2.3 degrees that aren't there? That mistake stays nearly the same. So at the beginning, we ask you to leave the board alone for a second, measure how much it "turns" while it's lying still, and take that away from now on:
+
+```{.c include="../../examples/44-mpu6050/main.c" snippet="rest"}
+```
+
+DS0 is on while we do that. Then come the angles, about 70 times per second:
+
+```{.c include="../../examples/44-mpu6050/main.c" snippet="main"}
+```
+
+In `main.c`, you need `angles.h`, `delay.h`, `key.h`, `led.h`, `motion.h`, and `stopwatch.h`. `key.c` and `key.h` come from @sec-buttons.
+
+In the `Makefile`, add `i2c.c`, `motion.c`, `angles.c`, `stopwatch.c`, `key.c`, and `stm32f10x_tim.c`. And there's something new: look for `-lgcc` in the line that builds `main.elf`, and write **`-lm`** in front of it. That's the library with the mathematics. Without it, the linker has never heard of `atan2f`.
+
+`make flash-usb`, don't touch the board until DS0 is off, and open the serial window:
+
+```text
+-7.1 -4.3 -0.0
+-7.1 -4.3 -0.1
+```
+
+That's our board, lying on the table. It isn't quite level, is it? But the yaw is good. After 50 seconds, it had only moved by 0.2 degrees.
+
+## And now for the fun part
+
+Close your serial window, because only one program can use the port. Go back to @fig-tilt-lab, press **Connect my board**, choose your port, and pick up your board. The one on this page does what yours does!
+
+(That works with Chrome and Edge, on Mac, Linux and Windows. Your browser talks directly to your board, and nothing is sent anywhere.)
+
+If the direction isn't right, press KEY_UP. From then on, straight ahead is where the board is looking now.
+
+::: {.callout-note}
+## Nobody could tilt our board
+We've measured the sensor on a board that was lying still, and tried the angles with invented movements. Where x and y point, we worked out from the drawing and a photo. So it could be that your board on the screen tilts to the wrong side. If it does, tell us!
+:::
+
+::: {.mascot .broccoli}
+"The motion sensor doesn't answer"? Then check `i2c.c` first, with the memory chip that you know. If `0x68` was in your list of addresses, the sensor is fine. If the name is a different one, your board may have a close relative. Take out the check, and try it anyway.
+:::
+
+::: {.mascot .cauliflower}
+The sensor has a little processor of its own that can do the mixing for you, the *DMP*. But you have to load a program into it first that only its maker knows. The original guide does that. If you ever build a drone, have a look at it.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You throw your board into the air. What does the pull say while it's flying? (Please only do this in your head!)
+
+Nothing. 0 g in all directions. While something's falling, the little weight falls with it, and doesn't hang on its springs. That's how a laptop notices that it has been dropped.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Why do phones still know where north is?
+
+They've got a third sensor, a compass. It does for the yaw what gravity does for the other two: it draws it back to the truth.
+:::
+
+## Can you spot the bug?
+
+The board is flat on the table. But this program says that it's upside down, or standing on its edge, and the numbers jump between 0 and 4 g. What happened?
+
+```c
+m->pull.z = (b[4] << 8 | b[5]) / 16384.0f;
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+Our old friend, the sign. `b[4] << 8 | b[5]` is an `int` with 32 bits, and there, `0xFFF0` is 65,520. It should be -16. So every small minus turns into nearly 4 g.
+
+You have to say that it's a number with 16 bits and a sign: `(int16_t)(b[4] << 8 | b[5])`.
+:::
+
+## Your turn
+
+1. Build a spirit level: DS0 comes on when the board is level, and DS1 when it isn't.
+2. Count how often somebody shakes the board. How strong does a pull have to be?
+3. Let the buzzer get louder when you turn the board to the left, and softer when you turn it to the right. (You know how to do that with PWM.)
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 44 of the original guide (PDF pages 622 to 646), with a few differences:
+
+- It loads a closed program into the sensor that calculates the angles. We do it ourselves, in a few lines that you can read.
+- It shows the board in a Windows program from a different company. Ours is on this page.
+- It explains many more registers of the sensor, one by one.
+- We measure the turning at rest first, and take it away.
