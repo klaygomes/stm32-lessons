@@ -1155,4 +1155,44 @@
   }
   customElements.define('bell-fight', BellFight);
 })();
+(() => {
+  const HIGH = 30;
+  const LOW = 100;
+  const PRESS = 185;
+  const RELEASE = 405;
+
+  function handlerOf(line) {
+    if (line < 5) return `EXTI${line}`;
+    return line < 10 ? 'EXTI9_5' : 'EXTI15_10';
+  }
+
+  class BellWire extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+    draw() {
+      const pin = this.querySelector('[data-choice=pin]').value;
+      const edge = this.querySelector('[data-choice=edge]').value;
+      const port = pin[0];
+      const line = Number(pin.slice(1));
+      const [rest, pressed] = pin === 'A0' ? [LOW, HIGH] : [HIGH, LOW];
+      this.querySelector('[data-wave]').setAttribute('d', `M20 ${rest}H${PRESS}V${pressed}H${RELEASE}V${rest}H575`);
+      const edges = [[PRESS, pressed === HIGH ? 'Rising' : 'Falling'], [RELEASE, rest === HIGH ? 'Rising' : 'Falling']];
+      this.querySelector('[data-rings]').innerHTML = edges
+        .filter(([, direction]) => edge.split('_').includes(direction))
+        .map(([x]) => `<circle cx="${x}" cy="65" r="11" /><text x="${x + 20}" y="71">ring!</text>`)
+        .join('');
+      this.querySelector('[data-wire-code]').textContent = [
+        `GPIO_EXTILineConfig(GPIO_PortSourceGPIO${port}, GPIO_PinSource${line});`,
+        `line.EXTI_Line    = EXTI_Line${line};`,
+        `line.EXTI_Trigger = EXTI_Trigger_${edge};`,
+        `listen_to(${handlerOf(line)}_IRQn, 0);`,
+        '',
+        `void ${handlerOf(line)}_IRQHandler(void)`,
+      ].join('\n');
+    }
+  }
+  customElements.define('bell-wire', BellWire);
+})();
 </script>

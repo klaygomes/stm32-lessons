@@ -93,3 +93,7 @@
 | 180 | The grouping is set with `HAL_NVIC_SetPriorityGrouping()` | `NVIC_PriorityGroupConfig()` in this library | The listing on the same page |
 | 181 | A misspelled interrupt name in the form means that the interrupt never comes | It does not even compile. The silent mistake is a misspelled handler | We tried the handler on the board |
 | 181 | `TAMP_STAMP_IRQn` | `TAMPER_IRQn` | `stm32f10x.h`, version 3.5.0 |
+| 185, 187 | EXTI has 20 lines | 19 on this chip. The 20th only exists on chips with Ethernet | RM0008 section 10.2 |
+| 187 | The clock of EXTI has to be switched on | EXTI has no switch. It is AFIO that needs its clock | RM0008 section 10.2.5, and page 188 of the original |
+| 193 | One press causes one interrupt | It can cause several, because the button bounces | Page 168 of the original |
+| 194 | `delay_ms` can be used in the handler against bouncing | It stops the SysTick that the main program is waiting for, and with our delay the program hangs | Tried on the board |

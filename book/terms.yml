@@ -539,3 +539,12 @@ EXTI1:
 EXTI:
   kind: chip
   tip: "The part of the chip that watches the pins and rings when one of them changes."
+EXTI9_5:
+  kind: chip
+  tip: "The interrupt that the pins with the numbers 5 to 9 share."
+EXTI15_10:
+  kind: chip
+  tip: "The interrupt that the pins with the numbers 10 to 15 share."
+PC0:
+  kind: chip
+  tip: "The first pin of port C."

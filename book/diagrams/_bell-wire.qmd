@@ -1,0 +1,13 @@
+```{=html}
+<bell-wire class="lab">
+  <form class="controls form-fields" onsubmit="return false">
+    <label><span>A button on</span><select data-choice="pin"><option value="A0">PA0 (KEY_UP, to 3.3 V)</option><option value="E4">PE4 (KEY0, to ground)</option><option value="E3">PE3 (KEY1, to ground)</option><option value="E2">PE2 (KEY2, to ground)</option><option value="C7">PC7 (yours, to ground)</option><option value="B12">PB12 (yours, to ground)</option></select></label>
+    <label><span>Ring when the pin goes</span><select data-choice="edge"><option value="Rising">up</option><option value="Falling">down</option><option value="Rising_Falling">up or down</option></select></label>
+  </form>
+  <svg viewBox="0 0 590 150" role="img" aria-label="The level of the pin while you press the button and let it go, with a mark where the bell rings">
+    <path class="wave" data-wave /><g data-rings></g>
+    <text x="185" y="142" text-anchor="middle">you press</text><text x="405" y="142" text-anchor="middle">you let go</text>
+  </svg>
+  <div class="code stacked"><figure><figcaption>What to write</figcaption><pre tabindex="0"><code data-wire-code></code></pre></figure></div>
+</bell-wire>
+```

@@ -1,6 +1,159 @@
-# When a button does the tapping {#sec-external-interrupts}
+---
+description: "Four buttons, four bells, and a main program that doesn't know anything about buttons."
+---
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 18 of the original guide (PDF pages 184 to 195).
+# The button rings the bell {#sec-external-interrupts}
+
+In @sec-interrupts we rang the bell ourselves. That was fun, but let's be honest, it's a bit like calling your own phone. Today the buttons get to do it.
+
+What we build is exactly the same as in @sec-buttons: two buttons for DS1, two for the buzzer. You won't see any difference on the board. But look at `main` at the end. There won't be a single word about buttons in it.
+
+## From the pin to the bell
+
+Between the pins and the NVIC, there's a small part of the chip that does nothing but watch. It's called **EXTI**, for *external interrupt*. It doesn't care whether a pin is high or low. It only wakes up when something *changes*, and then it rings.
+
+It has 16 wires for the pins, numbered 0 to 15. But wait. We have 112 pins! So they have to share, and the rule is simple: the number of the pin is the number of the wire. PA0, PB0, PC0, and all the other pins with a zero can only use wire 0. All the ones can only use wire 1. And each wire can be connected to one pin at a time.
+
+That means that you can't listen to PA0 and PB0 at the same time. It's a good thing to know before you design your own board! With our four buttons we're lucky: they're on 0, 2, 3, and 4, so each one gets a wire of its own.
+
+(There are three more wires, for things that aren't pins: one for when the power gets too low, one for the alarm of the calendar, and one for USB. They're all [in the manual]{manual="10.2.5"}.)
+
+## Up or down?
+
+A pin can change in two directions, from low to high or from high to low. You tell EXTI which one is interesting. ST calls them the *rising* and the *falling* edge.
+
+Which one do we need? Think back to how the buttons are connected. KEY_UP brings 3.3 V, so when you press it, the pin goes up. The other three bring ground, so there the pin goes down.
+
+::: {#fig-bell-wire}
+{{< include ../diagrams/_bell-wire.qmd >}}
+
+Pick a button and an edge, and see when it rings.
 :::
+
+Take KEY_UP and choose *down*. It still works, but now it rings when you let go. Sometimes that's just what you want!
+
+Did you try the last two pins in the list? There's something odd about their names. Wires 0 to 4 have a bell each. But wires 5 to 9 share a single one, `EXTI9_5`, and 10 to 15 share `EXTI15_10`. So if two buttons end up on the same bell, your handler has to ask first who it was. That's what `EXTI_GetITStatus(EXTI_Line7)` is for. (In other people's code you'll see it in every handler, even where there's only one wire. It doesn't hurt.)
+
+## Let's connect the wires
+
+Copy your project from @sec-interrupts, call it `external-interrupts`, and bring `key.c`, `key.h`, `beep.c`, and `beep.h` over from @sec-buttons. We still need `KEY_Init`, because the pins still have to be inputs with the right resistor. EXTI only listens to them.
+
+The new part gets two files, `exti.h` and `exti.c`. The header is a short one:
+
+```{.c include="../../examples/18-external-interrupts/exti.h"}
+```
+
+In `exti.c`, ask for `exti.h`, `beep.h`, `key.h`, and `led.h`. And now we need the three steps from last time, plus one at the beginning: we have to connect the wires. All of this goes into `Button_Bells_Init`.
+
+**First, the wires.** The switchboard that connects pins and wires is a part of the chip called AFIO, and it sleeps like all the others. So we have to give it a clock first. (Everybody forgets this one. EXTI itself doesn't need a clock, but the switchboard does.)
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="wire" dedent=4}
+```
+
+**Second, EXTI may ring.** There's a form for this, too. We say that we want an interrupt, which wires, and which edge. Our three buttons to ground want the same thing, so they fit on one form:
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="edges" dedent=4}
+```
+
+(Instead of `EXTI_Mode_Interrupt` you can also choose `EXTI_Mode_Event`. Then it doesn't ring at the processor at all. It taps another part of the chip on the shoulder instead, for example to start a measurement, and your program doesn't even have to know.)
+
+**Third, the NVIC should listen.** You know this form from the last chapter. We need it four times, and only two lines are different, so it gets a small function of its own above `Button_Bells_Init`:
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="nvic"}
+```
+
+And then it's one line for each bell:
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="listen" dedent=4}
+```
+
+They all have the same preemption priority, so none of them interrupts another. The second number only matters if you manage to press two of them in the very same moment.
+
+## Four short visits to the door
+
+And now the handlers, at the end of `exti.c`. Here's the one for KEY_UP:
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="handler"}
+```
+
+The first line is important. EXTI makes a note when it rings, and it keeps ringing until somebody crosses it out. Forget this line, and the chip runs to the door, comes back, hears the bell, runs to the door, comes back... and your main program never gets another turn.
+
+The other three look just the same:
+
+```{.c include="../../examples/18-external-interrupts/exti.c" snippet="others"}
+```
+
+"Hold on", you might say, "what about the lie?" In @sec-buttons we learned that a button bounces, and here we don't wait at all! That's true. If you press KEY_UP once, it may ring five times. But then we switch on a light that's already on, four more times, and nobody sees that. It only works because each button does just one thing. If one button had to switch the light on *and* off, you'd be back in trouble.
+
+## And main does nothing
+
+Put the new files on the list in your `Makefile`. There are three more of our own this time, and one more from ST:
+
+```{.makefile include="../../examples/18-external-interrupts/Makefile" start-line=5 end-line=10}
+```
+
+And here's `main.c`, below its `#include` lines (`beep.h`, `delay.h`, `exti.h`, `key.h`, and `led.h`):
+
+```{.c include="../../examples/18-external-interrupts/main.c" snippet="main"}
+```
+
+That loop has no idea that there are any buttons in this world. It lets DS0 blink, and it even takes long naps in `delay_ms`. In @sec-buttons, a nap like that would have been a disaster. Now it doesn't matter. Press a button in the middle of it, and DS1 reacts at once.
+
+`make flash-usb`, and try it: KEY_UP switches DS1 on, KEY1 switches it off, KEY2 starts the buzzer, and KEY0 stops it.
+
+::: {.mascot .broccoli}
+Nothing happens when you press? Check the clock of AFIO first. Then look at the number: does the wire fit the pin, and does the handler fit the wire? And if DS0 has stopped as well, one of your handlers never comes back, or it forgot to cross out the note.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## Could you connect one more button to PB4, and listen to it at the same time as KEY0?
+
+Not with EXTI. KEY0 is on PE4, and both of them would need wire 4. Take PB5, or PB6, or any pin with a number that's still free. (PB5 is busy with DS0, though.)
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## You hold KEY_UP for ten seconds. How often does it ring?
+
+Only in the moment when you press it (well, a few times, because it bounces). As long as nothing changes, EXTI is silent.
+:::
+
+## Can you spot the bug?
+
+Somebody remembers the lie and wants to do it right. So they wait 10 milliseconds in the handler, like in @sec-buttons. DS1 works. But after the first press, DS0 stops blinking, and it never starts again! What happened?
+
+```c
+void EXTI0_IRQHandler(void)
+{
+    EXTI_ClearITPendingBit(EXTI_Line0);
+    delay_ms(10);
+    if (KEY_UP == 1) {
+        LED1 = 0;
+    }
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+There's only one SysTick, and now two people are using it. The main program is standing in `delay_ms`, staring at the flag. Then the bell rings, and the handler uses the *same* timer for its own 10 milliseconds, and switches it off when it's done. The main program goes back to staring at the flag, but the timer is off, and the flag will never come up.
+
+We tried it on our board, and that's exactly what happens. So never wait in a handler. Open the door, take the parcel, close the door.
+:::
+
+## Your turn
+
+1. Let DS1 go off when you let go of KEY_UP, instead of using KEY1. (Friendly tip: listen to both edges, and ask the pin which one it was.)
+2. Take out the line that crosses out the note, in one handler only. What happens to DS0 when you press that button? Can you explain it?
+3. Let the handler only make a note, in a variable that you declare with `volatile`. The loop looks at it, does the work, and has all the time in the world to look twice. Now one button can switch the light on *and* off.
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 18 of the original guide (PDF pages 184 to 195), with a few differences:
+
+- It goes through the big block diagram of EXTI, gate by gate. We follow one press from the button to the handler instead.
+- It speaks of 20 wires. This chip has 19.
+- It clears the note at the end of the handler. We do it first, so a press that comes in the meantime doesn't get lost.
+- It has a `delay_ms` in the handler, commented out, and says you can use it against the bouncing. Better not, as you've seen.
+- Its homework changes the sound of the buzzer. Ours stays with the light.
