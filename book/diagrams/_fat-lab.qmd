@@ -1,0 +1,7 @@
+```{=html}
+<fat-lab class="lab">
+  <div class="buttons"><button type="button" data-write="cat.jpg" data-size="3">Save cat.jpg</button><button type="button" data-write="diary.txt" data-size="1">Write a page into diary.txt</button><button type="button" data-delete="cat.jpg">Delete cat.jpg</button></div>
+  <svg viewBox="0 0 640 150" role="img" aria-label="A disk with fourteen pieces. Each piece that belongs to a file says which piece comes next."><g data-pieces></g></svg>
+  <dl class="line-states"><div><dt>cat.jpg starts at</dt><dd data-shown="cat"></dd></div><div><dt>diary.txt starts at</dt><dd data-shown="diary"></dd></div><div><dt>What happened</dt><dd data-shown="story"></dd></div></dl>
+</fat-lab>
+```

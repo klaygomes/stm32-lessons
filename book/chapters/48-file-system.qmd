@@ -1,6 +1,202 @@
+---
+description: "No more numbers of sectors. From now on, our data has names, and your computer can read what your board has written."
+---
+
 # Real files, with FATFS {#sec-file-system}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 48 of the original guide (PDF pages 701 to 729).
+We can write to a flash chip now, and to a card. But let's be honest, it's no fun. "The diary is at `0xFFF000`, and the temperature somewhere behind it, I think it was sector 70,000..." After three weeks, not even you will know what's where.
+
+Your computer solved this a long time ago. There, you say `diary.txt`, and that's it. You don't know where it is, and you don't care.
+
+The best thing is that everybody has agreed on *how* it's done. If we follow the same rules, you can take the card out of your board, push it into your laptop, and double-click on what your board has written.
+
+## Every book needs a table of contents
+
+These rules are called **FAT**, and they're from 1977. They've been used on floppy disks, and they're still used on every USB stick. The idea is simple.
+
+The disk is cut into pieces of the same size. At the front, there's a list with the names of all the files. Next to each name, it says how long the file is, and where its *first* piece is.
+
+And the rest of them? For that, there's a big table with one number for each piece. It says where to go *next*. So you go from piece to piece, like on a treasure hunt, until there's one that says "end".
+
+::: {#fig-fat-lab}
+{{< include ../diagrams/_fat-lab.qmd >}}
+
+Save the cat, write two pages into the diary, delete the cat, and write three more pages. Then follow the numbers!
 :::
+
+That table gave the whole thing its name: *file allocation table*. And isn't it clever? A file can grow whenever it wants, even if there's no room behind it. It just goes on somewhere else.
+
+(You've also seen why deleted photos can often be saved. When you delete something, only the list and the table are changed.)
+
+## Let somebody else do it
+
+Could we write all of that ourselves? Sure. But there are long names, broken disks, three different sizes of numbers, and thousands of other details. This time, we take something that's already there, and it's excellent.
+
+It's called **FatFs**, and a Japanese engineer who calls himself ChaN has been looking after it for twenty years. It's free, it's small, and it's in millions of devices.
+
+FatFs knows everything about files, but nothing about cards or flash chips. So there's a border, and it goes right through the middle. We have to answer five questions for it: get ready, how are you, read a sector, write a sector, and tell me something about yourself. That's all it wants to know.
+
+## Get it
+
+Copy your project from @sec-sd-card and call it `file-system`. We'd like to have *two* disks: a card, and the flash chip on the board. So bring `spi.c`, `spi.h`, `storage.c`, and `storage.h` from @sec-spi-flash, and `key.c` and `key.h` from @sec-buttons.
+
+Now go to [the home of FatFs](https://elm-chan.org/fsw/ff/), and download it. At the bottom of the page, there's a link called *Download*. We've used version R0.16. Make a folder `fatfs` in your project, and copy these files from the `source` folder into it: `ff.c`, `ff.h`, `diskio.h`, `ffunicode.c`, and `ffconf.h`.
+
+`ffconf.h` is where you say what you need. It's full of explanations. Change these nine lines, and leave the rest alone:
+
+```c
+#define FF_USE_MKFS       1
+#define FF_USE_STRFUNC    1
+#define FF_CODE_PAGE      437
+#define FF_USE_LFN        1
+#define FF_VOLUMES        2
+#define FF_STR_VOLUME_ID  1
+#define FF_VOLUME_STRS    "card","flash"
+#define FF_FS_NORTC       1
+#define FF_NORTC_YEAR     2026
+```
+
+The first one lets us prepare a new disk, and the second one gives us something like `printf` for files. `LFN` stands for *long file names*. Then we say that there are two disks, and give them names that a human can remember. The last two mean that we don't have a clock, so every file will be from 2026.
+
+## Five answers
+
+Our side of the border is in `disk.c`. It asks for `string.h`, `fatfs/ff.h`, `fatfs/diskio.h`, `card.h`, and `storage.h`. The first disk is the card, and the second one is the flash chip:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="names"}
+```
+
+We only give the first 12 megabytes of the flash chip to FatFs. Behind that, there's the stuff from the factory.
+
+*Get ready*, and *how are you*:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="start"}
+```
+
+*Read*. We've already got everything we need, so we only hand it on:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="read"}
+```
+
+Writing on the card is just as easy. But the flash chip is a problem! FatFs writes in small pieces with 512 bytes. And do you remember that you can only erase a whole sheet with 4096? So we take the sheet, change the small piece on it, and write everything back:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="flash"}
+```
+
+(If nothing has changed at all, we don't touch it. That saves a lot of paper.)
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="write"}
+```
+
+And the last one, *tell me something about yourself*:
+
+```{.c include="../../examples/48-file-system/disk.c" snippet="questions"}
+```
+
+Done! From here on, we'll never think about sectors again.
+
+## Dear diary, once more
+
+In `main.c`, ask for `fatfs/ff.h` and `key.h`. We've got a diary on the flash chip, and maybe a copy on the card. Every disk needs a variable where FatFs can keep its notes:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="names"}
+```
+
+To write something, you open the file, write, and close it again. Just like a real book. `FA_OPEN_APPEND` means "open it at the end, and if it doesn't exist, make a new one":
+
+```{.c include="../../examples/48-file-system/main.c" snippet="append"}
+```
+
+To read it, we go through it line by line:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="show"}
+```
+
+Do you want to know which files there are? You can open a folder, too, and ask for one entry after the other:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="list"}
+```
+
+And how do you copy a file? Read a piece here, write it there, and go on until nothing's left. The function doesn't know that these are two completely different chips! It only sees two names:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="copy"}
+```
+
+Now everything together:
+
+```{.c include="../../examples/48-file-system/main.c" snippet="main"}
+```
+
+*Mounting* a disk means: "Have a look at it, and remember what's where." If there's no file system yet, FatFs says so, and we make one with `f_mkfs`. That's called *formatting*.
+
+::: {.danger}
+`f_mkfs` wipes the whole disk. We only do it on the flash chip, and only if FatFs can't find anything there. Never let a program do that with a card without asking first!
+:::
+
+In the `Makefile`, you need `spi.c`, `storage.c`, `key.c`, `disk.c`, `fatfs/ff.c`, `fatfs/ffunicode.c`, and from the library, `stm32f10x_spi.c`. `make flash-usb`, open the serial window, type something, and press reset:
+
+```text
+      51  diary.txt
+Now I can write real files.
+And they have names!
+```
+
+And now put a card into the slot, and press KEY1. If it says "Copied", take the card to your computer. Open it. There's a file, and in the file are the words that you've told your board. Isn't that something?
+
+::: {.callout-note}
+## What we've tried, and what we haven't
+On the flash chip, all of this works, we've tried it. For the card, we let the same code write to a pretend card on a computer, and then opened that one on a Mac. The Mac found two files, no mistakes, and could read every line. But a real card still hasn't been in our slot.
+:::
+
+::: {.mascot .broccoli}
+FatFs always tells you what's wrong, as a number. Print it! 1 means that reading or writing failed, so look at `disk.c`. 3 means that the disk isn't ready, and 4 that there's no such file. 13 means that there's no file system. You'll find the whole list in `ff.h`, under `FRESULT`.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## A file has only one letter. How much room does it need on the disk?
+
+A whole piece, and there may be thousands of bytes in one. Nobody can share a piece with somebody else. That's why your computer shows two numbers, the size, and the "size on disk".
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Your computer wants you to "eject" a USB stick before you pull it out. Now you can guess why.
+
+Because the last changes may still be waiting in memory, to save time. FatFs does the same! If you forget `f_close` and pull the plug, the new text is gone, and in the worst case, the table is only half right.
+:::
+
+## Can you spot the bug?
+
+This program measures the temperature once per second and saves it. After a day, somebody trips over the cable. The file is there, but it's empty! Where are the 86,400 numbers?
+
+```c
+f_open(&file, "card:/temperature.txt", FA_CREATE_ALWAYS | FA_WRITE);
+while (1) {
+    f_printf(&file, "%d\r\n", (int)Temperature_Read());
+    delay_ms(1000);
+}
+f_close(&file);
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+The program never comes to `f_close`. The numbers are on the card, but nobody has written into the list how long the file is now. So it's still 0.
+
+There's a function for that, `f_sync`. It brings everything up to date, and leaves the file open. Call it once a minute, and you'll lose one minute at most.
+:::
+
+## Your turn
+
+1. Write the temperature into a file, once every ten seconds. Then open it in a spreadsheet, and make a chart.
+2. Let the files have a real date. Set `FF_FS_NORTC` to 0, and write `get_fattime` with the clock from @sec-rtc.
+3. Build a small command line: `dir` shows the files, `type diary.txt` shows one, and `del diary.txt` deletes it. (The function for that is `f_unlink`.)
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 48 of the original guide (PDF pages 701 to 729), with a few differences:
+
+- It uses version R0.12. We've taken the current one, R0.16.
+- It adds Chinese file names, and many helpers for whole folders. We write and read one file, and copy it.
+- It shows how much room there is on the card. We write something.
+- When a card can't be read, it tries again forever. We tell you about it.

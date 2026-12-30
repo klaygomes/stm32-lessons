@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#define SECTOR_SIZE 512
+#define CARD_SECTOR 512
 
 typedef enum { NO_CARD, SMALL_CARD, BIG_CARD } card_kind;
 

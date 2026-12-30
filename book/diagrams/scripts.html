@@ -2477,4 +2477,70 @@
   }
   customElements.define('card-lab', CardLab);
 })();
+(() => {
+  const PIECES = 14;
+  const END = 'end';
+  const WIDTH = 44;
+  const LOOKS = { 'cat.jpg': 'cat', 'diary.txt': 'diary' };
+
+  class FatLab extends HTMLElement {
+    connectedCallback() {
+      this.next = Array(PIECES).fill(null);
+      this.owner = Array(PIECES).fill(null);
+      this.start = {};
+      this.addEventListener('click', (event) => {
+        const { write, size, delete: gone } = event.target.dataset;
+        if (write) this.write(write, Number(size));
+        if (gone) this.remove(gone);
+      });
+      this.draw('The disk is empty.');
+    }
+    write(name, size) {
+      if (name === 'cat.jpg' && name in this.start) {
+        this.draw('cat.jpg is already there.');
+        return;
+      }
+      const free = this.next.flatMap((next, i) => (next === null ? [i] : [])).slice(0, size);
+      if (free.length < size) {
+        this.draw('The disk is full.');
+        return;
+      }
+      let last = this.start[name];
+      while (last !== undefined && this.next[last] !== END) last = this.next[last];
+      for (const piece of free) {
+        if (last === undefined) this.start[name] = piece;
+        else this.next[last] = piece;
+        this.next[piece] = END;
+        this.owner[piece] = name;
+        last = piece;
+      }
+      const isSplit = free.some((piece, i) => i > 0 && piece !== free[i - 1] + 1);
+      this.draw(isSplit ? `${name} is in several places now. The numbers hold it together.` : `${name} got ${size === 1 ? `piece ${free[0]}` : `the pieces ${free.join(', ')}`}.`);
+    }
+    remove(name) {
+      if (!(name in this.start)) {
+        this.draw(`There is no ${name}.`);
+        return;
+      }
+      delete this.start[name];
+      this.owner.forEach((owner, i) => {
+        if (owner !== name) return;
+        this.owner[i] = null;
+        this.next[i] = null;
+      });
+      this.draw(`${name} is gone from the list. (The data itself is still there, until somebody writes over it!)`);
+    }
+    draw(story) {
+      this.querySelector('[data-pieces]').innerHTML = this.next
+        .map((next, i) => {
+          const x = 12 + i * WIDTH;
+          return `<rect class="${LOOKS[this.owner[i]] ?? 'free'}" x="${x}" y="26" width="${WIDTH - 4}" height="60" rx="5" /><text x="${x + (WIDTH - 4) / 2}" y="62" text-anchor="middle">${next ?? '-'}</text><text class="place" x="${x + (WIDTH - 4) / 2}" y="112" text-anchor="middle">${i}</text>`;
+        })
+        .join('');
+      const show = { cat: `${this.start['cat.jpg'] ?? 'nowhere'}`, diary: `${this.start['diary.txt'] ?? 'nowhere'}`, story };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
+    }
+  }
+  customElements.define('fat-lab', FatLab);
+})();
 </script>

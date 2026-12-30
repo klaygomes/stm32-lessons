@@ -8,7 +8,7 @@
 // start snippet main
 int main(void)
 {
-    static uint8_t sector[SECTOR_SIZE];
+    static uint8_t sector[CARD_SECTOR];
     card_kind kind;
 
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);

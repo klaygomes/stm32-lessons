@@ -563,7 +563,7 @@ ink-lab svg { max-width: 30rem; margin: 1rem auto 0; }
 ink-lab rect.paper { fill: #ffffff; stroke: #b9aec4; stroke-width: 2; }
 ink-lab rect.ink { fill: #4a4352; }
 ink-lab text.ink { fill: #ffffff; }
-ink-lab .buttons, page-lab .buttons, glass-lab .buttons, tilt-lab .buttons, rooms-lab .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+ink-lab .buttons, page-lab .buttons, glass-lab .buttons, tilt-lab .buttons, rooms-lab .buttons, fat-lab .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
 page-lab svg { max-width: 40rem; margin: 1rem auto 0; }
 page-lab rect.empty { fill: #ffffff; stroke: #b9aec4; stroke-width: 2; stroke-dasharray: 5 4; }
 page-lab rect.old { fill: #e9e2f0; }
@@ -592,3 +592,8 @@ card-lab .talk { display: grid; gap: 0.75rem; margin: 1rem 0; }
 card-lab .talk p { max-width: 80%; margin: 0; padding: 0.6rem 1rem; border-radius: 1rem; font-family: var(--font); font-size: 1.05rem; }
 card-lab .us { justify-self: start; background: var(--accent); color: #ffffff; border-bottom-left-radius: 0.2rem; }
 card-lab .them { justify-self: end; background: var(--yellow); border-bottom-right-radius: 0.2rem; }
+fat-lab svg { max-width: 40rem; margin: 1rem auto 0; }
+fat-lab .free { fill: #ffffff; stroke: #b9aec4; stroke-width: 2; stroke-dasharray: 4 4; }
+fat-lab .cat { fill: var(--yellow); }
+fat-lab .diary { fill: #d9c8ea; }
+fat-lab .place { fill: var(--muted); }

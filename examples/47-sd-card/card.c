@@ -146,7 +146,7 @@ card_kind Card_Init(void)
     sector_count = count_sectors();
 
     say(YOU_THERE, my_number, SDIO_Response_Short);
-    say(SECTOR_LENGTH, SECTOR_SIZE, SDIO_Response_Short);
+    say(SECTOR_LENGTH, CARD_SECTOR, SDIO_Response_Short);
     say_special(FOUR_WIRES, 2);
     set_speed(FAST, SDIO_BusWide_4b);
     return kind;
@@ -163,7 +163,7 @@ static void expect_sector(uint32_t direction)
 {
     SDIO_DataInitTypeDef data;
     data.SDIO_DataTimeOut   = PATIENCE;
-    data.SDIO_DataLength    = SECTOR_SIZE;
+    data.SDIO_DataLength    = CARD_SECTOR;
     data.SDIO_DataBlockSize = SDIO_DataBlockSize_512b;
     data.SDIO_TransferDir   = direction;
     data.SDIO_TransferMode  = SDIO_TransferMode_Block;
@@ -173,7 +173,7 @@ static void expect_sector(uint32_t direction)
 
 static uint32_t place_of(uint32_t sector)
 {
-    return kind == BIG_CARD ? sector : sector * SECTOR_SIZE;
+    return kind == BIG_CARD ? sector : sector * CARD_SECTOR;
 }
 // end snippet data
 
@@ -188,7 +188,7 @@ int Card_Read(uint32_t sector, void *data)
         return 0;
     }
 
-    while (received < SECTOR_SIZE && !(SDIO->STA & ERRORS)) {
+    while (received < CARD_SECTOR && !(SDIO->STA & ERRORS)) {
         if (SDIO->STA & SDIO_FLAG_RXDAVL) {
             uint32_t word = SDIO->FIFO;
             memcpy(bytes + received, &word, 4);
@@ -197,7 +197,7 @@ int Card_Read(uint32_t sector, void *data)
     }
     while (!(SDIO->STA & (ERRORS | SDIO_FLAG_DBCKEND))) {
     }
-    return received == SECTOR_SIZE && !(SDIO->STA & ERRORS);
+    return received == CARD_SECTOR && !(SDIO->STA & ERRORS);
 }
 // end snippet read
 
@@ -212,7 +212,7 @@ int Card_Write(uint32_t sector, const void *data)
     }
     expect_sector(SDIO_TransferDir_ToCard);
 
-    while (sent < SECTOR_SIZE && !(SDIO->STA & ERRORS)) {
+    while (sent < CARD_SECTOR && !(SDIO->STA & ERRORS)) {
         if (!(SDIO->STA & SDIO_FLAG_TXFIFOF)) {
             uint32_t word;
             memcpy(&word, bytes + sent, 4);

@@ -208,3 +208,6 @@
 | 676-677 | SDIO has its own clock of 48 MHz, and APB2 runs at 90 MHz | Numbers of the F4. Here, SDIO gets HCLK, 72 MHz | RM0008, 22.3 |
 | 689 | PD7 is set up as an input for the card | PD7 switches RS485 and resets the network chip on this board; the "card detect" contact isn't connected | The schematics on pages 451 and 687 |
 | 692-694 | `SD_ReadBlock` returns early on an error | The interrupts stay switched off | The listing |
+| 712-714 | `disk_ioctl` writes the number of sectors as a 32-bit value and the sector size too, and gives the block size in bytes | The sector size is a WORD, and the block size is a number of sectors | The FatFs documentation of `disk_ioctl` |
+| 719-720 | `u16` variables are passed to `f_read` and `f_write` | Both write a `UINT` with 32 bits, so the neighbor on the stack is overwritten | `ff.h` |
+| 728 | DS0 changes every 200 ms | Every 100 ms | The listing |

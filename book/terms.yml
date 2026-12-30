@@ -925,3 +925,9 @@ RXOVERR:
   kind: chip
   tip: "Says that the waiting room of the SDIO was full, and data got lost."
   manual: "22.9.11"
+FAT:
+  kind: idea
+  tip: "File allocation table: a very old and simple way to keep files on a disk. Every computer understands it."
+FATFS:
+  kind: idea
+  tip: "FatFs: free code that knows everything about files on FAT disks. We only have to give it the sectors."
