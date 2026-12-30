@@ -42,7 +42,7 @@ function measure() {
 }
 
 async function connect(port) {
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 200; attempt++) {
     try {
       const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
       const socket = new WebSocket(webSocketDebuggerUrl);
