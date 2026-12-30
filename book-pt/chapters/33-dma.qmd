@@ -150,7 +150,7 @@ Depois vêm a calibração que você já conhece e uma largada só:
 
 No `Makefile`, o `adc_dma.c` entra no lugar do `adc.c`, e o `$(DRIVER)/src/stm32f10x_dma.c` também precisa entrar. No `main.c`, inclua o `adc_dma.h`.
 
-E agora olhe o `main`. Ele nunca pede uma medição. Nunca espera por uma. Só lê três variáveis, e elas estão sempre fresquinhas:
+E agora olhe a `main`. Ela nunca pede uma medição. Nunca espera por uma. Só lê três variáveis, e elas estão sempre fresquinhas:
 
 ```{.c include="../../examples/33-dma-adc/main.c" snippet="main"}
 ```

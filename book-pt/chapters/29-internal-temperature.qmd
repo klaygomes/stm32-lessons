@@ -66,7 +66,7 @@ São três ADCs. Posso perguntar para o segundo ou o terceiro?
 
 Tem um cuidado. Este termômetro é um daqueles canudinhos finos, e a ST quer a porta aberta por uns 17 microssegundos. A nossa `ADC1_Measure` usa o ajuste mais longo. A 12 MHz, 239,5 batidas dão 20 microssegundos, então está tudo certo.
 
-No `Makefile`, acrescente o `temperature.c` à lista. No `main.c`, inclua o `temperature.h` no lugar do `adc.h`. O `main` novo imprime a temperatura duas vezes por segundo:
+No `Makefile`, acrescente o `temperature.c` à lista. No `main.c`, inclua o `temperature.h` no lugar do `adc.h`. A `main` nova imprime a temperatura duas vezes por segundo:
 
 ```{.c include="../../examples/29-internal-temperature/main.c" snippet="main"}
 ```

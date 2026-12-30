@@ -81,7 +81,7 @@ Repare que o handler não dá comida. Ele grita "Help!" (socorro!) e aceita o de
 
 ## Um programa com ritmo
 
-No `Makefile`, troque `watchdog.c` por `window.c`, e `stm32f10x_iwdg.c` por `stm32f10x_wwdg.c`. No `main.c`, inclua o `window.h` no lugar do `watchdog.h`. E este é o `main` novo:
+No `Makefile`, troque `watchdog.c` por `window.c`, e `stm32f10x_iwdg.c` por `stm32f10x_wwdg.c`. No `main.c`, inclua o `window.h` no lugar do `watchdog.h`. E esta é a `main` nova:
 
 ```{.c include="../../examples/24-window-watchdog/main.c" snippet="main"}
 ```

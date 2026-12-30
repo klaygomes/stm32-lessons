@@ -61,14 +61,14 @@ Agora isso tudo precisa entrar na regra que compila o programa. Troque a antiga 
 
 A receita é a mesma de antes, só que agora os ingredientes têm uma lista própria. Daqui em diante, você só mexe na lista. (E `$(wildcard *.h)` quer dizer "todo arquivo `.h` desta pasta", assim o make também percebe quando você muda um deles.)
 
-## Mais um convidado antes do main
+## Mais um convidado antes da main
 
-Lembra da `SystemInit`? O arquivo de startup dos outros chama essa função a caminho do `main`, e o nosso nunca chamou. Agora que ela está em casa, vamos ser educados e chamar também. No `startup.c`, avise o compilador de que ela existe:
+Lembra da `SystemInit`? O arquivo de startup dos outros chama essa função a caminho da `main`, e o nosso nunca chamou. Agora que ela está em casa, vamos ser educados e chamar também. No `startup.c`, avise o compilador de que ela existe:
 
 ```{.c include="../../examples/10-library-project/startup.c" start-line=4 end-line=5}
 ```
 
-E chame logo antes do `main`:
+E chame logo antes da `main`:
 
 ```{.c include="../../examples/10-library-project/startup.c" start-line=18 end-line=19 dedent=4}
 ```
@@ -82,7 +82,7 @@ Guarde isso para quando trouxer um programa antigo para um projeto com bibliotec
 ## Hora de compilar
 
 ::: {.think}
-O projeto vazio pesava 136 bytes. Este `main` continua sem fazer coisa nenhuma. Quanto você acha que este vai pesar?
+O projeto vazio pesava 136 bytes. Esta `main` continua sem fazer coisa nenhuma. Quanto você acha que o projeto novo vai pesar?
 :::
 
 ```bash
@@ -118,7 +118,7 @@ Ele é escrito em *assembly*, a linguagem mais perto do que o processador faz de
 A mesma função duas vezes. Aponte para uma linha e ache a gêmea dela.
 :::
 
-A tabela com os dois números também está lá, só que bem mais comprida, e as funções que param tudo quando algo dá errado também. A cara é um pouco diferente, mas são os mesmos três serviços: colocar os números certos no começo, arrumar a memória e ir para o `main`. (A ST chama a `SystemInit` primeiro e arruma a memória depois. A gente faz ao contrário, e as duas ordens funcionam.)
+A tabela com os dois números também está lá, só que bem mais comprida, e as funções que param tudo quando algo dá errado também. A cara é um pouco diferente, mas são os mesmos três serviços: colocar os números certos no começo, arrumar a memória e ir para a `main`. (A ST chama a `SystemInit` primeiro e arruma a memória depois. A gente faz ao contrário, e as duas ordens funcionam.)
 
 Se um dia quiser ler mais desse arquivo, aqui vai um minidicionário:
 
@@ -175,7 +175,7 @@ Num projeto que usa o arquivo da ST, a saída seria aumentar o `Stack_Size`. No 
 ::: {.recap}
 - Uma cópia da biblioteca fica do lado dos projetos, e cada projeto leva só a própria lista de compras.
 - Duas palavras com `-D` no Makefile dizem qual é o chip e ligam a biblioteca.
-- A `SystemInit` leva o chip de 8 MHz para 72 MHz antes de o `main` começar.
+- A `SystemInit` leva o chip de 8 MHz para 72 MHz antes de a `main` começar.
 - A pilha nunca avisa. Se o programa trava sem motivo, pense nela primeiro.
 :::
 

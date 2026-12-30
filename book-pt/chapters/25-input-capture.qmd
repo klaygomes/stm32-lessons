@@ -101,7 +101,7 @@ Quase nunca acontece. Mas "quase nunca" é exatamente o tipo de bug que você nu
 
 ## O seu dedo é rápido?
 
-Coloque `capture.c` e `$(DRIVER)/src/stm32f10x_tim.c` na lista do `Makefile`. Este é o `main` novo, com `<stdio.h>`, `capture.h`, `delay.h`, `led.h` e `usart.h` lá no topo:
+Coloque `capture.c` e `$(DRIVER)/src/stm32f10x_tim.c` na lista do `Makefile`. Esta é a `main` nova, com `<stdio.h>`, `capture.h`, `delay.h`, `led.h` e `usart.h` lá no topo:
 
 ```{.c include="../../examples/25-input-capture/main.c" snippet="main"}
 ```

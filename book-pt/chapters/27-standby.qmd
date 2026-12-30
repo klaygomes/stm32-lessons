@@ -68,7 +68,7 @@ E no `standby.c`, depois do `#include "standby.h"`, vem o caminho da cama. É be
 
 ## Bom dia, quem foi que chamou?
 
-Quando o chip acorda, esqueceu tudo. Ele começa no `Reset_Handler`, como sempre, e o `main` roda desde o topo.
+Quando o chip acorda, esqueceu tudo. Ele começa no `Reset_Handler`, como sempre, e a `main` roda desde o topo.
 
 ::: {.think}
 Todas as variáveis se foram. Então como o programa vai saber que estava dormindo, e não que acabou de ser ligado?

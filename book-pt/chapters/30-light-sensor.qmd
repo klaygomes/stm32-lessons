@@ -92,7 +92,7 @@ Ninguém quer ler "a luz está em 2703". Já uma escala de 0 (um breu) a 100 (cl
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="level"}
 ```
 
-No `Makefile`, troque o `adc.c` pelo `light.c`. O `$(DRIVER)/src/stm32f10x_adc.c` tem que ficar, porque a gente continua usando a biblioteca. Depois, o `main`:
+No `Makefile`, troque o `adc.c` pelo `light.c`. O `$(DRIVER)/src/stm32f10x_adc.c` tem que ficar, porque a gente continua usando a biblioteca. Depois, a `main`:
 
 ```{.c include="../../examples/30-light-sensor/main.c" snippet="main"}
 ```

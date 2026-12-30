@@ -558,7 +558,7 @@ PSC:
   manual: "15.4.11"
 CNT:
   kind: chip
-  tip: "O contador em si. Sobe de um em um a cada tique."
+  tip: "O contador em si. Sobe de um em um a cada tick."
   manual: "15.4.10"
 TIM2:
   kind: chip
@@ -939,7 +939,7 @@ FATFS:
   tip: "FatFs: um código gratuito que sabe tudo sobre arquivos em discos FAT. A gente só precisa entregar os setores para ele."
 GBK:
   kind: idea
-  tip: "Uma lista chinesa que dá a cada caractere chinês um número de dois bytes."
+  tip: "Uma lista chinesa que dá a cada caractere chinês um número de dois bytes. Ela nasceu de uma lista anterior ao Unicode."
 MP3:
   kind: idea
   tip: "Um jeito de deixar arquivos de música umas dez vezes menores. Ele joga fora o que o ouvido não ia perceber."
@@ -1025,13 +1025,13 @@ NAK:
   tip: "É o jeito de o USB dizer: agora não, pergunte de novo daqui a pouco."
 SCSI:
   kind: idea
-  tip: "Pronuncia-se 'scãzi'. São comandos muito antigos para discos, e todo pendrive ainda usa."
+  tip: "Pronuncia-se 'iscâzi'. São comandos muito antigos para discos, e todo pendrive ainda usa."
 IP:
   kind: idea
   tip: "Protocolo de internet (internet protocol): o envelope com o endereço que vale no mundo inteiro."
 TCP:
   kind: idea
-  tip: "É como uma ligação telefônica: primeiro o alô, depois cada byte é contado, e nada se perde."
+  tip: "É como um telefonema: primeiro o alô, depois cada byte é contado, e nada se perde."
 UDP:
   kind: idea
   tip: "É como um cartão-postal: rápido e simples, mas ninguém confere se chegou."

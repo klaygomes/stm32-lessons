@@ -99,7 +99,7 @@ Quer outra velocidade? Perto do começo do arquivo tem uma lista, com linhas com
 
 ## Diminua o ritmo por conta própria
 
-Copie o projeto do @sec-library-led e chame de `clocks`. No `main.c`, coloque esta função acima do `main`:
+Copie o projeto do @sec-library-led e chame de `clocks`. No `main.c`, coloque esta função acima da `main`:
 
 ```{.c include="../../examples/12-clocks/main.c" snippet="clock"}
 ```
@@ -110,7 +110,7 @@ A última linha é para os outros. A ST guarda a velocidade atual numa variável
 
 E a flash? A `SystemInit` já deixou a espera ajustada para 72 MHz. Em qualquer velocidade menor, ela tem mais paciência do que precisaria, mas isso não faz mal.
 
-Agora chame a função no começo do `main`:
+Agora chame a função no começo da `main`:
 
 ```{.c include="../../examples/12-clocks/main.c" snippet="main" dedent=4}
 ```

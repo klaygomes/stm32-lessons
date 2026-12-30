@@ -83,7 +83,7 @@ E se dois pinos da mesma porta quiserem modos diferentes?
 :   Aí são duas entregas. Cada ficha leva um modo e uma velocidade para todos os pinos que ela cita.
 :::
 
-## E o main? Três linhas
+## E a main? Três linhas
 
 Primeiro, conte para o make que tem arquivo novo. No `Makefile`, acrescente o `led.c` à primeira linha da lista:
 
@@ -118,7 +118,7 @@ Coloque isso no `main.c`, digite `make flash-usb`, e o DS0 acende e fica aceso. 
 
 ## Pisca de novo
 
-Você já sabe como é: acende, espera, apaga, espera. Traga a função `delay` do @sec-first-led, coloque acima do `main` e troque o laço vazio (e a linha que acendia o LED) por este:
+Você já sabe como é: acende, espera, apaga, espera. Traga a função `delay` do @sec-first-led, coloque acima da `main` e troque o laço vazio (e a linha que acendia o LED) por este:
 
 ```{.c include="../../examples/11-library-led/main.c" snippet="blink" dedent=4}
 ```
@@ -126,7 +126,7 @@ Você já sabe como é: acende, espera, apaga, espera. Traga a função `delay` 
 Três milhões, em vez dos 400.000 da outra vez? É o clock mais rápido do @sec-library-project mostrando serviço. (Na nossa placa, o DS0 agora muda mais ou menos a cada 0,4 segundo.)
 
 ::: {.mascot .broccoli}
-Apareceu "undefined reference to `LED_Init`"? Então o make ainda não sabe do `led.c`. E se tudo compila, mas o LED continua apagado, veja se `LED_Init()` é mesmo a primeira linha do `main`.
+Apareceu "undefined reference to `LED_Init`"? Então o make ainda não sabe do `led.c`. E se tudo compila, mas o LED continua apagado, veja se `LED_Init()` é mesmo a primeira linha da `main`.
 :::
 
 ## O que mais tem no cardápio?

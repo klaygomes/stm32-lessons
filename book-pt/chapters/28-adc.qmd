@@ -104,7 +104,7 @@ Existe também uma segunda lista, para canais que podem furar a fila, como uma i
 
 ## Gire o botão
 
-Coloque `adc.c` e `$(DRIVER)/src/stm32f10x_adc.c` na lista do `Makefile`. No `main.c`, inclua o `adc.h`, e o `main` novo é curtinho:
+Coloque `adc.c` e `$(DRIVER)/src/stm32f10x_adc.c` na lista do `Makefile`. No `main.c`, inclua o `adc.h`, e a `main` nova é curtinha:
 
 ```{.c include="../../examples/28-adc/main.c" snippet="main"}
 ```
@@ -132,7 +132,7 @@ Suponha que a alimentação tenha na verdade só 3,0 V, e você meça exatamente
 
 O ADC não tem como saber que há algo errado. Para ele, 4.095 quer dizer "o mesmo tanto que a minha alimentação", seja qual for. É como medir com uma régua que alguém pode ter esticado.
 
-É para isso que serve o canal 17. Lá no fundo do chip há uma tensãozinha que é sempre a mesma, mais ou menos 1,2 V, não importa o quanto a alimentação tenha. Medindo essa tensão, dá para descobrir o comprimento real da sua régua. Coloque estas linhas no `main`, logo depois de `ADC1_Init();`:
+É para isso que serve o canal 17. Lá no fundo do chip há uma tensãozinha que é sempre a mesma, mais ou menos 1,2 V, não importa o quanto a alimentação tenha. Medindo essa tensão, dá para descobrir o comprimento real da sua régua. Coloque estas linhas na `main`, logo depois de `ADC1_Init();`:
 
 ```c
 ADC_TempSensorVrefintCmd(ENABLE);

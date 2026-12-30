@@ -180,7 +180,7 @@ Bateria de moeda dura anos, mas não para sempre. Se a sua placa passou muito te
 ::: {.callout-tip collapse="true" icon="false"}
 ## Por que a interrupção só levanta uma flag, em vez de imprimir a hora?
 
-Porque imprimir uma linha leva uns dois milissegundos, e interrupção tem que ser rápida. Ela toca a campainha, e o `main` faz o serviço assim que der.
+Porque imprimir uma linha leva uns dois milissegundos, e interrupção tem que ser rápida. A interrupção só toca a campainha, e a `main` faz o serviço assim que der.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -227,6 +227,6 @@ Isso não é invenção. Está no programa original, e só acontece uma vez a ca
 Este capítulo segue o capítulo 34 do guia original (páginas 384 a 400 do PDF), com algumas diferenças:
 
 - Lá, a hora vem escrita dentro do programa. Aqui, dá para digitar.
-- Ele imprime de dentro da interrupção. A gente faz isso no `main`.
+- Ele imprime de dentro da interrupção. A gente faz isso na `main`.
 - Escrevemos o nosso próprio calendário, por causa do 31 de dezembro.
 - A dica dele sobre como mudar a hora é de outra biblioteca. Com a nossa, ela não é necessária.

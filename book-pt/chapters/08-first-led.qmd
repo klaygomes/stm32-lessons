@@ -153,7 +153,7 @@ Precisão não é com ela, e o tempo que leva depende da velocidade do chip. Por
 
 Viu o `volatile` ali? É o mesmo truque dos registradores. Sem ele, o compilador pode reparar que o laço não faz nada de útil e jogar tudo fora, na surdina.
 
-Se você for fuçar o projeto dos outros: o arquivo de startup costuma ser escrito em assembly e, a caminho do `main`, chama uma função chamada `SystemInit`, para acelerar o clock. O nosso não faz isso, então o chip roda com o clock interno de 8 MHz.
+Se você for fuçar o projeto dos outros: o arquivo de startup costuma ser escrito em assembly e, a caminho da `main`, chama uma função chamada `SystemInit`, para acelerar o clock. O nosso não faz isso, então o chip roda com o clock interno de 8 MHz.
 
 ## Teste na placa
 

@@ -89,7 +89,7 @@ Você vai usar `%d` para número inteiro o tempo todo, e `%.2f` para coisas como
 
 ## Testando
 
-No `main.c`, inclua o `<stdio.h>` lá em cima. É o cardápio onde o `printf` está. (Os sinais de menor e maior querem dizer que o arquivo é do compilador, não seu.) Embaixo dos outros includes, jogue fora o `main` velho e escreva este:
+No `main.c`, inclua o `<stdio.h>` lá em cima. É o cardápio onde o `printf` está. (Os sinais de menor e maior querem dizer que o arquivo é do compilador, não seu.) Embaixo dos outros includes, jogue fora a `main` velha e escreva esta:
 
 ```{.c include="../../examples/22-printf/main.c" snippet="main"}
 ```

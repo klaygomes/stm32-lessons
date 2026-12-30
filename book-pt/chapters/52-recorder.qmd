@@ -121,12 +121,12 @@ E toda vez que a gente escrevia alguma coisa, o chip de flash ficava ocupado apa
 
 Sabe quando você está no telefone, procurando uma caneta? "Peraí, peraí, qual era mesmo o número?" A solução é uma secretária eletrônica! Alguém precisa *agarrar* o som, o tempo todo, não importa o que o resto do programa esteja fazendo.
 
-E a gente tem a coisa certinha para isso: um timer com a sua interrupção. Ela nunca espera pelo cartão. Só guarda o som numa sala de espera, e o `main` passa para buscar quando puder.
+E a gente tem a coisa certinha para isso: um timer com a sua interrupção. Ela nunca espera pelo cartão. Só guarda o som numa sala de espera, e a `main` passa para buscar quando puder.
 
 ::: {#fig-answering-lab}
 {{< include ../diagrams/_answering-lab.qmd >}}
 
-A parte cinza é quando o cartão está ocupado. Quanto tempo o `main` pode olhar para o outro lado? E com a interrupção, quanto tempo?
+A parte cinza é quando o cartão está ocupado. Quanto tempo a `main` pode olhar para o outro lado? E com a interrupção, quanto tempo?
 :::
 
 Lá do @sec-timers, traga o `timer.c` e o `timer.h`. Tire o `TIM4_IRQHandler` antigo do `timer.c`, porque vamos escrever um novo. Depois crie o `listener.h`:
@@ -145,7 +145,7 @@ E o `listener.c`, com `listener.h`, `sound.h` e `timer.h`:
 3. `room[came % SEATS]` Com o `%`, a gente anda em círculo: depois da cadeira 31, vem a cadeira 0 de novo.
 ::::
 
-Do outro lado, o `main` pede o próximo:
+Do outro lado, a `main` pede o próximo:
 
 ```{.c include="../../examples/52-recorder/listener.c" snippet="next"}
 ```
@@ -286,7 +286,7 @@ O chip também sabe escrever um tipo menor de WAV, chamado IMA ADPCM. Ele não g
 - PCM são números e mais nada: aqui, 8.000 por segundo, de 16 bits cada.
 - A etiqueta do WAV diz o tamanho do som, então a gente escreve no começo e de novo no final.
 - O chip só escuta depois do `RECORD`, de um reinício e dos 30 números do conserto.
-- Um cartão lento não pode deixar buracos no som, então uma interrupção agarra o som e o `main` salva.
+- Um cartão lento não pode deixar buracos no som, então uma interrupção agarra o som e a `main` salva.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
@@ -321,7 +321,7 @@ void TIM4_IRQHandler(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Não é só porque uma interrupção não deve esperar. O SysTick é um só, e a `KEY_Scan`, lá no `main`, está usando ele na `delay_ms` dela. A interrupção chega no meio, acerta o despertador para si e desliga quando termina. Aí o `main` fica esperando um alarme que não toca nunca mais.
+Não é só porque uma interrupção não deve esperar. O SysTick é um só, e a `KEY_Scan`, lá na `main`, está usando ele na `delay_ms` dela. A interrupção chega no meio, acerta o despertador para si e desliga quando termina. Aí a `main` fica esperando um alarme que não toca nunca mais.
 
 É por isso também que a `wait_until_ready`, no `sound.c`, só conta e não usa espera.
 :::

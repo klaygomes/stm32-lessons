@@ -172,7 +172,7 @@ No livro há mais de cem comandos. A gente conhece uma dúzia, e é o bastante. 
 
 ## Trabalho, trabalho, trabalho
 
-O `main` atende um pedido atrás do outro. Esta é a `Drive_Work`, do `usb_drive.c`:
+A `main` atende um pedido atrás do outro. Esta é a `Drive_Work`, do `usb_drive.c`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="work"}

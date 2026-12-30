@@ -183,7 +183,7 @@ E isto é o que a gente faz com um dedo. Ele conta uma vez só, até você tirar
 ```{.c include="../../examples/53-pinyin/main.c" snippet="finger"}
 ```
 
-Está em cima de uma tecla? A gente aperta. Está em cima de um caractere? A gente escolhe. E agora o `main`, que só precisa esperar alguém fazer alguma coisa:
+Está em cima de uma tecla? A gente aperta. Está em cima de um caractere? A gente escolhe. E agora a `main`, que só precisa esperar alguém fazer alguma coisa:
 
 ```{.c include="../../examples/53-pinyin/main.c" snippet="main"}
 ```

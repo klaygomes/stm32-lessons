@@ -7,17 +7,17 @@ Este curso é a adaptação para o português do Brasil, feita a partir da nossa
 - O texto foi reescrito para quem está começando, primeiro em inglês e depois em português. A ordem dos assuntos segue a do original.
 - Os diagramas foram redesenhados, e muitos são interativos.
 - Os programas foram reescritos e usam ferramentas de linha de comando gratuitas.
-- Os erros que achamos foram corrigidos. Cada lição traz a sua lista de correções.
+- Os erros que achamos foram corrigidos. Cada capítulo traz a sua lista de correções.
 
 ## Licença
 
 Os nossos textos, diagramas e programas estão sob a licença [Creative Commons Atribuição 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br) (CC BY 4.0). Pode compartilhar, mudar e até vender o que você fizer com eles. Só precisa dizer de onde vieram: "STM32, passo a passo", de estacouveflor.com, adaptado do guia da PRECHIN. Ponha também um link para a licença e conte o que mudou.
 
-As partes abaixo são de outras pessoas e continuam com as regras delas. Os vegetais vêm do [estacouveflor.com](https://www.estacouveflor.com/) e não entram nesta licença.
+As partes abaixo são de outras pessoas e continuam com as regras delas. Os personagens vegetais vêm do [estacouveflor.com](https://www.estacouveflor.com/) e não entram nesta licença.
 
 O autor do original autorizou esta adaptação por e-mail, sob uma licença Creative Commons Atribuição. A foto da placa e as informações sobre as ligações dela vêm daquele guia.
 
-O manual de referência e a Standard Peripheral Library são da STMicroelectronics. O curso aponta para eles e cita só umas poucas linhas. STM32 é marca registrada da STMicroelectronics.
+O manual de referência e a Standard Peripheral Library são da STMicroelectronics. O curso tem links para eles e cita só umas poucas linhas. STM32 é marca registrada da STMicroelectronics.
 
 O [FatFs](https://elm-chan.org/fsw/ff/) é do ChaN. A licença livre dele está na pasta `fatfs` de cada exemplo que o usa.
 
