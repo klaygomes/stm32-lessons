@@ -1,6 +1,364 @@
+---
+description: "Type an address into your browser, and a page opens. It's not from a big computer far away. It comes from the little blue board on your desk, and it knows how warm it is."
+---
+
 # Putting the board on the network {#sec-ethernet}
 
-::: {.callout-note}
-## Not written yet
-This lesson will be adapted from chapter 57 of the original guide (PDF pages 857 to 877).
+There's one big socket left on your board that we've never used. You know it from the back of your router. It's for a network cable.
+
+So far, the board could only talk to the one computer that it was plugged into. But once it's on the network, *everybody* can talk to it. Your phone, your TV, your sister in the next room. You could switch on an LED from the sofa!
+
+This is the last chapter. And we've kept something really nice for it.
+
+::: {#fig-ethernet-part}
+:::: {.board-photo show="5"}
+::::
+
+The network socket, and the chip that belongs to it.
 :::
+
+::: {.callout-note}
+## Our board has only visited itself
+We don't have a network cable here. But the network chip has a mirror! You can tell it to send everything straight back to itself. So we let the board be both: the web page, and the visitor. It opened its own page 34 times, called itself, and sent itself a postcard with 1400 bytes. 212 packets went out, and all 212 came back. How it gets an address from a router, we tried with a router made of software. What nobody has done yet is look at the page from another computer. Will you be the first?
+:::
+
+## Envelopes in envelopes
+
+How does "Hello!" get from your board to a phone in another room? There are a few cables on the way, a router, and some Wi-Fi. None of them knows the whole way.
+
+The trick is to use envelopes, one inside the other. Everybody on the way opens only the outer one, reads what they need, and passes the rest on. Have a look inside:
+
+::: {#fig-envelope-lab}
+{{< include ../diagrams/_envelope-lab.qmd >}}
+
+Write something, and click on the envelopes. The bytes are real, even the checksums.
+:::
+
+The outer one is **Ethernet**. It's only for this one cable. Every network card in the world has a number with six bytes, the **MAC** address, and here it says who should pick it up.
+
+Then comes **IP**, the *internet protocol*. That's the envelope for the whole world. `192.168.1.77` is an address like that. The four numbers tell all the routers on the way where to send it.
+
+And the inner one? There, you can choose. With **UDP**, you send a postcard. You throw it into the mailbox, and that's it. It'll probably arrive. With **TCP**, you make a phone call. First you both say hello, and then every byte is counted. If something gets lost, the other side says "sorry, what was that?", and it's sent again.
+
+Both also have a number for the *door*. A house has one address, but there may be many people inside. Door 80 is always the one for web pages.
+
+## Someone who knows all the rules
+
+There's more. Somebody has to find out who's behind an address (that's called ARP). Somebody has to ask the router for an address in the first place (DHCP). And TCP alone is a thick book.
+
+You know what we do in such a case. We look for somebody who's already done it! It's called **lwIP**, the "lightweight IP", and a Swedish engineer named Adam Dunkels wrote it for exactly such small chips. It's free, and it's in millions of devices. It'd like to have about 20 KB of RAM, and 50 KB of flash.
+
+It's like FatFs. It knows everything about networks, and nothing about our chip.
+
+Copy your project from @sec-internal-temperature and call it `ethernet`. Bring `usart.c` and `usart.h` from @sec-fonts, and `timer.c` and `timer.h` from @sec-recorder. Then get [lwIP 2.2.1](https://download.savannah.nongnu.org/releases/lwip/lwip-2.2.1.zip), and unpack it. Make a folder `lwip` in your project, and copy three things into it from `src`:
+
+- the whole folder `core`
+- the whole folder `include`
+- from the folder `netif`, only `ethernet.c`, into a new folder `lwip/netif`
+
+It has hundreds of switches, and we set them in a file called `lwipopts.h`:
+
+```{.c include="../../examples/57-ethernet/lwipopts.h"}
+```
+
+`NO_SYS` says that there's only us, and no operating system. Below that, we switch on what we need, and switch off what we don't. And at the end, we say how much memory it may use.
+
+It also wants to know how to print something, and where to get a random number. For that, make a folder `arch`, with a file `cc.h` in it:
+
+```{.c include="../../examples/57-ethernet/arch/cc.h"}
+```
+
+## The chip that knows the cable
+
+Between our chip and the socket sits a **DM9000**. It listens to the cable, and when there's a packet for us, it checks it and keeps it in its own memory, until we have time.
+
+It's connected to the FSMC, like the screen in @sec-lcd. There are 16 wires for the data, and one that says whether we're sending a *number* or a *value*. That's `A7` this time, so the two addresses are `0x100` apart.
+
+This is all of `ethernet.h`:
+
+```{.c include="../../examples/57-ethernet/ethernet.h"}
+```
+
+`ethernet.c` begins with `bits.h`, `delay.h`, and `ethernet.h`. Then the names:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="names"}
+```
+
+```c
+#define CHIP_NAME    0x90000A46
+#define RESTART      0x01
+#define SENDING      0x01
+#define HAS_LINK     0x40
+#define GET_GOOD     0x31
+#define WRAP         0x80
+#define EVERYBODY    0x80
+#define ARRIVED      0x01
+#define IS_BROKEN    0xBF
+#define CHECKSUM     4
+```
+
+To write a register, we first say which one, and then what:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="registers"}
+```
+
+The next part goes into `static void bus_init(void)`. It's the FSMC again, with the pins and the second one of its four doors:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="pins"}
+```
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="bus"}
+```
+
+And then we wake it up. We ask for its name, switch on the part with the cable, and tell it our MAC address:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="setup"}
+```
+
+It throws away everything that isn't for us, and that's good. But there are also packets for *everybody*. "Hello, who here has the address 192.168.1.77?" So we tell it to keep those as well.
+
+::: {.mascot .romanesco}
+The reset of this chip is on `PD7`, and that's also the pin that switches RS485 between talking and listening, from @sec-rs485. So you can't use both at the same time.
+:::
+
+## Out and in
+
+Sending is easy. We put the packet into its memory, two bytes at a time, say how long it is, and off it goes:
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="send"}
+```
+
+For receiving, there are four bytes in front of each packet: a mark that says "here's one", whether it's fine, and how long it is.
+
+```{.c include="../../examples/57-ethernet/ethernet.c" snippet="receive"}
+```
+
+Why do we read the mark twice? The chip always prepares the next value in advance. So the first time, we get an old one, and we throw it away.
+
+And why do we ask `EVENTS` first? That one cost us some time! In our first version, we simply looked at the mark, again and again. It worked, but our page sometimes needed three seconds. The packet was there, and the chip kept showing us the old "nothing here" from before. Only when *another* packet came, it woke up. So first we ask whether something has arrived, and only then we look. After that, the page needed 33 milliseconds.
+
+## Bring the two together
+
+`network.c` connects lwIP with our chip. It needs `string.h`, `ethernet.h`, `network.h`, `timer.h`, and then `lwip/dhcp.h`, `lwip/etharp.h`, `lwip/init.h`, `lwip/netif.h`, and `lwip/timeouts.h`.
+
+lwIP needs a clock, because it has to notice when somebody doesn't answer. So our timer counts the milliseconds:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="clock"}
+```
+
+When lwIP wants to send something, it calls this one. A packet can be in several pieces in memory (they're called *pbufs*), so we put them together first:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="out"}
+```
+
+And in the other direction, we fetch everything that's there, and hand it over:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="in"}
+```
+
+Now we describe our port:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="port"}
+```
+
+Where does our MAC address come from? Normally, a maker buys them. But addresses that begin with `02` are free for everybody. It only has to be different from all the others in your house. So we make one out of the serial number that ST has put into every chip.
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="init"}
+```
+
+`dhcp_start` is the friendly question: "Hello, I'm new here. Does anybody have an address for me?" In your house, it's the router that answers.
+
+And if there's no router? You can also plug the cable directly into your computer. Then lwIP asks three times, and after about 20 seconds, it just takes an address by itself, one that begins with `169.254`. Your computer does the same. So they find each other, and you don't have to change any settings.
+
+In `main`, we have to call this one all the time:
+
+```{.c include="../../examples/57-ethernet/network.c" snippet="work"}
+```
+
+It fetches the packets, lets lwIP look at its clock, and checks whether the cable is still in. `network.h` has only the three functions in it: `int Network_Init(void);`, `void Network_Work(void);`, and `const char *Network_Address(void);`.
+
+## Your very own web page
+
+A web page is only text! Your browser calls door 80 and says `GET /`, and it gets some lines back. First comes "200 OK", then an empty line, and then the page.
+
+This is `web.c`, with `stdio.h`, `string.h`, `led.h`, `temperature.h`, `web.h`, `lwip/sys.h`, and `lwip/tcp.h`:
+
+```{.c include="../../examples/57-ethernet/web.c" snippet="page"}
+```
+
+There are two links on it, `/0` and `/1`. When you click on one, the browser asks for that page, and we switch the LED. Then we send the page again, with fresh numbers:
+
+```{.c include="../../examples/57-ethernet/web.c" snippet="answer"}
+```
+
+lwIP calls us whenever something happens. Somebody has come. Somebody has said something. Nobody has said anything for five seconds:
+
+```{.c include="../../examples/57-ethernet/web.c" snippet="visit"}
+```
+
+```{.c include="../../examples/57-ethernet/web.c" snippet="start"}
+```
+
+After the answer, we hang up. That's how it was in the early days of the web, and every browser still understands it. Why `on_silence`? Browsers love to call in advance, just in case you'll click on something. They'd block all of our eight lines.
+
+`web.h` only has `int Web_Start(void);` in it.
+
+## A phone and a mailbox
+
+A page is nice, but sometimes, you want to talk. So here's a little chat, in `chat.c`, with `stdio.h`, `string.h`, `chat.h`, `lwip/tcp.h`, and `lwip/udp.h`. There's room for one friend at a time:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="friend"}
+```
+
+When somebody calls us on door 8088, we say hello:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="server"}
+```
+
+We can also call *them*. Then somebody has to be waiting at door 8087:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="client"}
+```
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="say"}
+```
+
+`tcp_write` only puts the text on a pile, and `tcp_output` says "now, please". And with `MORE`, we tell it that the sentence isn't finished yet.
+
+Postcards are much easier. There's no hello, and nobody hangs up. Whatever comes to door 8089, we show it, and send it back:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="postcard"}
+```
+
+And we open both doors:
+
+```{.c include="../../examples/57-ethernet/chat.c" snippet="start"}
+```
+
+`chat.h` has `int Chat_Start(void);`, `void Chat_Call(const char *address);`, and `void Chat_Say(const char *text);`.
+
+(In `chat.c`, `Chat_Say` is used before it's written. That's fine, because it's in `chat.h`.)
+
+## Plug it in
+
+`main.c` needs `stdio.h`, `string.h`, `chat.h`, `led.h`, `network.h`, `temperature.h`, `usart.h`, and `web.h`:
+
+```{.c include="../../examples/57-ethernet/main.c" snippet="main"}
+```
+
+The `Makefile` gets quite a few new names. In the first line, add `timer.c`, `ethernet.c`, `network.c`, `web.c`, and `chat.c`. From ST's library, we need `stm32f10x_tim.c` and `stm32f10x_fsmc.c`. And then lwIP, with one line for all of its files:
+
+```makefile
+SOURCES += $(wildcard lwip/core/*.c lwip/core/ipv4/*.c lwip/netif/*.c)
+```
+
+In `FOLDERS`, put `-Ilwip/include` behind `-I.`. Now `make flash-usb`, open the serial window, and plug the cable into your router. After a few seconds, there it is:
+
+```text
+Plug in the cable!
+My address is 192.168.1.77
+```
+
+Yours will be a different one. Type it into your browser, with `http://` in front. And? *Hello from the board!* Take your phone, and try it from the kitchen.
+
+To chat, you need a program that can call a door. It's called `nc`, and it's already on your Mac or Linux:
+
+::: {.panel-tabset}
+## Mac and Linux
+```bash
+nc 192.168.1.77 8088
+```
+And for the postcards:
+```bash
+nc -u 192.168.1.77 8089
+```
+If you want the board to call you, wait for it with `nc -l 8087`.
+
+## Windows
+```powershell
+scoop install nmap
+ncat 192.168.1.77 8088
+```
+And for the postcards:
+```powershell
+ncat -u 192.168.1.77 8089
+```
+If you want the board to call you, wait for it with `ncat -l 8087`. Windows will ask whether that's allowed.
+:::
+
+What you type there appears in the serial window, and the other way around. To call your computer, type an `@` and its address into the serial window, like `@192.168.1.20`.
+
+::: {.danger}
+**Keep the board inside your house.** Anybody who knows its address can switch your LEDs, because we never ask who they are. At home, that's fun. But never open a door for it in your router, so that the whole world can call. With an LED, nothing happens. With a heater, it's a different story.
+:::
+
+::: {.mascot .broccoli}
+No address after a minute? Look at the small lights on the socket. If they're dark, it's the cable, or the other end is switched off. If they're on, and the address begins with `169.254`, nobody has answered our question. Is it really the router at the other end? And if you've got an address, but the page doesn't open, try `ping` and the address in a terminal. Are you maybe in the guest Wi-Fi? Many routers keep that one separate.
+:::
+
+::: {.mascot .cauliflower}
+lwIP can do much more. It can look up names, tell the time, and join groups. In its folder `apps`, there's even a complete web server, with files and forms. And there's an easier way to write programs for it, with *sockets*, but for that, you need an operating system.
+:::
+
+## Before you go on, take a guess
+
+::: {.callout-tip collapse="true" icon="false"}
+## You send one letter over TCP. How many bytes go through the cable?
+
+64! There are 14 for the cable, 20 for the world, 20 for the phone call, and one letter. That's 55. But an Ethernet packet must have at least 60, and then there are 4 for a checksum. So it's filled up with zeros. If you have a lot to say, collect it first.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## Your video call uses UDP, so pictures may get lost. Why don't they use TCP?
+
+Because TCP would wait for the lost one, and send it again. But nobody wants to see a picture from two seconds ago! It's better to skip it, and go on with the next one. For a web page, it's the other way around. There, you'd rather wait than miss a word.
+:::
+
+## Can you spot the bug?
+
+A friend wants the board to do something nice while nobody is visiting. After that, the page is terribly slow, and sometimes the board isn't found at all.
+
+```c
+while (1) {
+    Network_Work();
+    LED0 = !LED0;
+    delay_ms(1000);
+}
+```
+
+::: {.callout-tip collapse="true" icon="false"}
+## Show me
+
+For a whole second, nobody fetches the packets. To open a page, about ten packets go back and forth, and each one waits for the next `Network_Work`. And the chip's memory fills up with all the "who has this address?" of the other devices.
+
+Never sleep in a program with a network. Look at the clock instead, like we do for the cable: "Has a second gone by? Then switch the LED."
+:::
+
+## Your turn
+
+1. Every time you reload the page after clicking on DS0, the LED changes again! Do you see why? Make four links out of it: DS0 on, DS0 off, and the same for DS1.
+2. Put the light sensor from @sec-light-sensor, or the angle from @sec-mpu6050 on your page. If you write `<meta http-equiv=refresh content=2>` into it, it's loaded again every two seconds.
+3. Let the board keep a diary on the card, and show it as a page. You've learned everything that you need for that.
+
+## And now?
+
+That's it. You've reached the end!
+
+Do you remember the first chapter? There was a blue board with far too many parts on it, and you didn't know what a single one of them was for. Since then, you've made an LED breathe, taught the board to read, hear, see and remember, and it's been a photo frame, a music box, a USB stick and a web page. And you haven't just copied that. You know why it works.
+
+There are other boards, and other chips. They have different names for their registers, but you'll recognize everything. You know how to read a manual now, and that's what lasts.
+
+So take something that annoys you at home, and build a solution for it. It'll be harder than you think, you'll swear at it, and one evening, it'll suddenly work. There's no better feeling.
+
+Thank you for coming along. The vegetables say goodbye, too!
+
+## What we changed from the original {.unnumbered}
+
+This chapter follows chapter 57 of the original guide (PDF pages 857 to 877), with a few differences:
+
+- It uses lwIP 1.4.1, and ready-made examples for the web page and the three tests. We use version 2.2.1, and write our own.
+- Without a router, it takes a fixed address, and you have to change the settings of your computer. Ours finds one by itself.
+- You choose the tests with the buttons, and it shows them on the screen. Ours runs everything at the same time, and uses the serial window.
+- For the tests, it has a Windows program from the disc. We use `nc`.
+- It describes more of the DM9000, like its older versions, and how it saves power.
+- The last words are ours. The original ends with the chapter.

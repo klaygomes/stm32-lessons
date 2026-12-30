@@ -231,3 +231,7 @@
 | 843 | After a reset, the computer finds "the USB mouse" | It finds the serial port | The chapter itself |
 | 851 | The driver for the SD card has to be changed to SPI | The project uses SDIO, as in the chapter about the card | Pages 851 and 852 |
 | 853 | The address of the website is shown in line 50 | The text about the SD card goes into the same line, right after it | The listing, and the photo on page 855 |
+| 858 | In the table, the application is layer 1 of OSI, and the cable is layer 7 | It's the other way around | ISO 7498; the text on the same page lists them in the right order |
+| 863 | The header with 4 bytes comes after the data of a received packet | It comes in front | DM9000C datasheet, 9.4, and our own test |
+| 865, 873 | The web page shows channel 5 of ADC1 | That's from the F4 version. On this board, the knob is on PA1, channel 1 | Page 317 |
+| 872 | The web page is about the STM32F4x7 | Also from the F4 version | The photo on that page |

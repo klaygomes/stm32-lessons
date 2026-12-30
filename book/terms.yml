@@ -1020,3 +1020,24 @@ NAK:
 SCSI:
   kind: idea
   tip: "Say scuzzy. Very old commands for disks, and every USB stick still uses them."
+IP:
+  kind: idea
+  tip: "Internet protocol: the envelope with the address that works all around the world."
+TCP:
+  kind: idea
+  tip: "Like a phone call: first hello, then every byte is counted, and nothing gets lost."
+UDP:
+  kind: idea
+  tip: "Like a postcard: quick and simple, but nobody checks whether it arrives."
+MAC:
+  kind: idea
+  tip: "The number of a network card, with six bytes. No two in the world should be the same."
+ARP:
+  kind: idea
+  tip: "The question 'Who has this address?', to everybody on the cable."
+DHCP:
+  kind: idea
+  tip: "How a new device gets its address: it asks, and the router gives it one."
+DM9000:
+  kind: board
+  tip: "The network chip on the Z500. It knows the cable, and we know the rest."

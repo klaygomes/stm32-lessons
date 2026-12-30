@@ -115,6 +115,8 @@ Why must the first function be an *odd* number? It's an old habit of ARM. The lo
 
 Moving in is easy now. You know from @sec-internal-flash how to do it: erase a page, and then write two bytes at a time. After each pair, we look whether it has really arrived.
 
+But there's a small trick in it. The first eight bytes come *last*. Those are the two numbers that say "I'm a program". So as long as they're missing, nobody will ever start it by accident.
+
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="copy"}
 ```
 
@@ -182,7 +184,7 @@ PuTTY doesn't share the port with anybody. So close it first, and type this into
 mode COM3 baud=115200 parity=n data=8 stop=1
 copy /b flash.bin COM3
 ```
-When DS1 goes on, the letter has arrived.
+For ports with two digits, write `\\.\COM10`. When DS1 goes on, the letter has arrived. After you've pressed KEY_UP, you can open PuTTY again.
 :::
 
 Then press KEY_UP and KEY1. And with `ram.bin`, press KEY0. On our board, it looked like this:
@@ -217,7 +219,7 @@ A real loader does more. It doesn't wait for a button. It starts the new program
 ::: {.callout-tip collapse="true" icon="false"}
 ## The power goes out in the middle of moving in. Is the board broken?
 
-No! The new program is only half there, and it won't run. But we've never touched the loader, and it still starts after every reset. Just send the file again. That's why a loader never replaces itself.
+No! The new program is only half there, but its first eight bytes are still missing. So the loader sees that it's no program, and won't start it. And we've never touched the loader itself. Just send the file again. That's why a loader never replaces itself.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -244,7 +246,7 @@ int main(void)
 
 The line with `VTOR` is missing. After half a second, the timer rings, and the chip looks into the list of the *loader*. The loader doesn't know any timer, so there's only our `Default_Handler`, and that's an endless loop.
 
-We tried it, and stopped the chip with the debugger. It was sitting exactly there, at `0x080002C8`, in a program that shouldn't be running anymore.
+We tried it, and stopped the chip with the debugger. It was sitting exactly there, in a program that shouldn't be running anymore.
 :::
 
 ## Your turn

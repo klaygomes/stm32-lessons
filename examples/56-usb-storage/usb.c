@@ -45,6 +45,7 @@
 static const usb_device *device;
 static volatile int configuration;
 static volatile int is_awake;
+static volatile uint8_t has_mail;
 
 // start snippet change
 static void change(int n, uint16_t mask, uint16_t wanted)
@@ -226,6 +227,7 @@ static void set_stall(int address, int is_on)
     if (address & 0x80) {
         change(n, SEND_STATUS | SEND_TOGGLE, is_on ? STALL : WAIT);
     } else {
+        has_mail &= ~(1 << n);
         change(n, GET_STATUS | GET_TOGGLE, is_on ? STALL : VALID);
     }
 }
@@ -324,8 +326,6 @@ static void on_sent(void)
 // end snippet control
 
 // start snippet interrupt
-static volatile uint8_t has_mail;
-
 static void on_transfer(void)
 {
     int n = EVENTS & 0x0F;
@@ -353,6 +353,7 @@ static void on_reset(void)
 {
     configuration = 0;
     has_mail = 0;
+    device->forget();
     TABLE = 0;
     free_place = FIRST_FREE;
     open_endpoint(0, 0);
@@ -395,24 +396,31 @@ int USB_can_send(int number)
 
 void USB_Send(int number, const void *data, int count)
 {
-    put(number, data, count);
+    __disable_irq();
+    if (USB_can_send(number)) {
+        put(number, data, count);
+    }
+    __enable_irq();
 }
 
 void USB_Refuse(int number)
 {
+    __disable_irq();
     change(number, SEND_STATUS, STALL);
+    __enable_irq();
 }
 
 int USB_Receive(int number, void *data)
 {
-    if (!(has_mail & 1 << number)) {
-        return 0;
-    }
-    int count = get(number, data);
+    int count = 0;
+
     __disable_irq();
-    has_mail &= ~(1 << number);
+    if (has_mail & 1 << number) {
+        count = get(number, data);
+        has_mail &= ~(1 << number);
+        change(number, GET_STATUS, VALID);
+    }
     __enable_irq();
-    change(number, GET_STATUS, VALID);
     return count;
 }
 // end snippet use

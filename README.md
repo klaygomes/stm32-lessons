@@ -4,7 +4,7 @@ A friendly course for programming a real microcontroller, for people who have ne
 
 **Take the course: [www.estacouveflor.com/stm32-lessons](https://www.estacouveflor.com/stm32-lessons/)**
 
-It's an English adaptation of the Chinese guide *普中 STM32F1xx 开发攻略* (V2.0) by PRECHIN, and it's still being written. The first chapters are ready, and new ones keep coming. An unfinished chapter tells you so when you get there.
+It's an English adaptation of the Chinese guide *普中 STM32F1xx 开发攻略* (V2.0) by PRECHIN. All 57 chapters are there. Some programs need a part that we didn't have (a screen, a card, a network cable), and then the chapter says what we could try and what we couldn't.
 
 ## What makes it different
 

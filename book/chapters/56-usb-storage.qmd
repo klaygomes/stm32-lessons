@@ -70,7 +70,7 @@ You remember the sheet with 4096 bytes that we keep on our desk? Here it is agai
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="use"}
 ```
 
-Is that important? When we copied our file, the Mac changed 31 sectors. And we only had to erase 6 sheets. Without the desk, it would have been 31.
+Is that important? When we wrote the 31 sectors of our file back, one after the other, we only had to erase 6 sheets. Without the desk, it would have been 31.
 
 ## "I'm a disk, I swear"
 
@@ -79,13 +79,15 @@ Is that important? When we copied our file, the Mac changed 31 sectors. And we o
 ```c
 void USB_Refuse(int number)
 {
+    __disable_irq();
     change(number, SEND_STATUS, STALL);
+    __enable_irq();
 }
 ```
 
-Write it above `USB_Receive`, and put it into `usb.h` as well.
+Write it above `USB_Receive`, and put it into `usb.h` as well. (It closes the door for the interrupt, like its neighbors.)
 
-Our new ID card is in `usb_drive.c`, with `string.h`, `disks.h`, `usb.h`, and `usb_drive.h`. It's much shorter than the last one:
+Our new ID card is in `usb_drive.c`, with `string.h`, `disks.h`, `stm32f10x.h`, `usb.h`, and `usb_drive.h`. It's much shorter than the last one:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="device"}
 ```
@@ -112,7 +114,7 @@ And now two workers. One sends as many bytes as you like, packet by packet. The 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="fetch"}
 ```
 
-They both wait. But they never wait forever! If somebody pulls the plug, or the computer says "start over", they give up.
+They both wait. But they never wait forever! If somebody pulls the plug, or the computer says "start over", they give up. That's also why `give` closes the door for a moment. Otherwise, a "start over" could come just between looking and sending, and the computer would get an old packet in a new conversation.
 
 And in `left`, we count how many bytes the computer is still expecting. That's the most important number of all. If you send one too many, or one too few, you're both talking about different things from then on.
 
@@ -153,7 +155,7 @@ And here, everything comes together:
 
 There are more than a hundred commands in the book. We know a dozen, and that's enough. For the others, we say "no idea", and the computer finds another way.
 
-`0x1B`, `0x1E` and `0x35` are interesting. The computer sends them when you click on "Eject", or when it wants to be sure that everything is saved. So that's the moment to clear our desk!
+`0x1B`, `0x1E` and `0x35` are interesting. The computer sends them when it wants to be sure that everything is saved. So that's the moment to clear our desk! And with `0x1B`, it can say "Eject". Then we have to play dead until the cable is plugged in again. Otherwise, the disk would come right back.
 
 ## Work, work, work
 
@@ -178,7 +180,7 @@ And the start:
 
 In the `Makefile`, take out `usb_serial.c`. Add `usb_drive.c`, `disks.c`, `card.c`, `storage.c`, `spi.c`, `stm32f10x_sdio.c`, and `stm32f10x_spi.c`. Then `make flash-usb` through USB2, check the caps on P9, and plug your second cable into USB1.
 
-After a few seconds, there's a new disk on your computer. It's called `PRECHIN`, and it has 12 MB. If there's a card in the board, there's a second one. DS1 is on whenever somebody reads or writes.
+After a few seconds, there's a new disk on your computer. If the one from the factory is still in there, it's called `PRECHIN`, and it has 12 MB. If there's a card in the board, there's a second one. DS1 is on whenever the computer talks to us, and it does that more often than you'd think.
 
 Now drag a file onto it! And be patient. Our USB can do a megabyte per second at most, and the flash chip is much slower than that when it's writing.
 

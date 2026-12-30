@@ -21,20 +21,28 @@ int Launcher_is_program(uint32_t place, uint32_t size)
 // start snippet copy
 #define PAGE_SIZE 2048
 
-int Launcher_Copy(uint32_t place, const uint8_t *program, uint32_t size)
+static int copy(uint32_t place, const uint8_t *program, uint32_t from, uint32_t until)
 {
-    int worked = 1;
-
-    FLASH_Unlock();
-    for (uint32_t at = 0; at < size && worked; at += 2) {
+    for (uint32_t at = from; at < until; at += 2) {
         uint16_t pair = program[at] | program[at + 1] << 8;
 
-        if (at % PAGE_SIZE == 0) {
-            FLASH_ErasePage(place + at);
-        }
         FLASH_ProgramHalfWord(place + at, pair);
-        worked = *(volatile uint16_t *)(place + at) == pair;
+        if (*(volatile uint16_t *)(place + at) != pair) {
+            return 0;
+        }
     }
+    return 1;
+}
+
+int Launcher_Copy(uint32_t place, const uint8_t *program, uint32_t size)
+{
+    const uint32_t start = sizeof(program_start);
+
+    FLASH_Unlock();
+    for (uint32_t at = 0; at < size; at += PAGE_SIZE) {
+        FLASH_ErasePage(place + at);
+    }
+    int worked = copy(place, program, start, size) && copy(place, program, 0, start);
     FLASH_Lock();
     return worked;
 }

@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "disks.h"
+#include "stm32f10x.h"
 #include "usb.h"
 #include "usb_drive.h"
 
@@ -19,7 +20,7 @@ static const uint8_t device[] = {
 static const char *const names[] = {"STM32 lessons", "Pretend USB drive", "000000000001"};
 
 static const uint8_t configuration[] = {
-    9, 2, 32, 0, 1, 1, 0, 0xC0, 50,
+    9, 2, 32, 0, 1, 1, 0, 0x80, 250,
 
     9, 4, 0, 0, 2, 8, 6, 0x50, 0,
     7, 5, 0x80 | TO_COMPUTER, 2, USB_PACKET, 0, 0,
@@ -47,6 +48,14 @@ static int tell(const usb_request *request, const uint8_t *data)
     (void)data;
     must_stop = request->what == START_OVER;
     return must_stop;
+}
+
+static uint8_t is_ejected;
+
+static void forget(void)
+{
+    must_stop = 1;
+    is_ejected = 0;
 }
 // end snippet special
 
@@ -80,12 +89,21 @@ static uint32_t left;
 
 static int wait_for_box(void)
 {
-    while (!USB_can_send(TO_COMPUTER)) {
+    do {
         if (!USB_is_connected() || must_stop) {
             return 0;
         }
-    }
+    } while (!USB_can_send(TO_COMPUTER));
     return 1;
+}
+
+static void give(const void *data, int count)
+{
+    __disable_irq();
+    if (!must_stop) {
+        USB_Send(TO_COMPUTER, data, count);
+    }
+    __enable_irq();
 }
 
 static int send(const void *data, uint32_t count)
@@ -101,7 +119,7 @@ static int send(const void *data, uint32_t count)
         if (!wait_for_box()) {
             return 0;
         }
-        USB_Send(TO_COMPUTER, bytes, size);
+        give(bytes, size);
         bytes += size;
         count -= size;
     }
@@ -241,6 +259,19 @@ static int say_problem(void)
 // end snippet describe
 
 // start snippet obey
+#define WHAT_WENT_WRONG  0x03
+#define WHO_ARE_YOU      0x12
+#define EJECT            0x02
+
+static int start_or_stop(void)
+{
+    Disks_Finish();
+    if ((now.command[4] & 3) == EJECT) {
+        is_ejected |= 1 << now.disk;
+    }
+    return 1;
+}
+
 static int obey(void)
 {
     const uint8_t *command = now.command;
@@ -252,10 +283,13 @@ static int obey(void)
     if (now.disk >= Disks_Count()) {
         return complain(NOT_THERE);
     }
+    if (is_ejected & 1 << now.disk && command[0] != WHO_ARE_YOU && command[0] != WHAT_WENT_WRONG) {
+        return complain(NOT_THERE);
+    }
     switch (command[0]) {
     case 0x00: return 1;
-    case 0x03: return say_problem();
-    case 0x12: return command[1] & 1 ? complain(NO_IDEA) : say_who();
+    case WHAT_WENT_WRONG: return say_problem();
+    case WHO_ARE_YOU: return command[1] & 1 ? complain(NO_IDEA) : say_who();
     case 0x1A: return send(mode_short, 4);
     case 0x5A: return send(mode_long, 8);
     case 0x23: return say_size(1);
@@ -263,7 +297,7 @@ static int obey(void)
     case 0x28: return read_sectors(first, count);
     case 0x2A: return write_sectors(first, count);
     case 0x2F: return 1;
-    case 0x1B:
+    case 0x1B: return start_or_stop();
     case 0x1E:
     case 0x35:
         Disks_Finish();
@@ -313,7 +347,7 @@ int Drive_Work(void)
 void Drive_Start(void)
 {
     static const usb_device me = {
-        device, configuration, names, 3, ask, tell,
+        device, configuration, names, 3, ask, tell, forget,
     };
     Disks_Init();
     USB_Start(&me);

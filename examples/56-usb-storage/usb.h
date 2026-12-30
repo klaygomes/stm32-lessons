@@ -23,6 +23,7 @@ typedef struct {
     int name_count;
     int (*ask)(const usb_request *request, uint8_t *answer);
     int (*tell)(const usb_request *request, const uint8_t *data);
+    void (*forget)(void);
 } usb_device;
 // end snippet device
 

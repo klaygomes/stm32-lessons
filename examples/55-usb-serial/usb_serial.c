@@ -23,7 +23,7 @@ static const char *const names[] = {"STM32 lessons", "Pretend serial port", "000
 #define NEWS           3
 
 static const uint8_t configuration[] = {
-    9, 2, BYTES(67), 2, 1, 0, 0xC0, 50,
+    9, 2, BYTES(67), 2, 1, 0, 0x80, 250,
 
     9, 4, 0, 0, 1, 2, 2, 0, 0,
     5, 0x24, 0x00, BYTES(0x0110),
@@ -68,13 +68,18 @@ static int tell(const usb_request *request, const uint8_t *data)
     }
     return 0;
 }
+
+static void forget(void)
+{
+    is_open = 0;
+}
 // end snippet special
 
 // start snippet use
 void Serial_Start(void)
 {
     static const usb_device me = {
-        device, configuration, names, 3, ask, tell,
+        device, configuration, names, 3, ask, tell, forget,
     };
     USB_Start(&me);
 }

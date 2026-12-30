@@ -3087,7 +3087,7 @@
     { story: 'Nobody has plugged anything in. Both wires are low.', address: 'none' },
     { us: 'D+ goes high', story: "Our resistor pulls one wire up. That's how the computer sees that somebody has come.", address: 'none' },
     { computer: 'Reset!', story: 'Both wires are low for some milliseconds. Now everything starts from the beginning.', address: '0' },
-    { computer: 'Who are you?', bytes: '80 06 00 01 00 00 12 00', us: "I'm 1209:0001, a serial port.", story: 'We send 18 bytes about ourselves. (The first line is really what goes through the wire.)', address: '0' },
+    { computer: 'Who are you?', bytes: '80 06 00 01 00 00 12 00', us: "I'm 1209:0001, a serial port.", story: 'We send 18 bytes about ourselves. (The small numbers are what really goes through the wire.)', address: '0' },
     { computer: "From now on, you're number 7.", bytes: '00 05 07 00 00 00 00 00', us: 'OK.', story: 'Many things can be on the same cable, so everybody gets a number. The number is only an example.', address: '7' },
     { computer: 'What have you got?', bytes: '80 06 00 02 00 00 43 00', us: 'Two parts and three mailboxes.', story: "That's the long list, with 67 bytes.", address: '7' },
     { computer: "What's your name?", bytes: '80 06 02 03 09 04 FF 00', us: 'Pretend serial port', story: "It's also asked for our maker and our number.", address: '7' },
@@ -3136,7 +3136,7 @@
       { at: 14, size: 1, name: 'command_size', say: 'How long the command is.' },
       { at: 15, size: 1, name: 'command[0]', say: names[what] },
       { at: 16, size: 1, name: 'command[1]', say: 'Nothing special.' },
-      { at: 17, size: 4, name: 'command[2] to [5]', say: isAboutSectors ? `Start at sector ${number(first)}. And here, the *highest* byte comes first!`.replaceAll('*', '') : 'Not used here.' },
+      { at: 17, size: 4, name: 'command[2] to [5]', say: isAboutSectors ? `Start at sector ${number(first)}. And here, the highest byte comes first!` : what === WHO ? "24 is 36, that's how many bytes it wants." : 'Not used here.' },
       { at: 21, size: 1, name: 'command[6]', say: 'Nothing special.' },
       { at: 22, size: 2, name: 'command[7] and [8]', say: isAboutSectors ? `${count} ${count === 1 ? 'sector' : 'sectors'}.` : 'Not used here.' },
       { at: 24, size: 7, name: 'the rest', say: "There's always room for 16 bytes, even if the command is shorter." },
@@ -3201,5 +3201,79 @@
     }
   }
   customElements.define('order-lab', OrderLab);
+})();
+
+(() => {
+  const FROM = [192, 168, 1, 77];
+  const TO = [192, 168, 1, 20];
+  const OUR_ADDRESS = '192.168.1.77';
+  const OUR_CARD = [0x02, 0x62, 0x8e, 0xeb, 0x03, 0x56];
+  const THEIR_CARD = [0x3c, 0x22, 0xfb, 0x10, 0x20, 0x30];
+  const DOORS = { udp: 8089, tcp: 8088 };
+  const THEIR_DOOR = 51000;
+  const CHECK = 4;
+  const SMALLEST = 60;
+  const two = (value) => [value >> 8, value & 255];
+
+  function sum(bytes) {
+    let total = 0;
+    for (let i = 0; i < bytes.length; i += 2) total += (bytes[i] << 8) | (bytes[i + 1] ?? 0);
+    while (total > 0xffff) total = (total & 0xffff) + (total >> 16);
+    return two(~total & 0xffff);
+  }
+
+  function wrap(kind, text) {
+    const isCall = kind === 'tcp';
+    const size = isCall ? 20 : 8;
+    const inner = isCall
+      ? [...two(DOORS.tcp), ...two(THEIR_DOOR), 0, 0, 0, 1, 0, 0, 0, 1, 0x50, 0x18, ...two(2920), 0, 0, 0, 0]
+      : [...two(DOORS.udp), ...two(THEIR_DOOR), ...two(size + text.length), 0, 0];
+    const pretend = [...FROM, ...TO, 0, isCall ? 6 : 17, ...two(size + text.length)];
+    inner.splice(isCall ? 16 : 6, 2, ...sum([...pretend, ...inner, ...text]));
+    const ip = [0x45, 0, ...two(20 + size + text.length), 0, 1, 0, 0, 255, isCall ? 6 : 17, 0, 0, ...FROM, ...TO];
+    ip.splice(10, 2, ...sum(ip));
+    return { card: [...THEIR_CARD, ...OUR_CARD, 8, 0], ip, inner, text: [...text] };
+  }
+
+  const stories = {
+    card: 'The envelope for the cable. It says which network card in this house should open it, and which one it comes from.',
+    ip: `The envelope for the whole world. From ${OUR_ADDRESS} to 192.168.1.20. The numbers are at the end: C0 A8 01 is 192.168.1.`,
+    udp: 'The postcard. Only two doors, a length, and a checksum. It may get lost, and nobody will tell you.',
+    tcp: 'The phone call. Two doors again, and counters for every byte. So if something gets lost, it can be sent again.',
+    text: "And that's what we really wanted to say.",
+  };
+
+  class EnvelopeLab extends HTMLElement {
+    connectedCallback() {
+      this.chosen = 'ip';
+      this.addEventListener('input', () => this.draw());
+      this.querySelector('[data-layers]').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-layer]');
+        if (!button) return;
+        this.chosen = button.dataset.layer;
+        this.draw();
+      });
+      this.draw();
+    }
+    draw() {
+      const kind = this.querySelector('[name=kind]:checked').value;
+      const text = new TextEncoder().encode(this.querySelector('[data-choice=text]').value);
+      const layers = wrap(kind, text);
+      const names = { card: 'Ethernet', ip: 'IP', inner: kind === 'tcp' ? 'TCP' : 'UDP', text: 'text' };
+      const hex = (bytes) => bytes.map((byte) => byte.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+      this.querySelector('[data-layers]').innerHTML = Object.entries(layers)
+        .map(([name, bytes]) => `<button type="button" data-layer="${name}" aria-pressed="${name === this.chosen}"><b>${names[name]}</b><small>${bytes.length} bytes</small></button>`)
+        .join('');
+
+      const all = Object.values(layers).reduce((total, bytes) => total + bytes.length, 0);
+      const show = {
+        bytes: hex(layers[this.chosen]) || '(nothing)',
+        story: stories[this.chosen === 'inner' ? kind : this.chosen],
+        size: `${Math.max(SMALLEST, all) + CHECK} bytes for ${text.length} ${text.length === 1 ? 'byte' : 'bytes'} of text`,
+      };
+      for (const [name, words] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = words;
+    }
+  }
+  customElements.define('envelope-lab', EnvelopeLab);
 })();
 </script>

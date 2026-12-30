@@ -87,7 +87,7 @@ int main(void)
             start(NEW_HOME, HOME_SIZE);
             break;
         case KEY0_PRESSED:
-            start((uint32_t)mailbox, Mailbox_Size());
+            start((uint32_t)mailbox, Mailbox_Size() <= MAILBOX_SIZE ? Mailbox_Size() : 0);
             break;
         case KEY2_PRESSED:
             Mailbox_Forget();

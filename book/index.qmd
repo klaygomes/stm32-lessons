@@ -19,8 +19,8 @@ If you've written a bit of C before, you know enough to start. Never touched ele
 You don't have to buy any software. When we need a tool, we'll install it together.
 
 ::: {.callout-note}
-## Still being written
-This is an early version, so some chapters are still empty. They'll tell you when you get there.
+## All there, but still fresh
+All 57 chapters are written. We tried every program on a real board, as far as we could. But some of them need a part that we don't have yet, like the screen or a network cable. Then the chapter tells you what we've tried, and what we haven't. If something doesn't work for you, [please tell us](https://github.com/klaygomes/stm32-lessons/issues).
 :::
 
 Got everything? Then plug nothing in yet, and start with @sec-using-this-course.

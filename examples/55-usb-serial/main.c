@@ -9,18 +9,26 @@
 static char line[LINE_SIZE];
 static int length;
 
-static int add_to_line(const uint8_t *data, int count)
+static void answer(void)
+{
+    line[length] = 0;
+    length = 0;
+    Serial_Send("You said: ");
+    Serial_Send(line);
+    Serial_Send("\r\n");
+}
+
+static void collect(const uint8_t *data, int count)
 {
     for (int i = 0; i < count; i++) {
-        if (data[i] == '\r' || data[i] == '\n') {
-            line[length] = 0;
-            return length > 0;
-        }
-        if (length < LINE_SIZE - 1) {
-            line[length++] = data[i];
+        if (data[i] != '\r' && data[i] != '\n') {
+            if (length < LINE_SIZE - 1) {
+                line[length++] = data[i];
+            }
+        } else if (length > 0) {
+            answer();
         }
     }
-    return 0;
 }
 // end snippet line
 
@@ -36,13 +44,7 @@ int main(void)
 
     while (1) {
         int count = Serial_Receive(packet);
-
-        if (add_to_line(packet, count)) {
-            Serial_Send("You said: ");
-            Serial_Send(line);
-            Serial_Send("\r\n");
-            length = 0;
-        }
+        collect(packet, count);
 
         LED1 = !USB_is_connected();
         if (++loops % 50 == 0) {

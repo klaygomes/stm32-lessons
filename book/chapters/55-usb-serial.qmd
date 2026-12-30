@@ -37,7 +37,7 @@ And then the questions begin:
 ::: {#fig-usb-chat}
 {{< include ../diagrams/_usb-chat.qmd >}}
 
-Move the slider, and listen to them. All of this happens in less than a second, each time you plug something into your computer.
+Move the slider, and listen to them. All of this happens in less than a second, each time you plug something into your computer. (Only the last one has to wait for you.)
 :::
 
 Nothing else works before that's done. Even if you only want to send one letter.
@@ -60,7 +60,7 @@ Mailbox 0 is for the questions, and everybody has it. For a serial port, we need
 
 ## The small room next door
 
-The original guide takes a big library from ST for all of this, and it says that a beginner would need a year or two to write one. You know what? We've got a lot of practice by now, and we'll write only what we need. It's about 450 lines, and it's the longest file in this course. So get yourself something to drink first.
+The original guide takes a big library from ST for all of this, and it says that a beginner would need a year or two to write one. You know what? We've got a lot of practice by now, and we'll write only what we need. It's about 450 lines, and it's the longest file that you'll write in this course. So get yourself something to drink first.
 
 Copy your project from @sec-usart and call it `usb-serial`. You don't need `usart.c` and `usart.h`. The new files are `usb.c` and `usb.h`:
 
@@ -113,6 +113,7 @@ Write this above it:
 static const usb_device *device;
 static volatile int configuration;
 static volatile int is_awake;
+static volatile uint8_t has_mail;
 ```
 
 Every box that sends starts with `WAIT`, because there's nothing in it. And every box that receives starts with `VALID`, because it's hungry.
@@ -158,12 +159,12 @@ Why's there a "CAN" in the name of the handler? They share the interrupt, like t
 
 `TICK` comes a thousand times per second, as long as the computer is awake. And if there's nothing for 3 milliseconds, it's asleep, or the cable is gone.
 
-In `main`, we only need four functions:
+In `main`, we only need four functions. They close the door for the interrupt while they're changing something, because both of them write into the same registers:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="use"}
 ```
 
-The interrupt puts a letter into the box and raises a little flag, `has_mail`. When we've read it, we say `VALID` again. Until then, the computer has to wait. So nothing can ever be lost, even if we're slow! Compare that with our recorder...
+The interrupt puts a letter into the box and raises a little flag, `has_mail`. When we've read it, we say `VALID` again. Until then, the computer has to wait. So no packet can ever be lost, even if we're slow! Compare that with our recorder...
 
 ## Pull the plug, please
 
@@ -199,7 +200,7 @@ A serial port gets a few special questions:
 
 The computer tells us how fast we should be. 115,200 or 9,600? We say "sure", write it down, and don't care at all. There's no serial wire here, everything goes as fast as USB can. So in your serial window, you can choose any speed you like.
 
-`SET_WIRES` is more useful. In the old days, there was a wire that said "the computer is ready". Today, it means that somebody has opened the window.
+`SET_WIRES` is more useful. In the old days, there was a wire that said "the computer is ready". Today, it means that somebody has opened the window. And `forget` is called after each reset, because then, there's somebody new.
 
 And finally, sending and receiving:
 
@@ -215,7 +216,7 @@ If nobody is listening, `Serial_Send` gives up. Otherwise, it'd wait forever for
 
 ## Say hello
 
-`main.c` needs `delay.h`, `led.h`, `usb.h`, and `usb_serial.h`. A packet isn't a line. When you type slowly, there's one letter in each. So we collect them:
+`main.c` needs `delay.h`, `led.h`, `usb.h`, and `usb_serial.h`. A packet isn't a line. When you type slowly, there's one letter in each. And when you paste something, there may be three lines in one. So we collect the letters, and answer each time a line is complete:
 
 ```{.c include="../../examples/55-usb-serial/main.c" snippet="line"}
 ```

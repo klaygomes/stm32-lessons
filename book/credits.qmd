@@ -17,4 +17,6 @@ ST's reference manual and its Standard Peripheral Library belong to STMicroelect
 
 [FatFs](https://elm-chan.org/fsw/ff/) is by ChaN. Its own free license is in the folder `fatfs` of every example that uses it.
 
+[lwIP](https://savannah.nongnu.org/projects/lwip/) is by Adam Dunkels and many others. Its own free license is in the file `lwip/COPYING` of the last example.
+
 The table of Chinese syllables is made from the [Unihan database](https://www.unicode.org/charts/unihan.html), © 1991-2026 Unicode, Inc. Its license is next to it, in `UNICODE-LICENSE.txt`.
