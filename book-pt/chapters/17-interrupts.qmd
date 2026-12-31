@@ -42,7 +42,7 @@ E existem dois tipos de prioridade, a **prioridade de preempção** e a **subpri
 
 Esse entrar um no meio do outro é o *nested* (aninhado) do NVIC.
 
-Experimente. Você consegue fazer a EXTI1 interromper a EXTI0? E consegue fazer ela esperar?
+Experimente. Você consegue fazer a EXTI1 interromper a EXTI0? E consegue fazer ela esperar? Embaixo do desenho dá para ver em que linhas do programa entram os seus números.
 
 ::: {#fig-bell-fight}
 {{< include ../diagrams/_bell-fight.qmd >}}

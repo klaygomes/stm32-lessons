@@ -115,6 +115,7 @@ Nobody should have to work out `(0x6u << 12) | (1u << 11)` in their head. The bi
 
 ## Interactive diagrams
 
+- If a control sets a value that the program writes, show that line of code under the drawing, and let it change with the control.
 - Every part that a diagram shows gets explained in the text: why it's there, what would happen without it, and why it has that value. Show the reader what goes wrong with a value that's too small or too big. If a part isn't worth a sentence, leave it out of the drawing. `chapters/15-buzzer.qmd` shows how.
 - A unit or a rule that nobody has explained yet (ohms, amps, K, Ohm's law) is explained the first time it's needed.
 

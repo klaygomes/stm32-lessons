@@ -10,6 +10,7 @@
     <path class="axis" d="M20 15V150H590" /><path class="patience" data-patience /><g data-marks></g>
     <text x="590" y="178" text-anchor="end">5 seconds →</text><text x="20" y="178">patience</text>
   </svg>
-  <dl class="line-states"><div><dt>Its patience</dt><dd data-shown="patience"></dd></div><div><dt>Bites in 5 seconds</dt><dd data-shown="bites"></dd></div><div><dt>In the program</dt><dd data-shown="code"></dd></div></dl>
+  <div class="code stacked"><figure><figcaption>In the program</figcaption><pre tabindex="0"><code><span class="line">IWDG_SetPrescaler(<i class="compare" data-shown="prescaler"></i>);</span><span class="line">IWDG_SetReload(<i class="compare" data-shown="reload-code"></i>);</span></code></pre></figure></div>
+  <dl class="line-states"><div><dt>Its patience</dt><dd data-shown="patience"></dd></div><div><dt>Bites in 5 seconds</dt><dd data-shown="bites"></dd></div></dl>
 </dog-lab>
 ```

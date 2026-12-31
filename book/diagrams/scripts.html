@@ -1211,6 +1211,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
         { preempt: number('second-preempt'), sub: number('second-sub') },
         isTogether,
       );
+      for (const name of ['first-preempt', 'first-sub', 'second-preempt', 'second-sub']) this.querySelector(`[data-shown=${name}]`).textContent = number(name);
       const lastEnd = blocks.at(-1)[2];
       const all = [['main', 0, START], ...blocks, ['main', lastEnd, END]];
       this.querySelector('[data-blocks]').replaceChildren(...all.map(([lane, from, to]) => {
@@ -1425,7 +1426,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       this.querySelector('[data-patience]').setAttribute('d', line.join(''));
       this.querySelector('[data-marks]').innerHTML = marks.join('');
       const bites = marks.filter(Boolean).length;
-      const show = { reload, feed: `${feed} ms`, clock: `${clock} kHz`, patience: `${Math.round(patience)} ms`, bites: bites || 'none, good dog', code: `Prescaler_${divide}, reload ${reload}` };
+      const show = { reload, feed: `${feed} ms`, clock: `${clock} kHz`, patience: `${Math.round(patience)} ms`, bites: bites || 'none, good dog', prescaler: `IWDG_Prescaler_${divide}`, 'reload-code': reload };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
   }
@@ -1465,7 +1466,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       place('[data-early-text]', { x: (x(0) + x(from)) / 2, visibility: from > 11 ? 'visible' : 'hidden' });
       place('[data-open-text]', { x: (x(from) + x(to)) / 2, visibility: to - from > 13 ? 'visible' : 'hidden' });
       this.classList.toggle('happy', verdict === 'is happy');
-      const show = { feed: `${feed} ms`, opens: `0x${opens.toString(16).toUpperCase()}`, from: `${decimal(from, 1)} ms`, to: `${decimal(to, 1)} ms`, verdict };
+      const show = { feed: `${feed} ms`, opens: `0x${opens.toString(16).toUpperCase()}`, 'opens-code': `0x${opens.toString(16).toUpperCase()}`, from: `${decimal(from, 1)} ms`, to: `${decimal(to, 1)} ms`, verdict };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
   }
@@ -1833,6 +1834,8 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       this.querySelectorAll('[data-box]').forEach((box) => box.classList.toggle('next', !isDone && Number(box.dataset.box) === next));
       const show = {
         carried: `${carried}`,
+        'moves-code': `DMA_MemoryInc_${isMoving ? 'Enable' : 'Disable'}`,
+        'mode-code': `DMA_Mode_${isCircular ? 'Circular' : 'Normal'}`,
         left: isDone ? '0, the job is done' : `${left}`,
         next: isDone ? 'nowhere' : `letter[${next}]`,
         window: Array.from({ length: carried }, (_, i) => TEXT[isMoving ? i % TEXT.length : 0]).join('') || 'nothing yet',
@@ -2445,6 +2448,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       this.querySelector('[data-good]').setAttribute('width', (600 * good) / ALL);
       const show = {
         wait: `${wait}, about ${Math.round((wait + 1) * NANOSECONDS_PER_STEP)} ns`,
+        'wait-code': wait,
         good: `${good} KB`,
         slower: `${decimal(cycles / INSIDE, 1)} times`,
         story: story(wait),

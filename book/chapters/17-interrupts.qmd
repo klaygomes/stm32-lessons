@@ -42,7 +42,7 @@ And there are two kinds of priority, the **preemption priority** and the **sub-p
 
 That walking in on each other is what the *nested* in NVIC means.
 
-Try it. Can you get EXTI1 to interrupt EXTI0? And can you make it wait?
+Try it. Can you get EXTI1 to interrupt EXTI0? And can you make it wait? Below the drawing, you can see which lines of the program your numbers go into.
 
 ::: {#fig-bell-fight}
 {{< include ../diagrams/_bell-fight.qmd >}}
