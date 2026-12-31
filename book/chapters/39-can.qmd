@@ -55,11 +55,11 @@ What if a message arrives broken?
 :   Every message carries a checksum. Whoever finds a mistake interrupts right away, so that everybody throws the message away.
 
 And if one of the computers is the broken one?
-:   If somebody keeps making mistakes, they have to leave the room for a while. CAN is very strict about that, and that's why people trust it with their brakes.
+:   If somebody keeps making mistakes, they have to leave the room for a while (CAN calls it *bus off*). CAN is very strict about that, and that's why people trust it with their brakes.
 :::
 
 ::: {.mascot .cauliflower}
-There's a longer kind of ID, with 29 bits instead of 11, and there are messages that ask for something instead of telling. You can go a long way without them.
+There's a longer kind of ID, with 29 bits (the *extended ID*) instead of 11, and there are *remote frames*, messages that ask for something instead of telling. You can go a long way without them.
 :::
 
 ## 500,000 bits, cut into slices

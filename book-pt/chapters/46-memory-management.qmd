@@ -123,7 +123,7 @@ O nome disso é *vazamento de memória* (*memory leak*). É um dos erros mais fa
 A regra é simples: **quem pega também tem que devolver.** Decida quem é antes de escrever a primeira linha.
 
 ::: {.mascot .cauliflower}
-Muito programa para chip pequeno não faz nada disso. Num avião ou num marca-passo, muitas vezes é até proibido! Lá tudo ganha um lugar fixo no começo, e ninguém nunca precisa pedir desculpas. Se você puder viver sem, vai dormir em paz.
+Muito programa para chip pequeno não faz nada disso. Num avião ou num marca-passo, muitas vezes é até proibido! (O *MISRA C*, um famoso conjunto de regras que nasceu na indústria de carros, proíbe isso.) Lá tudo ganha um lugar fixo no começo, e ninguém nunca precisa pedir desculpas. Se você puder viver sem, vai dormir em paz.
 :::
 
 ::: {.recap}

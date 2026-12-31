@@ -49,7 +49,7 @@ One press, seen up close. Each dot is a press that the chip believes in.
 
 Here's the way out: don't believe everything right away. Look at the button, wait a moment, and look again. If both looks say the same, it's true. If they don't, it was only a bounce, and you forget about it. Move the slider until the chip gets it right! This press here is fine with 3 milliseconds. The next one may bounce a bit longer, so we'll take 10 and sleep well.
 
-This is called *debouncing*. You can also do it with a few extra parts next to the button, but then you'd have to buy them for every button. Ten milliseconds of waiting cost nothing.
+This is called *debouncing*. You can also do it in hardware, with a resistor and a capacitor next to the button (see [hardware debouncing](https://hackaday.com/2015/12/09/embed-with-elliot-debounce-your-noisy-buttons-part-i/)), but then you'd have to buy them for every button. Ten milliseconds of waiting cost nothing.
 
 ## Two files for the buttons
 

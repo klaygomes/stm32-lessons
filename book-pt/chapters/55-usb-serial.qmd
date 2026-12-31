@@ -218,7 +218,7 @@ E aí a lista comprida:
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="configuration"}
 ```
 
-Ninguém consegue ler isso, e ninguém precisa. Cada linha começa com o próprio tamanho e depois o tipo. O 4 é uma parte do aparelho, e o 5 é uma caixa de correio. As linhas com `0x24` são só para portas seriais e vêm de um livro grosso escrito pelo pessoal que faz o USB. Todo mundo copia.
+Ninguém consegue ler isso, e ninguém precisa. Cada linha começa com o próprio tamanho e depois o tipo. O 4 é uma parte do aparelho, e o 5 é uma caixa de correio. As linhas com `0x24` são só para portas seriais e vêm de um livro grosso, o [*Class Definitions for Communication Devices*](https://www.usb.org/document-library/class-definitions-communication-devices-12), escrito em inglês pelo pessoal que faz o USB. Todo mundo copia.
 
 Uma porta serial recebe umas perguntas especiais:
 

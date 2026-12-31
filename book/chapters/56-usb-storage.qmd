@@ -129,7 +129,7 @@ When a command fails, the computer only gets a "no". Then it asks: "And what was
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="complain"}
 ```
 
-The first two digits are the kind of trouble, and the last two are the details. There's a whole catalog of those. We need five.
+The first two digits are the kind of trouble, and the last two are the details. There's a [whole catalog](https://www.t10.org/lists/asc-num.htm) of those. We need five.
 
 ## Read and write
 
@@ -166,7 +166,7 @@ And here, everything comes together:
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="obey"}
 ```
 
-There are more than a hundred commands in the book. We know a dozen, and that's enough. For the others, we say "no idea", and the computer finds another way.
+There are more than a hundred commands in SCSI's rulebooks. We know a dozen, and that's enough. For the others, we say "no idea", and the computer finds another way.
 
 `0x1B`, `0x1E` and `0x35` are interesting. The computer sends them when it wants to be sure that everything is saved. So that's the moment to clear our desk! And with `0x1B`, it can say "Eject". Then we have to play dead until the cable is plugged in again. Otherwise, the disk would come right back.
 

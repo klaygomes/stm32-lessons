@@ -34,7 +34,7 @@ def skeleton(text, is_english):
         "code": [re.sub(r"\s+", " ", without_comments(code)) for code in codes if not re.match(r"\{\.\w+ include=|text", code)],
         "diagrams": re.findall(r"\{\{< include (\S+) >\}\}", prose),
         "links to chapters and figures": sorted(set(re.findall(r"@(?:sec|fig)-[\w-]+", prose))),
-        "links": sorted(set(re.findall(r"\]\((https?://[^)]+)\)", prose))),
+        "links to other sites": len(re.findall(r"\]\(https?://[^)]+\)", prose)),
         "manual sections": sorted(re.findall(r'manual="([\d.]+)"', prose)),
         "exercises": len(re.findall(r"^\d+\. ", prose, re.M)),
         "questions": len(re.findall(r"^:   ", prose, re.M)),

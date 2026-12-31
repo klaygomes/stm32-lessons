@@ -82,6 +82,8 @@ O chip usa esse cristal para marcar as horas, mesmo quando o resto está dormind
 
 Todas essas ligações estão desenhadas no *esquemático* da placa, uma espécie de mapa dos fios. Na hora de ler um, repare nos nomes escritos nos fios. Se dois fios têm o mesmo nome, estão ligados, mesmo sem nenhuma linha desenhada entre eles. O fio do cristal e o pino 23 do chip se chamam OSC_IN, então são o mesmo fio.
 
+E o da nossa, onde está? A PRECHIN entrega o esquemático junto com os arquivos da placa: na [lista de downloads](http://www.prechin.cn/gongsixinwen/208.html) dela, em chinês, procure por 朱雀 (Zhuque), o nome que ela dá à nossa placa. Os arquivos ficam no Baidu, uma nuvem chinesa que pode pedir um cadastro, e o esquemático está na pasta `2--开发板原理图`. Não conseguiu pegar? Siga em frente: a gente desenha os pedaços que precisar.
+
 ## Começar de novo: o reset
 
 Todo programa trava, mais cedo ou mais tarde. E aí o remédio mais rápido é o de sempre: desligar e ligar de novo.
@@ -141,7 +143,7 @@ A parte feia do comando, um passo de cada vez.
 
 Avance pela @fig-auto-load e veja tudo se encaixar. As vírgulas são pequenas pausas, para o chip ter tempo de reagir.
 
-O programa em si viaja por outros dois fios, do chip USB-serial, passando pelos jumpers do P4, até os pinos PA9 e PA10. É por isso que aqueles jumpers precisam ficar lá. Se um dia você tirar os dois, essa parte da placa passa a servir para gravar programas em *outros* chips, e o nosso fica com a porta serial só para ele.
+O programa em si viaja por outros dois fios, do chip USB-serial, passando pelos jumpers do P4, até os pinos PA9 e PA10. É por isso que aqueles jumpers precisam ficar lá. Se um dia você tirar os dois, essa parte da placa passa a servir para gravar programas em *outros* chips, e o nosso fica com a porta serial só para ele. (As ligações: URXD no TX do outro chip, UTXD no RX, e os terras juntos.)
 
 ## A outra porta: o debugger
 

@@ -106,7 +106,7 @@ name    = cauliflower
 
 O programa fala inglês: é o número, o mesmo número em hexadecimal e em octal, a tensão e o nome, que por acaso é "couve-flor". E isso se repete duas vezes por segundo, para sempre, até você fechar a janela, e o DS0 muda junto.
 
-A partir de hoje, acabou o chute. Será que essa função está sendo chamada? Imprime alguma coisa. O que tem neste registrador? Imprime. Não é elegante, e existem jeitos muito mais espertos de espiar um chip por dentro. Mas quase sempre isso basta.
+A partir de hoje, acabou o chute. Será que essa função está sendo chamada? Imprime alguma coisa. O que tem neste registrador? Imprime. Não é elegante, e existem jeitos muito mais espertos de espiar um chip por dentro, como o debugger do @sec-your-board. Mas quase sempre isso basta.
 
 ## E quanto custa?
 

@@ -41,7 +41,7 @@ Both sides simply have to agree on the speed beforehand. It's called the *baud r
 
 If one side thinks it's 9600 and the other one 115,200, you get complete nonsense, like `�x�⸮`. Remember that picture! When you see it, check the speed first.
 
-Some of you may ask: isn't *baud* just another word for bits per second? On our wire, yes. But some clever systems use four different voltages instead of two, and send two bits with each change. There, the two aren't the same.
+Some of you may ask: isn't *baud* just another word for bits per second? On our wire, yes. But some clever systems use four different voltages instead of two, and send two bits with each change (look up PAM4). There, the two aren't the same.
 
 There are a few more things you can agree on. You can add an extra bit to catch mistakes, the *parity bit*. It makes the number of ones always even, or always odd, so the listener notices when one bit went wrong. Or you can use two stop bits instead of one. Hardly anybody does. The usual recipe is eight bits, *no* parity, one stop bit, and you'll see it written as **8N1**.
 
@@ -66,7 +66,7 @@ For talking in both directions, you need two wires, one for each. (That's *full 
 On your board, all of that is done for you. The chip sends from PA9 and listens on PA10. And as we saw in @sec-minimal-system, the P4 jumpers connect those two to the CH340. That one passes everything on through your USB cable, so one cable is all you need.
 
 ::: {.mascot .cauliflower}
-You'll also find two big old connectors with nine pins on your board. That's **RS232**, the way it was done in the last century. The idea is the same, but it uses much higher voltages, and upside down: a 1 is somewhere between -3 and -15 volts. That's why there's another small chip next to it that translates.
+You'll also find two big old connectors with nine pins on your board. That's **RS232**, the way it was done in the last century. The idea is the same, but it uses much higher voltages, and upside down: a 1 is somewhere between -3 and -15 volts. That's why there's another small chip next to it, of the MAX3232 family, that translates.
 :::
 
 ::: {.danger}

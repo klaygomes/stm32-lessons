@@ -7,6 +7,7 @@ CONF           = $(LIBRARY_ROOT)/Project/STM32F10x_StdPeriph_Template/stm32f10x_
 $(filter $(LIBRARY)/%,$(SOURCES)): | $(LIBRARY) stm32f10x_conf.h
 
 $(LIBRARY):
+	@echo Fetching the library from GitHub, only this once...
 	git init -q $(LIBRARY_ROOT)
 	git -C $(LIBRARY_ROOT) fetch -q --depth 1 $(LIBRARY_URL) $(LIBRARY_COMMIT)
 	git -C $(LIBRARY_ROOT) checkout -q FETCH_HEAD

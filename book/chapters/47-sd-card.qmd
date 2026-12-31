@@ -108,7 +108,7 @@ And the rest of the ceremony:
 
 At the end, we switch to four wires and the faster beat.
 
-There's one ugly part, and that's the size. Every card has a small table with 128 bits about itself, and the size is somewhere in the middle of it, cut into pieces. In big cards, it's in a different place than in small ones. You don't have to understand this, it comes straight from the rulebook of the SD cards:
+There's one ugly part, and that's the size. Every card has a small table with 128 bits about itself, and the size is somewhere in the middle of it, cut into pieces. In big cards, it's in a different place than in small ones. You don't have to understand this, it comes straight from the [rulebook of the SD cards](https://www.sdcard.org/downloads/pls/), the *Physical Layer Specification*:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="size"}
 ```

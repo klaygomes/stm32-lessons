@@ -8,7 +8,7 @@ There's a good chance you've already used a microcontroller today without notici
 
 Ours is an STM32, and you'll find it right in the middle of the **Z500**, the board PRECHIN made for exactly this. If you have good eyes, you can read its full name on the chip: STM32F103ZET6.
 
-Do you have a different board with an STM32F103? You can still follow along. But when we say "look at the light at the bottom edge", yours will be somewhere else, on another pin, and you'll spend half your evening translating. If you can get the same board, do yourself the favor.
+Do you have a different board with an STM32F103? You can still follow along. But when we say "look at the light at the bottom edge", yours will be somewhere else, on another pin, and you'll spend half your evening translating. If you can get the same board, do yourself the favor. (The board says 普中-准端-Z500, and PRECHIN's own site calls it 朱雀, Zhuque.)
 
 ## How a chapter works
 
@@ -56,7 +56,7 @@ And I'm here to say that it can wait. You don't have to understand everything to
 Sooner or later you'll want to know something we didn't tell you. This is where people look:
 
 - **ST's reference manual**, or RM0008 for its friends. Everything about the chip is in there, on more than a thousand pages. Nobody reads it from start to finish, and you shouldn't either. When we need a page, we'll give you a link that opens it. [Have a peek]{manual="2.1"}, if you like.
-- **The datasheet** of the STM32F103ZE, also from ST. It's the short one. Go there when you want to know what a certain pin can do, and how much it can take before it breaks.
+- **[The datasheet](https://www.st.com/resource/en/datasheet/stm32f103ze.pdf)** of the STM32F103ZE, also from ST. It's the short one. Go there when you want to know what a certain pin can do, and how much it can take before it breaks.
 - **The Definitive Guide to the ARM Cortex-M3** by Joseph Yiu, a real book about the processor inside the chip. You won't need it here. But if you fall in love with this stuff, put it on your wish list.
 
 ## When something goes wrong
@@ -80,7 +80,7 @@ Sometimes it won't be you at all, but us. If you find a mistake in here, [please
 
 ## What we changed from the original {.unnumbered}
 
-This chapter follows chapter 1 of the original guide (PDF pages 16 and 17), with a few differences:
+This chapter follows chapter 1 of the original guide (PDF pages 16 and 17), with a few differences. Want to read the guide itself? PRECHIN hands it out, in Chinese, with the board's files: look for 朱雀 (Zhuque) in its [download list](http://www.prechin.cn/gongsixinwen/208.html). The files sit on Baidu, a Chinese cloud drive, and the guide there is version 2.1, newer than our 2.0, so page numbers may differ.
 
 - It calls both documents official ST manuals. The Cortex-M3 guide is a separate book, not by ST.
 - It points to PRECHIN for support, in Chinese: the website [www.prechin.cn](http://www.prechin.cn), the forum [www.prechin.net](http://www.prechin.net), and the phone number 0755-36564227. We left out the link to its shop.

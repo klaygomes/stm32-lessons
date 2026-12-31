@@ -6,7 +6,7 @@ description: "256 bytes dão para um segredo. Mas onde se guarda um diário inte
 
 A nossa placa já sabe guardar segredo. Só que um segredo curtinho. 256 bytes mal dão para uma lista de compras.
 
-Está vendo aquele chipzinho preto do lado do soquete do rádio? Nele cabem **16 megabytes**. É 65.536 vezes mais! Dava para escrever ali um diário pelo resto da vida, ou guardar fontes, imagens e sons. E, igual ao irmão menor, ele não esquece nada quando falta energia.
+Está vendo aquele chipzinho preto do lado do soquete do rádio (um módulo NRF24L01)? Nele cabem **16 megabytes**. É 65.536 vezes mais! Dava para escrever ali um diário pelo resto da vida, ou guardar fontes, imagens e sons. E, igual ao irmão menor, ele não esquece nada quando falta energia.
 
 É claro que, com tanto espaço, ninguém quer passar uma eternidade esperando tudo chegar. Por isso ele fala uma língua bem mais rápida.
 

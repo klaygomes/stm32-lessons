@@ -6,7 +6,7 @@ description: "256 bytes are nice for a secret. But where do you put a whole diar
 
 Our board can keep a secret now. But only a short one. 256 bytes, that's just about enough for a shopping list.
 
-Do you see the small black chip next to the socket for the radio? It has room for **16 megabytes**. That's 65,536 times as much! You could write a diary for the rest of your life in there, or put in fonts, pictures and sounds. And just like its little brother, it doesn't forget anything when the power's gone.
+Do you see the small black chip next to the socket for the radio (an NRF24L01 module)? It has room for **16 megabytes**. That's 65,536 times as much! You could write a diary for the rest of your life in there, or put in fonts, pictures and sounds. And just like its little brother, it doesn't forget anything when the power's gone.
 
 Of course, with so much room, you don't want to wait for ages until everything has arrived. That's why it speaks a much faster language.
 

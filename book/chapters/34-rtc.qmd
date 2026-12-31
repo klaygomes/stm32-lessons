@@ -165,7 +165,7 @@ Set the time, switch the board off, count to twenty, and switch it on again. The
 :::
 
 ::: {.mascot .romanesco}
-A coin battery lasts for years, but not forever. If your board has been in a drawer for a long time, it may be empty. The clock still works then, as long as the cable is in.
+A coin battery lasts for years, but not forever. If your board has been in a drawer for a long time, it may be empty. The clock still works then, as long as the cable is in. For a new one, look for the code printed on the old one, such as CR1220.
 :::
 
 ::: {.recap}
@@ -186,7 +186,7 @@ Because printing a line takes about two milliseconds, and an interrupt should be
 ::: {.callout-tip collapse="true" icon="false"}
 ## A crystal is wrong by 20 beats in a million. How much is that in a month?
 
-About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a crystal. (If yours is too fast, the chip can even slow it down a little.)
+About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a crystal. (If yours is too fast, the chip can even slow it down a little. It's called *RTC calibration*.)
 :::
 
 ## Can you spot the bug?
@@ -229,4 +229,3 @@ This chapter follows chapter 34 of the original guide (PDF pages 384 to 400), wi
 - Its time is written into the program. Ours can be typed in.
 - It prints from the interrupt. We do that in `main`.
 - We wrote our own calendar, because of the 31st of December.
-- Its tip on how to change the time belongs to a different library. With ours, you don't need it.

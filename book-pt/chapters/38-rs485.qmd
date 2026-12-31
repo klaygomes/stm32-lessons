@@ -160,7 +160,7 @@ Serve qualquer par de fios que eu achar na gaveta?
 :   Para um ou dois metros em cima da mesa, serve. Para ir longe, pegue um cabo de par trançado. Um cabo de rede velho é perfeito, porque já vem com quatro pares.
 
 Dois fios bastam mesmo?
-:   Na sua mesa, com os dois lados pendurados no mesmo computador, sim. O receptor aguenta um empurrão de alguns volts, uns sete, mas não qualquer empurrão. Entre dois prédios, o "0 volt" de um lado pode não ser o "0 volt" do outro. Aí o pessoal passa um terceiro fio ligando os dois terras, ou compra um tradutor que mantém os dois lados separados.
+:   Na sua mesa, com os dois lados pendurados no mesmo computador, sim. O receptor aguenta um empurrão de alguns volts, uns sete, mas não qualquer empurrão. Entre dois prédios, o "0 volt" de um lado pode não ser o "0 volt" do outro. Aí o pessoal passa um terceiro fio ligando os dois terras, ou compra um tradutor que mantém os dois lados separados, um *transceiver isolado*.
 
 Se é tão bom, por que não usar em tudo?
 :   Porque na sua mesa quase não tem ruído, e aí o tradutor e o botão dele só dão trabalho à toa. Uma porta serial comum dá conta.

@@ -41,7 +41,7 @@ Os dois lados precisam combinar a velocidade antes. O nome dela é *baud rate*, 
 
 Se um lado acha que é 9600 e o outro 115.200, só sai lixo, tipo `�x�⸮`. Guarde essa imagem! Quando ela aparecer, confira primeiro a velocidade.
 
-Tem sempre alguém que pergunta: *baud* não é só outro nome para bits por segundo? No nosso fio, é. Mas uns sistemas espertos usam quatro tensões diferentes em vez de duas e mandam dois bits a cada mudança. Aí as duas coisas deixam de ser iguais.
+Tem sempre alguém que pergunta: *baud* não é só outro nome para bits por segundo? No nosso fio, é. Mas uns sistemas espertos usam quatro tensões diferentes em vez de duas e mandam dois bits a cada mudança (procure por PAM4). Aí as duas coisas deixam de ser iguais.
 
 Dá para combinar mais algumas coisas. Você pode acrescentar um bit para pegar erros, o *bit de paridade*. Ele deixa a quantidade de uns sempre par, ou sempre ímpar, e assim quem escuta percebe quando um bit chegou errado. Ou pode usar dois stop bits em vez de um. Quase ninguém usa. A receita de sempre é oito bits, *sem* paridade, um stop bit, e você vai ver isso escrito como **8N1**.
 
@@ -66,7 +66,7 @@ Para conversar nos dois sentidos, são precisos dois fios, um para cada. (Isso �
 Na placa, tudo isso já vem feito. O chip manda pelo PA9 e escuta pelo PA10. E, como vimos no @sec-minimal-system, os jumpers do P4 ligam esses dois ao CH340. Ele passa tudo adiante pelo cabo USB, então um cabo só resolve.
 
 ::: {.mascot .cauliflower}
-Você também vai achar na placa dois conectores grandões e antigos, de nove pinos. É o **RS232**, o jeito como se fazia no século passado. A ideia é a mesma, mas as tensões são bem mais altas, e de ponta-cabeça: um 1 fica em algum lugar entre -3 e -15 volts. Por isso tem outro chipzinho do lado fazendo a tradução.
+Você também vai achar na placa dois conectores grandões e antigos, de nove pinos. É o **RS232**, o jeito como se fazia no século passado. A ideia é a mesma, mas as tensões são bem mais altas, e de ponta-cabeça: um 1 fica em algum lugar entre -3 e -15 volts. Por isso tem outro chipzinho do lado, da família do MAX3232, fazendo a tradução.
 :::
 
 ::: {.danger}

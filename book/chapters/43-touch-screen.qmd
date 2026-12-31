@@ -15,7 +15,7 @@ We still don't have one. So our program waits patiently on the board for a finge
 
 ## A sandwich that you can press
 
-There are two kinds of touch screens. The one in your phone feels the electricity of your skin, like our touch key. The other kind is simpler, and that's the one on most of the small screens for boards like ours. (On the back, it often has a chip called **XPT2046**. If your screen has smooth, hard glass like a phone, it's the first kind, and this program won't work with it.)
+There are two kinds of touch screens. The one in your phone is *capacitive*: it feels the electricity of your skin, like our touch key. The other kind, *resistive*, is simpler, and that's the one on most of the small screens for boards like ours. (On the back, it often has a chip called **XPT2046**. If your screen has smooth, hard glass like a phone, it's the first kind, and this program won't work with it.)
 
 It's a sandwich. There's a sheet of glass and a sheet of plastic, and both are covered with something that you can see through, but that conducts electricity. Between them, there's a tiny bit of air. When you press, the two layers touch.
 

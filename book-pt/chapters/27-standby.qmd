@@ -32,14 +32,14 @@ E no **standby** as luzes apagam de verdade. Até a energia da RAM é cortada. Q
 O watchdog independente não dorme nunca. Se você ligou o bicho, a fome continua aumentando no standby, e ele vai acordar o chip com uma mordida.
 :::
 
-E quanto dá isso? Estes são os números da ST para um chip menor da mesma família. O nosso gasta um pouco mais, mas a história é a mesma:
+E quanto dá isso? Estes números da ST saíram do datasheet do STM32F103C8, um chip menor da mesma família. O nosso gasta mais, até uma vez e meia nas duas primeiras linhas, mas a história é a mesma:
 
 | | Corrente | Um par de pilhas AA dura |
 |---|---|---|
-| Acordado a 72 MHz | uns 50 mA | 2 dias |
-| Sleep | uns 30 mA | 3 dias |
-| Stop | uns 0,02 mA | mais de dez anos |
-| Standby | uns 0,002 mA | até as pilhas estragarem sozinhas |
+| Acordado a 72 MHz | no máximo 50 mA | 2 dias |
+| Sleep | no máximo 30 mA | 3 dias |
+| Stop | em geral 0,02 mA | mais de dez anos |
+| Standby | em geral 0,002 mA | até as pilhas estragarem sozinhas |
 
 Não é erro de digitação. Entre a primeira linha e a última, a diferença é de mais de dez mil vezes!
 

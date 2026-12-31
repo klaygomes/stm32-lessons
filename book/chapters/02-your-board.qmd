@@ -124,7 +124,7 @@ What if I load a really bad program? Is the board ruined?
 
 ## There's another way in
 
-Did you see the big gray connector on the left? It's for a *debugger*, a small box you can buy separately. A debugger can load programs too, but its real talent is that it can stop the chip at any moment and look inside while your program runs.
+Did you see the big gray connector on the left? It's for a *debugger*, a small box you can buy separately (our debugger speaks *CMSIS-DAP*). A debugger can load programs too, but its real talent is that it can stop the chip at any moment and look inside while your program runs.
 
 You can do this whole course without one. But if you happen to have one lying around, don't give it away. One day, when a program drives you mad, it'll be your best friend.
 

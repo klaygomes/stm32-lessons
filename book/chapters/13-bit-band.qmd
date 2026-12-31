@@ -110,7 +110,7 @@ Type `make flash-usb`, and DS0 blinks just like before. (There's nothing to chan
 It's better at some things:
 
 - **It's short.** `LED0 = 1` is hard to beat, and you can read it at a glance.
-- **It's good for wiggling pins.** Some chips want to hear their data bit by bit, on one pin, while another pin gives the beat. You go high, low, high, low, hundreds of times, and there you'll be glad about every short line.
+- **It's good for wiggling pins.** Some chips, like the 74HC595 *shift register*, want to hear their data bit by bit, on one pin, while another pin gives the beat. You go high, low, high, low, hundreds of times, and there you'll be glad about every short line.
 - **It changes one bit, and only that.** You write a 1 or a 0 through the door, and the chip does the rest in one go. Your program never has to look at the other bits first.
 
 For a single pin, BSRR can do the last one as well. But BSRR only exists for pins. The doors exist for nearly every register in the chip.

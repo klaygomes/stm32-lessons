@@ -72,7 +72,7 @@ Duas charadas. (a) Um botão liga o pino nos 3,3 V quando alguém aperta. Qual �
 :::
 
 ::: {.danger}
-Aqueles diodos não são super-heróis. Nunca ligue um motor direto num pino! Na melhor das hipóteses ele não gira, e na pior você queima o chip. O pino só dá a ordem, e quem faz força é um circuito de acionamento (o *driver*).
+Aqueles diodos não são super-heróis. Nunca ligue um motor direto num pino! Na melhor das hipóteses ele não gira, e na pior você queima o chip. O pino só dá a ordem, e quem faz força é um circuito de acionamento (o *driver*), muitas vezes montado com um transistor.
 :::
 
 ## Como o nosso LED está ligado?

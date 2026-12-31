@@ -752,6 +752,5 @@ main.content .files p { display: flex; flex-wrap: wrap; column-gap: 1.5rem; marg
 .files-folder { min-width: 11rem; font-family: var(--font-mono); }
 @media (max-width: 640px) { .files-folder { flex-basis: 100%; } }
 .files a { color: var(--purple-900); font-weight: 600; text-decoration: underline; }
-.files-note { display: block; color: var(--muted); font-size: 0.875rem; }
 beep-circuit path.arrow { fill: #b9aec4; stroke: none; }
 html:not(.show-values) :is(beep-circuit, led-circuit, reset-lab, light-lab) svg :is(.volts, .amps):not(.rail) { display: none; }

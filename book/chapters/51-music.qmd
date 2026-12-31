@@ -164,7 +164,7 @@ The purple line is the food that's left. Press "Listen", then stay away for long
 
 ## Our first song, without any file
 
-You don't have a song on a card yet? Doesn't matter. We make one ourselves! In `tune.c`, we write down the notes of a children's song. (`tune.h` only has `void play_tune(void);` in it, and `tune.c` needs `stdint.h`, `sound.h`, and `tune.h`.)
+You don't have a song on a card yet? Doesn't matter. We make one ourselves! In `tune.c`, we write down the notes of a children's song, *Twinkle, Twinkle, Little Star*. (`tune.h` only has `void play_tune(void);` in it, and `tune.c` needs `stdint.h`, `sound.h`, and `tune.h`.)
 
 ```{.c include="../../examples/51-music/tune.c" snippet="notes"}
 ```

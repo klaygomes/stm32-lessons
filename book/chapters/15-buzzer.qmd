@@ -140,7 +140,7 @@ Now they take turns! The light starts out on and the buzzer off. In the first ro
 ::: {.callout-tip collapse="true" icon="false"}
 ## Could you drive a small motor the same way?
 
-Almost! The idea is the same, but a motor usually needs a bigger transistor. And it needs a diode next to it: when you switch a motor off, its coil kicks back with a high voltage, and that can kill the transistor. (Our buzzer has a coil too, but a tiny one, and the board does without the diode.)
+Almost! The idea is the same, but a motor usually needs a bigger transistor. And it needs a diode next to it, a [*flyback diode*](https://en.wikipedia.org/wiki/Flyback_diode): when you switch a motor off, its coil kicks back with a high voltage, and that can kill the transistor. (Our buzzer has a coil too, but a tiny one, and the board does without the diode.)
 :::
 
 ## Can you spot the bug?

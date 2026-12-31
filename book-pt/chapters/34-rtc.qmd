@@ -165,7 +165,7 @@ Acerte a hora, desligue a placa, conte até vinte e ligue de novo. A hora certa 
 :::
 
 ::: {.mascot .romanesco}
-Bateria de moeda dura anos, mas não para sempre. Se a sua placa passou muito tempo na gaveta, ela pode estar vazia. O relógio continua funcionando, desde que o cabo esteja ligado.
+Bateria de moeda dura anos, mas não para sempre. Se a sua placa passou muito tempo na gaveta, ela pode estar vazia. O relógio continua funcionando, desde que o cabo esteja ligado. Na hora de comprar outra, procure o código impresso na bateria velha, como CR1220.
 :::
 
 ::: {.recap}
@@ -186,7 +186,7 @@ Porque imprimir uma linha leva uns dois milissegundos, e interrupção tem que s
 ::: {.callout-tip collapse="true" icon="false"}
 ## Um cristal erra 20 batidas em um milhão. Quanto isso dá num mês?
 
-Uns 52 segundos. Um mês tem 2,6 milhões de segundos, e 20 milionésimos disso são 52. É bem normal para um cristal. (Se o seu adiantar, o chip consegue até frear um pouquinho.)
+Uns 52 segundos. Um mês tem 2,6 milhões de segundos, e 20 milionésimos disso são 52. É bem normal para um cristal. (Se o seu adiantar, o chip consegue até frear um pouquinho. O nome disso é *calibração do RTC*.)
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -229,4 +229,3 @@ Este capítulo segue o capítulo 34 do guia original (páginas 384 a 400 do PDF)
 - Lá, a hora vem escrita dentro do programa. Aqui, dá para digitar.
 - Ele imprime de dentro da interrupção. A gente faz isso na `main`.
 - Escrevemos o nosso próprio calendário, por causa do 31 de dezembro.
-- A dica dele sobre como mudar a hora é de outra biblioteca. Com a nossa, ela não é necessária.

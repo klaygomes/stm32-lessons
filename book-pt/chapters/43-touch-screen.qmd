@@ -15,7 +15,7 @@ A gente continua sem uma. Então o nosso programa fica na placa, esperando com t
 
 ## Um sanduíche que dá para apertar
 
-Existem dois tipos de tela de toque. A do seu celular sente a eletricidade da pele, como a nosso botão de toque. O outro tipo é mais simples, e é o que vem na maioria das telinhas para placas como a nossa. (Nas costas, ela costuma ter um chip chamado **XPT2046**. Se a sua tela tem um vidro liso e duro como o de celular, é do primeiro tipo, e este programa não vai funcionar com ela.)
+Existem dois tipos de tela de toque. A do seu celular é a *capacitiva*: sente a eletricidade da pele, como o nosso botão de toque. O outro tipo, o *resistivo*, é mais simples, e é o que vem na maioria das telinhas para placas como a nossa. (Nas costas, ela costuma ter um chip chamado **XPT2046**. Se a sua tela tem um vidro liso e duro como o de celular, é do primeiro tipo, e este programa não vai funcionar com ela.)
 
 É um sanduíche. Tem uma folha de vidro e uma de plástico, as duas cobertas com uma coisa transparente que conduz eletricidade. Entre elas, um tiquinho de ar. Quando você aperta, as duas camadas encostam.
 

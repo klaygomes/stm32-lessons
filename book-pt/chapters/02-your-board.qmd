@@ -124,7 +124,7 @@ E se eu gravar um programa muito ruim? A placa estraga?
 
 ## Tem outra porta de entrada
 
-Reparou no conector cinza grandão do lado esquerdo? É para um *debugger*, uma caixinha que se compra à parte. Ele também grava programas, mas o talento dele mesmo é outro: parar o chip a qualquer momento e olhar lá dentro enquanto o programa roda.
+Reparou no conector cinza grandão do lado esquerdo? É para um *debugger*, uma caixinha que se compra à parte (o nosso debugger fala *CMSIS-DAP*). Ele também grava programas, mas o talento dele mesmo é outro: parar o chip a qualquer momento e olhar lá dentro enquanto o programa roda.
 
 Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não se desfaça dele. No dia em que um programa fizer você arrancar os cabelos, ele vai virar o seu melhor amigo.
 

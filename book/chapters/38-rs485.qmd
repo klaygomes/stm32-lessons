@@ -158,7 +158,7 @@ Can I use any two wires that I find in the drawer?
 :   For a meter or two on your table, yes. For a long way, take a cable with twisted pairs. An old network cable is perfect, it has four of them.
 
 Are two wires really enough?
-:   On your table, yes, when both sides hang on the same computer. The receiver can live with a push of a few volts, about seven, but not with any push. Between two buildings, "0 volts" may not mean the same thing on both sides. Then people add a third wire that connects the two grounds, or they buy a translator that keeps both sides apart.
+:   On your table, yes, when both sides hang on the same computer. The receiver can live with a push of a few volts, about seven, but not with any push. Between two buildings, "0 volts" may not mean the same thing on both sides. Then people add a third wire that connects the two grounds, or they buy a translator that keeps both sides apart, an *isolated transceiver*.
 
 If it's so good, why don't we use it for everything?
 :   Because on your table, there's hardly any noise, and then the translator and its button are only extra work. A plain serial port is fine there.

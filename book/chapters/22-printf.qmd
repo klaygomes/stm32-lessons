@@ -104,7 +104,7 @@ voltage = 12.34
 name    = cauliflower
 ```
 
-Twice a second, forever, until you close the window, and DS0 changes along with it. From today on, you never have to guess again. Is that function being called at all? Print something. What's in this register? Print it. It's not elegant, and there are much cleverer ways to look inside a chip. But very often, it's all you need.
+Twice a second, forever, until you close the window, and DS0 changes along with it. From today on, you never have to guess again. Is that function being called at all? Print something. What's in this register? Print it. It's not elegant, and there are much cleverer ways to look inside a chip, like the debugger from @sec-your-board. But very often, it's all you need.
 
 ## What does it cost?
 

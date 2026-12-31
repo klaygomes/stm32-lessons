@@ -6,7 +6,7 @@ description: "Half a second should be half a second, no matter how fast the chip
 
 `delay(3000000)`. How long is that? Honestly, nobody knows until they try. We've been telling the chip to count sheep, and hoping that it takes about as long as we'd like. Then we changed the clock in @sec-clocks, and suddenly the same sheep took twice as long.
 
-That's fine for a blinking light. But many parts you'll connect one day are picky. They say "hold this pin low for 480 microseconds", and they mean it. So it's time to get a real timer. The good news: there's already one in the chip, and it's the simplest timer you'll ever meet.
+That's fine for a blinking light. But many parts you'll connect one day are picky. The DS18B20 thermometer, for one, says "hold this pin low for 480 microseconds", and it means it. So it's time to get a real timer. The good news: there's already one in the chip, and it's the simplest timer you'll ever meet.
 
 ## A kitchen timer in the processor
 
@@ -93,7 +93,7 @@ In `main.c`, throw out the old `delay` function (it has earned its rest), and as
 Exactly? If you ask for 1 microsecond, do you think you'll get 1 microsecond? What else has to happen, besides the counting?
 :::
 
-We didn't want to just promise it, so we measured the waits, with a counter inside the processor:
+We didn't want to just promise it, so we measured the waits, with the processor's own *cycle counter*:
 
 | We asked for | We got |
 |---|---|

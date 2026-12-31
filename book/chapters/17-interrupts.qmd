@@ -20,7 +20,7 @@ The one who takes care of all this is called the **NVIC**, the *nested vectored 
 
 ## Two bells at once
 
-Now it gets interesting. You're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the confusing part: the **smaller** number is the more important one. Zero is the boss. (Only a reset and the two worst accidents stand above it, and you can't change that.)
+Now it gets interesting. You're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the confusing part: the **smaller** number is the more important one. Zero is the boss. (Only a reset and the two worst accidents, *NMI* and *HardFault*, stand above it, and you can't change that.)
 
 And there are two kinds of priority, the **preemption priority** and the **sub-priority** (some people call it the *response* priority). They don't quite agree on who's more important:
 

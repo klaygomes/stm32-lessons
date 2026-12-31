@@ -118,7 +118,7 @@ Quando ele termina, a gente diz `TELL_ME` ("me conta"), e ele responde com nove 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
 ```
 
-O último dos nove bytes é o *checksum*. O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. A conta parece meio mágica, e você não precisa entender:
+O último dos nove bytes é o *checksum*, do tipo chamado CRC-8/MAXIM. O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. A conta parece meio mágica, e você não precisa entender:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="crc"}
 ```

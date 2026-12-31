@@ -127,7 +127,11 @@ Não aparece número nenhum? Confira a última linha, a do `TIM_Cmd`, depois o n
 
 ## E serve para mais o quê?
 
-Tem muita coisa no mundo que conversa por pulsos, mais do que parece. Um sensor de distância manda um pulso do tamanho do caminho até a parede. E num ventilador ou num motor, muitas vezes há um fio que dá um pulso a cada giro, e dá para saber a velocidade dele.
+Tem muita coisa no mundo que conversa por pulsos, mais do que parece. Um sensor de distância como o baratinho HC-SR04 manda um pulso do tamanho do caminho até a parede. E num ventilador ou num motor, muitas vezes há um fio de *tacômetro* (*tach*) que dá um ou mais pulsos a cada giro (os de computador dão dois), e dá para saber a velocidade dele.
+
+::: {.danger}
+O HC-SR04 responde com 5 V no pino Echo, e o PA0 não aguenta isso. Nunca ligue o Echo direto no PA0! Precisa de dois resistores no caminho, um [*divisor de tensão*](https://pt.wikipedia.org/wiki/Divisor_de_tensão): 1 kΩ do Echo ao PA0, e 2 kΩ do PA0 ao GND. E descubra a tensão de um fio *tach* antes de ligar.
+:::
 
 E claro que você pode medir o que outro timer produz. É o primeiro exercício.
 

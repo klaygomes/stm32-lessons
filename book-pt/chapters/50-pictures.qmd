@@ -163,7 +163,7 @@ Apareceu "I can't read this one" (essa eu não consigo ler)? Abra a foto no comp
 :::
 
 ::: {.mascot .cauliflower}
-Existe um terceiro famoso, o **GIF**. Ele só tem 256 cores, mas se mexe. O guia original também mostra GIFs. A gente deixou de fora, porque o código é comprido. Se você adora gatinho dançando, dê uma olhada!
+Existe um terceiro famoso, o **GIF**. Ele só tem 256 cores, mas se mexe. O guia original também mostra GIFs. A gente deixou de fora, porque o código é comprido. Se você adora gatinho dançando, dê uma olhada! (O @sec-using-this-course conta onde pegar o guia.)
 :::
 
 ::: {.recap}

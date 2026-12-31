@@ -163,7 +163,7 @@ The first guest in our frame. The board needed a third of a second to unpack it.
 :::
 
 ::: {.mascot .cauliflower}
-There's a third famous one, the **GIF**. It can only have 256 colors, but it can move. The original guide can show them, too. We've left that out, because the code is long. If you love dancing cats, have a look at it!
+There's a third famous one, the **GIF**. It can only have 256 colors, but it can move. The original guide can show them, too. We've left that out, because the code is long. If you love dancing cats, have a look at it! (@sec-using-this-course says where to get the guide.)
 :::
 
 ::: {.recap}

@@ -32,14 +32,14 @@ And in **standby**, the lights go out for real. Even the power for the RAM is cu
 The independent watchdog never sleeps. If you've started it, it goes on getting hungry in standby, and it will wake you up with a bite.
 :::
 
-How much is it? These are ST's numbers for a smaller chip of the same family. Ours needs a bit more, but the picture is the same:
+How much is it? These are ST's numbers for a smaller chip of the same family, the STM32F103C8, from its datasheet. Ours needs more, up to half as much again in the first two rows, but the picture is the same:
 
 | | Current | A pair of AA batteries lasts |
 |---|---|---|
-| Awake at 72 MHz | about 50 mA | 2 days |
-| Sleep | about 30 mA | 3 days |
-| Stop | about 0.02 mA | more than ten years |
-| Standby | about 0.002 mA | until the batteries rot |
+| Awake at 72 MHz | at most 50 mA | 2 days |
+| Sleep | at most 30 mA | 3 days |
+| Stop | typically 0.02 mA | more than ten years |
+| Standby | typically 0.002 mA | until the batteries rot |
 
 That's not a typing mistake. Between the first row and the last, there's a factor of more than ten thousand!
 

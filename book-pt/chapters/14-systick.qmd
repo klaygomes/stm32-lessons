@@ -6,7 +6,7 @@ description: "Meio segundo tem que ser meio segundo, não importa a que velocida
 
 `delay(3000000)`. Quanto tempo é isso? Sinceramente, só testando para saber. A gente vem mandando o chip contar carneirinhos e torcendo para demorar mais ou menos o que queria. Aí mudamos o clock no @sec-clocks, e de repente os mesmos carneirinhos levaram o dobro do tempo.
 
-Para uma luz piscando, tudo bem. Mas muita peça que um dia você vai ligar é enjoada. Ela diz "segure este pino em 0 por 480 microssegundos", e está falando sério. Então chegou a hora de arrumar um timer de verdade. A boa notícia: já tem um dentro do chip, e é o timer mais simples que você vai conhecer na vida.
+Para uma luz piscando, tudo bem. Mas muita peça que um dia você vai ligar é enjoada. O termômetro DS18B20, por exemplo, diz "segure este pino em 0 por 480 microssegundos", e está falando sério. Então chegou a hora de arrumar um timer de verdade. A boa notícia: já tem um dentro do chip, e é o timer mais simples que você vai conhecer na vida.
 
 ## Um timer de cozinha dentro do processador
 
@@ -93,7 +93,7 @@ No `main.c`, jogue fora a velha função `delay` (ela merece um descanso) e incl
 Exatamente? Se você pedir 1 microssegundo, acha que vai ganhar 1 microssegundo? O que mais precisa acontecer, além da contagem?
 :::
 
-A gente não quis só prometer, então medimos os delays, com um contador que existe dentro do processador:
+A gente não quis só prometer, então medimos os delays, com o *contador de ciclos* (*cycle counter*) do próprio processador:
 
 | Pedimos | Veio |
 |---|---|

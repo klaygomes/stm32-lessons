@@ -31,7 +31,7 @@ Mais que 1,65 V? Sim, 1. Mais que 2,475 V, três quartos? Não, 0. Então tente 
 A parte amarela é onde a tensão ainda pode estar. Faça uma pergunta atrás da outra.
 :::
 
-Doze bits são 4.096 números diferentes, do 0, que é nada, ao 4.095, que é o máximo. Um degrau é menos de um milésimo de volt. (Os engenheiros chamam isso de *aproximações sucessivas*. Existem outros tipos de ADC, mas este é rápido, e por isso está em quase todo microcontrolador.)
+Doze bits são 4.096 números diferentes, do 0, que é nada, ao 4.095, que é o máximo. Um degrau é menos de um milésimo de volt. (Os engenheiros chamam isso de *aproximações sucessivas*. Existem outros tipos de ADC, como o *sigma-delta*, mas este é rápido, e por isso está em quase todo microcontrolador.)
 
 Rápido quanto? Dá para fazer em pouco mais de um milionésimo de segundo.
 
@@ -101,7 +101,7 @@ Não existem dois chips idênticos, e cada ADC erra um pouquinho do seu jeito. E
 ::::
 
 ::: {.mascot .cauliflower}
-Existe também uma segunda lista, para canais que podem furar a fila, como uma interrupção. São os canais *injetados* (*injected*). E há um vigia que chama você quando a tensão sai de uma certa faixa. O ADC pode até disparar uma interrupção quando termina, para ninguém ter que ficar ali esperando. Talvez você nunca precise de nada disso, mas agora sabe que existe.
+Existe também uma segunda lista, para canais que podem furar a fila, como uma interrupção. São os canais *injetados* (*injected*). E há um vigia, o *analog watchdog*, que chama você quando a tensão sai de uma certa faixa. O ADC pode até disparar uma interrupção quando termina, para ninguém ter que ficar ali esperando. Talvez você nunca precise de nada disso, mas agora sabe que existe.
 :::
 
 ## Gire o botão

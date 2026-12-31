@@ -55,11 +55,11 @@ E se a mensagem chegar quebrada?
 :   Toda mensagem leva um *checksum*. Quem encontra um erro interrompe na hora, e aí todo mundo joga a mensagem fora.
 
 E se o defeito for num dos computadores?
-:   Se alguém vive errando, precisa sair da sala por um tempo. O CAN é muito rígido com isso, e é por isso que confiam nele até para cuidar do freio.
+:   Se alguém vive errando, precisa sair da sala por um tempo (no CAN, isso é o *bus off*). O CAN é muito rígido com isso, e é por isso que confiam nele até para cuidar do freio.
 :::
 
 ::: {.mascot .cauliflower}
-Existe um ID mais comprido, de 29 bits em vez de 11, e existem mensagens que pedem uma informação em vez de contar. Dá para ir muito longe sem eles.
+Existe um ID mais comprido, o *extended ID*, de 29 bits em vez de 11, e existem os *remote frames*, mensagens que pedem uma informação em vez de dar uma. Dá para ir muito longe sem eles.
 :::
 
 ## 500.000 bits, cortados em fatias

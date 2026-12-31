@@ -10,7 +10,7 @@ Uma tela colorida é outra história. No alto da placa tem um soquete comprido p
 
 ::: {.callout-note}
 ## Para este capítulo, você precisa da tela
-Ela não é soldada na placa, e muitos kits já vêm com uma. A gente não tem uma aqui. Então o nosso programa roda na placa e pinta uma imagem inteira em um décimo de segundo, mas ninguém viu essa imagem ainda. O que a gente *fez* foi pôr as mesmas funções de pintura para rodar num computador, e é de lá que vem a figura mais abaixo. Se a sua sair diferente, conte para a gente!
+Ela não é soldada na placa, e muitos kits já vêm com uma. O seu kit veio sem? Procure a tela de 3,5 polegadas da PRECHIN para esse soquete, de 320 por 480, com toque *resistivo* (o programa de toque, mais para a frente, precisa desse tipo) e, se a loja deixar escolher, com o controlador ILI9481. A gente não tem uma aqui. Então o nosso programa roda na placa e pinta uma imagem inteira em um décimo de segundo, mas ninguém viu essa imagem ainda. O que a gente *fez* foi pôr as mesmas funções de pintura para rodar num computador, e é de lá que vem a figura mais abaixo. Se a sua sair diferente, conte para a gente!
 :::
 
 ## 153.600 lampadinhas

@@ -121,7 +121,7 @@ So we mix them! We believe the turning for 98 percent, because it's good at quic
 
 1. `remainderf(from_pull` This keeps 179 and -179 degrees neighbors, and not worlds apart.
 2. `(1 - TRUST_TURN)` The gentle 2 percent. Only this little bit of the disagreement gets corrected each time.
-3. `atan2f(-m->pull.x` `atan2f` turns two sides of a triangle into an angle. `DEGREES` is 57.3, because C counts angles in another unit.
+3. `atan2f(-m->pull.x` `atan2f` turns two sides of a triangle into an angle. `DEGREES` is 57.3, because C counts angles in *radians*, and one radian is 180 divided by π degrees.
 4. `a->yaw` Do you see a `mix` here? No. There's nobody to mix it with.
 ::::
 
@@ -183,7 +183,7 @@ We've measured the sensor on a board that was lying still, and tried the angles 
 :::
 
 ::: {.mascot .cauliflower}
-The sensor has a little processor of its own that can do the mixing for you, the *DMP*. But you have to load a program into it first that only its maker knows. The original guide does that. If you ever build a drone, have a look at it.
+The sensor has a little processor of its own that can do the mixing for you, the *DMP*. But you have to load a program into it first that only its maker knows. The original guide does that (@sec-using-this-course says where to get the guide). If you ever build a drone, have a look at it.
 :::
 
 ::: {.recap}

@@ -20,7 +20,7 @@ Quem cuida disso tudo é o **NVIC**, o *nested vectored interrupt controller* (c
 
 ## Duas campainhas ao mesmo tempo
 
-Agora é que fica bom. Você está na porta com a encomenda, e o telefone toca. O que você faz? Depende de quem está ligando! Por isso toda interrupção ganha uma *prioridade*, e aqui vem a parte que confunde: o número **menor** é o mais importante. Zero é o chefe. (Acima dele só o reset e os dois piores acidentes, e isso você não muda.)
+Agora é que fica bom. Você está na porta com a encomenda, e o telefone toca. O que você faz? Depende de quem está ligando! Por isso toda interrupção ganha uma *prioridade*, e aqui vem a parte que confunde: o número **menor** é o mais importante. Zero é o chefe. (Acima dele só o reset e os dois piores acidentes, *NMI* e *HardFault*, e isso você não muda.)
 
 E existem dois tipos de prioridade, a **prioridade de preempção** e a **subprioridade** (tem quem chame de prioridade de *resposta*). As duas não se entendem muito bem sobre quem manda mais:
 

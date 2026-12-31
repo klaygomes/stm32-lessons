@@ -34,7 +34,7 @@ Now you talk library. Write the line that turns DS1 *on*. (DS1 is on PE5, rememb
 :::
 
 ::: {.mascot .romanesco}
-You'll read on the internet that this library is old, and that's true. ST now recommends a newer one called HAL, together with a program that writes part of the code for you. It's much bigger, though, and hides a lot more. This one is thin enough to see through, so it's a good one to learn with. If you move on to HAL one day, you'll know what's going on underneath.
+You'll read on the internet that this library is old, and that's true. ST now recommends a newer one called HAL, together with STM32CubeMX, a program that writes part of the code for you. It's much bigger, though, and hides a lot more. This one is thin enough to see through, so it's a good one to learn with. If you move on to HAL one day, you'll know what's going on underneath.
 :::
 
 ::: {.questions}

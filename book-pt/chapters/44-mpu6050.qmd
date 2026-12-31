@@ -121,7 +121,7 @@ Então a gente mistura! Acreditamos 98 por cento no giro, que é ótimo nas cois
 
 1. `remainderf(from_pull` Assim 179 e -179 graus continuam sendo vizinhos, e não dois mundos distantes.
 2. `(1 - TRUST_TURN)` Os 2 por cento gentis. A cada vez, só esse tantinho da discordância é corrigido.
-3. `atan2f(-m->pull.x` A `atan2f` transforma dois lados de um triângulo num ângulo. `DEGREES` é 57,3, porque o C conta ângulo em outra unidade.
+3. `atan2f(-m->pull.x` A `atan2f` transforma dois lados de um triângulo num ângulo. `DEGREES` é 57,3, porque o C conta ângulo em *radianos*, e um radiano vale 180 dividido por π graus.
 4. `a->yaw` Está vendo algum `mix` aqui? Não. Não tem com quem misturar.
 ::::
 
@@ -183,7 +183,7 @@ Apareceu "The motion sensor doesn't answer"? Então teste o `i2c.c` primeiro, co
 :::
 
 ::: {.mascot .cauliflower}
-O sensor tem um processadorzinho próprio que faz a mistura para você, o *DMP*. Só que antes é preciso carregar nele um programa que só o fabricante conhece. O guia original faz isso. Se um dia você construir um drone, vale uma olhada.
+O sensor tem um processadorzinho próprio que faz a mistura para você, o *DMP*. Só que antes é preciso carregar nele um programa que só o fabricante conhece. O guia original faz isso (o @sec-using-this-course conta onde pegar o guia). Se um dia você construir um drone, vale uma olhada.
 :::
 
 ::: {.recap}

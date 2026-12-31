@@ -72,7 +72,7 @@ Two puzzles. (a) A button connects the pin to 3.3 V when you press it. Which mod
 :::
 
 ::: {.danger}
-Those diodes are not superheroes. Never connect a motor straight to a pin! At best it won't turn, and at worst you'll burn the chip. Pins give the orders, and a driver circuit does the heavy lifting.
+Those diodes are not superheroes. Never connect a motor straight to a pin! At best it won't turn, and at worst you'll burn the chip. Pins give the orders, and a driver circuit, often built around a transistor, does the heavy lifting.
 :::
 
 ## How is our LED connected?

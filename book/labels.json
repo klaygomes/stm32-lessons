@@ -14,6 +14,5 @@
   "manual": "ST's manual, page %d",
   "files": "The files for this chapter",
   "files-start": "Starting files",
-  "files-finished": "Finished files",
-  "files-library": "Unzip it next to your library folder and type make. No library there yet? make fetches it from GitHub, together with stm32f10x_conf.h (that needs git)."
+  "files-finished": "Finished files"
 }

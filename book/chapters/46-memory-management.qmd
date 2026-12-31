@@ -121,7 +121,7 @@ That's called a *memory leak*. It's one of the most famous mistakes in the world
 So here's the rule, and it's a simple one: **whoever takes something also has to give it back.** Decide who that is before you write the first line.
 
 ::: {.mascot .cauliflower}
-Many programs for small chips don't do any of this. In an airplane or a pacemaker, it's often even forbidden! There, everything gets its fixed place at the beginning, and nobody ever has to say sorry. If you can do without it, you'll sleep better.
+Many programs for small chips don't do any of this. In an airplane or a pacemaker, it's often even forbidden! (*MISRA C*, a famous set of rules born in the car industry, bans it.) There, everything gets its fixed place at the beginning, and nobody ever has to say sorry. If you can do without it, you'll sleep better.
 :::
 
 ::: {.recap}

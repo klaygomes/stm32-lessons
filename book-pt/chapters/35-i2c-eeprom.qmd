@@ -75,7 +75,7 @@ Outro chip tem o endereço `0x3C`. Que primeiro byte você manda para escrever n
 
 ## Tudo na unha
 
-O nosso microcontrolador tem dois blocos de I2C lá dentro que sabem fazer tudo isso sem ajuda. Só que eles têm fama de temperamentais, e o autor do guia original não usa. A gente também não. Preferimos mexer os dois pinos na unha, porque é um ótimo jeito de entender de verdade. E funciona em qualquer pino, de qualquer chip.
+O nosso microcontrolador tem dois blocos de I2C lá dentro que sabem fazer tudo isso sem ajuda. Só que eles têm fama de temperamentais (a ST lista as manias deles na *errata* do chip), e o autor do guia original não usa. A gente também não. Preferimos mexer os dois pinos na unha, porque é um ótimo jeito de entender de verdade. E funciona em qualquer pino, de qualquer chip.
 
 Copie o seu projeto do @sec-printf e chame de `i2c-eeprom`. No `i2c.h`, a gente dá nome para as duas linhas:
 
@@ -176,7 +176,7 @@ A gente só usa o começo da memória. Quando olhamos dentro do nosso chip, acha
 
 ## Quem mais está na sala?
 
-Se você chamar todos os endereços de 0 a 127 e anotar quem responde, ganha uma lista de todos os chips que estão nos dois fios. É a primeira coisa a fazer quando algo não funciona. Na nossa placa, dois disseram oi: o `0x50`, que é a nossa memória, e o `0x68`. (Esse é o sensor de movimento.)
+Se você chamar todos os endereços de 0 a 127 e anotar quem responde, ganha uma lista de todos os chips que estão nos dois fios. É a primeira coisa a fazer quando algo não funciona. Na nossa placa, dois disseram oi: o `0x50`, que é a nossa memória, e o `0x68`. (Esse é o sensor de movimento, um MPU6050.)
 
 ::: {.recap}
 - O I2C são dois fios divididos, um de clock e um de dados, e cada chip neles tem um endereço.

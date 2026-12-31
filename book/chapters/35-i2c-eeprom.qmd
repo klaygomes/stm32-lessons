@@ -75,7 +75,7 @@ Another chip has the address `0x3C`. Which first byte do you send to write to it
 
 ## Play it by hand
 
-Our microcontroller has two I2C blocks inside that can do all of this by themselves. But they're known to be a bit moody, and the author of the original guide doesn't use them. We don't either. We'd rather wiggle the two pins ourselves, because it's a great way to really understand it. And it works on any pin, of any chip.
+Our microcontroller has two I2C blocks inside that can do all of this by themselves. But they're known to be a bit moody (ST lists their quirks in the chip's *errata sheet*), and the author of the original guide doesn't use them. We don't either. We'd rather wiggle the two pins ourselves, because it's a great way to really understand it. And it works on any pin, of any chip.
 
 Copy your project from @sec-printf and call it `i2c-eeprom`. In `i2c.h`, we give our two lines a name:
 
@@ -176,7 +176,7 @@ We only use the beginning of the memory. When we looked into our chip, we found 
 
 ## Who else is in the room?
 
-If you call every address from 0 to 127 and write down who answers, you get a list of all the chips on the two wires. It's the first thing you should do when something doesn't work. On our board, two of them said hello: `0x50`, that's our memory, and `0x68`. (That's the motion sensor.)
+If you call every address from 0 to 127 and write down who answers, you get a list of all the chips on the two wires. It's the first thing you should do when something doesn't work. On our board, two of them said hello: `0x50`, that's our memory, and `0x68`. (That's the motion sensor, an MPU6050.)
 
 ::: {.recap}
 - I2C is two shared wires, a clock and data, and every chip on them has an address.

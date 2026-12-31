@@ -129,7 +129,7 @@ Quando um comando falha, o computador só recebe um "não". Aí ele pergunta: "E
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="complain"}
 ```
 
-Os dois primeiros dígitos são o tipo de problema, e os dois últimos, os detalhes. Existe um catálogo inteiro disso. A gente precisa de cinco.
+Os dois primeiros dígitos são o tipo de problema, e os dois últimos, os detalhes. Existe um [catálogo inteiro](https://www.t10.org/lists/asc-num.htm) disso, em inglês. A gente precisa de cinco.
 
 ## Ler e escrever
 
@@ -166,7 +166,7 @@ E aqui tudo se junta:
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="obey"}
 ```
 
-No livro há mais de cem comandos. A gente conhece uma dúzia, e é o bastante. Para os outros, dizemos "sei lá", e o computador dá outro jeito.
+Nos livros de regras do SCSI há mais de cem comandos. A gente conhece uma dúzia, e é o bastante. Para os outros, dizemos "sei lá", e o computador dá outro jeito.
 
 `0x1B`, `0x1E` e `0x35` são interessantes. O computador manda esses quando quer ter certeza de que está tudo salvo. Então é a hora de limpar a mesa! E com o `0x1B`, ele pode dizer "Ejetar". Aí a gente tem que se fingir de morto até o cabo ser ligado de novo. Senão o disco voltava na mesma hora.
 

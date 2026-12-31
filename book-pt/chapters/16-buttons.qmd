@@ -49,7 +49,7 @@ Um aperto só, visto bem de perto. Cada bolinha é um aperto em que o chip acred
 
 A saída é esta: não acredite em tudo logo de cara. Olhe o botão, espere um instante e olhe de novo. Se as duas olhadas dizem a mesma coisa, é verdade. Se não, foi só um *bounce*, e você deixa para lá. Arraste o controle até o chip acertar! Este aperto aqui se resolve com 3 milissegundos. O próximo pode quicar um pouco mais, então a gente vai de 10 e dorme tranquilo.
 
-Isso se chama *debounce*. Também dá para fazer com umas pecinhas a mais do lado do botão, mas aí você teria que comprar para cada um. Esperar dez milissegundos sai de graça.
+Isso se chama *debounce*. Também dá para fazer por hardware, com um resistor e um capacitor do lado do botão (veja o [debounce por hardware](https://embarcados.com.br/leitura-de-chaves-debounce/)), mas aí você teria que comprar para cada botão. Esperar dez milissegundos sai de graça.
 
 ## Dois arquivos para os botões
 

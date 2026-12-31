@@ -34,7 +34,7 @@ Agora fale em bibliotequês. Escreva a linha que *acende* o DS1. (Ele está no P
 :::
 
 ::: {.mascot .romanesco}
-Você vai ler na internet que esta biblioteca é velha, e é verdade. Hoje a ST recomenda uma mais nova, a HAL, junto com um programa que escreve parte do código para você. Só que ela é bem maior e esconde muito mais coisa. Esta aqui é tão fininha que dá para enxergar o que tem por baixo, então é ótima para aprender. Se um dia você mudar para a HAL, vai saber o que acontece lá embaixo.
+Você vai ler na internet que esta biblioteca é velha, e é verdade. Hoje a ST recomenda uma mais nova, a HAL, junto com o STM32CubeMX, um programa que escreve parte do código para você. Só que ela é bem maior e esconde muito mais coisa. Esta aqui é tão fininha que dá para enxergar o que tem por baixo, então é ótima para aprender. Se um dia você mudar para a HAL, vai saber o que acontece lá embaixo.
 :::
 
 ::: {.questions}

@@ -10,7 +10,7 @@ A color screen is something else. At the top of your board, there's a long socke
 
 ::: {.callout-note}
 ## You need the screen for this chapter
-It isn't soldered to the board, and many kits come with one. We don't have it here. So our program runs on the board, and it paints a whole picture in a tenth of a second, but nobody has seen it yet. We *did* let the same painting functions work on a computer, and that's where the picture further down comes from. If yours looks different, tell us!
+It isn't soldered to the board, and many kits come with one. Yours didn't? Look for PRECHIN's 3.5 inch screen for this socket, 320 by 480, with *resistive* touch (the touch program later needs that kind), and with the ILI9481 controller if the shop lets you choose. We don't have it here. So our program runs on the board, and it paints a whole picture in a tenth of a second, but nobody has seen it yet. We *did* let the same painting functions work on a computer, and that's where the picture further down comes from. If yours looks different, tell us!
 :::
 
 ## 153,600 tiny lamps

@@ -164,7 +164,7 @@ A linha roxa é a comida que sobra. Aperte "Ouvir", depois suma por mais tempo e
 
 ## A primeira música, sem arquivo nenhum
 
-Ainda não tem música no cartão? Não faz mal. A gente fabrica uma! No `tune.c`, vão as notas de uma cantiga de criança. (O `tune.h` só tem um `void play_tune(void);` dentro, e o `tune.c` precisa do `stdint.h`, do `sound.h` e do `tune.h`.)
+Ainda não tem música no cartão? Não faz mal. A gente fabrica uma! No `tune.c`, vão as notas de uma cantiga de criança, *Brilha, brilha, estrelinha*. (O `tune.h` só tem um `void play_tune(void);` dentro, e o `tune.c` precisa do `stdint.h`, do `sound.h` e do `tune.h`.)
 
 ```{.c include="../../examples/51-music/tune.c" snippet="notes"}
 ```

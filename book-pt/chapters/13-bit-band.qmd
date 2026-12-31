@@ -110,7 +110,7 @@ Digite `make flash-usb`, e o DS0 pisca como antes. (No `Makefile` não muda nada
 Em algumas coisas, sim:
 
 - **É curtinho.** `LED0 = 1` é difícil de superar, e dá para ler de relance.
-- **É bom para sacudir pinos.** Tem chip que quer receber os dados bit por bit num pino, enquanto outro pino marca o ritmo. É sobe, desce, sobe, desce, centenas de vezes, e aí cada linha curta é uma bênção.
+- **É bom para sacudir pinos.** Tem chip, como o *shift register* 74HC595, que quer receber os dados bit por bit num pino, enquanto outro pino marca o ritmo. É sobe, desce, sobe, desce, centenas de vezes, e aí cada linha curta é uma bênção.
 - **Muda um bit, e só ele.** Você escreve um 1 ou um 0 pela portinha, e o chip faz o resto de uma tacada. O programa nem precisa olhar os outros bits antes.
 
 Para um pino, o BSRR também dá conta desse último. Só que BSRR é coisa de pino. As portinhas existem para quase todos os registradores do chip.

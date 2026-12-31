@@ -218,7 +218,7 @@ And then the long list:
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="configuration"}
 ```
 
-Nobody can read that, and nobody has to. Each line begins with its own length, and then its kind. A 4 is a part of the device, and a 5 is a mailbox. The lines with `0x24` are only for serial ports, and they come from a thick book by the people who make USB. Everybody copies them.
+Nobody can read that, and nobody has to. Each line begins with its own length, and then its kind. A 4 is a part of the device, and a 5 is a mailbox. The lines with `0x24` are only for serial ports, and they come from a thick book by the people who make USB, the [*Class Definitions for Communication Devices*](https://www.usb.org/document-library/class-definitions-communication-devices-12). Everybody copies them.
 
 A serial port gets a few special questions:
 

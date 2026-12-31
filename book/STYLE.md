@@ -62,6 +62,15 @@ A title should sound like something you'd say, not like a menu entry. Vary them:
 | Read a button | Is anyone pressing that button? |
 | Move data without the CPU | DMA, or letting someone else carry the data |
 
+## Give the reader something to hold
+
+Never drop an idea and walk away. "A few extra parts next to the button" leaves the reader with nothing to look up.
+
+- If an earlier chapter explains it, link to it with `@sec-`.
+- If no chapter does, say its real name and link to an article that explains exactly that. The Portuguese edition links to an article in Portuguese when there's a good one, and says so when it's in English.
+- Open every link before it goes in. Prefer pages that will still be there in five years: makers' documentation, Wikipedia, well-known sites, and estacouveflor.com.
+- If it isn't worth a name and a link, leave it out.
+
 ## Technical names
 
 Write them normally. `terms.yml` gives every mention its color and its tip.

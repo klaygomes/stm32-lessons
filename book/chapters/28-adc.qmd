@@ -31,7 +31,7 @@ More than 1.65 V? Yes, 1. More than 2.475 V, three quarters? No, 0. So try halfw
 The yellow part is where the voltage can still be. Ask one question after another.
 :::
 
-Twelve bits, that's 4096 different numbers, from 0 for nothing to 4095 for full. One step is less than a thousandth of a volt. (Engineers call this *successive approximation*. There are other kinds of ADCs, but this one is quick, and that's why it's in nearly every microcontroller.)
+Twelve bits, that's 4096 different numbers, from 0 for nothing to 4095 for full. One step is less than a thousandth of a volt. (Engineers call this *successive approximation*. There are other kinds of ADCs, such as *sigma-delta*, but this one is quick, and that's why it's in nearly every microcontroller.)
 
 And how quick is it? It could be done in a bit more than a millionth of a second.
 
@@ -101,7 +101,7 @@ No two chips are exactly the same, and each ADC is a little bit off in its own w
 ::::
 
 ::: {.mascot .cauliflower}
-There's also a second list, for channels that are allowed to push in, like an interrupt. They're called *injected* channels. And there's a guard who can call you when the voltage leaves a certain range. The ADC can even send an interrupt when it's done, so that you don't have to stand there and wait. You may never need any of this, but now you know that it exists.
+There's also a second list, for channels that are allowed to push in, like an interrupt. They're called *injected* channels. And there's a guard, the *analog watchdog*, who can call you when the voltage leaves a certain range. The ADC can even send an interrupt when it's done, so that you don't have to stand there and wait. You may never need any of this, but now you know that it exists.
 :::
 
 ## Turn the knob
