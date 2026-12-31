@@ -171,6 +171,8 @@
       where: "Two more files"
     - goal: "Make the buzzer beep on and off together with an LED"
       where: "Beep, beep, beep"
+    - goal: "Explain why the transistor needs a resistor at its base, and how to choose a value"
+      where: "And why 1K, of all values?"
 16-buttons:
   subject: "Reading the four buttons to control an LED and the buzzer"
   goals:

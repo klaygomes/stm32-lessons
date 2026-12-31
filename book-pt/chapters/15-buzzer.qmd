@@ -52,12 +52,36 @@ Esse alguém mais forte é o *driver* de que você ouviu falar no @sec-first-led
 ::: {#fig-beep-circuit}
 {{< include ../diagrams/_beep-circuit.qmd >}}
 
-O PB8 só abre a torneira. A energia do buzzer vem da placa.
+O PB8 só abre a torneira. A energia do buzzer vem da placa. Os números são calculados, como num simulador de circuitos: [volts]{.volts-word} em cada ponto, [miliampères]{.amps-word} em cada fio. (B, C e E são as três perninhas do Q2. Já, já a gente chega nelas.)
 :::
 
-O pino é o PB8, e ele manda menos de 3 mA pelo R37. O transistor, o Q2, deixa passar os 30 mA que o buzzer quer, direto dos 3,3 V da placa. O chip quase nem percebe.
+O transistor, o Q2, deixa passar os 30 mA que o buzzer quer, direto dos 3,3 V da placa. O PB8 só dá um empurrãozinho, e o chip quase nem percebe.
 
-E o R38, está ali para quê? Logo depois de um reset, ninguém disse ainda ao PB8 o que fazer. Ele não está nem em nível alto nem em nível baixo, fica boiando. O R38 puxa o coitado de leve para 0 V, e assim a placa não berra na sua orelha toda vez que você liga.
+## Por que tem um resistor no caminho?
+
+Olhe de novo o caminho do PB8 até o Q2. Tem um resistor ali no meio, o R37. Não dava para tirar e botar só um fio?
+
+Vamos ver o que está esperando do outro lado. Um transistor tem três perninhas. A **base** é por onde se abre a torneira, e é nela que o PB8 chega. A corrente grande entra pelo **coletor** e sai pelo **emissor**. E a base é teimosa. Depois que a torneira abre, ela fica em mais ou menos 0,7 V, por mais que você empurre.
+
+Só que o PB8 empurra com 3,3 V. Um diz 3,3, o outro diz 0,7, e só com um fio entre os dois alguém vai ter que ceder. A corrente dispara muito além dos 25 mA, e o pino ou o transistor se machuca.
+
+O R37 é quem aparta a briga. Ele fica entre os dois e segura a diferença, 3,3 menos 0,7, ou seja, 2,6 V. A força com que um resistor segura a corrente se mede em *ohms*, e o 1K do R37 quer dizer 1.000 deles. Aí vem uma regra maravilhosamente simples, a *lei de Ohm*: **pegue os volts que o resistor está segurando, divida pelos ohms dele, e você tem os ampères que passam**. (Um ampère vale 1.000 mA.) Aqui são 2,6 V divididos por 1.000 ohms, o que dá 0,0026 ampère, ou 2,6 mA. O PB8 nem chega a suar.
+
+(É por isso também que os LEDs têm o R12 e o R14. O LED é teimoso do mesmo jeito, só que numa tensão mais alta.)
+
+## E por que logo 1K?
+
+Dava para escolher outro valor, claro. Antes de experimentar na @fig-beep-circuit, dê um palpite: o que dá errado se o R37 for dez vezes menor? E dez vezes maior?
+
+Com 100 ohms, são 26 mA, e o PB8 passa do limite de novo. Justamente o que o transistor estava ali para evitar.
+
+Com 10K, só passa mais ou menos um quarto de miliampère pelo R37, e o R38 ainda pega um pouco. (Já, já a gente conhece o R38.) Então o empurrão fica em menos de 0,2 mA. Isso basta? Um transistor como o nosso deixa passar umas cem vezes o que você põe na base. *Umas*, porque não existem dois iguais. Cem vezes 0,2 dá 20, e o buzzer quer 30. Com um pouco de sorte, o transistor é dos fortes e ainda funciona. Sem sorte, a torneira pode abrir só um pedaço. Aí o transistor fica com uma parte dos volts, o buzzer recebe o que sobra, e o bipe sai fraquinho.
+
+E com 1K? Para dar conta do buzzer, o transistor precisa de um empurrão de uns 0,3 mA, e recebe mais de oito vezes isso. É de propósito. Assim a torneira fica escancarada, mesmo com um transistor preguiçoso, e a gente continua bem longe dos 25 mA. 470 ohms ou 2,2K também serviriam. Não precisa ser exato, só precisa ficar no meio do caminho, com folga para os dois lados.
+
+## Silêncio, por favor
+
+E o R38, está ali para quê? Logo depois de um reset, ninguém disse ainda ao PB8 o que fazer. Ele não está nem em nível alto nem em nível baixo, fica boiando. O R38 puxa a base de leve para 0 V, para que um restinho de eletricidade perdida por aí não abra a torneira e faça o buzzer piar sem ninguém no comando. E é de leve mesmo: quando o PB8 empurra, o R38 desvia só 0,07 mA disso. (0,7 V divididos por 10.000 ohms. Viu? A regra funciona em todo canto!)
 
 Reparou que aqui é o contrário dos nossos LEDs? No buzzer, **nível alto** quer dizer ligado.
 
@@ -100,6 +124,7 @@ Nem um pio? Olhe primeiro o DS0. Se ele está piscando, o programa está rodando
 ::: {.recap}
 - Buzzer ativo só precisa de energia. O passivo precisa de um sinal que sobe e desce sem parar.
 - Um pino não dá conta de alimentar o nosso buzzer. Ele só comanda um transistor, e o transistor faz o serviço pesado.
+- O resistor na frente da base acerta o empurrão: leve o bastante para o pino, forte o bastante para escancarar a torneira.
 - PB8 em nível alto quer dizer apito. O R38 garante um começo tranquilo para o transistor.
 - Tudo o que tem a ver com a ligação mora no `beep.h`.
 :::
@@ -115,7 +140,7 @@ Agora eles se revezam! A luz começa acesa e o buzzer desligado. Na primeira vol
 ::: {.callout-tip collapse="true" icon="false"}
 ## Dá para comandar um motorzinho do mesmo jeito?
 
-Quase! A ideia é a mesma, mas um motor pede um transistor bem maior. E pede um diodo do lado: quando você desliga um motor, a bobina dá um coice com uma tensão alta, e isso pode matar o transistor. (O nosso buzzer também tem bobina, mas é minúscula, e a placa se vira sem o diodo.)
+Quase! A ideia é a mesma, mas um motor costuma pedir um transistor maior. E pede um diodo do lado: quando você desliga um motor, a bobina dá um coice com uma tensão alta, e isso pode matar o transistor. (O nosso buzzer também tem bobina, mas é minúscula, e a placa se vira sem o diodo.)
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

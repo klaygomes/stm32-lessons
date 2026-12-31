@@ -9,3 +9,5 @@
       where: "Mais dois arquivos"
     - goal: "Fazer o buzzer apitar e parar junto com um LED"
       where: "Bipe, bipe, bipe"
+    - goal: "Explicar por que o transistor precisa de um resistor na base, e como escolher o valor"
+      where: "E por que logo 1K?"

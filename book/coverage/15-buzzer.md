@@ -26,12 +26,12 @@ Every point in the original, and where it went.
 | 163 | Question: the earlier chapters drove LEDs straight from IO pins. Can an IO pin drive the buzzer directly? | kept | Too hungry for a pin |
 | 163 | Figures from the STM32F1 datasheet: one IO pin can output at most 25 mA; the buzzer needs about 30 mA, described as very close | kept | Too hungry for a pin |
 | 163 | The whole chip can output at most 150 mA. Spending 30 mA of it on the buzzer would leave little for the other pins and peripherals | kept | Too hungry for a pin |
-| 163 | So the buzzer is not driven directly: a transistor amplifies the current, and the IO pin only has to supply less than 1 mA | kept | Too hungry for a pin, with the right current |
+| 163 | So the buzzer is not driven directly: a transistor amplifies the current, and the IO pin only has to supply less than 1 mA | kept | Too hungry for a pin and Why is there a resistor in the way?, with the right current |
 | 163 | Saying: the STM32 is for controlling, not for driving | kept | Too hungry for a pin |
 | 163 | Figure (schematic BEEP): net BEEP goes through R37 (1K) to the base of Q2 (S8050). R38 (10K) goes from the base to GND. Emitter to GND. Collector to buzzer pin G; buzzer pin P to VCC3.3. No diode | kept | Too hungry for a pin, interactive circuit |
 | 163 | Figure (chip pin extract): net BEEP is on PB8, pin 139 (PB8/TIM4_CH3/SDIO_D4) | kept | Too hungry for a pin |
 | 163 | PB8 controls the buzzer; R37 and the NPN transistor Q2 amplify the current to drive it | kept | Too hungry for a pin |
-| 163 | R38 is a pull-down resistor that stops the buzzer sounding by mistake | kept | Too hungry for a pin |
+| 163 | R38 is a pull-down resistor that stops the buzzer sounding by mistake | kept | Quiet, please |
 | 163 | PB8 high: transistor conducts and the buzzer sounds. PB8 low: transistor is cut off and the buzzer is silent | kept | Too hungry for a pin |
 | 163 | Open the project "\4--Experiment programs\1--Basic experiments\8-Buzzer experiment" | dropped | Our own files next to main.c |
 | 164 | A new beep folder has been added inside the APP folder, for the reason explained in the LED experiment | dropped | Our own files next to main.c |

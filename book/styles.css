@@ -431,6 +431,17 @@ beep-circuit [data-waves] { visibility: hidden; }
 beep-circuit.sounding [data-small] { stroke: var(--lab-compare); }
 beep-circuit.sounding [data-big] { stroke: var(--lab-compare); stroke-width: 9; }
 beep-circuit.sounding [data-waves] { visibility: visible; }
+beep-circuit.sounding.weak [data-big] { stroke-width: 4; }
+beep-circuit.weak [data-waves] { opacity: 0.35; }
+.lab svg text.volts { fill: var(--purple-700); font-weight: 700; }
+.lab svg text.amps { fill: var(--magenta-700); font-weight: 700; }
+.lab svg .joint { fill: var(--purple-700); }
+@media (max-width: 640px) { beep-circuit svg text { font-size: 20px; } beep-circuit svg text.small { font-size: 16px; } beep-circuit { padding-inline: 0.6rem; } }
+.volts-word { color: var(--purple-700); font-weight: 700; }
+.amps-word { color: var(--magenta-700); font-weight: 700; }
+beep-circuit [data-wire], beep-circuit.wired [data-body] { visibility: hidden; }
+beep-circuit.wired [data-wire] { visibility: visible; }
+beep-circuit.too-much [data-pin], beep-circuit.too-much [data-small] { stroke: var(--lab-compare); stroke-width: 6; }
 beep-circuit.sounding [data-waves] path { stroke: var(--purple-900); }
 button-bounce svg { max-width: 38rem; margin-inline: auto; }
 button-bounce path { fill: none; stroke: var(--purple-900); stroke-width: 3; }

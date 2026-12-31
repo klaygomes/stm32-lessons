@@ -1018,17 +1018,25 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
   customElements.define('count-down', CountDown);
 })();
 (() => {
+  const SUPPLY = 3.3;
+  const BASE = 0.7;
+  const PULL_DOWN = 10_000;
+  const GAIN = 100;
+  const PIN_LIMIT = 25;
+  const HUNGER = 30;
+  const OPEN_TAP = 0.1;
+  const BUZZER_OHMS = ((SUPPLY - OPEN_TAP) / HUNGER) * 1000;
   const PITCH = 2700;
   const BEEP_SECONDS = 0.25;
   let audio;
 
-  function beep() {
+  function beep(isWeak) {
     audio ??= new AudioContext();
     const tone = audio.createOscillator();
     const volume = audio.createGain();
     tone.type = 'square';
     tone.frequency.value = PITCH;
-    volume.gain.value = 0.04;
+    volume.gain.value = isWeak ? 0.01 : 0.04;
     tone.connect(volume).connect(audio.destination);
     tone.start();
     tone.stop(audio.currentTime + BEEP_SECONDS);
@@ -1038,7 +1046,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
     connectedCallback() {
       this.addEventListener('input', () => {
         this.draw();
-        if (this.value === '1' && this.querySelector('[data-sound]').checked) beep();
+        if (this.classList.contains('sounding') && this.querySelector('[data-sound]').checked) beep(this.classList.contains('weak'));
       });
       this.draw();
     }
@@ -1047,7 +1055,33 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
     }
     draw() {
       const isOn = this.value === '1';
-      this.classList.toggle('sounding', isOn);
+      const ohms = Number(this.querySelector('[name=resistor]:checked').value);
+      const gives = ohms ? ((SUPPLY - BASE) / ohms) * 1000 : Infinity;
+      const lets = (gives - (BASE / PULL_DOWN) * 1000) * GAIN;
+      const isTooMuch = gives > PIN_LIMIT;
+      const isWeak = lets < HUNGER;
+      const story = !isOn ? 'The tap is closed. Silence.' : !ohms ? 'Nothing holds the current back. The pin or the transistor gets hurt.' : isTooMuch ? 'It beeps, but PB8 is over its 25 mA.' : isWeak ? 'The tap may open only partway. Then it keeps some of the volts, and the beep is weak.' : 'The tap is wide open, with plenty to spare. Beep!';
+      this.classList.toggle('sounding', isOn && ohms > 0);
+      this.classList.toggle('weak', isWeak);
+      this.classList.toggle('wired', !ohms);
+      this.classList.toggle('too-much', isOn && isTooMuch);
+      this.querySelector('[data-resistor]').textContent = { 0: 'a wire', 100: 'R37, 100', 1000: 'R37, 1K', 10000: 'R37, 10K' }[ohms];
+      const milliamps = (value) => `${short(value.toPrecision(2))} mA`;
+      const leak = (BASE / PULL_DOWN) * 1000;
+      const drinks = Math.min(lets, HUNGER);
+      const collector = Math.max(OPEN_TAP, SUPPLY - (drinks / 1000) * BUZZER_OHMS);
+      const isBroken = isOn && !ohms;
+      const at = {
+        base: isBroken ? '?' : isOn ? `${short(BASE)} V` : '0 V',
+        collector: isBroken ? '?' : `${decimal(isOn ? collector : SUPPLY, 1)} V`,
+        gives: isBroken ? '!!!' : milliamps(isOn ? gives : 0),
+        push: isBroken ? '!!!' : milliamps(isOn ? gives - leak : 0),
+        leak: isBroken ? '?' : milliamps(isOn ? leak : 0),
+        buzzer: isBroken ? '?' : milliamps(isOn ? drinks : 0),
+      };
+      for (const [name, text] of Object.entries(at)) this.querySelector(`[data-at=${name}]`).textContent = text;
+      const show = { gives: !isOn ? '0 mA' : !ohms ? 'far too much' : `${short(gives.toPrecision(2))} mA`, lets: !isOn ? '0 mA' : !ohms ? 'no matter anymore' : isTooMuch ? 'more than enough' : `about ${short(lets.toPrecision(2))} mA`, story };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
       this.querySelector('[data-level]').textContent = isOn ? '3.3 V' : '0 V';
       this.querySelector('[data-value]').textContent = this.value;
     }
