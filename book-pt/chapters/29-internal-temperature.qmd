@@ -100,7 +100,7 @@ Então esta é a primeira coisa para guardar: o termômetro diz a temperatura do
 
 ## Dá para confiar nele?
 
-Agora a segunda coisa. A gente usou 1,43 V para 25 graus porque é o que a folha de dados (*datasheet*) da ST chama de *típico*. Só que, na mesma linha da tabela, tem mais dois números do lado. O valor pode ser qualquer um entre **1,34 e 1,52 V**. Cada chip é um pouco diferente, e ninguém mediu o seu.
+Agora a segunda coisa. A gente usou 1,43 V para 25 graus porque é o que o *datasheet* da ST chama de *típico*. Só que, na mesma linha da tabela, tem mais dois números do lado. O valor pode ser qualquer um entre **1,34 e 1,52 V**. Cada chip é um pouco diferente, e ninguém mediu o seu.
 
 Parece pouca coisa, né? Mexa no segundo controle e veja o estrago no resultado.
 
@@ -120,7 +120,7 @@ Quer que ele acerte na mosca? Ponha um termômetro de verdade do lado da placa f
 
 ::: {.recap}
 - Tem um termômetro dentro do chip, no canal 16 do ADC1. Um bit, o `TSVREFE`, acorda ele junto com o canal 17.
-- Ele responde em volts. Dois números da folha de dados transformam volts em graus: 1,43 V em 25 graus, e 4,3 mV por grau.
+- Ele responde em volts. Dois números do datasheet transformam volts em graus: 1,43 V em 25 graus, e 4,3 mV por grau.
 - Ele mede o chip, não a sala.
 - Esses dois números são só típicos. Confie muito mais na *mudança* do que no número em si.
 :::
@@ -165,7 +165,7 @@ A fórmula do guia original tem o mesmo erro, aliás. O programa do lado dela fa
 
 Este capítulo segue o capítulo 29 do guia original (páginas 324 a 332 do PDF), com algumas diferenças:
 
-- Ele promete que o termômetro erra no máximo 1,5 grau. A folha de dados diz que dois chips podem ficar muito mais longe um do outro.
+- Ele promete que o termômetro erra no máximo 1,5 grau. O datasheet diz que dois chips podem ficar muito mais longe um do outro.
 - Ele usa 3,3 V como régua. A gente pergunta ao canal 17 antes.
 - As duas tensões da fórmula dele estão trocadas. (O programa está certo.)
 - Ele devolve a temperatura vezes 100, como número inteiro. A gente devolve um número com casas decimais.

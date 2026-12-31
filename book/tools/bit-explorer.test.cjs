@@ -1,4 +1,4 @@
-const { solve, toNumber, touchedFields, connections } = require('../_extensions/bit-explorer/bit-explorer.js');
+const { solve, learn, toNumber, touchedFields, connections } = require('../_extensions/bit-explorer/bit-explorer.js');
 const assert = require('node:assert');
 const constants = { P: 5 };
 for (const e of ['(0x6u << 12) | (1u << 11)', '1u << 0', '~(0xFu << (4 * P))', '0xFF & ~0x0F | 1 << 9', '0x80000000 >> 31', '1 | 2 ^ 3 & 6 << 1', '(1u << 31) | 1', '0b101 << 2 + 1', '~0x3u & 0xFFFFFFFF'])
@@ -21,3 +21,8 @@ assert.equal(lines('AFIO_MAPR & ~(0x3u << 10)', 2), '1:10>10w 1:11>11w');
 const arrow = solve('GPIOB->CRL |= 0x3u << 20', { state: { GPIOB_CRL: a.result } });
 assert.equal(arrow.register, 'GPIOB_CRL');
 assert.equal(show(arrow), '????????0011????????????????????');
+
+const pins = learn('#define KEY0_PIN     GPIO_Pin_4\n#define BOTH (KEY0_PIN | GPIO_Pin_3) // two keys', { GPIO_Pin_3: 8, GPIO_Pin_4: 16 });
+assert.equal(pins.BOTH, 24);
+assert.throws(() => solve('KEY9_PIN | 1', { registers: {} }), SyntaxError);
+assert.equal(solve('PORT->ODR & 1', { registers: {} }).result[1], 0);

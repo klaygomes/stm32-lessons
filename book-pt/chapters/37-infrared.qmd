@@ -159,7 +159,7 @@ Se vocês estiverem na mesma sala, funciona. Luz não atravessa parede, então g
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Esta versão também junta os bits, e a conferência passa numa boa. Só que, para a tecla 25, a janela mostra `remote 103, key 255`. Aperte outra tecla: o "controle" muda, e a tecla dá 255 de novo. Será que o seu controle pifou?
+Esta versão também junta os bits, e o checksum passa numa boa. Só que, para a tecla 25, a janela mostra `remote 103, key 255`. Aperte outra tecla: o "controle" muda, e a tecla dá 255 de novo. Será que o seu controle pifou?
 
 ```c
 code = code << 1 | bit;
@@ -170,7 +170,7 @@ code = code << 1 | bit;
 
 O controle está ótimo. Aqui, cada bit novo entra pela direita e empurra os mais velhos para a esquerda. Então o primeiro a chegar vai parar lá no topo, e os 32 bits ficam de trás para a frente.
 
-Cada byte sai ao contrário, e os quatro trocam de lugar. O que a gente lê como "tecla" é o oposto do número do controle: 255 em vez de 0. O que a gente lê como "controle" é o oposto da tecla, de trás para a frente. E a conferência continua passando, então ninguém reclama!
+Cada byte sai ao contrário, e os quatro trocam de lugar. O que a gente lê como "tecla" é o oposto do número do controle: 255 em vez de 0. O que a gente lê como "controle" é o oposto da tecla, de trás para a frente. E o checksum continua passando, então ninguém reclama!
 
 Escolha "pela ponta errada" na @fig-remote-lab para ver um byte virar. O programa original junta os bits assim e imprime os 32: `00FF9867`. Ainda dá para distinguir as teclas, mas cadê o seu 25? Está escondido no `98`, de trás para a frente.
 :::

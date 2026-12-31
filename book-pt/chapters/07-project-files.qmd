@@ -29,7 +29,7 @@ Vamos começar pelo fácil:
 
 Isso é um programa completo. Ele não faz nada, mas faz isso com uma dedicação admirável.
 
-Por que o laço sem fim? Quando um programa no computador chega ao final, ele devolve a máquina para o Windows ou o macOS. O nosso chip não tem para quem devolver nada. Só tem você. Por isso um programa de microcontrolador nunca termina: ele arruma as coisas e depois fica dando voltas até alguém puxar o fio da tomada.
+Por que o loop sem fim? Quando um programa no computador chega ao final, ele devolve a máquina para o Windows ou o macOS. O nosso chip não tem para quem devolver nada. Só tem você. Por isso um programa de microcontrolador nunca termina: ele arruma as coisas e depois fica dando voltas até alguém puxar o fio da tomada.
 
 ## registers.h, um caderno em branco
 
@@ -80,9 +80,9 @@ E aqui está a função que faz todo o trabalho, a `Reset_Handler`. É mais curt
 ```
 
 1. `from = &_data_load` É aqui, na flash, que os valores iniciais ficam esperando.
-2. `*to++ = *from++` O primeiro laço carrega os valores para a RAM, quatro bytes de cada vez.
-3. `*to++ = 0` O segundo laço enche as outras variáveis de zeros. Acabou o lixo.
-4. `main();` Só agora chegou a sua vez. E, se um dia a `main` voltar, o laço sem fim ali embaixo segura.
+2. `*to++ = *from++` O primeiro loop carrega os valores para a RAM, quatro bytes de cada vez.
+3. `*to++ = 0` O segundo loop enche as outras variáveis de zeros. Acabou o lixo.
+4. `main();` Só agora chegou a sua vez. E, se um dia a `main` voltar, o loop sem fim ali embaixo segura.
 ::::
 
 Mas como o chip sabe que é para começar *aqui*? É surpreendentemente simples. No @sec-minimal-system, a gente viu que o chip começa na flash. Lá, ele sempre lê dois números: o primeiro diz onde começa a *pilha* (em inglês, *stack*), o bloquinho de rascunho que o programa usa enquanto trabalha. O segundo é o endereço onde começa o código. Então é só colocar os dois números certos bem no comecinho:
@@ -110,7 +110,7 @@ O resto do arquivo diz quem senta onde:
 ```{.c include="../../examples/07-empty-project/linker.ld" start-line=9 end-line=36}
 ```
 
-Não se assuste com tanta pontuação. São só três grupos, e os nomes que começam com `_` são os que o startup.c usa nos dois laços:
+Não se assuste com tanta pontuação. São só três grupos, e os nomes que começam com `_` são os que o startup.c usa nos dois loops:
 
 - `.text` é o código, e vai para a flash. A tabela com os nossos dois números vem primeiro, do jeito que o chip quer.
 - `.data` são as variáveis com valor inicial. Elas moram na RAM, mas os valores ficam esperando na flash.
@@ -127,9 +127,9 @@ Lembra do comando do compilador no @sec-tools? O de verdade é mais comprido ain
 
 `-mcpu` e `-mthumb` você já conhece. O resto é a gente sendo chato:
 
-- `-Og -g` deixa o programa fácil de acompanhar com um depurador.
+- `-Og -g` deixa o programa fácil de acompanhar com um debugger.
 - `-Wall -Wextra` quer dizer "reclame de tudo o que parecer suspeito". É irritante, e quase sempre tem razão.
-- `-ffreestanding` avisa que não tem sistema operacional por perto para ajudar. A opção comprida depois dele impede o compilador de dar uma de esperto: ele adoraria trocar os nossos dois laços por funções prontas, e a gente não tem essas funções.
+- `-ffreestanding` avisa que não tem sistema operacional por perto para ajudar. A opção comprida depois dele impede o compilador de dar uma de esperto: ele adoraria trocar os nossos dois loops por funções prontas, e a gente não tem essas funções.
 - `-nostdlib` deixa de fora as bibliotecas de sempre, e `-T linker.ld` entrega o nosso mapa dos lugares.
 
 Depois vem um trecho que descobre em qual sistema você está. O Windows chama as portas de `COM3` e apaga arquivos do jeito dele, e isto resolve:
@@ -193,12 +193,12 @@ make flash-usb
 
 E aí... a luz apaga. A DS0 estava piscando toda feliz, e agora está no escuro. Quebramos alguma coisa?
 
-Não! Esse é o seu programa. Você mandou o chip não fazer nada, e é exatamente o que ele está fazendo, alguns milhões de vezes por segundo. O pisca-pisca foi embora, porque você acabou de gravar por cima dele. Do primeiríssimo número depois do reset até aquele laço solitário na `main`, tudo o que o chip executa agora veio de você. Nada mau para um programa que não faz nada.
+Não! Esse é o seu programa. Você mandou o chip não fazer nada, e é exatamente o que ele está fazendo, alguns milhões de vezes por segundo. O pisca-pisca foi embora, porque você acabou de gravar por cima dele. Do primeiríssimo número depois do reset até aquele loop solitário na `main`, tudo o que o chip executa agora veio de você. Nada mau para um programa que não faz nada.
 
-Tem um depurador dando sopa? Chegou a hora dele: `make flash` usa o depurador, pelos dois fios do SWD, e já reinicia o chip. Ele precisa falar *CMSIS-DAP*, como muitos dos baratinhos falam, e você vai precisar de uma ferramenta chamada OpenOCD (`brew install open-ocd`, `sudo apt install openocd` ou `scoop install openocd`).
+Tem um debugger dando sopa? Chegou a hora dele: `make flash` usa o debugger, pelos dois fios do SWD, e já reinicia o chip. Ele precisa falar *CMSIS-DAP*, como muitos dos baratinhos falam, e você vai precisar de uma ferramenta chamada OpenOCD (`brew install open-ocd`, `sudo apt install openocd` ou `scoop install openocd`).
 
 ::: {.recap}
-- Um programa num chip nunca termina, por isso a `main` tem o laço sem fim.
+- Um programa num chip nunca termina, por isso a `main` tem o loop sem fim.
 - O `startup.c` arruma a RAM e só então chama a `main`.
 - O `linker.ld` diz onde ficam a flash e a RAM, e o que vai em cada uma.
 - O `make` compila, e o `make flash-usb` manda o resultado para a placa.
@@ -207,9 +207,9 @@ Tem um depurador dando sopa? Chegou a hora dele: `make flash` usa o depurador, p
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## O que acontece se você apagar o laço sem fim da main?
+## O que acontece se você apagar o loop sem fim da main?
 
-Nada de mau. A `main` chega ao fim e volta para onde foi chamada, que é a `Reset_Handler`. Lá tem outro laço sem fim esperando, só por garantia.
+Nada de mau. A `main` chega ao fim e volta para onde foi chamada, que é a `Reset_Handler`. Lá tem outro loop sem fim esperando, só por garantia.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -246,7 +246,7 @@ Este capítulo segue o capítulo 7 do guia original (páginas 67 a 76 do PDF), m
 - O original cria o projeto no Keil5, com umas dez janelas cheias de ajustes. A gente escreve as mesmas coisas em arquivos de texto, para você poder ler, copiar e ver o que cada uma faz.
 - Lá se usa um arquivo de partida da ST, escrito em assembly. O nosso faz o mesmo serviço em C.
 - O guia separa os arquivos em duas pastas, uma para o código e outra para o que o compilador produz. Com cinco arquivos, uma pasta basta.
-- No caminho, o original configura um depurador. A gente só comenta sobre ele, porque não é necessário.
+- No caminho, o original configura um debugger. A gente só comenta sobre ele, porque não é necessário.
 - Lá se liga uma biblioteca pequena para o `printf`. O nosso projeto ainda não usa biblioteca, então isso ficou para depois.
 - O guia precisa de uma função vazia chamada `SystemInit`, porque o arquivo de partida da ST chama essa função. O nosso não chama.
 - O original não testa o programa vazio na placa. A gente testou, e ele não faz nada, exatamente como deveria.

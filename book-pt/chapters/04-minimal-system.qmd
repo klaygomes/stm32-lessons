@@ -143,14 +143,14 @@ Avance pela @fig-auto-load e veja tudo se encaixar. As vírgulas são pequenas p
 
 O programa em si viaja por outros dois fios, do chip USB-serial, passando pelos jumpers do P4, até os pinos PA9 e PA10. É por isso que aqueles jumpers precisam ficar lá. Se um dia você tirar os dois, essa parte da placa passa a servir para gravar programas em *outros* chips, e o nosso fica com a porta serial só para ele.
 
-## A outra porta: o depurador
+## A outra porta: o debugger
 
-E aquele conector cinza grandão, do depurador? Vinte pinos! Calma, mais ou menos metade é só GND. O padrão antigo para o qual ele foi feito, o JTAG, conversa com o chip por cinco deles, e o mais novo, o SWD, precisa de só dois desses cinco: o SWDIO para os dados e o SWCLK para o clock. Os dois também precisam do GND, e alguns depuradores querem os 3,3 V do pino 1, para saber com que tensão trabalhar.
+E aquele conector cinza grandão, do debugger? Vinte pinos! Calma, mais ou menos metade é só GND. O padrão antigo para o qual ele foi feito, o JTAG, conversa com o chip por cinco deles, e o mais novo, o SWD, precisa de só dois desses cinco: o SWDIO para os dados e o SWCLK para o clock. Os dois também precisam do GND, e alguns debuggers querem os 3,3 V do pino 1, para saber com que tensão trabalhar.
 
-Se o seu depurador tem um plugue diferente, vire a placa. Os pinos certos estão identificados no verso.
+Se o seu debugger tem um plugue diferente, vire a placa. Os pinos certos estão identificados no verso.
 
 ::: {.mascot .broccoli}
-O depurador também consegue apertar o reset por você, se o fio de reset dele estiver no pino 15 desse conector. Se o programa novo só começa depois que você aperta o botão, confira esse fio.
+O debugger também consegue apertar o reset por você, se o fio de reset dele estiver no pino 15 desse conector. Se o programa novo só começa depois que você aperta o botão, confira esse fio.
 :::
 
 ::: {.recap}

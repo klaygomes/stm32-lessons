@@ -107,7 +107,7 @@ E aqueles bits marcados com "buffer" e "between cycles" (entre ciclos)? Eles faz
 Essa parte ainda não entrou? Deixe para depois. Todo o resto continua fazendo sentido sem ela.
 :::
 
-A essa altura o PWM já está rodando, mas o brilho não muda nunca. Para respirar, o `CCR2` precisa subir e descer, com uma esperinha depois de cada passo. Este projeto não tem SysTick, mas o nosso velho laço de contagem serve muito bem:
+A essa altura o PWM já está rodando, mas o brilho não muda nunca. Para respirar, o `CCR2` precisa subir e descer, com uma esperinha depois de cada passo. Este projeto não tem SysTick, mas o nosso velho loop de contagem serve muito bem:
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="delay"}
 ```
@@ -120,7 +120,7 @@ Em seguida, uma funçãozinha transforma um degrau num número para o `CCR2`, e 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="main"}
 ```
 
-E o programa inteiro é esse. Veja como o nosso laço tem pouco a fazer: escolhe um brilho, espera um instante e escolhe o próximo. Do resto o timer cuida.
+E o programa inteiro é esse. Veja como o nosso loop tem pouco a fazer: escolhe um brilho, espera um instante e escolhe o próximo. Do resto o timer cuida.
 
 ## Por que não subir de um em um? {#sec-pwm-curve}
 
@@ -163,7 +163,7 @@ E tem uma ficha nova, para o canal:
 
 Consegue achar todas as peças de novo? `TIM_OCMode_PWM1` é o nosso modo PWM 1, `TIM_OCPolarity_Low` diz que ativo é nível baixo, e `TIM_Pulse` é onde o `CCR2` começa. (A `TIM_OCStructInit` preenche as linhas que não nos interessam, para não ficar lixo nelas.) As duas linhas com `Preload` são os buffers.
 
-No laço, `TIM_SetCompare2` ajusta o brilho, e `delay_ms` cuida da espera. Aqui o chip roda a 72 MHz, então você divide por 72 para ter os mesmos ticks de um microssegundo. O [programa completo](https://github.com/klaygomes/stm32-lessons/tree/main/examples/20-pwm-library) está junto com os nossos exemplos. Rodamos os dois na placa, e não dá para saber qual é qual.
+No loop, `TIM_SetCompare2` ajusta o brilho, e `delay_ms` cuida da espera. Aqui o chip roda a 72 MHz, então você divide por 72 para ter os mesmos ticks de um microssegundo. O [programa completo](https://github.com/klaygomes/stm32-lessons/tree/main/examples/20-pwm-library) está junto com os nossos exemplos. Rodamos os dois na placa, e não dá para saber qual é qual.
 
 Só mais uma coisa antes de seguir. Se um dia você fizer isso com o TIM1 ou o TIM8, os timers avançados, eles exigem um bit a mais, o `MOE`, antes de sair qualquer PWM. É fácil deixar passar, e dá para perder uma tarde inteira nisso. Fora isso, quem faz PWM num canal de timer faz em todos. Quando bater a curiosidade pelo resto, o manual de referência da ST (RM0008) tem todos os detalhes: [este capítulo]{manual="15.1"} trata dos timers de uso geral, e [estas tabelas]{manual="9.3.7"} listam todos os remapeamentos.
 
@@ -171,7 +171,7 @@ Só mais uma coisa antes de seguir. Se um dia você fizer isso com o TIM1 ou o T
 - PWM é piscar tão rápido que o olho só percebe quanto do tempo a luz fica acesa.
 - O `ARR` diz quanto dura um ciclo, e o `CCR2` diz quanto dele fica aceso.
 - Um canal de timer pode mudar de pino. É assim que o canal 2 chega ao nosso LED.
-- O timer faz os pulsos sozinho. O laço só muda o `CCR2`.
+- O timer faz os pulsos sozinho. O loop só muda o `CCR2`.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}

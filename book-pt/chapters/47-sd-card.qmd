@@ -19,7 +19,7 @@ Aqui o encaixe estava vazio, não temos cartão. Então o nosso programa diz, co
 
 Dá para pensar que um cartão é só um pedaço de memória. Mas lá dentro mora um computadorzinho que cuida dela. Ele decide onde os seus dados vão parar de verdade e muda as coisas de lugar quando um canto fica gasto. Você não vê nada disso.
 
-Por isso a gente não *liga fios* num cartão, a gente *conversa* com ele. Tem um fio para a batida, um para perguntas e respostas, chamado **CMD**, e quatro para os dados. O nosso chip tem uma parte que fala essa língua, o **SDIO**. Ele manda as perguntas, espera as respostas e acrescenta uma conferência (*checksum*) em tudo.
+Por isso a gente não *liga fios* num cartão, a gente *conversa* com ele. Tem um fio para a batida, um para perguntas e respostas, chamado **CMD**, e quatro para os dados. O nosso chip tem uma parte que fala essa língua, o **SDIO**. Ele manda as perguntas, espera as respostas e acrescenta um *checksum* em tudo.
 
 ::: {.think}
 Alguém enfiou um cartão no seu encaixe, e vocês nunca se viram. O que você ia querer perguntar antes de ter coragem de ler um byte?
@@ -79,8 +79,8 @@ E é assim que se pergunta alguma coisa. Preenchemos uma ficha, mandamos e esper
 Quando inventaram essa língua, não havia número para tudo. Por isso algumas perguntas são *especiais*. Primeiro você diz o número 55, "a próxima é especial", e só então a pergunta de verdade.
 
 ::: {.questions}
-`CCRCFAIL` quer dizer que a conferência veio errada. E a gente trata como resposta boa?!
-:   Trata. Algumas respostas não vêm com conferência nenhuma, mas o nosso chip confere assim mesmo, e reclama.
+`CCRCFAIL` quer dizer que o checksum veio errado. E a gente trata como resposta boa?!
+:   Trata. Algumas respostas não vêm com checksum nenhum, mas o nosso chip confere assim mesmo, e reclama.
 
 Então a gente nunca confere nenhuma?
 :   Aqui, não, e é um certo desleixo. Se for construir algo importante, olhe com mais cuidado.
@@ -127,7 +127,7 @@ Os bytes chegam numa sala de espera, uma *FIFO* com 32 lugares de quatro bytes c
 ```{.c include="../../examples/47-sd-card/card.c" snippet="read"}
 ```
 
-O mais depressa que consegue? E quanto é isso? Medimos o nosso laço na placa, contando as batidas do próprio processador. Sem cartão, portanto sem esperar dado nenhum, ele gasta 118 batidas para quatro bytes. O cartão conseguiria mandar os quatro em 24! A sala de espera ia transbordar, e é exatamente para avisar isso que existe a flag `RXOVERR`. Então escolhemos um `FAST` que nos dá 160 batidas. Ainda dá quase 2 MB por segundo, e sobra uma folga para uma interrupção no meio. (Se quiser mais, vai precisar do DMA do @sec-dma.)
+O mais depressa que consegue? E quanto é isso? Medimos o nosso loop na placa, contando as batidas do próprio processador. Sem cartão, portanto sem esperar dado nenhum, ele gasta 118 batidas para quatro bytes. O cartão conseguiria mandar os quatro em 24! A sala de espera ia transbordar, e é exatamente para avisar isso que existe a flag `RXOVERR`. Então escolhemos um `FAST` que nos dá 160 batidas. Ainda dá quase 2 MB por segundo, e sobra uma folga para uma interrupção no meio. (Se quiser mais, vai precisar do DMA do @sec-dma.)
 
 Escrever é a mesma coisa no sentido contrário. Só que no final a gente pergunta "tudo bem aí?" várias e várias vezes, até o cartão dizer que está pronto. Ele ainda está ocupado guardando os dados, e isso pode demorar um pouco:
 

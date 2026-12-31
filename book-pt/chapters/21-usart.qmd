@@ -146,7 +146,7 @@ Coloque o `usart.c` na lista do `Makefile`, e também a gaveta da ST, `$(DRIVER)
 ```{.c include="../../examples/21-usart/main.c" snippet="main"}
 ```
 
-O laço olha a flag cem vezes por segundo. Se chegou uma linha, devolve com "You said" (você disse) na frente. E o DS0 pisca, para a gente ver que o programa está vivo.
+O loop olha a flag cem vezes por segundo. Se chegou uma linha, devolve com "You said" (você disse) na frente. E o DS0 pisca, para a gente ver que o programa está vivo.
 
 Digite `make flash-usb`. Agora você precisa de um programa que saiba conversar com uma porta serial. A porta é a mesma que você usa para gravar:
 

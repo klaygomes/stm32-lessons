@@ -193,4 +193,4 @@ Este capítulo segue o capítulo 31 do guia original (páginas 341 a 356 do PDF)
 - Ele percorre o interior do DAC, com todos os registradores. A gente explica o que você precisa para usar.
 - Ele descreve um aviso para quando o DAC não é alimentado rápido o bastante. Isso é de outros chips. O nosso não tem.
 - Ele imprime a tensão que o DAC deveria ter. A gente mede também a de verdade, e é assim que aparece o que o buffer de saída faz.
-- Apertamos os botões pelo depurador, e não tínhamos multímetro.
+- Apertamos os botões pelo debugger, e não tínhamos multímetro.

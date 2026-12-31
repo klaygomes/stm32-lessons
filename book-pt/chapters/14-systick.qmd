@@ -82,7 +82,7 @@ Acrescente o arquivo novo à primeira linha da lista no `Makefile`:
 ```{.makefile include="../../examples/14-systick/Makefile" start-line=5 end-line=5}
 ```
 
-No `main.c`, jogue fora a velha função `delay` (ela merece um descanso) e inclua o `delay.h` ao lado do `led.h`. A `LED_Init()` fica onde está. Embaixo dela sai o laço antigo, e os dois LEDs passam a se revezar:
+No `main.c`, jogue fora a velha função `delay` (ela merece um descanso) e inclua o `delay.h` ao lado do `led.h`. A `LED_Init()` fica onde está. Embaixo dela sai o loop antigo, e os dois LEDs passam a se revezar:
 
 ```{.c include="../../examples/14-systick/main.c" snippet="loop" dedent=4}
 ```
@@ -147,7 +147,7 @@ Um milhão de microssegundos pede 72 milhões de batidas, e isso não cabe em 24
 
 ## Agora é com você {#your-turn}
 
-1. Brinque com os números do laço. Quão curta a espera precisa ficar para os dois LEDs parecerem acesos o tempo todo?
+1. Brinque com os números do loop. Quão curta a espera precisa ficar para os dois LEDs parecerem acesos o tempo todo?
 2. Faça o DS0 piscar como um coração: duas piscadinhas curtas e depois uma pausa maior.
 3. Mande um SOS com o DS0: três curtos, três longos, três curtos. (Um longo dura três vezes um curto.)
 

@@ -31,7 +31,7 @@ O truque é usar envelopes, um dentro do outro. Cada um no caminho abre só o de
 ::: {#fig-envelope-lab}
 {{< include ../diagrams/_envelope-lab.qmd >}}
 
-Escreva alguma coisa e clique nos envelopes. Os bytes são de verdade, até as somas de conferência (*checksums*).
+Escreva alguma coisa e clique nos envelopes. Os bytes são de verdade, até os *checksums*.
 :::
 
 O de fora é o **Ethernet**. Ele vale só para este cabo. Toda placa de rede do mundo tem um número de seis bytes, o endereço **MAC**, e aqui está escrito quem deve pegar o envelope.
@@ -347,7 +347,7 @@ O lwIP faz muito mais. Ele sabe procurar nomes, dizer as horas e entrar em grupo
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você manda uma letra por TCP. Quantos bytes passam pelo cabo?
 
-64! São 14 para o cabo, 20 para o mundo, 20 para o telefonema e uma letra. Dá 55. Só que um pacote Ethernet precisa ter pelo menos 60, e depois vêm 4 de conferência. Então o resto é completado com zeros. Se você tem muito a dizer, junte primeiro.
+64! São 14 para o cabo, 20 para o mundo, 20 para o telefonema e uma letra. Dá 55. Só que um pacote Ethernet precisa ter pelo menos 60, e depois vêm 4 de checksum. Então o resto é completado com zeros. Se você tem muito a dizer, junte primeiro.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

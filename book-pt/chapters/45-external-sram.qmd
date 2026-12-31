@@ -39,7 +39,7 @@ E depois contamos ao FSMC o que tem lá fora:
 
 ## Quanto tempo esperar?
 
-O interessante é o `FSMC_DataSetupTime`. O nosso chip diz "quero o número 4711", e aí precisa dar um tempo para a memória achar. Quanto tempo? A folha de dados da memória diz 55 bilionésimos de segundo.
+O interessante é o `FSMC_DataSetupTime`. O nosso chip diz "quero o número 4711", e aí precisa dar um tempo para a memória achar. Quanto tempo? O datasheet da memória diz 55 bilionésimos de segundo.
 
 ::: {.think}
 Imagine que a gente espere bem menos que o necessário. Será que desaba tudo de cara, e você percebe na hora? Ou dá para ser mais traiçoeiro que isso?
@@ -55,7 +55,7 @@ São números de verdade, da nossa placa. Perca a paciência e veja o que aconte
 
 Olhe o 2. Esse é o traiçoeiro. Os primeiros 219 KB saem perfeitos, então todo teste pequeno diz que está tudo bem. Aí, semanas depois, um programa usa um pouco mais e começa a fazer coisas estranhas que ninguém explica.
 
-Por isso ninguém pega o menor valor que funciona. A gente pega um que a folha de dados garante, com uma folguinha. Aqui, é o 5.
+Por isso ninguém pega o menor valor que funciona. A gente pega um que o datasheet garante, com uma folguinha. Aqui, é o 5.
 
 E viu como ela é mais lenta que a memória de dentro? Mais de três vezes. Então deixe na cozinha as coisinhas que você usa toda hora e só mande para a despensa as grandes.
 
@@ -143,7 +143,7 @@ Tem uma coisa engraçada no circuito. Dois fios de endereço estão trocados! Fa
 
 ::: {.recap}
 - O FSMC faz toda a ligação, e o megabyte extra aparece em `0x68000000`.
-- Esperar de menos pode parecer que funciona no começo. Então use um tempo que a folha de dados garanta, com folga.
+- Esperar de menos pode parecer que funciona no começo. Então use um tempo que o datasheet garanta, com folga.
 - O `IN_EXTRA_MEMORY` e umas linhas no `linker.ld` mandam um vetor para a despensa, e ninguém limpa a despensa por você.
 - Para testar uma memória, preencha tudo primeiro e só depois confira.
 :::

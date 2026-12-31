@@ -10,4 +10,4 @@
     - goal: "Escolher o modo de boot com BOOT0 e BOOT1"
       where: "Por onde eu começo?"
     - goal: "Dizer como um programa entra pela serial ou por SWD e JTAG"
-      where: "A outra porta: o depurador"
+      where: "A outra porta: o debugger"

@@ -47,9 +47,9 @@ Não tem como impedir o metal de quicar. Mas dá para mudar o jeito como o progr
 Um aperto só, visto bem de perto. Cada bolinha é um aperto em que o chip acredita.
 :::
 
-A saída é esta: não acredite em tudo logo de cara. Olhe o botão, espere um instante e olhe de novo. Se as duas olhadas dizem a mesma coisa, é verdade. Se não, foi só um quique, e você deixa para lá. Arraste o controle até o chip acertar! Este aperto aqui se resolve com 3 milissegundos. O próximo pode quicar um pouco mais, então a gente vai de 10 e dorme tranquilo.
+A saída é esta: não acredite em tudo logo de cara. Olhe o botão, espere um instante e olhe de novo. Se as duas olhadas dizem a mesma coisa, é verdade. Se não, foi só um *bounce*, e você deixa para lá. Arraste o controle até o chip acertar! Este aperto aqui se resolve com 3 milissegundos. O próximo pode quicar um pouco mais, então a gente vai de 10 e dorme tranquilo.
 
-Isso é tirar o quique (*debounce*, se você for procurar na internet). Também dá para fazer com umas pecinhas a mais do lado do botão, mas aí você teria que comprar para cada um. Esperar dez milissegundos sai de graça.
+Isso se chama *debounce*. Também dá para fazer com umas pecinhas a mais do lado do botão, mas aí você teria que comprar para cada um. Esperar dez milissegundos sai de graça.
 
 ## Dois arquivos para os botões
 
@@ -75,7 +75,7 @@ Agora o `key.c`. Ele precisa do `key.h` e também do `delay.h`, porque vamos ter
 ```{.c include="../../examples/16-buttons/key.c" snippet="init"}
 ```
 
-`IPD` é entrada com pull-*down*, e `IPU` é entrada com pull-*up*. Os três botões da porta E querem a mesma coisa, então dividem uma ficha só.
+`IPD` é entrada com pull-down, e `IPU` é entrada com pull-up. Os três botões da porta E querem a mesma coisa, então dividem uma ficha só.
 
 Depois, uma ajudante pequena que dá uma espiada rápida nos quatro e diz qual está apertado:
 
@@ -91,7 +91,7 @@ E esta é a função que você vai usar de verdade:
 ```
 
 1. `static int is_held` Variável dentro de função costuma sumir quando a função acaba. Com `static` na frente, ela fica, e na próxima vez ainda tem o valor. (A mesma palavra de ali em cima, com outro sentido. Quem inventou o C devia andar com pouco vocabulário.)
-2. `key != which_key()` Olhe, espere 10 ms, olhe de novo. Duas respostas diferentes? Era um quique, esqueça.
+2. `key != which_key()` Olhe, espere 10 ms, olhe de novo. Duas respostas diferentes? Era um bounce, esqueça.
 3. `key == NO_KEY` Todos os botões estão soltos, então estamos prontos para um novo aperto.
 4. `is_held && !repeat` "Desse aqui eu já te contei."
 ::::
@@ -99,7 +99,7 @@ E esta é a função que você vai usar de verdade:
 Mas para que o `is_held`? O debounce já não está feito?
 
 ::: {.pencil}
-Você segura o KEY1 por meio segundo, e o laço chama `KEY_Scan(0)` a cada 10 ms. Quantas vezes ela responde `KEY1_PRESSED`? E se o `is_held` não existisse?
+Você segura o KEY1 por meio segundo, e o loop chama `KEY_Scan(0)` a cada 10 ms. Quantas vezes ela responde `KEY1_PRESSED`? E se o `is_held` não existisse?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
@@ -116,14 +116,14 @@ Coloque o `key.c` na lista do `Makefile`:
 ```{.makefile include="../../examples/16-buttons/Makefile" start-line=5 end-line=5}
 ```
 
-No `main.c`, inclua o `key.h`, chame `KEY_Init()` abaixo das outras duas e ponha isto no lugar do laço antigo:
+No `main.c`, inclua o `key.h`, chame `KEY_Init()` abaixo das outras duas e ponha isto no lugar do loop antigo:
 
 ```{.c include="../../examples/16-buttons/main.c" snippet="loop" dedent=4}
 ```
 
 O KEY_UP acende o DS1, e o KEY1 apaga. O KEY2 solta o buzzer, e o KEY0 (obrigado!) faz ele calar a boca.
 
-E aquilo ali no fim? É o que deixa o DS0 piscando o tempo todo, como um coração batendo. Cada volta do laço leva 10 milissegundos, porque é isso que a `KEY_Scan` espera, então a cada 20 voltas o DS0 muda. É um hábito que vale a pena: enquanto essa luz pisca, você sabe que o programa está vivo. Se um botão não funciona e a luz continua piscando, o problema é o botão. Se a luz parou, é o programa.
+E aquilo ali no fim? É o que deixa o DS0 piscando o tempo todo, como um coração batendo. Cada volta do loop leva 10 milissegundos, porque é isso que a `KEY_Scan` espera, então a cada 20 voltas o DS0 muda. É um hábito que vale a pena: enquanto essa luz pisca, você sabe que o programa está vivo. Se um botão não funciona e a luz continua piscando, o problema é o botão. Se a luz parou, é o programa.
 
 Digite `make flash-usb` e saia apertando!
 
@@ -133,9 +133,9 @@ O DS0 pisca, mas um botão não faz nada? Confira o pino e a porta dele no `key.
 
 ::: {.recap}
 - O KEY_UP lê nível alto quando apertado, por isso ganha um pull-down. Os outros três leem nível baixo, por isso ganham um pull-up.
-- Botão quica. Olhe, espere 10 ms e olhe de novo.
+- Botão tem *bounce*. Olhe, espere 10 ms e olhe de novo.
 - `KEY_Scan(0)` avisa o aperto uma vez só. `KEY_Scan(1)` continua avisando enquanto você segura.
-- DS0 piscando quer dizer que o laço continua rodando.
+- DS0 piscando quer dizer que o loop continua rodando.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
@@ -169,14 +169,14 @@ while (1) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-O programa está dormindo. Ele olha os botões por 10 milissegundos e depois fica parado na `delay_ms` por um segundo inteiro. Se você apertar e soltar nesse meio-tempo, ninguém vê. É por isso que o nosso laço conta voltas e nunca espera muito.
+O programa está dormindo. Ele olha os botões por 10 milissegundos e depois fica parado na `delay_ms` por um segundo inteiro. Se você apertar e soltar nesse meio-tempo, ninguém vê. É por isso que o nosso loop conta voltas e nunca espera muito.
 :::
 
 ## Agora é com você {#your-turn}
 
 1. Faça um botão só dar conta dos dois serviços: o KEY_UP acende o DS1, e na vez seguinte apaga.
 2. Segure o KEY1 para o DS0 piscar cada vez mais rápido, e o KEY2 para ir mais devagar. (Uma dica de amigo: é serviço para a `KEY_Scan(1)`. As respostas chegam cem vezes por segundo, então talvez seja bom dar ouvidos só a uma em cada dez. E quando o 20 virar variável, compare com `>=` em vez de `==`, senão a luz pode parar.)
-3. Monte um jogo de reflexo. O DS1 acende, e você tem que apertar o KEY0 o mais rápido que puder. Conte as voltas do laço. Se precisou de menos de 30, o buzzer dá os parabéns.
+3. Monte um jogo de reflexo. O DS1 acende, e você tem que apertar o KEY0 o mais rápido que puder. Conte as voltas do loop. Se precisou de menos de 30, o buzzer dá os parabéns.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
@@ -186,4 +186,4 @@ Este capítulo segue o capítulo 16 do guia original (páginas 167 a 174 do PDF)
 - A função do guia olha duas vezes quando você aperta, mas uma só quando solta. A nossa olha duas vezes nos dois casos.
 - A lição de casa de lá muda o som do buzzer com os botões. Na nossa, eles mudam a velocidade da luz.
 - O guia diz que todos os botões ficam com a mesma prioridade se forem só `if`s simples. Como cada um dá `return`, o primeiro continua ganhando.
-- Testamos o programa sem encostar na placa: o depurador apertou os botões por nós. Ele apertou o KEY2 60 vezes, com quiques e tudo, e o chip contou 60.
+- Testamos o programa sem encostar na placa: o debugger apertou os botões por nós. Ele apertou o KEY2 60 vezes, com bounce e tudo, e o chip contou 60.

@@ -6,7 +6,7 @@ description: "Este cachorro não morde só quando a comida atrasa. Ele morde tam
 
 O cachorro do @sec-watchdog tem um ponto fraco. Ele só conhece o *muito tarde*. Se a comida chega, ele fica feliz, não importa o quanto, nem quantas vezes.
 
-Agora pense num programa que deu errado para o outro lado. Ele pula metade do serviço e dispara pelo laço mil vezes mais rápido do que devia. Dá comida sem parar, e o cachorro pensa: que dia maravilhoso! Para a maioria dos projetos, tudo bem. Mas numa máquina que precisa fazer cada coisa na hora certa, rápido demais é tão errado quanto devagar demais.
+Agora pense num programa que deu errado para o outro lado. Ele pula metade do serviço e dispara pelo loop mil vezes mais rápido do que devia. Dá comida sem parar, e o cachorro pensa: que dia maravilhoso! Para a maioria dos projetos, tudo bem. Mas numa máquina que precisa fazer cada coisa na hora certa, rápido demais é tão errado quanto devagar demais.
 
 É para isso que existe o segundo watchdog. O nome dele é **watchdog de janela**, o **WWDG**, e ele é enjoado para comer. Quer a comida entre dois momentos. Nem depois, nem antes.
 
@@ -112,7 +112,7 @@ Primeiro o KEY_UP. Foi muito cedo, e ele mordeu direto, sem aviso nenhum. Depois
 E o DS0 acende por meio segundo a cada partida, para você ver um reset do outro lado da sala, mesmo sem o cabo. O DS1 muda a cada comida. A cada 40 milissegundos é tão rápido que ele só fica tremelicando, todo nervoso.
 
 ::: {.mascot .broccoli}
-Morde o tempo todo, mesmo sem ninguém encostar em nada? Então alguma coisa no laço mudou o ritmo. Bastam uns `printf` compridos! Seis linhas de 40 letras levam 21 milissegundos, e 40 mais 21 é muito tarde. Faça a conta de quanto dura uma volta e olhe a figura de novo.
+Morde o tempo todo, mesmo sem ninguém encostar em nada? Então alguma coisa no loop mudou o ritmo. Bastam uns `printf` compridos! Seis linhas de 40 letras levam 21 milissegundos, e 40 mais 21 é muito tarde. Faça a conta de quanto dura uma volta e olhe a figura de novo.
 :::
 
 ## Qual cachorro eu levo?
@@ -149,7 +149,7 @@ Aí a janela fica aberta por um passo só, menos de um milissegundo, bem antes d
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Este programa começa e já leva uma mordida. Sempre. Mas tem uma `Window_Feed` no laço, e nada ali demora. O que está errado?
+Este programa começa e já leva uma mordida. Sempre. Mas tem uma `Window_Feed` no loop, e nada ali demora. O que está errado?
 
 ```c
 Window_Start();
@@ -163,7 +163,7 @@ while (1) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-É *rápido demais*. O laço leva menos de um microssegundo, então a comida chega com a janela ainda fechada. O cachorro simples ia adorar. Este quer que você espere pelo menos 29 milissegundos.
+É *rápido demais*. O loop leva menos de um microssegundo, então a comida chega com a janela ainda fechada. O cachorro simples ia adorar. Este quer que você espere pelo menos 29 milissegundos.
 :::
 
 ## Agora é com você {#your-turn}
@@ -176,6 +176,6 @@ while (1) {
 
 Este capítulo segue o capítulo 24 do guia original (páginas 263 a 272 do PDF), com algumas diferenças:
 
-- Lá, a comida é dada no handler da interrupção, e o programa principal não faz nada. A nossa vai no laço principal, porque do outro jeito ninguém percebe quando o laço trava.
+- Lá, a comida é dada no handler da interrupção, e o programa principal não faz nada. A nossa vai no loop principal, porque do outro jeito ninguém percebe quando o loop trava.
 - A tabela de tempos de lá é para um clock de 54 MHz. O nosso roda a 36.
 - A gente testou o que acontece quando a comida chega muito cedo, e quando chega muito tarde.

@@ -106,7 +106,7 @@ Coloque `capture.c` e `$(DRIVER)/src/stm32f10x_tim.c` na lista do `Makefile`. Es
 ```{.c include="../../examples/25-input-capture/main.c" snippet="main"}
 ```
 
-`make flash-usb`, abra a janela serial e aperte o KEY_UP. Um aperto normal, depois um demorado, e depois o mais curto que der. Fica assim (nestes aqui, quem apertou foi o depurador):
+`make flash-usb`, abra a janela serial e aperte o KEY_UP. Um aperto normal, depois um demorado, e depois o mais curto que der. Fica assim (nestes aqui, quem apertou foi o debugger):
 
 ```text
 Press KEY_UP.

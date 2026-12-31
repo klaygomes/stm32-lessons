@@ -168,7 +168,7 @@ A colher. Metal conduz, então através dela a área ainda sente você. Plástic
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Esta versão da função de medir devolve sempre 65535, como se não houvesse jumper no J8. Mas há! O que fizeram de errado? (O laço de espera, depois destas linhas, é igual ao nosso.)
+Esta versão da função de medir devolve sempre 65535, como se não houvesse jumper no J8. Mas há! O que fizeram de errado? (O loop de espera, depois destas linhas, é igual ao nosso.)
 
 ```c
 GPIO_ResetBits(GPIOA, GPIO_Pin_1);
@@ -185,7 +185,7 @@ set_pin(GPIO_Mode_IN_FLOATING);
 
 Riscaram só um dos dois recados. O contador dá a volta inteira a cada 0,91 milissegundo, e está rodando desde a `Touch_Init`. Então o recado `TIM_FLAG_Update`, "dei a volta", já está lá.
 
-O laço dá a primeira espiada na mesma hora. Captura ainda não tem, porque o balde precisa de uns 20 milionésimos de segundo. Mas tem aquele recado velho, aí a função acha que já esperou uma volta inteira e desiste. Todas as vezes.
+O loop dá a primeira espiada na mesma hora. Captura ainda não tem, porque o balde precisa de uns 20 milionésimos de segundo. Mas tem aquele recado velho, aí a função acha que já esperou uma volta inteira e desiste. Todas as vezes.
 :::
 
 ## Agora é com você {#your-turn}

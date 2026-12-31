@@ -211,7 +211,7 @@ while (days >= 365) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-No último dia de um ano bissexto, `days` vale exatamente 365. Isso basta para entrar no laço, mas não basta para um ano bissexto inteiro. Aí ele cai no `else`, e ali alguém escreveu um `year++` por engano. O ano acaba um dia antes, e os 365 dias continuam esperando para virar meses. Os doze meses de 2029 engolem esses 365 dias, e o laço dos meses nem assim para. Ele passa do fim da lista e lê o que vier em seguida na memória. O mês que sai depende do que estiver por lá. Na nossa placa, saiu 15.
+No último dia de um ano bissexto, `days` vale exatamente 365. Isso basta para entrar no loop, mas não basta para um ano bissexto inteiro. Aí ele cai no `else`, e ali alguém escreveu um `year++` por engano. O ano acaba um dia antes, e os 365 dias continuam esperando para virar meses. Os doze meses de 2029 engolem esses 365 dias, e o loop dos meses nem assim para. Ele passa do fim da lista e lê o que vier em seguida na memória. O mês que sai depende do que estiver por lá. Na nossa placa, saiu 15.
 
 Isso não é invenção. Está no programa original, e só acontece uma vez a cada quatro anos. É por isso que testamos o nosso dia por dia!
 :::

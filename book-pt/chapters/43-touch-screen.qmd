@@ -207,7 +207,7 @@ while (1) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-O seu dedo é lento. Enquanto você toca uma vez, o laço dá voltas e mais voltas, fácil umas cem, e em cada uma ele inverte o buzzer. No fim, fica ligado ou desligado, dependendo do instante exato em que você soltou.
+O seu dedo é lento. Enquanto você toca uma vez, o loop dá voltas e mais voltas, fácil umas cem, e em cada uma ele inverte o buzzer. No fim, fica ligado ou desligado, dependendo do instante exato em que você soltou.
 
 Depois de inverter, espere o dedo ir embora: `while (Touch_is_pressed()) {}`. É a mesma história dos botões de verdade.
 :::

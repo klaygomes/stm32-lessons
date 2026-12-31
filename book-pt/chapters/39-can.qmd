@@ -52,7 +52,7 @@ E se não tiver ninguém escutando?
 :   Aí quem mandou tenta de novo, por conta própria, uma vez atrás da outra.
 
 E se a mensagem chegar quebrada?
-:   Toda mensagem leva uma conferência (*checksum*). Quem encontra um erro interrompe na hora, e aí todo mundo joga a mensagem fora.
+:   Toda mensagem leva um *checksum*. Quem encontra um erro interrompe na hora, e aí todo mundo joga a mensagem fora.
 
 E se o defeito for num dos computadores?
 :   Se alguém vive errando, precisa sair da sala por um tempo. O CAN é muito rígido com isso, e é por isso que confiam nele até para cuidar do freio.
@@ -123,7 +123,7 @@ Quem entra fica esperando numa das duas salas de espera, chamadas *FIFO*. Cabem 
 ```{.c include="../../examples/39-can/can.c" snippet="say"}
 ```
 
-A `CAN_Transmit` coloca a nossa mensagem numa das três caixas de correio, e o chip cuida do resto. Depois a gente espera até alguém ouvir. Se isso não acontecer em 10 milissegundos, desistimos.
+A `CAN_Transmit` coloca a nossa mensagem numa das três caixas de correio (as *mailboxes*), e o chip cuida do resto. Depois a gente espera até alguém ouvir. Se isso não acontecer em 10 milissegundos, desistimos.
 
 Escutar também é fácil. Tem alguém na sala de espera? Então a gente manda entrar:
 

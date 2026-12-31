@@ -124,7 +124,7 @@ No `main.c`, inclua `delay.h`, `key.h`, `led.h` e `settings.h`. No `Makefile`, t
 
 E agora puxe o cabo. Espere um pouco. Ligue de novo. Continua piscando na *sua* velocidade!
 
-E fica melhor. Mude alguma coisa no programa e grave outra vez. O ajuste continua lá. Quando você grava um programa, só as páginas de que ele precisa são apagadas, e a nossa não é uma delas. Testamos com o cabo USB e com o depurador.
+E fica melhor. Mude alguma coisa no programa e grave outra vez. O ajuste continua lá. Quando você grava um programa, só as páginas de que ele precisa são apagadas, e a nossa não é uma delas. Testamos com o cabo USB e com o debugger.
 
 ::: {.mascot .broccoli}
 O chip parou de funcionar depois de uma experiência que deu errado? Sem pânico. Sempre dá para gravar um programa novo pela USB, mesmo que o antigo tenha se destruído. A parte que conversa com o `stm32flash` mora em outro canto, e esse você não consegue apagar.

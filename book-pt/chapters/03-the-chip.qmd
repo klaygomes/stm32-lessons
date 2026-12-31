@@ -85,7 +85,7 @@ Hora de abrir a tampa. É difícil acreditar no tanto de coisa que colocaram num
 - **Medir tensões:** três conversores (ADC), de 12 bits cada, para até 21 pinos. O chip tem até um termômetro próprio.
 - **Criar tensões:** dois conversores (DAC), também de 12 bits.
 - **Mais memória:** uma parte chamada FSMC liga memória extra, ou uma tela.
-- **Depuração:** o depurador só precisa de dois fios, usando um negócio chamado SWD. Também existe o JTAG, mais antigo, que precisa de mais.
+- **Debug:** o debugger só precisa de dois fios, usando um negócio chamado SWD. Também existe o JTAG, mais antigo, que precisa de mais.
 - **DMA:** 12 canais que levam dados de um lado para outro enquanto o processador cuida da vida dele.
 - **Timers:** oito ao todo, sendo quatro de uso geral, dois básicos e dois avançados. Fora um pequenininho dentro do processador e dois *watchdogs*, os cães de guarda, que reiniciam o programa quando ele trava.
 - **Conversar com o mundo:** cinco portas seriais, três SPI, dois I2C, uma USB, uma CAN e uma SDIO para cartões de memória.

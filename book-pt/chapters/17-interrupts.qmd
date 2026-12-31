@@ -148,7 +148,7 @@ O `main.c` começa com `delay.h` e `led.h`, como sempre. Depois vêm o handler e
 ```{.c include="../../examples/17-interrupts/main.c" snippet="main"}
 ```
 
-Olhe o laço. Ele espera um segundo e depois diz "toca". Não sabe nada de LED nenhum. Mesmo assim, quando você roda `make flash-usb`, o DS1 muda uma vez por segundo, porque a cada vez o chip larga tudo, corre para a `EXTI0_IRQHandler` e volta.
+Olhe o loop. Ele espera um segundo e depois diz "toca". Não sabe nada de LED nenhum. Mesmo assim, quando você roda `make flash-usb`, o DS1 muda uma vez por segundo, porque a cada vez o chip larga tudo, corre para a `EXTI0_IRQHandler` e volta.
 
 O segredo é só esse. Não importa quem toca a campainha, funciona sempre assim.
 
@@ -179,7 +179,7 @@ Porque todo mundo fica esperando: o programa principal e todas as interrupções
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Compila, começa a rodar, e o DS1 fica apagado para sempre. O programa nem volta para o laço. O que tem de errado?
+Compila, começa a rodar, e o DS1 fica apagado para sempre. O programa nem volta para o loop. O que tem de errado?
 
 ```c
 void EXTIO_IRQHandler(void)
@@ -197,7 +197,7 @@ Olhe o nome bem de perto. Está escrito EXTI**O**, com a letra O, e não EXTI**0
 ## Agora é com você {#your-turn}
 
 1. Abra o `stm32f10x.h` e ache a lista que tem o `EXTI0_IRQn`. Depois ache a mesma campainha no `startup.c` do seu projeto. Os números batem?
-2. Toque duas vezes no laço, com dois `NVIC_SetPendingIRQ` um logo atrás do outro. O que você espera que o DS1 faça? Experimente. Parece que ninguém tocou! Só que a gente contou na nossa placa, e a função rodou as duas vezes. Então por que o DS1 fica do jeito que estava? E como dava para enxergar os dois toques?
+2. Toque duas vezes no loop, com dois `NVIC_SetPendingIRQ` um logo atrás do outro. O que você espera que o DS1 faça? Experimente. Parece que ninguém tocou! Só que a gente contou na nossa placa, e a função rodou as duas vezes. Então por que o DS1 fica do jeito que estava? E como dava para enxergar os dois toques?
 3. Dê uma olhada dentro do `misc.c`. É curtinho, e lá você vai achar a `NVIC_PriorityGroupConfig` e a `NVIC_Init`.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}

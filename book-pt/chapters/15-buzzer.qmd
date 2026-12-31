@@ -108,14 +108,14 @@ Acrescente o `beep.c` na primeira linha da lista do `Makefile`:
 ```{.makefile include="../../examples/15-buzzer/Makefile" start-line=5 end-line=5}
 ```
 
-E no `main.c`, inclua também o `beep.h`, chame `BEEP_Init()` logo abaixo de `LED_Init()` e use este laço:
+E no `main.c`, inclua também o `beep.h`, chame `BEEP_Init()` logo abaixo de `LED_Init()` e use este loop:
 
 ```{.c include="../../examples/15-buzzer/main.c" snippet="loop" dedent=4}
 ```
 
 `make flash-usb`, e olha ele aí. O DS0 acende e o buzzer apita, meio segundo ligado, meio segundo desligado. Parabéns, você acaba de construir um despertador chatíssimo!
 
-Dê mais uma olhada no laço. Uma linha diz ao LED "vire o que você não é", e a de baixo diz o mesmo ao buzzer. Os dois começam opostos, o LED em nível alto e o buzzer em nível baixo, e para um deles nível alto quer dizer apagado. Por isso os dois sempre ligam juntos.
+Dê mais uma olhada no loop. Uma linha diz ao LED "vire o que você não é", e a de baixo diz o mesmo ao buzzer. Os dois começam opostos, o LED em nível alto e o buzzer em nível baixo, e para um deles nível alto quer dizer apagado. Por isso os dois sempre ligam juntos.
 
 ::: {.mascot .broccoli}
 Nem um pio? Olhe primeiro o DS0. Se ele está piscando, o programa está rodando, então veja se o `BEEP_Init()` está sendo chamado e se o `beep.h` diz pino 8. Se o DS0 também está apagado, o problema é outro.
@@ -132,7 +132,7 @@ Nem um pio? Olhe primeiro o DS0. Se ele está piscando, o programa está rodando
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Você coloca um `LED0 = 0;` logo antes do laço. O que muda?
+## Você coloca um `LED0 = 0;` logo antes do loop. O que muda?
 
 Agora eles se revezam! A luz começa acesa e o buzzer desligado. Na primeira volta os dois viram, e a luz apaga bem na hora em que o bipe começa.
 :::

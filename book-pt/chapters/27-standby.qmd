@@ -88,7 +88,7 @@ Coloque `standby.c` e `$(DRIVER)/src/stm32f10x_pwr.c` na lista do `Makefile`. No
 ```{.c include="../../examples/27-standby/main.c" snippet="main"}
 ```
 
-Por cinco segundos ele fica acordado, piscando e fazendo contagem regressiva. Aí vai dormir. Desta vez não há laço infinito, porque o programa acaba de verdade. É o primeiro dos nossos a fazer isso!
+Por cinco segundos ele fica acordado, piscando e fazendo contagem regressiva. Aí vai dormir. Desta vez não há loop infinito, porque o programa acaba de verdade. É o primeiro dos nossos a fazer isso!
 
 E aquele `while` vazio antes do fim? É o `TC` do @sec-usart, e aqui ele faz falta mesmo. Se a gente dormisse antes, o finalzinho do "Good night" (boa noite) ficava entalado no chip. (No guia original, é justamente o que acontece. Na foto da janela serial de lá, a última linha saiu sem o final.)
 
@@ -121,7 +121,7 @@ A reset! What a way to wake me up.
 Essa é a placa reclamando: "Um reset! Isso é jeito de me acordar?" Experimente os outros botões amarelos também. Eles tocam a campainha, mas ninguém escuta.
 
 ::: {.mascot .broccoli}
-O depurador não acha mais a placa? Calma, não quebrou. Ela só está no décimo sono e não atende a porta. Ou você usa `make flash-usb`, que reseta o chip antes. Ou aperta o botão branco e digita `make flash` antes de os cinco segundos acabarem.
+O debugger não acha mais a placa? Calma, não quebrou. Ela só está no décimo sono e não atende a porta. Ou você usa `make flash-usb`, que reseta o chip antes. Ou aperta o botão branco e digita `make flash` antes de os cinco segundos acabarem.
 :::
 
 ## Durma bem, mas não fundo demais
@@ -146,7 +146,7 @@ E por que alguém escolheria um dos outros dois? O stop tem uma resposta.
 **Stop:** Eu sou mais fácil. Qualquer pino que saiba tocar uma interrupção serve.
 :::
 
-E se você só tem um instantinho sobrando entre duas interrupções, há uma instrução para isso, a `__WFI();`. O nome vem de *wait for interrupt*, espere uma interrupção, e é o sono leve. Dá para escrever dentro de qualquer laço vazio.
+E se você só tem um instantinho sobrando entre duas interrupções, há uma instrução para isso, a `__WFI();`. O nome vem de *wait for interrupt*, espere uma interrupção, e é o sono leve. Dá para escrever dentro de qualquer loop vazio.
 
 ::: {.recap}
 - O sleep para só o processador. O stop desliga os clocks rápidos, mas guarda a RAM. O standby desliga até a RAM.
@@ -192,7 +192,7 @@ Ligaram o watchdog na hora de ir para a cama. Só que o cachorro não dorme! Dep
 
 1. Monte uma luz noturna. Apertou o KEY_UP, o DS0 e o DS1 acendem por dez segundos, e depois tudo volta a dormir.
 2. Faça dela uma dorminhoca paciente. Durante a contagem, cada aperto no KEY0 faz a conta voltar para 5.
-3. Leia sobre os outros dois modos [no manual]{manual="5.3"} e experimente `__WFI();` no laço vazio de um programa com timer. O DS1 continua piscando? (Para sair desse, use `make flash-usb` de novo. Um chip que cochila em qualquer brecha é difícil de o depurador pegar.)
+3. Leia sobre os outros dois modos [no manual]{manual="5.3"} e experimente `__WFI();` no loop vazio de um programa com timer. O DS1 continua piscando? (Para sair desse, use `make flash-usb` de novo. Um chip que cochila em qualquer brecha é difícil de o debugger pegar.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

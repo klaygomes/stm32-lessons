@@ -234,7 +234,7 @@ E, finalmente, enviar e receber:
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="use"}
 ```
 
-Se ninguém está escutando, a `Serial_Send` desiste. Senão ela ia esperar para sempre alguém vir buscar o pacote. E olhe aí o pacote vazio de novo: o laço continua até sair um menor que 64.
+Se ninguém está escutando, a `Serial_Send` desiste. Senão ela ia esperar para sempre alguém vir buscar o pacote. E olhe aí o pacote vazio de novo: o loop continua até sair um menor que 64.
 
 O `usb_serial.h` tem as quatro funções:
 
@@ -285,7 +285,7 @@ putty -serial COM5 -sercfg 115200,8,n,1,N
 Digite alguma coisa, aperte Enter, e ela responde "You said", que é "você disse". Fica igualzinho ao que a gente fez no @sec-usart. Só que desta vez não tem ninguém no meio!
 
 ::: {.mascot .broccoli}
-Não aparece nada? Primeiro olhe o DS0. Se ele está piscando, o programa está rodando. O DS1 está apagado? Então os dois não se conheceram: confira os jumpers do P9 e tente outro cabo. Esse é de longe o motivo mais comum. E se você tem duas placas, ou um depurador, pode haver mais de um `usbmodem`. Tire o cabo e veja qual deles some.
+Não aparece nada? Primeiro olhe o DS0. Se ele está piscando, o programa está rodando. O DS1 está apagado? Então os dois não se conheceram: confira os jumpers do P9 e tente outro cabo. Esse é de longe o motivo mais comum. E se você tem duas placas, ou um debugger, pode haver mais de um `usbmodem`. Tire o cabo e veja qual deles some.
 :::
 
 ::: {.mascot .romanesco}

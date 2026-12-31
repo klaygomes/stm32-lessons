@@ -75,7 +75,7 @@ Now `key.c`. It needs `key.h`, and `delay.h` too, because we'll have to wait. Fi
 ```{.c include="../../examples/16-buttons/key.c" snippet="init"}
 ```
 
-`IPD` is an input with pull-*down*, and `IPU` is one with pull-*up*. The three buttons on port E want the same thing, so they share one form.
+`IPD` is an input with pull-down, and `IPU` is one with pull-up. The three buttons on port E want the same thing, so they share one form.
 
 Then a small helper that takes one quick look at all four and says which one is down:
 

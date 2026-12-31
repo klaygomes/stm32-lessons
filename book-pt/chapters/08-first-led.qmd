@@ -17,7 +17,7 @@ Mas nem todos estão livres. Alguns já têm emprego:
 - **Alimentação:** VDD, VSS e companhia dão de comer ao chip.
 - **Cristais:** OSC_IN e OSC_OUT, mais o PC14 e o PC15, são dos cristais do clock. Se não houver cristal no PC14 e no PC15, dá para usar os dois como pinos comuns. Só que eles são fraquinhos, então nada de pendurar um LED ali.
 - **Reset:** o NRST reinicia o chip, e só faz isso.
-- **Depuração:** PA13, PA14, PA15, PB3 e PB4 são do depurador quando o chip liga. Dá para pegar emprestado depois, mas antes a porta de depuração tem que largar o osso.
+- **Debug:** PA13, PA14, PA15, PB3 e PB4 são do debugger quando o chip liga. Dá para pegar emprestado depois, mas antes a porta de debug tem que largar o osso.
 - **Boot:** BOOT0 e PB2 (que também atende por BOOT1) decidem de onde o chip começa, como a gente viu no @sec-minimal-system.
 
 Os outros se dividem em portas de 16, com letras por nome. PB5 é o pino 5 da porta B, e a porta A vai do PA0 ao PA15.
@@ -155,7 +155,7 @@ A espera faz diferença. Sem ela, o LED piscaria tão depressa que a gente só v
 
 Precisão não é com ela, e o tempo que leva depende da velocidade do chip. Por enquanto serve. Mais para frente a gente aprende a esperar direito.
 
-Viu o `volatile` ali? É o mesmo truque dos registradores. Sem ele, o compilador pode reparar que o laço não faz nada de útil e jogar tudo fora, na surdina.
+Viu o `volatile` ali? É o mesmo truque dos registradores. Sem ele, o compilador pode reparar que o loop não faz nada de útil e jogar tudo fora, na surdina.
 
 Se você for fuçar o projeto dos outros: o arquivo de startup costuma ser escrito em assembly e, a caminho da `main`, chama uma função chamada `SystemInit`, para acelerar o clock. O nosso não faz isso, então o chip roda com o clock interno de 8 MHz.
 
@@ -177,7 +177,7 @@ Vai aparecer também uma linha com os tamanhos, mais ou menos assim:
 O programa inteiro cabe em 232 bytes. (Lembra dos três grupos do @sec-project-files? A flash guarda `text` mais `data`, e a RAM, `data` mais `bss`. É disso que um programa precisa de verdade, não importa o tamanho do arquivo no computador.)
 
 ::: {.mascot .broccoli}
-Nada? Primeiro olhe a linha do clock. Depois veja se usou o bit 16 + 5, e não o bit 5, para acender. E se quem alimenta a placa é um depurador, ligue a USB2 também. Sem ela, a nossa não começou a rodar o programa depois de um reset.
+Nada? Primeiro olhe a linha do clock. Depois veja se usou o bit 16 + 5, e não o bit 5, para acender. E se quem alimenta a placa é um debugger, ligue a USB2 também. Sem ela, a nossa não começou a rodar o programa depois de um reset.
 :::
 
 ::: {.recap}
@@ -198,7 +198,7 @@ O LED fica apagado. O PB5 continua como acordou, uma entrada flutuante. Escrever
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você apaga só o segundo `delay`, o que vem depois de a luz apagar. O que aparece?
 
-Uma luz que parece acesa o tempo todo. O PB5 vai para 1, o laço dá a volta na mesma hora e puxa para 0 de novo. O apagão é curto demais para o olho perceber.
+Uma luz que parece acesa o tempo todo. O PB5 vai para 1, o loop dá a volta na mesma hora e puxa para 0 de novo. O apagão é curto demais para o olho perceber.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

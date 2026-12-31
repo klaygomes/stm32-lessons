@@ -93,7 +93,7 @@ Ler é uma maravilha de simples. Diga o comando, diga o lugar e depois troque qu
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="read"}
 ```
 
-4096 bytes levam 9 milissegundos. (O fio daria conta em 2. A maior parte do tempo, ele fica esperando o nosso laço. Para coisas grandes, como imagens, o melhor é deixar o serviço com o DMA.)
+4096 bytes levam 9 milissegundos. (O fio daria conta em 2. A maior parte do tempo, ele fica esperando o nosso loop. Para coisas grandes, como imagens, o melhor é deixar o serviço com o DMA.)
 
 ## Papel e tinta
 

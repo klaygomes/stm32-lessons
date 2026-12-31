@@ -74,7 +74,7 @@ E o **ganho** (*gain*)? Um microfone é uma criatura tímida, as tensões dele s
 
 E esse tal de `repair`? Pois é, os engenheiros cometeram um erro. Quando você pede para o VS1053 gravar, ele escuta, mas nunca entrega número nenhum. A gente testou, e não veio nadinha!
 
-Só que o chip tem um pouquinho de memória para programas pequenos. Então eles escreveram 30 números que você precisa colocar lá dentro, e aí funciona. Os números estão impressos na [folha de dados (*datasheet*) do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf), na página 54. Coloque isto acima da `Sound_Listen`:
+Só que o chip tem um pouquinho de memória para programas pequenos. Então eles escreveram 30 números que você precisa colocar lá dentro, e aí funciona. Os números estão impressos no [datasheet do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf), na página 54. Coloque isto acima da `Sound_Listen`:
 
 ```{.c include="../../examples/52-recorder/sound.c" snippet="repair"}
 ```
@@ -279,7 +279,7 @@ Todos os números saem bem pequenos, por mais alto que você fale? Confira de no
 :::
 
 ::: {.mascot .cauliflower}
-O chip também sabe escrever um tipo menor de WAV, chamado IMA ADPCM. Ele não guarda o número em si, só o quanto ele mudou, e para isso bastam 4 bits. O arquivo fica com um quarto do tamanho. Só que precisa de uma etiqueta mais comprida, e os bytes vêm em outra ordem. A folha de dados explica a partir da página 56.
+O chip também sabe escrever um tipo menor de WAV, chamado IMA ADPCM. Ele não guarda o número em si, só o quanto ele mudou, e para isso bastam 4 bits. O arquivo fica com um quarto do tamanho. Só que precisa de uma etiqueta mais comprida, e os bytes vêm em outra ordem. O datasheet explica a partir da página 56.
 :::
 
 ::: {.recap}
@@ -337,7 +337,7 @@ Não é só porque uma interrupção não deve esperar. O SysTick é um só, e a
 
 Este capítulo segue o capítulo 52 do guia original (páginas 785 a 799 do PDF), com algumas diferenças:
 
-- Lá, o mesmo laço lê o chip e escreve no cartão. A gente agarra o som com um timer, para um cartão lento não fazer buracos nele.
+- Lá, o mesmo loop lê o chip e escreve no cartão. A gente agarra o som com um timer, para um cartão lento não fazer buracos nele.
 - Ele liga o bit da entrada de linha. Nesta placa é o mesmo pino, só que sem o amplificador do microfone. A gente deixa o bit desligado.
 - Lá, a última gravação é tocada com a tecla de toque. A gente usa o KEY2.
 - Ele também explica a parte "fact" de um arquivo WAV, que só serve para os comprimidos.

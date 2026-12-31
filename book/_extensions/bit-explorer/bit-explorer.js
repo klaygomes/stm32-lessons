@@ -88,8 +88,10 @@
     '^': 'Compare the two rows. A bit is 1 only where they\'re different.',
   };
 
-  function solve(source, { constants = {}, state = {} } = {}) {
+  function solve(source, { constants = {}, state = {}, registers } = {}) {
     const steps = [];
+    const target = source.match(/^\s*([A-Z]\w*(?:->\w+)?)\s*[|&^]?=(?!=)/)?.[1];
+    const holdsBits = (name) => !registers || name === target || name.includes('->') || registerKey(name) in registers || registerKey(name) in state;
     const labelOf = (node) => source.slice(node.start, node.end).replace(/^\((.*)\)$/, (whole, inner) => {
       let depth = 0;
       for (const character of inner) {
@@ -103,7 +105,7 @@
       if (node.type === 'number') return toBits(Number(node.text));
       if (node.type === 'name') {
         if (node.text in constants) return toBits(constants[node.text]);
-        if (!/^[A-Z][A-Z0-9_]*(->[A-Z][A-Z0-9_]*)?$/.test(node.text)) throw new SyntaxError(`Unknown name ${node.text}`);
+        if (!/^[A-Z][A-Z0-9_]*(->[A-Z][A-Z0-9_]*)?$/.test(node.text) || !holdsBits(node.text)) throw new SyntaxError(`Unknown name ${node.text}`);
         return state[registerKey(node.text)] ?? unknownBits();
       }
       if (node.type === 'not') {
@@ -207,8 +209,28 @@
     });
   }
 
+  function learn(code, given) {
+    const constants = { ...given };
+    const defines = [...code.matchAll(/^[ \t]*#define[ \t]+(\w+)[ \t]+(.+?)[ \t]*(?:\/\/.*|\/\*.*)?$/gm)];
+    const valueOf = (text) => {
+      try {
+        return toNumber(solve(text.replace(/\(uint\d+_t\)/g, ''), { constants, registers: {} }).result);
+      } catch (error) {
+        if (error instanceof SyntaxError) return null;
+        throw error;
+      }
+    };
+    for (let pass = 0; pass < 3; pass++) {
+      for (const [, name, text] of defines) {
+        const value = valueOf(text);
+        if (value !== null) constants[name] = value;
+      }
+    }
+    return constants;
+  }
+
   if (typeof module !== 'undefined') {
-    module.exports = { solve, toNumber, touchedFields, connections };
+    module.exports = { solve, learn, toNumber, touchedFields, connections };
     return;
   }
 
@@ -503,11 +525,9 @@
   function start() {
     if (!window.tippy) return;
     const { registers = {}, constants: given = {} } = JSON.parse(document.getElementById('bit-registers')?.textContent || '{}');
-    const constants = Object.fromEntries(Object.entries(given).map(([name, value]) => [name, Number(value)]));
     const blocks = [...document.querySelectorAll('main pre > code.sourceCode')];
-    for (const [, name, value] of blocks.map((block) => block.textContent).join('\n').matchAll(/#define\s+(\w+)\s+(0[xX][\da-fA-F]+|\d+)[uUlL]*\b/g)) {
-      constants[name] = Number(value);
-    }
+    const known = Object.fromEntries(Object.entries(given).map(([name, value]) => [name, Number(value)]));
+    const constants = learn(blocks.map((block) => block.textContent).join('\n'), known);
     for (const block of blocks) {
       const state = {};
       const lines = [...block.querySelectorAll(':scope > span')];
@@ -515,7 +535,7 @@
         const group = statementFrom(lines, first);
         const text = group.map((line) => line.textContent).join('\n');
         if (/\b(if|else|for|while|do|switch|case|return)\b/.test(text)) Object.keys(state).forEach((name) => delete state[name]);
-        const found = findExpression(text, { constants, state: { ...state } });
+        const found = findExpression(text, { constants, registers, state: { ...state } });
         if (!found) continue;
         if (found.solution.register) state[found.solution.register] = found.solution.result;
         wrapLines(group, found).forEach((trigger) => attach(trigger, () => found, registers));
@@ -524,11 +544,11 @@
     }
     for (const live of document.querySelectorAll('main .bits-live')) {
       live.classList.add('bits-trigger');
-      attach(live, () => findExpression(liveSource(live), { constants }), registers);
+      attach(live, () => findExpression(liveSource(live), { constants, registers }), registers);
     }
     for (const code of document.querySelectorAll('main p code:not(.term), main li code:not(.term)')) {
       const text = code.textContent;
-      const found = findExpression(text, { constants });
+      const found = findExpression(text, { constants, registers });
       if (found) attach(wrap(code, found.start, found.end), () => found, registers);
     }
   }

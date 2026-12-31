@@ -222,4 +222,4 @@ Este capítulo segue o capítulo 10 do guia original (páginas 102 a 122 do PDF)
 - Ele copia a biblioteca para dentro do projeto. A gente tem uma cópia só, para todos.
 - Ele diz para não se preocupar com o significado das duas palavras das configurações. A gente tira as duas e vê o que quebra.
 - Ele usa o arquivo de startup da ST e explica palavra por palavra. A gente fica com o nosso e coloca os dois lado a lado.
-- Ele configura de novo o depurador, e ainda uma bibliotequinha para o `printf`. O depurador a gente já configurou, e a biblioteca ainda não faz falta.
+- Ele configura de novo o debugger, e ainda uma bibliotequinha para o `printf`. O debugger a gente já configurou, e a biblioteca ainda não faz falta.

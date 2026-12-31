@@ -116,26 +116,26 @@ PB2:
   manual: "3.4"
 PB3:
   kind: chip
-  tip: "Pino 3 da porta B. Quando o chip liga, o depurador pode usar este pino."
+  tip: "Pino 3 da porta B. Quando o chip liga, o debugger pode usar este pino."
   manual: "9.3.5"
 PB4:
   kind: chip
-  tip: "Pino 4 da porta B. Quando o chip liga, o depurador pode usar este pino."
+  tip: "Pino 4 da porta B. Quando o chip liga, o debugger pode usar este pino."
   manual: "9.3.5"
 PA0:
   kind: chip
   tip: "Pino 0 da porta A. Na Z500 é ele que escuta o botão KEY_UP."
 PA13:
   kind: chip
-  tip: "A linha de dados do depurador (SWDIO)."
+  tip: "A linha de dados do debugger (SWDIO)."
   manual: "9.3.5"
 PA14:
   kind: chip
-  tip: "A linha de clock do depurador (SWCLK)."
+  tip: "A linha de clock do debugger (SWCLK)."
   manual: "9.3.5"
 PA15:
   kind: chip
-  tip: "O último pino da porta A. Quando o chip liga, o depurador pode usar este pino."
+  tip: "O último pino da porta A. Quando o chip liga, o debugger pode usar este pino."
   manual: "9.3.5"
 PC14:
   kind: chip
@@ -329,11 +329,11 @@ GPS:
   tip: "Descobre onde você está com a ajuda de satélites."
 SWD:
   kind: chip
-  tip: "O jeito de o depurador conversar com o chip usando dois fios: um para os dados e outro para o clock."
+  tip: "O jeito de o debugger conversar com o chip usando dois fios: um para os dados e outro para o clock."
   manual: "31.3"
 JTAG:
   kind: chip
-  tip: "O jeito mais antigo de o depurador conversar com o chip. Precisa de mais fios que o SWD."
+  tip: "O jeito mais antigo de o debugger conversar com o chip. Precisa de mais fios que o SWD."
   manual: "31.3"
 periférico:
   kind: idea
@@ -391,11 +391,11 @@ PA10:
   tip: "Pino 10 da porta A. É por aqui que a primeira porta serial escuta."
 SWDIO:
   kind: chip
-  tip: "O fio de dados de um depurador. Usa o pino PA13."
+  tip: "O fio de dados de um debugger. Usa o pino PA13."
   manual: "31.3"
 SWCLK:
   kind: chip
-  tip: "O fio de clock de um depurador. Usa o pino PA14."
+  tip: "O fio de clock de um debugger. Usa o pino PA14."
   manual: "31.3"
 C26:
   kind: board

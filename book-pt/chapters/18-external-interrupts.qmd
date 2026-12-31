@@ -6,7 +6,7 @@ description: "Quatro botões, quatro campainhas e um programa principal que não
 
 No @sec-interrupts, quem tocou a campainha fomos nós. Foi divertido, mas, cá entre nós, é meio como ligar para o próprio telefone. Hoje quem toca são os botões.
 
-O que vamos montar é exatamente igual ao que a gente fez no @sec-buttons: dois botões para o DS1, dois para o buzzer. Olhando a placa, você não vai notar diferença nenhuma. Mas repare no laço da `main` no final. Ele não vai dizer uma palavra sobre botões.
+O que vamos montar é exatamente igual ao que a gente fez no @sec-buttons: dois botões para o DS1, dois para o buzzer. Olhando a placa, você não vai notar diferença nenhuma. Mas repare no loop da `main` no final. Ele não vai dizer uma palavra sobre botões.
 
 ## Do pino até a campainha
 
@@ -96,10 +96,10 @@ Os outros três são a mesma coisa:
 ```
 
 ::: {.questions}
-Peraí, e a mentira? Botão quica, e a gente não está esperando nada!
+Peraí, e a mentira? Botão tem bounce, e a gente não está esperando nada!
 :   Verdade. Aperte o KEY_UP uma vez e pode ser que toque cinco. Só que aí a gente acende uma luz que já está acesa, mais quatro vezes, e ninguém vê.
 
-Então com interrupção o quique não importa?
+Então com interrupção o bounce não importa?
 :   Não importa *aqui*, porque cada botão faz uma coisa só. Se um botão tivesse que acender *e* apagar a luz, o problema voltava.
 :::
 
@@ -115,7 +115,7 @@ Agora o `main.c`. Jogue fora tudo o que sobrou da última vez, porque agora o ha
 ```{.c include="../../examples/18-external-interrupts/main.c" snippet="main"}
 ```
 
-Esse laço não faz a menor ideia de que existe botão no mundo. Ele pisca o DS0 e ainda tira longos cochilos na `delay_ms`. No @sec-buttons, um cochilo desses teria sido um desastre. Agora não tem problema. Aperte um botão bem no meio dele, e o DS1 reage na hora.
+Esse loop não faz a menor ideia de que existe botão no mundo. Ele pisca o DS0 e ainda tira longos cochilos na `delay_ms`. No @sec-buttons, um cochilo desses teria sido um desastre. Agora não tem problema. Aperte um botão bem no meio dele, e o DS1 reage na hora.
 
 `make flash-usb`, e experimente: o KEY_UP acende o DS1, o KEY1 apaga, o KEY2 solta o buzzer e o KEY0 manda parar.
 
@@ -141,7 +141,7 @@ Só o KEY_UP. A central está dormindo, então as quatro linhas de código que l
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você segura o KEY2 para o buzzer tocar e, sem soltar, aperta o KEY0. Ele para?
 
-Para! Cada botão tem o seu fio e a sua campainha, então ninguém espera todos serem soltos, como a `KEY_Scan` fazia. (Quando você soltar o KEY2, o quique dele pode até ligar o buzzer de novo.)
+Para! Cada botão tem o seu fio e a sua campainha, então ninguém espera todos serem soltos, como a `KEY_Scan` fazia. (Quando você soltar o KEY2, o bounce dele pode até ligar o buzzer de novo.)
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -171,7 +171,7 @@ Testamos na nossa placa, e é isso mesmo que acontece. Então nunca espere dentr
 
 1. Faça o DS1 apagar quando você soltar o KEY_UP, em vez de usar o KEY1. (Uma dica de amigo: escute as duas bordas e pergunte ao pino qual foi.)
 2. Faça a placa acender o DS1 sozinha, três segundos depois de ligar. Sem mexer nos handlers e sem escrever `LED1` na `main`. (Uma dica de amigo: você já tocou uma campainha na mão.)
-3. Deixe o handler só anotar um recado, numa variável declarada com `volatile`. O laço olha, espera um instante, olha o botão de novo e faz o serviço. Agora um botão consegue acender *e* apagar a luz. (Uma dica de amigo: escreva `volatile int pressed;` no `exti.c` e `extern volatile int pressed;` no `exti.h`, para o `main.c` saber que ela mora em outro lugar. E o cochilo no laço tem que ser curto, senão o dedo já foi embora antes de alguém olhar.)
+3. Deixe o handler só anotar um recado, numa variável declarada com `volatile`. O loop olha, espera um instante, olha o botão de novo e faz o serviço. Agora um botão consegue acender *e* apagar a luz. (Uma dica de amigo: escreva `volatile int pressed;` no `exti.c` e `extern volatile int pressed;` no `exti.h`, para o `main.c` saber que ela mora em outro lugar. E o cochilo no loop tem que ser curto, senão o dedo já foi embora antes de alguém olhar.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
@@ -180,6 +180,6 @@ Este capítulo segue o capítulo 18 do guia original (páginas 184 a 195 do PDF)
 - O guia percorre o diagrama de blocos da EXTI porta lógica por porta lógica. A gente acompanha um aperto, do botão até o handler.
 - O guia fala em 20 fios. Este chip tem 19.
 - Ele risca o recado no fim do handler. A gente faz isso primeiro, para um aperto que chegue nesse meio-tempo não se perder.
-- Ele deixa uma `delay_ms` no handler, comentada, e diz que dá para usar contra o quique. Melhor não, como você viu.
+- Ele deixa uma `delay_ms` no handler, comentada, e diz que dá para usar como debounce. Melhor não, como você viu.
 - O handler de lá olha o botão mais uma vez antes de mexer na luz. Para os nossos quatro servicinhos, não precisa.
 - A lição de casa de lá muda o som do buzzer. A nossa continua com a luz.

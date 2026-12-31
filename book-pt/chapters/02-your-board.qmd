@@ -124,7 +124,7 @@ E se eu gravar um programa muito ruim? A placa estraga?
 
 ## Tem outra porta de entrada
 
-Reparou no conector cinza grandão do lado esquerdo? É para um *depurador*, uma caixinha que se compra à parte. Ele também grava programas, mas o talento dele mesmo é outro: parar o chip a qualquer momento e olhar lá dentro enquanto o programa roda.
+Reparou no conector cinza grandão do lado esquerdo? É para um *debugger*, uma caixinha que se compra à parte. Ele também grava programas, mas o talento dele mesmo é outro: parar o chip a qualquer momento e olhar lá dentro enquanto o programa roda.
 
 Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não se desfaça dele. No dia em que um programa fizer você arrancar os cabelos, ele vai virar o seu melhor amigo.
 
@@ -146,7 +146,7 @@ Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não
 Este capítulo segue o capítulo 2 do guia original (páginas 18 a 26 do PDF), com algumas diferenças:
 
 - Lá, usam um programa da própria PRECHIN para Windows, o PZ-ISP, e gravam um dos exemplos do disco deles. A gente usa o `stm32flash`, que funciona em mais sistemas, e um programinha nosso. Testamos num Mac. Se no seu sistema for diferente, conte para a gente.
-- O original fala do depurador da PRECHIN. Qualquer depurador para chips ARM com o mesmo conector deve servir.
+- O original fala do debugger da PRECHIN. Qualquer debugger para chips ARM com o mesmo conector deve servir.
 - O jogo e os exercícios são nossos.
 - Lá, as portas USB são chamadas de Mini USB. São micro-USB.
 - Quando o driver do Windows não instala, o guia sugere copiar arquivos do sistema na mão ou desligar a verificação de assinatura de drivers. Deixamos isso de fora, porque o computador fica menos seguro.

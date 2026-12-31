@@ -12,7 +12,7 @@ E olha o que ele tem de especial. A memória I2C precisava de dois fios. Este aq
 
 ::: {.callout-note}
 ## Neste capítulo tem peça para comprar
-O sensor não vem na placa. A gente também não tem um aqui. Então o nosso programa roda e avisa, muito corretamente, que não está ouvindo ninguém. As contas a gente conferiu com os exemplos da folha de dados (*datasheet*) do sensor. Mas ninguém viu este programa medir uma temperatura ainda. Se você conseguir, conte para a gente!
+O sensor não vem na placa. A gente também não tem um aqui. Então o nosso programa roda e avisa, muito corretamente, que não está ouvindo ninguém. As contas a gente conferiu com os exemplos do *datasheet* do sensor. Mas ninguém viu este programa medir uma temperatura ainda. Se você conseguir, conte para a gente!
 :::
 
 ## Encaixe, mas do lado certo
@@ -118,7 +118,7 @@ Quando ele termina, a gente diz `TELL_ME` ("me conta"), e ele responde com nove 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
 ```
 
-O último dos nove bytes é a *conferência* (o *checksum*). O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. A conta parece meio mágica, e você não precisa entender:
+O último dos nove bytes é o *checksum*. O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. A conta parece meio mágica, e você não precisa entender:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="crc"}
 ```
@@ -182,5 +182,5 @@ Este capítulo segue o capítulo 36 do guia original (páginas 422 a 436 do PDF)
 
 - Lá, o resultado é pedido logo depois da ordem de medir, então o que chega é sempre a medida da vez anterior. A gente espera.
 - Lá aparecem dois sinais de menos quando faz frio. O `%.2f` já cuida disso sozinho.
-- A gente faz a conferência e não deixa as interrupções bagunçarem os tempos.
+- A gente confere o checksum e não deixa as interrupções bagunçarem os tempos.
 - O guia mostra como a memória do sensor é organizada. A gente só usa o que precisa.

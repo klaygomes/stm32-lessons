@@ -118,7 +118,7 @@ Coloque isso no `main.c`, digite `make flash-usb`, e o DS0 acende e fica aceso. 
 
 ## Pisca de novo
 
-Você já sabe como é: acende, espera, apaga, espera. Traga a função `delay` do @sec-first-led, coloque acima da `main` e troque o laço vazio (e a linha que acendia o LED) por este:
+Você já sabe como é: acende, espera, apaga, espera. Traga a função `delay` do @sec-first-led, coloque acima da `main` e troque o loop vazio (e a linha que acendia o LED) por este:
 
 ```{.c include="../../examples/11-library-led/main.c" snippet="blink" dedent=4}
 ```

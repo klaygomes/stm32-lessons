@@ -2,7 +2,7 @@
 description: "Uma das primeiras coisas que você aprendeu em C, agora saindo por um cabo."
 ---
 
-# printf, o depurador mais velho do mundo {#sec-printf}
+# printf, o debugger mais velho do mundo {#sec-printf}
 
 `printf("Hello World!")`. Lembra? É bem capaz de ter sido a primeira linha de C que você escreveu na vida, e as palavras apareceram na tela como mágica.
 
@@ -116,7 +116,7 @@ Mais da metade é o pedaço das casas decimais. Tire o `-u _printf_float` e cai 
 
 ::: {.questions}
 Imprimir deixa o programa mais lento?
-:   Deixa. Cada letra leva 87 microssegundos, então uma linha de 40 letras segura o programa por mais de 3 milissegundos. No laço principal, geralmente tudo bem.
+:   Deixa. Cada letra leva 87 microssegundos, então uma linha de 40 letras segura o programa por mais de 3 milissegundos. No loop principal, geralmente tudo bem.
 
 E dá para imprimir de dentro de uma interrupção?
 :   Por favor, não. Todo mundo ia ter que esperar enquanto você bate papo.

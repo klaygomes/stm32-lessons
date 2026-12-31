@@ -9,5 +9,5 @@
       where: "Olhe os jumpers amarelinhos"
     - goal: "Gravar um programa pela serial e ver o resultado na placa"
       where: "Grave um programa"
-    - goal: "Dizer qual é o outro jeito de gravar e depurar, com um depurador SWD ou JTAG"
+    - goal: "Dizer qual é o outro jeito de gravar e debugar, com um debugger SWD ou JTAG"
       where: "Tem outra porta de entrada"

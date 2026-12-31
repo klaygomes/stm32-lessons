@@ -1,12 +1,12 @@
 ---
-description: "A sua máquina de lavar se atualiza pelo Wi-Fi, e ninguém aparece lá com um depurador. Então quem é que coloca o programa novo lá dentro? Outro programa! Hoje você escreve um."
+description: "A sua máquina de lavar se atualiza pelo Wi-Fi, e ninguém aparece lá com um debugger. Então quem é que coloca o programa novo lá dentro? Outro programa! Hoje você escreve um."
 ---
 
 # Atualizando o programa pela porta serial {#sec-bootloader}
 
 Imagine que você fez alguma coisa com a sua placa, cem pessoas compraram, e agora tem uma pendurada na cozinha de cada uma. E aí você descobre um erro.
 
-Você vai visitar cem cozinhas com o depurador debaixo do braço? Claro que não. O que você queria mesmo era mandar um arquivo. Mas quem vai colocar esse arquivo na flash? Lá dentro não tem ninguém, só o seu próprio programa.
+Você vai visitar cem cozinhas com o debugger debaixo do braço? Claro que não. O que você queria mesmo era mandar um arquivo. Mas quem vai colocar esse arquivo na flash? Lá dentro não tem ninguém, só o seu próprio programa.
 
 Então a ideia é esta: a gente coloca *dois* programas no chip. O primeiro é pequeno, não muda nunca e tem uma única tarefa. Ele recebe um programa novo, coloca no lugar e manda rodar. O nome disso é **bootloader**. O segundo é o programa de verdade, e esse você troca quantas vezes quiser.
 
@@ -72,7 +72,7 @@ O chip tem um registrador para isso, o **VTOR**. No começo de todo programa, a 
 
 O `main.c` precisa de `delay.h`, `led.h`, `timer.h` e `usart.h`. Traga o `usart.c` e o `usart.h` do @sec-fonts e acrescente os dois no `Makefile`, junto com o `stm32f10x_usart.c`. Aí digite `make`, e você deve ter um `flash.bin` e um `ram.bin`. Esses a gente não grava. Eles vão pelo correio!
 
-## Uma caixa de correio na RAM
+## Uma caixa de correio (*mailbox*) na RAM
 
 Agora o bootloader. Faça uma cópia do seu projeto do @sec-internal-flash e chame de `bootloader`. Do `settings.c` e do `settings.h` você não precisa. Mas traga o `usart.c` e o `usart.h` outra vez. Só que agora corte o último pedaço do `usart.c`, de `char line[LINE_SIZE];` até o fim, porque vamos escrever o nosso.
 
@@ -221,7 +221,7 @@ Em português: "me mande um programa", "recebi 7772 bytes", "mudança feita", "l
 
 Agora o DS0 está piscando, e o DS1 também, só que mais devagar. É o programa novo, e o timer achou a lista nova!
 
-Aperte o reset e depois só o KEY1. Ele continua lá. Você acabou de atualizar um aparelho sem depurador e sem o programa da ST. E se a próxima versão tiver um erro, é só mandar outra.
+Aperte o reset e depois só o KEY1. Ele continua lá. Você acabou de atualizar um aparelho sem debugger e sem o programa da ST. E se a próxima versão tiver um erro, é só mandar outra.
 
 ::: {.callout-note}
 ## O que a gente testou
@@ -233,7 +233,7 @@ Apareceu "I've got 7313 bytes", mas o arquivo tem 7772? Então uns se perderam n
 :::
 
 ::: {.mascot .cauliflower}
-Um bootloader de verdade faz mais. Ele não espera um botão: roda o programa novo sozinho, a não ser que alguém esteja segurando uma tecla. No fim, faz uma conferência (*checksum*), para que nem um bit possa estar errado. E os bons conferem uma assinatura, para ninguém mandar para a sua máquina de lavar um programa que você não conhece.
+Um bootloader de verdade faz mais. Ele não espera um botão: roda o programa novo sozinho, a não ser que alguém esteja segurando uma tecla. No fim, faz um *checksum*, para que nem um bit possa estar errado. E os bons conferem uma assinatura, para ninguém mandar para a sua máquina de lavar um programa que você não conhece.
 :::
 
 ::: {.recap}
@@ -273,16 +273,16 @@ int main(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Falta a linha do `VTOR`. Depois de meio segundo, o timer toca, e o chip procura na lista do *bootloader*. O bootloader não conhece timer nenhum, então lá só tem o nosso `Default_Handler`, que é um laço sem fim.
+Falta a linha do `VTOR`. Depois de meio segundo, o timer toca, e o chip procura na lista do *bootloader*. O bootloader não conhece timer nenhum, então lá só tem o nosso `Default_Handler`, que é um loop sem fim.
 
-A gente testou e parou o chip com o depurador. Ele estava exatamente ali, dentro de um programa que nem devia mais estar rodando.
+A gente testou e parou o chip com o debugger. Ele estava exatamente ali, dentro de um programa que nem devia mais estar rodando.
 :::
 
 ## Agora é com você {#your-turn}
 
 1. Faça o bootloader rodar o programa novo sozinho depois de dois segundos, a não ser que você esteja segurando o KEY2.
 2. Depois de um reset, o `ram.bin` continua na RAM, mas o bootloader não roda, porque o tamanho da carta voltou a ser 0. Como ele poderia descobrir que o programa antigo ainda está bom?
-3. Acrescente uma conferência (*checksum*). Para começar, somar todos os bytes já basta. Como fazer a soma chegar ao bootloader? (O chip também tem uma parte chamada CRC. Cuidado: o resultado dela não é o que a maioria das ferramentas do computador dá.)
+3. Acrescente um *checksum*. Para começar, somar todos os bytes já basta. Como fazer a soma chegar ao bootloader? (O chip também tem uma parte chamada CRC. Cuidado: o resultado dela não é o que a maioria das ferramentas do computador dá.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

@@ -117,7 +117,7 @@ Depois jogue fora tudo o que está no `main.c`, inclua `delay.h`, `led.h` e `tim
 ```{.c include="../../examples/19-timers/main.c" snippet="main"}
 ```
 
-Olhe só. O laço cuida do DS0 e não sabe nada sobre o DS1. `make flash-usb`, e os dois piscam, cada um no seu ritmo.
+Olhe só. O loop cuida do DS0 e não sabe nada sobre o DS1. `make flash-usb`, e os dois piscam, cada um no seu ritmo.
 
 ::: {.think}
 O TIM4 toca bem quando a `main` está no meio de um `delay_ms(200)`. O chip larga tudo e corre para o handler. O DS0 agora pisca atrasado? Lembre quem faz a contagem dentro da `delay_ms`.
@@ -168,7 +168,7 @@ O contador só vai até 65.535, e 72.000 não cabe nos 16 bits dele. O que sobra
 
 1. Faça o DS1 mudar só a cada três segundos. Quais números você usa? Tem mais de uma resposta.
 2. Use o TIM3 no lugar do TIM4. Quantas palavras você precisa trocar?
-3. Dê um timer próprio para o DS0 também, e a `main` vai acabar num laço vazio. O chip agora faz duas coisas ao mesmo tempo, e o programa não faz coisa nenhuma!
+3. Dê um timer próprio para o DS0 também, e a `main` vai acabar num loop vazio. O chip agora faz duas coisas ao mesmo tempo, e o programa não faz coisa nenhuma!
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

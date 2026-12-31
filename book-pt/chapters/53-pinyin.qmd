@@ -260,7 +260,7 @@ for (int i = 0; length > 0 && i < syllable_count && count < most; i++) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-O `break` sai do laço de uma vez. A primeira linha da tabela é "a", com a tecla 2. Ela não bate, e assim a gente nunca chega a ver a segunda. Tem que ser `continue`, ou então um `if` ao contrário, como o nosso.
+O `break` sai do loop de uma vez. A primeira linha da tabela é "a", com a tecla 2. Ela não bate, e assim a gente nunca chega a ver a segunda. Tem que ser `continue`, ou então um `if` ao contrário, como o nosso.
 :::
 
 ## Agora é com você {#your-turn}

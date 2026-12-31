@@ -21,7 +21,7 @@ O **I2C** funciona de outro jeito. (Fala-se "I dois C", vem de *inter-integrated
 
 Com tanta gente na sala, é preciso dizer com quem você está falando. Então cada um tem um número, um *endereço*. Você começa com "Número 80, por favor!", e só o número 80 responde. O resto volta a dormir.
 
-Quem marca a batida e chama os nomes é o *mestre* (*master*), que somos nós. Os outros são os *escravos* (*slaves*), que só falam quando alguém pergunta. (É assim que as folhas de dados chamam. Nas mais novas você também vai encontrar *controller* e *target*, controlador e alvo.)
+Quem marca a batida e chama os nomes é o *mestre* (*master*), que somos nós. Os outros são os *escravos* (*slaves*), que só falam quando alguém pergunta. (É assim que os datasheets chamam. Nos mais novos você também vai encontrar *controller* e *target*, controlador e alvo.)
 
 ## Ninguém pode empurrar
 

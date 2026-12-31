@@ -105,7 +105,7 @@ Agora dá para acordar o chip:
 
 E esse `FASTER_CLOCK`, faz o quê? O chip tem um cristal só dele, de 12,288 MHz, e isso é devagar demais para desempacotar um MP3. Ele tem um PLL, como o nosso. O `0x9800` manda ele rodar três vezes e meia mais rápido, e mais um pouco por um instante, quando a música é difícil de verdade.
 
-`SECONDS` é um reloginho que conta quanto de música já tocou. A gente zera, e zera duas vezes, porque é assim que a folha de dados (*datasheet*) pede. (Pode ser que o próprio chip esteja escrevendo um valor novo ali bem nessa hora. Aí o primeiro zero se perde, mas o segundo fica.)
+`SECONDS` é um reloginho que conta quanto de música já tocou. A gente zera, e zera duas vezes, porque é assim que o *datasheet* pede. (Pode ser que o próprio chip esteja escrevendo um valor novo ali bem nessa hora. Aí o primeiro zero se perde, mas o segundo fica.)
 
 No final, a gente pergunta o STATUS. Quatro bits dele dizem a versão do chip, e no VS1053 eles valem 4. Se voltar outra coisa, não tem ninguém em casa.
 
@@ -239,7 +239,7 @@ E este é o coração de tudo:
 
 1. `f_read(&song` Uma ida e tanto ao mercado: 4096 bytes do cartão de uma vez.
 2. `while (!Sound_is_hungry())` É o nosso tempo livre, e a gente gasta com os botões.
-3. `goto finished` Já ouviu que `goto` é proibido? Aqui a gente precisa sair de um `switch` e de três laços de uma vez, e depois arrumar a bagunça. É um dos poucos lugares em que ele deixa o código mais fácil de ler.
+3. `goto finished` Já ouviu que `goto` é proibido? Aqui a gente precisa sair de um `switch` e de três loops de uma vez, e depois arrumar a bagunça. É um dos poucos lugares em que ele deixa o código mais fácil de ler.
 4. `Sound_Seconds()` Só depois de 4096 inteiros é que a gente pergunta em que ponto está.
 ::::
 
@@ -270,7 +270,7 @@ Silêncio total? Vá por partes. Dá para ouvir o bipe? Então o chip e o fone e
 :::
 
 ::: {.mascot .cauliflower}
-O chip sabe fazer mais. Ele tem botões de grave e de agudo, e consegue fingir que o som vem da sua frente, e não de dentro da cabeça. Toca até FLAC, mas para isso você precisa carregar um programinha nele toda vez que ele acorda. Está tudo na folha de dados do VS1053.
+O chip sabe fazer mais. Ele tem botões de grave e de agudo, e consegue fingir que o som vem da sua frente, e não de dentro da cabeça. Toca até FLAC, mas para isso você precisa carregar um programinha nele toda vez que ele acorda. Está tudo no datasheet do VS1053.
 :::
 
 ::: {.recap}
@@ -314,7 +314,7 @@ Ninguém olha a luzinha! A gente é muito mais rápido que a música, então num
 ## Agora é com você {#your-turn}
 
 1. Troque a música do `tune.c`. Qual foi a primeira que você aprendeu num instrumento?
-2. Faça o bipe subir do grave para o agudo, mudando o quarto número dele. A subida não é por igual, porque o número tem duas partes. Quais são? Procure o teste de seno (*sine test*) na seção 10.12.1 da [folha de dados do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf).
+2. Faça o bipe subir do grave para o agudo, mudando o quarto número dele. A subida não é por igual, porque o número tem duas partes. Quais são? Procure o teste de seno (*sine test*) na seção 10.12.1 do [datasheet do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf).
 3. O chip sabe conferir a própria memória. Ligue o `TESTS`, mande `0x4D, 0xEA, 0x6D, 0x54` e quatro zeros para ele, espere 300 milissegundos e leia o registrador 8. Se estiver tudo em ordem, vem `0x83FF`. No nosso veio.
 4. Copie um arquivo MIDI pequenininho para o cartão e acrescente `.mid` na lista. Pode ser que ele seja cortado muito antes da última nota. Consegue ver por quê? (Quantos bytes ele tem?)
 

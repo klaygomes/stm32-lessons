@@ -101,7 +101,7 @@ Não existem dois chips idênticos, e cada ADC erra um pouquinho do seu jeito. E
 ::::
 
 ::: {.mascot .cauliflower}
-Existe também uma segunda lista, para canais que podem furar a fila, como uma interrupção. São os canais *injetados*. E há um vigia que chama você quando a tensão sai de uma certa faixa. O ADC pode até disparar uma interrupção quando termina, para ninguém ter que ficar ali esperando. Talvez você nunca precise de nada disso, mas agora sabe que existe.
+Existe também uma segunda lista, para canais que podem furar a fila, como uma interrupção. São os canais *injetados* (*injected*). E há um vigia que chama você quando a tensão sai de uma certa faixa. O ADC pode até disparar uma interrupção quando termina, para ninguém ter que ficar ali esperando. Talvez você nunca precise de nada disso, mas agora sabe que existe.
 :::
 
 ## Gire o botão

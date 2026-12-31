@@ -54,7 +54,7 @@ Do primeiro leitor brasileiro desta edição:
 
 ## Palavras
 
-Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma vez, em itálico, quando ajuda a procurar na internet.
+Use o que se fala em bancadas e cursos no Brasil. Se uma busca em português pelo termo traduzido não acha nada, fica o termo em inglês. O nome em inglês aparece uma vez, em itálico, quando ajuda a procurar na internet.
 
 | Inglês | Aqui | Não |
 |---|---|---|
@@ -83,7 +83,7 @@ Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma 
 | buffer, waiting room | buffer, sala de espera | |
 | rising / falling edge | borda de subida / de descida | |
 | serial port, serial window | porta serial, janela serial | |
-| debugger | depurador | |
+| debugger, debug | debugger, debugar | depurador, depuração |
 | file, folder | arquivo, pasta | ficheiro |
 | screen, touch screen | tela, tela de toque | ecrã |
 | SD card | cartão SD | |
@@ -98,7 +98,7 @@ Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma 
 | remap | remapear, remapeamento | |
 | chapter, section | capítulo, seção | |
 | handler | handler (*interrupt handler* na primeira vez) | tratador |
-| main loop | laço principal | |
+| main loop | loop principal | laço |
 | note (a flag's) | recado | |
 | tick, beat | tick, batida | |
 | knob | botão giratório | |
@@ -114,14 +114,14 @@ Use o que se fala em bancadas e cursos no Brasil. O nome em inglês aparece uma 
 | drawer, menu, kitchen | gaveta, cardápio (`.h`), cozinha (`.c`) | |
 | bit-band door | portinha | |
 | EXTI wire | fio (*Line* no código) | |
-| bounce, debounce | quique (*bounce*), tirar o quique (*debounce*) | |
+| bounce, debounce | bounce, debounce | quique, repique |
 | alternate function | função alternativa | |
 | delay | espera | |
-| loop | laço | |
+| loop | loop | laço |
 | slot (SD card) | encaixe | |
 | sheet, sector (flash) | folha, setor | |
-| datasheet | folha de dados (*datasheet*) | |
-| checksum | conferência (*checksum*) | |
+| datasheet | datasheet | folha de dados |
+| checksum | checksum | conferência |
 | memory leak | vazamento de memória | |
 | tile (JPEG) | ladrilho | |
 
