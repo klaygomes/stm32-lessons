@@ -97,11 +97,11 @@ O circuito de reset. Aperte o botão, ou ligue a energia, e veja o que a tensão
 Esse circuitinho faz dois serviços:
 
 - **O botão.** No dia a dia, o R19 segura a linha em 3,3 V. Ele é um *resistor*, uma peça que só deixa passar um pouquinho de eletricidade. Quando você aperta o botão, liga a linha direto no 0 V (o GND), e o chip para. Solte, e ele começa do início.
-
-    E por que um resistor, em vez de um fio direto para os 3,3 V? Só com um fio, apertar o RST ligaria os 3,3 V direto no 0 V, e toda a eletricidade que a fonte consegue dar passaria de uma vez pelo botão. O R19 tem 10K, ou seja, 10.000 *ohms* (o K vale mil), a unidade que diz com quanta força um resistor segura a eletricidade. Então, pelo R19, só passa um fiozinho de 0,33 mA (mA, miliampères, contam quanta eletricidade está passando, e esse fluxo se chama *corrente*). Já um resistor muito maior seguraria a linha tão de leve que um tiquinho de ruído elétrico poderia resetar o chip.
 - **O primeiro instante.** Quando a energia chega, o capacitor C32 está vazio, e um capacitor vazio segura a linha lá embaixo. O C32 guarda 100 nF (um nanofarad são mil picofarads), e leva mais ou menos um milésimo de segundo para encher através do R19. Nesse tempinho a energia se acomoda, e aí o chip acorda sozinho. (O chip também tem um vigia próprio. Ele espera a energia ficar alta o bastante, e depois mais uns milésimos de segundo, só por garantia.)
 
 Ou seja, toda vez que você liga a placa, ela já faz um reset, sem precisar apertar nada.
+
+E por que um resistor, em vez de um fio direto para os 3,3 V? Só com um fio, apertar o RST ligaria os 3,3 V direto no 0 V, e toda a eletricidade que a fonte consegue dar passaria de uma vez pelo botão. O R19 tem 10K, ou seja, 10.000 *ohms* (o K vale mil), a unidade que diz com quanta força um resistor segura a eletricidade. Então, pelo R19, só passa um fiozinho de 0,33 mA (mA, miliampères, contam quanta eletricidade está passando, e esse fluxo se chama *corrente*). Já um resistor muito maior seguraria a linha tão de leve que um tiquinho de ruído elétrico poderia resetar o chip.
 
 ::: {.think}
 Imagine que alguém troque o C32 por um capacitor dez vezes maior. Você perceberia alguma coisa ao ligar a placa? E na hora de soltar o RST?

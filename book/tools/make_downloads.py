@@ -8,6 +8,8 @@ import zipfile
 BOOK = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = BOOK.parent / "examples"
 TARGET = BOOK / "downloads" / "projects"
+FETCH = BOOK / "tools" / "get-library.mk"
+LICENSE = BOOK.parent / "LICENSE"
 NOT_SHARED = {"stm32f10x_conf.h", ".DS_Store"}
 BUILT = {".elf", ".bin", ".o"}
 
@@ -34,14 +36,23 @@ def starting_files(project):
     return files
 
 
+def with_library(files):
+    contents = {inside: source.read_bytes() for inside, source in files.items()}
+    contents["LICENSE"] = LICENSE.read_bytes()
+    if b"StdPeriph" in contents.get("Makefile", b""):
+        contents["Makefile"] += b"\ninclude get-library.mk\n"
+        contents[FETCH.name] = FETCH.read_bytes()
+    return contents
+
+
 def write(name, folder, files):
     packed = io.BytesIO()
     with zipfile.ZipFile(packed, "w") as archive:
-        for inside, source in sorted(files.items()):
+        for inside, source in sorted(with_library(files).items()):
             entry = zipfile.ZipInfo(f"{folder}/{inside}", (1980, 1, 1, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.external_attr = 0o644 << 16
-            archive.writestr(entry, source.read_bytes())
+            archive.writestr(entry, source)
     path = TARGET / name
     if not path.exists() or path.read_bytes() != packed.getvalue():
         fresh = path.with_suffix(f".{os.getpid()}.tmp")

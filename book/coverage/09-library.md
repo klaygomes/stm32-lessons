@@ -32,7 +32,7 @@ Every point in the original, and where it went.
 | 95 | Example: the GPIO output function GPIO_SetBits; its name also may not be chosen freely | dropped | Wrong, see errata; explained in What we changed |
 | 95 | Tip: for more on CMSIS, search online (Baidu); the guide explains no further | dropped | The chapter says what is needed |
 | 95 | ST designed a STM32F10x firmware library following CMSIS | kept | Opening |
-| 95 | Getting it: download from ST's website, or use the copy on the guide's disc in "\8--STM32 相关资料\STM32 最新固件库 v3.5" (STM32 related material, latest firmware library v3.5; path printed in red). The version supplied is V3.5 | kept | Getting your copy, from the ST website; no disc |
+| 95 | Getting it: download from ST's website, or use the copy on the guide's disc in "\8--STM32 相关资料\STM32 最新固件库 v3.5" (STM32 related material, latest firmware library v3.5; path printed in red). The version supplied is V3.5 | kept | Getting your copy: with git from a copy on GitHub, or from the ST website; no disc |
 | 95 | Figure: the top level of the downloaded package: folders _htmresc, Libraries, Project, Utilities; files Release_Notes (web page, not described in the text) and stm32f10x_stdperiph_lib_um (help file) | kept | Getting your copy, folder list, without the release notes |
 | 95 | Folder _htmresc: holds ST's logo images. Can be ignored | kept | Getting your copy, folder list |
 | 95 | Folder Libraries: has two subfolders, CMSIS and STM32F10x_StdPeriph_Driver | kept | Getting your copy, folder list |

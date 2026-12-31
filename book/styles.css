@@ -132,7 +132,7 @@ div.sourceCode code.sourceCode span.dv, div.sourceCode code.sourceCode span.bn {
 .lab input[type='range'] { width: 100%; min-height: 1.75rem; accent-color: var(--accent); }
 .lab fieldset { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; padding: 0; border: 0; }
 .lab legend { padding: 0; color: var(--ink); }
-.lab fieldset label { display: flex; align-items: center; gap: 0.45rem; min-height: 2rem; cursor: pointer; }
+.lab fieldset label, .lab .values-toggle label { display: flex; align-items: center; gap: 0.45rem; min-height: 2rem; cursor: pointer; }
 .lab input[type='radio'], .lab input[type='checkbox'] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
 .lab button {
   justify-self: start;
@@ -746,15 +746,12 @@ span.note-pin::before { content: attr(data-number); }
 .navbar .navbar-container { padding-inline: calc(var(--page-side) + 0.75rem); }
 footer.footer .nav-footer { padding-inline: calc(var(--page-side) + 1rem); }
 .quarto-title-banner::before { right: calc(var(--page-side) + 1.5rem); }
-.files { margin: 1.5rem 0; padding: 0.75rem 1rem; border: 1px solid var(--accent-low); border-radius: 0.75rem; font-family: var(--font); font-size: 0.95rem; }
-.files p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0; }
-.files p + p { margin-top: 0.6rem; }
-.files-title { font-weight: 700; color: var(--purple-900); }
-.files code { min-width: 9rem; }
-.files a.file-link { padding: 0.3rem 0.9rem; border-radius: 2rem; background: var(--lilac); color: var(--purple-900); font-weight: 600; text-decoration: none; }
-.files a.file-link:hover, .files a.file-link:focus-visible { background: var(--purple-900); color: var(--yellow); }
-.files-note { display: block; color: var(--muted); font-size: 0.85rem; }
+.files { margin-block: 2.5rem; padding-block: 1.25rem; border-block: 1px solid var(--accent-low); font-family: var(--font); font-size: 1rem; line-height: 1.55; }
+main.content .files p { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin: 0; }
+.files-title { color: var(--purple-900); font-weight: 700; }
+.files-folder { min-width: 11rem; font-family: var(--font-mono); }
+@media (max-width: 640px) { .files-folder { flex-basis: 100%; } }
+.files a { color: var(--purple-900); font-weight: 600; text-decoration: underline; }
+.files-note { display: block; color: var(--muted); font-size: 0.875rem; }
 beep-circuit path.arrow { fill: #b9aec4; stroke: none; }
 html:not(.show-values) :is(beep-circuit, led-circuit, reset-lab, light-lab) svg :is(.volts, .amps):not(.rail) { display: none; }
-.values-toggle { margin-top: 0.75rem; }
-.lab .values-toggle label { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 0.5rem; }

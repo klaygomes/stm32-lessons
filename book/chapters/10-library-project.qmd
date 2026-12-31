@@ -103,7 +103,7 @@ Most of that is the functions from `rcc` and `gpio`. Nobody calls them, but they
 Put it on the board with `make flash-usb`. The lights stay off, just like last time, and that's exactly right. This folder is your new starting point: whenever you want to build something with the library, make a copy of it.
 
 ::: {.mascot .broccoli}
-Does it say "No such file or directory", or "No rule to make target"? Then one of the paths isn't right. Look into your `library` folder: you should see `Libraries` in there straight away. Sometimes unzipping puts one more folder around everything.
+Does it say "No such file or directory", or "No rule to make target"? Then one of the paths isn't right. Look into your `library` folder: you should see `Libraries` in there straight away. If you took ST's zip, unzipping may have put one more folder around everything.
 :::
 
 ## What does ST's startup file look like?

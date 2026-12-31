@@ -61,9 +61,13 @@ Thanks to CMSIS, the function that sets up the clock is called `SystemInit` on e
 
 ## Getting your copy
 
-The library is free, and it comes from ST itself. Go to [its page](https://www.st.com/en/embedded-software/stsw-stm32054.html), or search for its name, STSW-STM32054. You'll have to leave an email address or make an account. That's a little annoying, but then you know that nobody has changed anything in it.
+The library is free. ST, who wrote it, hands it out on [its page](https://www.st.com/en/embedded-software/stsw-stm32054.html) (or search for STSW-STM32054), once you've left an email address. There's a quicker way: somebody has put version 3.5.0 on GitHub, and `git` can fetch it for you. Open the terminal in your `stm32` folder:
 
-Unzip it, call the folder `library`, and put it inside `stm32`, right next to your projects. Then let's see what you've got:
+```bash
+git clone https://github.com/shenyiqun/STM32F10x_StdPeriph_Lib_V3.5.0.git library
+```
+
+Now you've got a folder called `library`, right next to your projects. That copy belongs to a helpful stranger, not to ST. Would you rather have it from the source? Then take ST's zip, unzip it, and call the folder `library`. Either way, let's see what's in there:
 
 ::: {#fig-library-folders}
 {{< include ../diagrams/_library-folders.qmd >}}

@@ -75,7 +75,13 @@ E não é truque, viu? A página desmonta a imagem de verdade e monta de novo, t
 
 Dava para a gente escrever isso? Você acabou de ver a ideia, mas os detalhes iam ocupar a gente por semanas. Então vamos pedir ajuda a um velho amigo. O ChaN, que escreveu o FatFs, também escreveu um leitorzinho de JPEG, o **TJpgDec**. Ele precisa de menos de 4 KB de memória.
 
-Faça uma cópia do seu projeto do @sec-file-system e chame de `pictures`. Do @sec-lcd ou do @sec-touch-screen, traga o `lcd.c`, o `draw.c`, o `font.c` e os arquivos `.h` deles. Depois baixe o TJpgDec na [página dele](https://elm-chan.org/fsw/tjpgd/) e coloque o `tjpgd.c`, o `tjpgd.h` e o `tjpgdcnf.h` numa pasta `tjpgd`. No `tjpgdcnf.h`, mude duas linhas:
+Faça uma cópia do seu projeto do @sec-file-system e chame de `pictures`. Do @sec-lcd ou do @sec-touch-screen, traga o `lcd.c`, o `draw.c`, o `font.c` e os arquivos `.h` deles. Depois pegue o TJpgDec. Ele está na [página dele](https://elm-chan.org/fsw/tjpgd/), e tem uma cópia da mesma versão no GitHub. Na sua pasta `stm32`:
+
+```bash
+git clone https://github.com/GorgonMeducer/TJpgDec.git tjpgdec-copy
+```
+
+De `tjpgdec-copy/tjpgd3/src`, coloque o `tjpgd.c`, o `tjpgd.h` e o `tjpgdcnf.h` numa pasta `tjpgd` do seu projeto. No `tjpgdcnf.h`, mude duas linhas:
 
 ```c
 #define JD_FORMAT      1

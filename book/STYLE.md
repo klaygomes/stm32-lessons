@@ -136,11 +136,12 @@ A reader should see what a piece of text is for before reading it. Each level ha
 | Aside | A character says something beside the story | Colored bubble, sans serif, with a label |
 | Warning | Something that can break the board, the computer, or worse | Solid yellow panel, bold label |
 | Practice | Guess, spot the bug, your turn | One lilac panel at the end |
-| Files | The chapter's starting and finished projects, added after the lead by itself | Quiet box with two buttons |
+| Files | The chapter's starting and finished projects, added after the lead by itself | Story column between two thin lines, plain text links. Nothing boxed inside |
 | Background | What we changed from the original | Small and gray, under a line |
 
 - A warning is `::: {.danger}`. Use it only when something can really break, so that readers keep taking it seriously.
 - Everything lines up to one column: same left edge, same right edge. The same level has the same font, size, and color on every page. `make check` measures this in a real browser, on desktop and phone width, and stops when something differs.
+- Reuse the spacing that's there: blocks sit 2.5rem apart, and nothing gets a box inside a box. No indented paragraphs under list items.
 - Never set a width or a color inside a chapter. If a new kind of text is needed, add it as a level to this table and to `styles.css`.
 - The story must make sense when somebody skips every aside. Never put a step or a definition in one.
 - Keep the headings "Before you go on, take a guess" (or "Before you run it, take a guess"), "Can you spot the bug?", "Your turn", and "What we changed from the original" exactly like this. The look depends on them.
@@ -174,9 +175,10 @@ After writing a chapter, read only its paragraphs, from top to bottom, and ask o
 
 Every chapter with a program offers two downloads, added after the lead: the files you start with and the finished ones. Nothing is written in the chapter.
 
+- Every zip carries the repository's `LICENSE`, which the license asks for.
 - `projects.json` says, for each chapter, which example to copy, which files to bring from other chapters, and which example is the result. Keep it in step with the chapter's own "copy your project" sentence.
 - `tools/make_downloads.py` zips the examples before each render, so the downloads never lag behind the code.
-- `stm32f10x_conf.h` is ST's file and stays out of the zips.
+- `stm32f10x_conf.h` and the library are ST's and stay out of the zips. `tools/get-library.mk`, added to each zipped library project, fetches both from GitHub on the first `make`, pinned to one commit.
 
 ## Say what we could not test
 

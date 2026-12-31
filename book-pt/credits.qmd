@@ -11,11 +11,11 @@ Este curso é a adaptação para o português do Brasil, feita a partir da nossa
 
 ## Licença
 
-Os nossos textos, diagramas e programas estão sob a licença [Creative Commons Atribuição 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br) (CC BY 4.0). Pode compartilhar, mudar e até vender o que você fizer com eles. Só precisa dizer de onde vieram: "STM32, passo a passo", de estacouveflor.com, adaptado do guia da PRECHIN. Ponha também um link para a licença e conte o que mudou.
+Os nossos textos, diagramas e programas estão sob a [MIT + No Capture License](https://github.com/klaygomes/stm32-lessons/blob/main/LICENSE), ou MITNC-1.1, para encurtar. Pode usar, mudar, compartilhar e até vender o que você fizer com eles, desde que o aviso de copyright e a licença inteira viajem junto. Um grupo fica de fora: certas empresas que treinam modelos de IA com o trabalho público dos outros, e a licença diz exatamente quais. Por isso ela não é uma licença "open source" no sentido oficial. Seria gentil da sua parte dizer de onde as coisas vieram: "STM32, passo a passo", de estacouveflor.com, adaptado do guia da PRECHIN. (Cópias compartilhadas antes sob a CC BY 4.0 continuam sob ela.)
 
 As partes abaixo são de outras pessoas e continuam com as regras delas. Os personagens vegetais vêm do [estacouveflor.com](https://www.estacouveflor.com/) e não entram nesta licença.
 
-O autor do original autorizou esta adaptação por e-mail, sob uma licença Creative Commons Atribuição. A foto da placa e as informações sobre as ligações dela vêm daquele guia.
+O autor do original autorizou esta adaptação por e-mail, sob uma licença Creative Commons Atribuição. O que vem daquele guia, como a foto da placa e as informações sobre as ligações dela, continua sob essa licença, e não sob a nossa.
 
 O manual de referência e a Standard Peripheral Library são da STMicroelectronics. O curso tem links para eles e cita só umas poucas linhas. STM32 é marca registrada da STMicroelectronics.
 

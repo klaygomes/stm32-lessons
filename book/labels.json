@@ -15,5 +15,5 @@
   "files": "The files for this chapter",
   "files-start": "Starting files",
   "files-finished": "Finished files",
-  "files-library": "Unzip them next to your `library` folder. A project that uses the library also needs your own `stm32f10x_conf.h` inside it: that file is ST's, so it isn't in the zip."
+  "files-library": "Unzip it next to your library folder and type make. No library there yet? make fetches it from GitHub, together with stm32f10x_conf.h (that needs git)."
 }

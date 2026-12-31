@@ -64,7 +64,13 @@ Você sabe o que a gente faz num caso desses: procura quem já fez! O nome é **
 
 É como o FatFs. Sabe tudo sobre redes e nada sobre o nosso chip.
 
-Faça uma cópia do seu projeto do @sec-internal-temperature e chame de `ethernet`. Traga o `usart.c` e o `usart.h` do @sec-fonts e o `timer.c` e o `timer.h` do @sec-recorder. Depois baixe o [lwIP 2.2.1](https://download.savannah.nongnu.org/releases/lwip/lwip-2.2.1.zip) e descompacte. Crie uma pasta `lwip` no seu projeto e copie para ela três coisas de dentro de `src`:
+Faça uma cópia do seu projeto do @sec-internal-temperature e chame de `ethernet`. Traga o `usart.c` e o `usart.h` do @sec-fonts e o `timer.c` e o `timer.h` do @sec-recorder. Depois pegue o lwIP 2.2.1. Quem faz o lwIP mantém uma cópia no GitHub, então, na sua pasta `stm32`, digite:
+
+```bash
+git clone --depth 1 --branch STABLE-2_2_1_RELEASE https://github.com/lwip-tcpip/lwip.git lwip-2.2.1
+```
+
+Crie uma pasta `lwip` no seu projeto e copie para ela três coisas de dentro de `lwip-2.2.1/src`:
 
 - a pasta `core` inteira
 - a pasta `include` inteira

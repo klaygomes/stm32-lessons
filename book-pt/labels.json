@@ -15,5 +15,5 @@
   "files": "Os arquivos deste capítulo",
   "files-start": "Arquivos iniciais",
   "files-finished": "Arquivos finais",
-  "files-library": "Descompacte ao lado da sua pasta `library`. Um projeto que usa a biblioteca também precisa da sua própria cópia de `stm32f10x_conf.h` dentro dele: esse arquivo é da ST, por isso não vem no zip."
+  "files-library": "Descompacte ao lado da sua pasta library e rode make. Ainda não tem a biblioteca? O make baixa do GitHub, junto com o stm32f10x_conf.h (precisa do git)."
 }

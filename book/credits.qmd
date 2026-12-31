@@ -11,11 +11,11 @@ This course is an English adaptation of **普中 STM32F1xx 开发攻略, V2.0 (s
 
 ## License
 
-Our own text, diagrams, and programs are under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). You may share them, change them, and even sell what you make of them. Just say where they come from: "STM32, step by step", from estacouveflor.com, adapted from the guide by PRECHIN. Add a link to the license, and say what you've changed.
+Our own text, diagrams, and programs are under the [MIT + No Capture License](https://github.com/klaygomes/stm32-lessons/blob/main/LICENSE), MITNC-1.1 for short. You may use them, change them, share them, and even sell what you make of them, as long as the copyright notice and the whole license travel with them. One group is left out: certain companies that train AI models on other people's public work, and the license says exactly which. So it isn't an "open source" license in the official sense. It would be kind of you to say where things come from: "STM32, step by step", from estacouveflor.com, adapted from the guide by PRECHIN. (Copies shared earlier under CC BY 4.0 stay under it.)
 
 The parts below belong to other people, and keep their own terms. The vegetable characters come from [estacouveflor.com](https://www.estacouveflor.com/) and aren't part of this license.
 
-The author of the original gave permission for this adaptation by email, under a Creative Commons Attribution license. The photo of the board and the facts about its wiring come from that guide.
+The author of the original gave permission for this adaptation by email, under a Creative Commons Attribution license. What comes from that guide, like the photo of the board and the facts about its wiring, stays under that license, not ours.
 
 ST's reference manual and its Standard Peripheral Library belong to STMicroelectronics. This course links to them and quotes only a few lines. STM32 is a trademark of STMicroelectronics.
 

@@ -103,7 +103,7 @@ A maior parte são as funções do `rcc` e do `gpio`. Ninguém chama, mas elas v
 Grave na placa com `make flash-usb`. As luzes ficam apagadas, igual da última vez, e é isso mesmo. Esta pasta é o seu novo ponto de partida: sempre que quiser montar alguma coisa com a biblioteca, faça uma cópia dela.
 
 ::: {.mascot .broccoli}
-Apareceu "No such file or directory" (não existe esse arquivo ou pasta), ou "No rule to make target" (não sei como gerar esse alvo)? Então algum caminho está errado. Espie a pasta `library`: a `Libraries` tem que aparecer logo de cara. Às vezes, ao descompactar, vem mais uma pasta em volta de tudo.
+Apareceu "No such file or directory" (não existe esse arquivo ou pasta), ou "No rule to make target" (não sei como gerar esse alvo)? Então algum caminho está errado. Espie a pasta `library`: a `Libraries` tem que aparecer logo de cara. Se você pegou o zip da ST, pode ter vindo mais uma pasta em volta de tudo.
 :::
 
 ## E o arquivo de startup da ST, como é?

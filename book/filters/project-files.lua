@@ -7,7 +7,7 @@ local function read(...)
 end
 
 local function download(name, text)
-  return pandoc.Link(text, "../downloads/projects/" .. name, "", { class = "file-link", download = name })
+  return pandoc.Link(text, "../downloads/projects/" .. name, "", { download = name })
 end
 
 local function uses_library(example)
@@ -26,7 +26,7 @@ function Pandoc(doc)
   local needs_conf = false
   for _, project in ipairs(projects) do
     local stem = number .. "-" .. project.folder
-    local row = { pandoc.Code(project.folder), pandoc.Space() }
+    local row = { pandoc.Span(project.folder, { class = "files-folder" }), pandoc.Space() }
     if project.copy then
       table.insert(row, download(stem .. "-start.zip", labels["files-start"]))
       table.insert(row, pandoc.Space())

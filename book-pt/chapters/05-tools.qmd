@@ -53,7 +53,7 @@ O `make` vem junto com as ferramentas de desenvolvedor da própria Apple. Se o M
 No Ubuntu e no Debian:
 
 ```bash
-sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi make
+sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi make git
 ```
 
 Como editor, pegue o [Visual Studio Code](https://code.visualstudio.com), ou use o que você já gosta.

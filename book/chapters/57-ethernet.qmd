@@ -64,7 +64,13 @@ You know what we do in such a case. We look for somebody who's already done it! 
 
 It's like FatFs. It knows everything about networks, and nothing about our chip.
 
-Copy your project from @sec-internal-temperature and call it `ethernet`. Bring `usart.c` and `usart.h` from @sec-fonts, and `timer.c` and `timer.h` from @sec-recorder. Then get [lwIP 2.2.1](https://download.savannah.nongnu.org/releases/lwip/lwip-2.2.1.zip), and unpack it. Make a folder `lwip` in your project, and copy three things into it from `src`:
+Copy your project from @sec-internal-temperature and call it `ethernet`. Bring `usart.c` and `usart.h` from @sec-fonts, and `timer.c` and `timer.h` from @sec-recorder. Then get lwIP 2.2.1. Its makers keep a copy on GitHub, so in your `stm32` folder, type:
+
+```bash
+git clone --depth 1 --branch STABLE-2_2_1_RELEASE https://github.com/lwip-tcpip/lwip.git lwip-2.2.1
+```
+
+Make a folder `lwip` in your project, and copy three things into it from `lwip-2.2.1/src`:
 
 - the whole folder `core`
 - the whole folder `include`

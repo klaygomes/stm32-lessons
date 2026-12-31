@@ -53,7 +53,7 @@ The first one asks for your computer's password. Nothing appears while you type 
 On Ubuntu and Debian:
 
 ```bash
-sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi make
+sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi make git
 ```
 
 For the editor, get [Visual Studio Code](https://code.visualstudio.com), or just use the one you like.

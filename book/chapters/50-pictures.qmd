@@ -75,7 +75,13 @@ That's also why JPEG is great for photos, and terrible for writing. Look for the
 
 Could we write that ourselves? You've just seen the idea, but the details would keep us busy for weeks. So we ask an old friend. ChaN, who wrote FatFs, has also written a small JPEG reader, **TJpgDec**. It needs less than 4 KB of memory.
 
-Copy your project from @sec-file-system and call it `pictures`. From @sec-lcd or @sec-touch-screen, bring `lcd.c`, `draw.c`, `font.c`, and their `.h` files. Then download TJpgDec from [its home page](https://elm-chan.org/fsw/tjpgd/), and put `tjpgd.c`, `tjpgd.h`, and `tjpgdcnf.h` into a folder `tjpgd`. In `tjpgdcnf.h`, change two lines:
+Copy your project from @sec-file-system and call it `pictures`. From @sec-lcd or @sec-touch-screen, bring `lcd.c`, `draw.c`, `font.c`, and their `.h` files. Then get TJpgDec. Its [home page](https://elm-chan.org/fsw/tjpgd/) has it, and there's a copy of the same version on GitHub. In your `stm32` folder:
+
+```bash
+git clone https://github.com/GorgonMeducer/TJpgDec.git tjpgdec-copy
+```
+
+From `tjpgdec-copy/tjpgd3/src`, put `tjpgd.c`, `tjpgd.h`, and `tjpgdcnf.h` into a folder `tjpgd` in your project. In `tjpgdcnf.h`, change two lines:
 
 ```c
 #define JD_FORMAT      1
