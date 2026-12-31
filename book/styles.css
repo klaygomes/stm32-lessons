@@ -26,9 +26,9 @@
 .navbar .nav-link { font-weight: 600; }
 
 .quarto-title-banner { position: relative; margin-bottom: 2.5rem; padding-block: 2.5rem 4rem; }
-.quarto-title-banner .title { max-width: 16ch; font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.quarto-title-banner .title { text-wrap: balance; font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
 .quarto-title-banner .title { margin-bottom: 1.25rem; }
-.quarto-title-banner .description { max-width: 34ch; margin-top: 1.25rem; color: var(--magenta-700); font-family: 'Literata', serif; font-size: 1.5rem; line-height: 1.35; opacity: 1; }
+.quarto-title-banner .description { text-wrap: balance; margin-top: 1.25rem; color: var(--magenta-700); font-family: 'Literata', serif; font-size: 1.5rem; line-height: 1.35; opacity: 1; }
 .quarto-title-banner .quarto-page-breadcrumbs, .quarto-title-banner .quarto-page-breadcrumbs a { color: var(--purple-900); }
 .quarto-title-banner::before {
   content: ''; position: absolute; right: max(1.5rem, 6vw); bottom: 0.4rem; width: clamp(6rem, 15vw, 12rem); aspect-ratio: 546 / 550;
@@ -693,3 +693,42 @@ main.content .talk .bubble p { margin: 0; }
 .code-notes > ol > li::marker { color: #6b4a00; font-weight: 700; }
 .code-notes div.sourceCode code.sourceCode span.note-pin { display: inline-block; min-width: 1.4em; margin-left: 0.75em; padding-inline: 0.35em; border-radius: 1em; background: var(--yellow); color: #25063c; font-family: var(--font); font-size: 0.78em; font-weight: 700; line-height: 1.4; text-align: center; user-select: none; }
 span.note-pin::before { content: attr(data-number); }
+
+.aa-DetachedOverlay { background-color: rgb(72 15 123 / 0.45); font-family: var(--font); }
+.aa-DetachedOverlay .aa-DetachedContainer { border-radius: 1.25rem; background: #ffffff; box-shadow: var(--shadow-lift); }
+.aa-DetachedOverlay .aa-DetachedFormContainer { align-items: center; gap: 0.5rem; padding: 0.9rem 1rem; border-bottom: 0; background: #ffffff; }
+.aa-DetachedOverlay .aa-Form { min-height: 3rem; border: 2px solid var(--lab-line); border-radius: 0.75rem; background: var(--page); font-size: 1.125rem; }
+.aa-DetachedOverlay .aa-Form:focus-within { border-color: var(--purple-900); outline: 0; box-shadow: 0 0 0 3px var(--lilac); }
+.aa-DetachedOverlay .aa-Input:focus { outline: 0; box-shadow: none; }
+.aa-DetachedOverlay .aa-Input::placeholder { color: var(--muted) !important; opacity: 1 !important; }
+.aa-DetachedOverlay .aa-SubmitIcon { color: var(--purple-900) !important; opacity: 1 !important; }
+.aa-DetachedOverlay .aa-DetachedCancelButton { min-height: 2.75rem; margin: 0; padding-inline: 0.9rem; border-radius: 0.75rem; color: var(--purple-900); font-size: 1rem; font-weight: 600; }
+.aa-DetachedOverlay .aa-DetachedCancelButton:hover { background: var(--lilac); box-shadow: none; }
+.aa-DetachedOverlay .aa-Panel { border-top: 1px solid var(--lilac); background: #ffffff; font-size: 1rem; }
+.aa-DetachedOverlay .aa-SourceHeader { margin: 0; }
+.aa-DetachedOverlay .aa-SourceHeader .search-result-header { padding: 0.75rem 1.5rem 0.25rem; background: #ffffff; color: var(--muted); font-size: 0.875rem; }
+.aa-DetachedOverlay ul.aa-List { margin: 0; padding: 0 0.75rem 0.75rem; }
+.aa-DetachedOverlay li.aa-Item[aria-selected] .search-item { border: 0; border-radius: 0.75rem; background: transparent; color: var(--ink); }
+.aa-DetachedOverlay li.aa-Item[aria-selected='true'] .search-item { background: var(--lilac); }
+.aa-DetachedOverlay li.aa-Item[aria-selected] .search-result-doc:not(.document-selectable) .search-result-title-container { background: transparent; }
+.aa-DetachedOverlay .aa-Item .search-result-title-container { padding: 0.6rem 0.75rem 0.2rem; }
+.aa-DetachedOverlay .aa-Item .search-item i.bi { display: none; }
+.aa-DetachedOverlay li.aa-Item[aria-selected] .search-item .search-result-title { margin: 0; color: var(--purple-900); font-size: 1.0625rem; font-weight: 700; }
+.aa-DetachedOverlay .aa-Item .search-result-text-container { margin: 0; padding: 0 0.75rem 0.6rem; }
+.aa-DetachedOverlay .aa-Item .search-result-doc-section, .aa-DetachedOverlay .aa-Item .search-result-more { margin-left: 0.75rem; padding: 0.5rem 0.75rem; }
+.aa-DetachedOverlay li.aa-Item[aria-selected] .search-item .search-result-section { color: var(--magenta-700); font-size: 1rem; font-weight: 600; }
+.aa-DetachedOverlay li.aa-Item[aria-selected] .search-item .search-result-text { max-height: none; color: var(--ink); font-size: 0.9375rem; font-weight: 400; line-height: 1.5; }
+.aa-DetachedOverlay li.aa-Item[aria-selected] .search-item.search-result-more { color: var(--purple-700); font-size: 0.9375rem; font-weight: 600; }
+.aa-DetachedOverlay li.aa-Item[aria-selected] .search-item mark.search-match { padding: 0 0.15em; border-radius: 0.25rem; background: var(--yellow); color: #25063c; }
+.aa-DetachedOverlay .aa-SourceNoResults { height: auto; padding: 1.25rem 1.5rem 1.75rem; }
+.aa-DetachedOverlay .quarto-search-no-results { display: flex; align-items: center; gap: 1rem; color: var(--ink); font-size: 1.0625rem; }
+.aa-DetachedOverlay .quarto-search-no-results::before { content: ''; flex: none; width: 5.5rem; height: 5.5rem; background: url('art/broccoli.webp') center / contain no-repeat; }
+@media (max-width: 767px) { .aa-DetachedOverlay .aa-DetachedContainer { top: 0.75rem; width: calc(100% - 1.5rem); } .aa-DetachedOverlay .aa-DetachedFormContainer { padding: 0.75rem; } .aa-DetachedOverlay ul.aa-List { padding-inline: 0.25rem; } .aa-DetachedOverlay .aa-Item .search-result-doc-section, .aa-DetachedOverlay .aa-Item .search-result-more { margin-left: 0; } }
+.aa-DetachedOverlay li.aa-Item[aria-selected] .search-item :is(.search-result-title-container, .search-result-text-container, .search-result-section, .search-result-text) { background: transparent; }
+@media (max-width: 767px) { .aa-DetachedOverlay .aa-DetachedCancelButton { padding-inline: 0.4rem; } }
+
+:root { --page-width: 1450px; --page-side: max(0px, (100% - var(--page-width)) / 2); }
+#quarto-content, .quarto-title-banner { padding-inline: var(--page-side); }
+.navbar .navbar-container { padding-inline: calc(var(--page-side) + 0.75rem); }
+footer.footer .nav-footer { padding-inline: calc(var(--page-side) + 1rem); }
+.quarto-title-banner::before { right: calc(var(--page-side) + 1.5rem); }

@@ -1,3 +1,11 @@
+language:
+  search-text-placeholder: "What do you need?"
+  search-matching-documents-text: "found"
+  search-no-results-text: "Nothing here. Maybe another word?"
+  search-more-match-text: "more in this chapter"
+  search-more-matches-text: "more in this chapter"
+  search-hide-matches-text: "Show fewer"
+
 project:
   type: book
   output-dir: _book

@@ -1,5 +1,13 @@
 lang: pt-BR
 
+language:
+  search-text-placeholder: "O que você procura?"
+  search-matching-documents-text: "no total"
+  search-no-results-text: "Não achei nada. Que tal outra palavra?"
+  search-more-match-text: "a mais neste capítulo"
+  search-more-matches-text: "a mais neste capítulo"
+  search-hide-matches-text: "Mostrar menos"
+
 project:
   type: book
   output-dir: _book
