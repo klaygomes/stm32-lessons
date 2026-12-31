@@ -130,7 +130,7 @@ No numbers at all? Check the last line, `TIM_Cmd`, then the name of the handler,
 You'd be surprised how many things in the world talk in pulses. A distance sensor like the cheap HC-SR04 sends a pulse that's as long as the way to the wall. And on a fan or a motor there's often a *tach* wire that gives one or more pulses for each turn (computer fans give two), so you can find out how fast it's running.
 
 ::: {.danger}
-The HC-SR04 answers with 5 V on its Echo pin, and PA0 can't take that. Never wire Echo straight to PA0! It needs two resistors in between, a [*voltage divider*](https://en.wikipedia.org/wiki/Voltage_divider): 1 kΩ from Echo to PA0, and 2 kΩ from PA0 to GND. And find out the voltage of a *tach* wire before you connect one.
+The HC-SR04 answers with 5 V on its Echo pin, and PA0 can't take that. Never wire Echo straight to PA0! It needs two resistors in between, a [*voltage divider*](https://www.estacouveflor.com/voltage-divider-5v-to-3v3/): 1 kΩ from Echo to PA0, and 2 kΩ from PA0 to GND. And find out the voltage of a *tach* wire before you connect one.
 :::
 
 And of course, you can measure what another timer makes. That's the first exercise.

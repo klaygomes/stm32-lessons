@@ -140,7 +140,7 @@ Agora eles se revezam! A luz começa acesa e o buzzer desligado. Na primeira vol
 ::: {.callout-tip collapse="true" icon="false"}
 ## Dá para comandar um motorzinho do mesmo jeito?
 
-Quase! A ideia é a mesma, mas um motor costuma pedir um transistor maior. E pede um diodo do lado, o [*diodo de roda livre*, ou *flyback*](https://en.wikipedia.org/wiki/Flyback_diode) (em inglês): quando você desliga um motor, a bobina dá um coice com uma tensão alta, e isso pode matar o transistor. (O nosso buzzer também tem bobina, mas é minúscula, e a placa se vira sem o diodo.)
+Quase! A ideia é a mesma, mas um motor costuma pedir um transistor maior. E pede um diodo do lado, o [*diodo de roda livre*, ou *flyback*](https://www.estacouveflor.com/diodo-de-roda-livre/): quando você desliga um motor, a bobina dá um coice com uma tensão alta, e isso pode matar o transistor. (O nosso buzzer também tem bobina, mas é minúscula, e a placa se vira sem o diodo.)
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
