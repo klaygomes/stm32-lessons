@@ -22,7 +22,7 @@ O truque inteiro é esse. Não dá para ver o balde, mas dá para medir quanto t
 A tensão na área de toque enquanto ela enche. A linha clarinha é sem dedo.
 :::
 
-Entre a área de toque e os 3,3 V, a placa tem um resistor, o R25, de um milhão de ohms. É bastante, então o balde enche por um canudo muito fino, devagar o suficiente para a gente assistir. Quer dizer, *devagar*. Sem dedo, são uns 20 milionésimos de segundo. Só que o seu chip tem um cronômetro que conta 72 ticks em cada um deles. Então não tem problema nenhum!
+Entre a área de toque e os 3,3 V, a placa tem um resistor, o R25, de um milhão de ohms. É bastante, então o balde enche por um canudo muito fino, devagar o suficiente para a gente assistir. Quer dizer, *devagar*. Sem dedo, são cerca de 20 milionésimos de segundo. Só que o seu chip tem um cronômetro que conta 72 ticks em cada um deles. Então não tem problema nenhum!
 
 ## Um jumper para mudar de lugar
 
@@ -48,7 +48,7 @@ Copie o projeto do @sec-input-capture e chame de `touch-key`. Os arquivos da cap
 Você tem um balde que não dá para ver, e quer saber quanto tempo ele leva para encher. Por onde você começaria?
 :::
 
-Por um balde vazio! O pino vira saída e vai para nível baixo, e tudo escorre. Aí você solta. O pino vira entrada flutuante, ou seja, só escuta, e agora o resistor enche o balde, sozinho. E o timer anota quando o pino passa de baixo para alto.
+Por um balde vazio! O pino vira saída e vai para nível baixo, e tudo escorre. Aí você solta. O pino vira entrada flutuante, ou seja, só escuta, e agora o resistor enche o balde, sozinho. E o timer anota quando o pino passa do nível baixo para o alto.
 
 O pino troca de função o tempo todo, então isso ganha uma funçãozinha. O `touch.c` começa assim:
 
@@ -107,18 +107,18 @@ Por que um quarto, e não outro número? Olhe o que a nossa área de toque disse
 
 | | Ticks |
 |---|---|
-| Ninguém | uns 1.480, e nunca acima de 1.600 |
-| Um toquinho rápido | uns 2.400 |
-| Um dedo descansando em cima | uns 3.550, chegando a 4.900 |
+| Ninguém | cerca de 1.480, e nunca acima de 1.600 |
+| Um toquinho rápido | cerca de 2.400 |
+| Um dedo descansando em cima | cerca de 3.550, chegando a 4.900 |
 
 O toquinho dá menos que o dedo descansando, porque o dedo não chega a se espalhar tanto.
 
 ::: {.pencil}
-A nossa primeira tentativa foi pedir metade a mais. Um toquinho dá uns 2.400, então parecia seguro. Só que gravamos 20 toques de um dedo de verdade, e o programa perdeu 4! Onde ficava essa linha, em ticks? E onde fica a linha com um quarto? Como as duas coisas podem ser verdade?
+A nossa primeira tentativa foi pedir metade a mais. Um toquinho dá cerca de 2.400, então parecia seguro. Só que gravamos 20 toques de um dedo de verdade, e o programa perdeu 4! Onde ficava essa linha, em ticks? E onde fica a linha com um quarto? Como as duas coisas podem ser verdade?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Metade a mais dá 2.220, e um quarto a mais dá 1.850. "Uns 2.400" é só o meio de muitos toquinhos, e alguns ficam abaixo de 2.220. Com 1.850, o programa pegou os 20, e isso ainda está bem acima dos 1.600 que a área vazia nunca passou.
+Metade a mais dá 2.220, e um quarto a mais dá 1.850. "Cerca de 2.400" é só o meio de muitos toquinhos, e alguns ficam abaixo de 2.220. Com 1.850, o programa pegou os 20, e isso ainda está bem acima dos 1.600 que a área vazia nunca passou.
 ::::
 :::
 
@@ -157,7 +157,7 @@ Apareceu "Untouched: 65535 ticks", ou um número bem pequeno? Então a área de 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Funcionaria com um resistor de 1K no lugar do de um milhão de ohms?
 
-Não. O balde ia encher mil vezes mais rápido, em uns 20 *bilionésimos* de segundo. Isso dá um ou dois ticks, com ou sem dedo. Tem que ser um canudo fino, senão não há o que medir.
+Não. O balde ia encher mil vezes mais rápido, em cerca de 20 *bilionésimos* de segundo. Isso dá um ou dois ticks, com ou sem dedo. Tem que ser um canudo fino, senão não há o que medir.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -185,7 +185,7 @@ set_pin(GPIO_Mode_IN_FLOATING);
 
 Riscaram só um dos dois recados. O contador dá a volta inteira a cada 0,91 milissegundo, e está rodando desde a `Touch_Init`. Então o recado `TIM_FLAG_Update`, "dei a volta", já está lá.
 
-O loop dá a primeira espiada na mesma hora. Captura ainda não tem, porque o balde precisa de uns 20 milionésimos de segundo. Mas tem aquele recado velho, aí a função acha que já esperou uma volta inteira e desiste. Todas as vezes.
+O loop dá a primeira espiada na mesma hora. Captura ainda não tem, porque o balde precisa de cerca de 20 milionésimos de segundo. Mas tem aquele recado velho, aí a função acha que já esperou uma volta inteira e desiste. Todas as vezes.
 :::
 
 ## Agora é com você {#your-turn}

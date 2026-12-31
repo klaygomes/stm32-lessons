@@ -1,5 +1,5 @@
 ---
-description: "O seu chip tem meio megabyte para programas, e o seu usa só um cantinho. Por que não guardar alguma coisa ali?"
+description: "O seu chip tem meio megabyte para programas, e o seu programa só usa um cantinho. Por que não guardar alguma coisa ali?"
 ---
 
 # Guardando coisas do lado do seu programa {#sec-internal-flash}
@@ -8,15 +8,15 @@ Você liga o rádio da cozinha, e ele toca a mesma estação de ontem, no mesmo 
 
 Na nossa placa tem dois chips que dariam conta do serviço. Só que muitas placas não têm nenhum dos dois. E quer saber? Nem precisam. Dentro do próprio microcontrolador existe uma memória que nunca esquece, e a gente usa ela desde o primeiro programa: o lugar onde o *programa* mora.
 
-São 512 KB de flash, e os nossos programas têm precisado de uns 5 a 50 KB. O resto é papel em branco.
+São 512 KB de flash, e os nossos programas têm precisado de 5 a 50 KB, mais ou menos. O resto é papel em branco.
 
 ## O mesmo papel, em folhas maiores
 
-É o mesmo tipo de memória do @sec-spi-flash, então as regras você já sabe. Em branco quer dizer que todos os bits são 1. Gravar transforma eles em 0. E quem quiser os uns de volta tem que jogar fora uma folha inteira.
+É o mesmo tipo de memória do @sec-spi-flash, então as regras você já sabe. Em branco quer dizer que todos os bits são 1. Gravar transforma eles em 0. E quem quiser os bits 1 de volta tem que jogar fora uma folha inteira.
 
 Duas coisas mudam:
 
-- Aqui uma folha tem **2048 bytes** e se chama *página*. São 256. (Nos chips menores da família, as páginas têm 1024.)
+- Aqui uma folha tem **2.048 bytes** e se chama *página*. São 256. (Nos chips menores da família, as páginas têm 1024.)
 - A gravação é sempre de **dois bytes** por vez. Nem um, nem três, e sempre num endereço par.
 
 E a leitura? É a melhor parte. Não tem comando, não tem batida, não tem fio. A flash simplesmente está ali, do endereço `0x08000000` em diante, como qualquer outra memória. Então dá para ler com um ponteiro.
@@ -28,7 +28,7 @@ O nosso programa mora nessa mesma flash. Se a gente apagar a página errada, apa
 O programa começa na frente e vai crescendo para o fundo. Então onde ficam as nossas coisas? O mais longe possível!
 
 ::: {.pencil}
-A flash começa em `0x08000000` e tem 256 páginas de 2048 bytes. Em que endereço começa a última de todas?
+A flash começa em `0x08000000` e tem 256 páginas de 2.048 bytes. Em que endereço começa a última de todas?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
@@ -46,7 +46,7 @@ De agora em diante, ele reclama se o programa não couber.
 
 ## Não gaste o papel
 
-Vamos construir uma coisa que dá para ver sem janela nenhuma. O DS0 pisca. Quando você aperta o KEY_UP, ele passa a piscar duas vezes mais rápido e, depois de umas vezes, volta a piscar devagar. E a placa se lembra disso.
+Vamos construir uma coisa que dá para ver sem janela nenhuma. O DS0 pisca. Quando você aperta o KEY_UP, ele passa a piscar duas vezes mais rápido e, depois de alguns apertos, volta a piscar devagar. E a placa se lembra disso.
 
 Aqui o papel também se gasta. Uma página aguenta ser apagada umas **10.000 vezes**. Então como guardar um número novo? Dois jeitos de fazer não se bicam:
 
@@ -61,7 +61,7 @@ Aqui o papel também se gasta. Uma página aguenta ser apagada umas **10.000 vez
 
 **Borracha:** E *você* vai pôr onde? Não dá pra escrever por cima do antigo.
 
-**Caderninho:** Embaixo. Nesta página cabem 1024 números, e o que vale é o último.
+**Caderninho:** Embaixo. Nesta página cabem 1.024 números, e o que vale é o último.
 
 **Borracha:** E quando você encher?
 
@@ -85,7 +85,7 @@ Copie o projeto do @sec-buttons e chame de `internal-flash`. O buzzer fica de fo
 ```{.c include="../../examples/42-internal-flash/settings.h"}
 ```
 
-O `settings.c` inclui o `settings.h`, e depois a gente diz onde fica o nosso caderninho. O `places` é um ponteiro, mas você pode usar como se fosse um vetor de 1024 números:
+O `settings.c` inclui o `settings.h`, e depois a gente diz onde fica o nosso caderninho. O `places` é um ponteiro, mas você pode usar como se fosse um vetor de 1.024 números:
 
 ```{.c include="../../examples/42-internal-flash/settings.c" snippet="place"}
 ```
@@ -132,7 +132,7 @@ O chip parou de funcionar depois de uma experiência que deu errado? Sem pânico
 
 ::: {.recap}
 - A flash que guarda o programa também pode guardar as suas coisas. Você lê como qualquer memória.
-- Você apaga uma página inteira de 2048 bytes e grava de dois em dois bytes. Deixe a sua página longe do programa.
+- Você apaga uma página inteira de 2.048 bytes e grava de dois em dois bytes. Deixe a sua página longe do programa.
 - Não apague a cada mudança. Grave atrás do número antigo e apague só quando a página encher.
 :::
 

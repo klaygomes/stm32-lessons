@@ -22,7 +22,7 @@ O chip tem dois desses cachorros. O outro é um pouco mais complicado, então ho
 
 É um contador, mais uma vez, e ele conta para baixo. Ele recebe uma a cada 64 batidas do LSI (ou uma a cada 4, ou a cada 256, você escolhe) e parte do número que você deu. Quando chega em 0, morde. Dar comida é colocar o seu número de volta.
 
-O LSI bate umas 40.000 vezes por segundo. Dividindo por 64 e contando a partir de 799, são 800 vezes 64 batidas, ou seja, 1,28 segundo.
+O LSI bate cerca de 40.000 vezes por segundo. Dividindo por 64 e contando a partir de 799, são 800 vezes 64 batidas, ou seja, 1,28 segundo.
 
 ::: {#fig-dog-lab}
 {{< include ../diagrams/_dog-lab.qmd >}}
@@ -167,7 +167,7 @@ IWDG_Enable();
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-10000 × 40 / 64 dá 6.250, e no contador só cabe até 4.095. O que não cabe é cortado, e sobram 2.154 ticks, uns 3,4 segundos. É a mesma armadilha dos timers do @sec-timers. Com `IWDG_Prescaler_256`, e 256 na conta, aí cabe.
+10000 × 40 / 64 dá 6.250, e no contador só cabe até 4.095. O que não cabe é cortado, e sobram 2.154 ticks, cerca de 3,4 segundos. É a mesma armadilha dos timers do @sec-timers. Com `IWDG_Prescaler_256`, e 256 na conta, aí cabe.
 :::
 
 ## Agora é com você {#your-turn}

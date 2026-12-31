@@ -6,7 +6,7 @@ description: "Nove teclas e milhares de caracteres. Como é que isso cabe? Cente
 
 Dê uma olhada no seu teclado. São 26 letras, e com elas dá para escrever todos os livros da língua portuguesa (com uns acentos de brinde).
 
-Agora imagine que você está na China. Para ler um jornal, é preciso conhecer uns três mil caracteres. Três mil teclas? Um teclado desses ia ficar do tamanho da mesa de jantar! E mesmo assim o pessoal de lá digita mensagem no celular tão depressa quanto você.
+Agora imagine que você está na China. Para ler um jornal, é preciso conhecer cerca de três mil caracteres. Três mil teclas? Um teclado desses ia ficar do tamanho da mesa de jantar! E mesmo assim o pessoal de lá digita mensagem no celular tão depressa quanto você.
 
 O original deste curso foi escrito em chinês, e este capítulo estava nele. A gente até pensou em deixar de fora. Mas ele é bonito demais! E vai que um dia você quer mandar uma mensagem para o autor.
 

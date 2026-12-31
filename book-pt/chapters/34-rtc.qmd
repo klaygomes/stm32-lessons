@@ -29,7 +29,7 @@ O contador diz 90.000. Que dia é, e que horas são?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Dia 2 de janeiro de 1970, à uma da manhã. Um dia inteiro tem 86.400 segundos, e os 3600 que sobram dão uma hora.
+Dia 2 de janeiro de 1970, à uma da manhã. Um dia inteiro tem 86.400 segundos, e os 3.600 que sobram dão uma hora.
 ::::
 :::
 
@@ -58,7 +58,7 @@ O `calendar.c` inclui o `calendar.h` e precisa saber que um dia tem 86.400 segun
 ```{.c include="../../examples/34-rtc/calendar.c" snippet="leap"}
 ```
 
-A cada quatro anos, fevereiro tem 29 dias. Mas não a cada cem anos. Fora a cada quatrocentos. É sério! É por isso que 2000 foi bissexto e 2100 não vai ser.
+A cada quatro anos, fevereiro tem 29 dias. Mas não a cada cem anos. A não ser a cada quatrocentos. É sério! É por isso que 2000 foi bissexto e 2100 não vai ser.
 
 De segundos para data é como na figura. Quantos dias inteiros? O que sobra é a hora do dia. Depois a gente tira anos inteiros, enquanto der, e então meses inteiros:
 
@@ -161,7 +161,7 @@ E agora aperte o botão de reset! A placa começa de novo e diz `I never stopped
 
 ::: {.callout-note}
 ## A melhor parte é com você
-Acerte a hora, desligue a placa, conte até vinte e ligue de novo. A hora certa ainda deve estar lá. A gente testou o reset, mas não tinha ninguém na nossa placa para puxar o cabo. Se aparecer 1970 outra vez, olhe primeiro a bateria de moeda.
+Acerte a hora, desligue a placa, conte até vinte e ligue de novo. A hora certa ainda deve estar lá. A gente testou o reset, mas não tinha ninguém perto da placa para puxar o cabo. Se aparecer 1970 outra vez, olhe primeiro a bateria de moeda.
 :::
 
 ::: {.mascot .romanesco}
@@ -180,13 +180,13 @@ Bateria de moeda dura anos, mas não para sempre. Se a sua placa passou muito te
 ::: {.callout-tip collapse="true" icon="false"}
 ## Por que a interrupção só levanta uma flag, em vez de imprimir a hora?
 
-Porque imprimir uma linha leva uns dois milissegundos, e interrupção tem que ser rápida. A interrupção só toca a campainha, e a `main` faz o serviço assim que der.
+Porque imprimir uma linha leva cerca de dois milissegundos, e interrupção tem que ser rápida. A interrupção só toca a campainha, e a `main` faz o serviço assim que der.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Um cristal erra 20 batidas em um milhão. Quanto isso dá num mês?
 
-Uns 52 segundos. Um mês tem 2,6 milhões de segundos, e 20 milionésimos disso são 52. É bem normal para um cristal. (Se o seu adiantar, o chip consegue até frear um pouquinho. O nome disso é *calibração do RTC*.)
+Cerca de 52 segundos. Um mês tem 2,6 milhões de segundos, e 20 milionésimos disso são 52. É bem normal para um cristal. (Se o seu adiantar, o chip consegue até frear um pouquinho. O nome disso é *calibração do RTC*.)
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

@@ -137,7 +137,7 @@ Para escrever, a gente cumprimenta, depois diz *onde* na memória, e então mand
 
 Duas coisas ali podem surpreender.
 
-**Ele grava em pequenas levas.** O chip junta os bytes numa salinha de espera antes de gravar de verdade. Se você mandar demais, ele volta para o começo da salinha e escreve por cima do que acabou de chegar! A gente testou: mandamos o alfabeto de A a T de uma vez, e voltou `MNOPQRSTEFGHIJKL`. (Tínhamos começado no quinto lugar de uma salinha, e lemos a partir do primeiro. De M a T deram a volta e caíram por cima do começo, inclusive dos nossos A a D.) Em alguns desses chips, a salinha só comporta 8 bytes; na do nosso cabem 16. Com 8, você fica em segurança com todos eles.
+**Ele grava em pequenas levas.** O chip junta os bytes numa salinha de espera antes de gravar de verdade. Se você mandar demais, ele volta para o começo da salinha e escreve por cima do que acabou de chegar! A gente testou: mandamos o alfabeto de A a T de uma vez, e voltou `MNOPQRSTEFGHIJKL`. (Tínhamos começado no quinto lugar de uma salinha, e lemos a partir do primeiro. As letras de M a T deram a volta e caíram por cima do começo, inclusive dos nossos A a D.) Em alguns desses chips, a salinha só comporta 8 bytes; na do nosso cabem 16. Com 8, você fica em segurança com todos eles.
 
 **Ele precisa de um tempo.** Gravar demora um pouco, e enquanto está ocupado, o chip não responde nada. Isso até ajuda. A gente fica perguntando "você está aí?" até ele dizer que sim. O nosso precisou de 1,4 milissegundo. (O guia original sempre espera 10, para garantir.)
 

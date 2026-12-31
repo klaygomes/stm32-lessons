@@ -4,7 +4,7 @@ description: "Cada bit ganha uma porta da frente só para ele, e acender um LED 
 
 # Um bit de cada vez, com bit-banding {#sec-bit-band}
 
-Não seria uma maravilha escrever `LED0 = 0;` e a luz acender? Sem função, sem porta, sem pino. Quem já mexeu num velho chip 8051 já conhece isso: ele tem uma palavra especial, `sbit`, que dá nome a um pino, e daí em diante é só usar como uma variável.
+Não seria uma maravilha escrever `LED0 = 0;` e a luz acender? Sem função, sem porta, sem pino. Quem já mexeu num velho chip 8051 conhece isso: ele tem uma palavra especial, `sbit`, que dá nome a um pino, e daí em diante é só usar como uma variável.
 
 O STM32 não tem essa palavra. Mas tem uma coisa escondida no mapa de memória que é no mínimo tão boa quanto, e com umas poucas linhas a gente consegue exatamente o mesmo. O nome é *bit-banding*. Parece nome de banda punk, mas é um truque muito esperto.
 

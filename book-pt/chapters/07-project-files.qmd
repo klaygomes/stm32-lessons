@@ -68,7 +68,7 @@ Esse alguém é este arquivo. Ele arruma a casa, para a `main` poder entrar e en
 O que acontece entre o reset e a main, num programa com duas variáveis: lives, que começa em 3, e score, a pontuação.
 :::
 
-O arquivo começa apresentando uns nomes. Eles são de endereços que outra pessoa vai preencher, e essa pessoa a gente conhece daqui a pouco:
+O arquivo começa apresentando uns nomes. São nomes de endereços que outra pessoa vai preencher, e essa pessoa a gente conhece daqui a pouco:
 
 ```{.c include="../../examples/07-empty-project/startup.c" snippet="names"}
 ```
@@ -153,12 +153,12 @@ Nada! O make diz que o `main.bin` está atualizado (em inglês, "up to date"). O
 ::::
 :::
 
-As últimas servem para mandar o programa para a placa e para fazer faxina:
+As últimas regras servem para mandar o programa para a placa e para fazer faxina:
 
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=21 end-line=30}
 ```
 
-Olhe ali o comando comprido do @sec-your-board, e você nunca mais vai ter que digitar aquilo. Basta `make flash-usb`.
+Ali está o comando comprido do @sec-your-board, e você nunca mais vai ter que digitar aquilo. Basta `make flash-usb`.
 
 ::: {.mascot .broccoli}
 Cuidado com os espaços neste arquivo. As linhas embaixo de uma regra precisam começar com um *tab* de verdade, não com espaços. Se o make disser "missing separator" (falta um separador), foi isso, e o número mostra a linha. É um erro traiçoeiro, porque não dá para ver a diferença.
@@ -243,7 +243,7 @@ Alguém escreveu `int mian(void)`. O compilador nem ligou, porque uma função p
 
 Este capítulo segue o capítulo 7 do guia original (páginas 67 a 76 do PDF), mas chega lá por outro caminho:
 
-- O original cria o projeto no Keil5, com umas dez janelas cheias de ajustes. A gente escreve as mesmas coisas em arquivos de texto, para você poder ler, copiar e ver o que cada uma faz.
+- O original cria o projeto no Keil5, com cerca de dez janelas cheias de ajustes. A gente escreve as mesmas coisas em arquivos de texto, para você poder ler, copiar e ver o que cada uma faz.
 - Lá se usa um arquivo de partida da ST, escrito em assembly. O nosso faz o mesmo serviço em C.
 - O guia separa os arquivos em duas pastas, uma para o código e outra para o que o compilador produz. Com cinco arquivos, uma pasta basta.
 - No caminho, o original configura um debugger. A gente só comenta sobre ele, porque não é necessário.

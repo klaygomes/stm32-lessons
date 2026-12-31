@@ -66,7 +66,7 @@ O `disks.c` inclui `string.h`, `card.h`, `disks.h` e `storage.h`. E, sem cartão
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="init"}
 ```
 
-Lembra da folha de 4096 bytes que a gente deixa em cima da mesa? Olhe ela aqui de novo. Desta vez, usamos para ler também:
+Lembra da folha de 4.096 bytes que a gente deixa em cima da mesa? Olhe ela aqui de novo. Desta vez, usamos para ler também:
 
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="sheet"}
 ```
@@ -153,7 +153,7 @@ Viu que beleza o computador ter que esperar por nós? Enquanto apagamos uma folh
 `0x80` quer dizer que dá para tirar a gente, como um pendrive. E na `say_size` tem uma armadilha.
 
 ::: {.pencil}
-O nosso disco de flash tem 12 vezes 1024 vezes 2 setores, e o primeiro é o número 0. No comando `0x25`, o computador não pergunta *quantos* são. Ele pergunta o número do *último*. O que a gente responde? E o que acontece se errar por um?
+O nosso disco de flash tem 12 vezes 1.024 vezes 2 setores, e o primeiro é o número 0. No comando `0x25`, o computador não pergunta *quantos* são. Ele pergunta o número do *último*. O que a gente responde? E o que acontece se errar por um?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
@@ -203,7 +203,7 @@ Depois de alguns segundos, aparece um disco novo no computador. Se o conteúdo d
 Agora arraste um arquivo para lá! E tenha paciência. O nosso USB faz no máximo um megabyte por segundo, e o chip de flash é bem mais lento que isso na hora de escrever.
 
 ::: {.danger}
-**Não use o disco do chip de flash para coisas que mudam o tempo todo.** Cada folha lá dentro aguenta ser apagada umas 100.000 vezes. Parece muito, mas um programa que salva alguma coisa a cada segundo chega lá em pouco mais de um dia. Para o uso do dia a dia, pegue um cartão.
+**Não use o disco do chip de flash para coisas que mudam o tempo todo.** Cada folha lá dentro aguenta ser apagada cerca de 100.000 vezes. Parece muito, mas um programa que salva alguma coisa a cada segundo chega lá em pouco mais de um dia. Para o uso do dia a dia, pegue um cartão.
 :::
 
 ::: {.mascot .broccoli}

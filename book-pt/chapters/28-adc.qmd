@@ -57,7 +57,7 @@ Desligue a placa e coloque o jumper do J8 nos dois pinos de baixo, **`ADC` e `RA
 Nunca coloque mais que 3,3 V num pino que está medindo. Isso pode destruir o chip. Nem abaixo de 0 V. Para medir uma bateria de 9 V, primeiro é preciso diminuir a tensão, com dois resistores.
 :::
 
-E como é que dois resistores fazem isso? Ponha os dois em fila, entre o polo positivo e o negativo da bateria, ligue o negativo no GND e meça onde os dois se encontram. A mesma corrente passa pelos dois, então cada um fica com uma parte dos volts de acordo com os seus ohms. Com 22K do lado do positivo e 10K do lado do negativo, o pino recebe 10 de cada 32 partes, e os 9 V chegam como uns 2,8 V.
+E como é que dois resistores fazem isso? Ponha os dois em fila, entre o polo positivo e o negativo da bateria, ligue o negativo no GND e meça onde os dois se encontram. A mesma corrente passa pelos dois, então cada um fica com uma parte dos volts de acordo com os seus ohms. Com 22K do lado do positivo e 10K do lado do negativo, o pino recebe 10 de cada 32 partes, e os 9 V chegam como cerca de 2,8 V.
 
 ## Arrumando tudo
 
@@ -111,13 +111,13 @@ Coloque `adc.c` e `$(DRIVER)/src/stm32f10x_adc.c` na lista do `Makefile`. No `ma
 ```{.c include="../../examples/28-adc/main.c" snippet="main"}
 ```
 
-Como sair do número e chegar em volts? 4.096 degraus são 3,3 V, então um degrau vale 3,3 / 4.096, e você tem tantos desses.
+Como sair do número e chegar em volts? 4.096 degraus são 3,3 V, então um degrau vale 3,3 / 4.096, e o número diz quantos desses degraus você tem.
 
 `make flash-usb`, abra a janela serial e gire o botão devagar, de uma ponta à outra. O número deve ir de quase 0 a quase 4095, e a tensão vai atrás.
 
 ::: {.callout-note}
 ## A gente ainda não girou o botão
-Testamos o programa com tensões que o próprio chip criou. No meio da faixa, o erro ficou abaixo de 25 degraus em 4.096, o que dá uns 0,02 V. Se o seu botão fizer algo diferente do que prometemos aqui, conte para a gente!
+Testamos o programa com tensões que o próprio chip criou. No meio da faixa, o erro ficou abaixo de 25 degraus em 4.096, o que dá cerca de 0,02 V. Se o seu botão fizer algo diferente do que prometemos aqui, conte para a gente!
 :::
 
 ::: {.mascot .broccoli}
@@ -144,7 +144,7 @@ float supply = 1.2f * 4096 / reference;
 printf("%lu, so my ruler is %.2f V long\r\n", reference, supply);
 ```
 
-A frase que sai na tela quer dizer "então a minha régua tem tantos volts". Aqui saiu 1556, o que dá **3,16 V**, e não 3,3! Ou seja, tudo o que o nosso programa imprime está uns 4 por cento acima. Num botão giratório, tanto faz. Mas para medir uma bateria, é a diferença entre "ainda dá" e "quase morta". (Para ser justo, os 1,2 V também não são perfeitos. A ST promete algo entre 1,16 e 1,24.)
+A frase que sai na tela quer dizer "então a minha régua tem tantos volts". Aqui saiu 1556, o que dá **3,16 V**, e não 3,3! Ou seja, tudo o que o nosso programa imprime está cerca de 4 por cento acima. Num botão giratório, tanto faz. Mas para medir uma bateria, é a diferença entre "ainda dá" e "quase morta". (Para ser justo, os 1,2 V também não são perfeitos. A ST promete algo entre 1,16 e 1,24.)
 
 ::: {.recap}
 - Doze perguntas de sim ou não dão um número de 0 a 4.095.

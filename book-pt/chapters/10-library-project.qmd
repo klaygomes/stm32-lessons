@@ -73,7 +73,7 @@ E chame logo antes da `main`:
 ```{.c include="../../examples/10-library-project/startup.c" start-line=18 end-line=19 dedent=4}
 ```
 
-Parece uma linhazinha, mas faz uma diferença enorme. Até agora, o chip vinha passeando com o clock interno, a 8 MHz. A `SystemInit` passa ele para o cristal e multiplica até 72 MHz, a velocidade máxima em que este chip pode rodar. A gente mediu na nossa placa: antes 8, depois 72.
+Parece uma linhazinha, mas faz uma diferença enorme. Até agora, o chip vinha passeando com o clock interno, a 8 MHz. A `SystemInit` passa o chip para o cristal e multiplica a frequência dele até 72 MHz, a velocidade máxima em que este chip pode rodar. A gente mediu na nossa placa: antes 8, depois 72.
 
 ::: {.mascot .romanesco}
 Guarde isso para quando trouxer um programa antigo para um projeto com biblioteca. Tudo o que espera contando agora vai contar bem mais depressa.
@@ -211,15 +211,15 @@ Falta o arquivo que tem a função. O compilador ficou satisfeito, porque `TIM_C
 ## Agora é com você {#your-turn}
 
 1. Mande para casa as funções que ninguém usa. Coloque `-ffunction-sections` no fim da linha do `CFLAGS` e `-Wl,--gc-sections` no fim da linha do `LDFLAGS`. Depois digite `make clean` e `make`. Quantos bytes sobraram? (A gente foi de 2284 para 420.)
-2. Faça uma cópia do projeto novo e coloque nela o `main.c` e o `registers.h` do @sec-first-led. Aquele LED mudava um pouco mais de uma vez por segundo. Calcule quão rápido ele deve ficar agora, depois digite `make clean`, compile e olhe. (O `make clean` garante que o make não confunda o programa velho com o novo.)
+2. Faça uma cópia do projeto novo e coloque nela o `main.c` e o `registers.h` do @sec-first-led. Aquele LED mudava um pouco mais de uma vez por segundo. Calcule em que ritmo ele deve piscar agora, depois digite `make clean`, compile e olhe. (O `make clean` garante que o make não confunda o programa velho com o novo.)
 3. Abra o `startup_stm32f10x_hd.s` e procure por `HardFault_Handler`. Dá para ler o que ele faz?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
 Este capítulo segue o capítulo 10 do guia original (páginas 102 a 122 do PDF), com algumas diferenças:
 
-- Ele monta o projeto no Keil, ao longo de umas dez janelas. A gente escreve os mesmos ajustes no Makefile.
+- Ele monta o projeto no Keil, ao longo de cerca de dez janelas. A gente escreve os mesmos ajustes no Makefile.
 - Ele copia a biblioteca para dentro do projeto. A gente tem uma cópia só, para todos.
 - Ele diz para não se preocupar com o significado das duas palavras das configurações. A gente tira as duas e vê o que quebra.
 - Ele usa o arquivo de startup da ST e explica palavra por palavra. A gente fica com o nosso e coloca os dois lado a lado.
-- Ele configura de novo o debugger, e ainda uma bibliotequinha para o `printf`. O debugger a gente já configurou, e a biblioteca ainda não faz falta.
+- Ele configura de novo o debugger, e ainda uma bibliotequinha para o `printf`. Para nós, o debugger continua opcional, e a biblioteca ainda não faz falta.

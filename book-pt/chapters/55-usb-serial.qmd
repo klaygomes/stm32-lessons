@@ -60,7 +60,7 @@ A caixa 0 é para as perguntas, e todo mundo tem. Para uma porta serial, precisa
 
 ## O quartinho ao lado
 
-O guia original usa uma biblioteca grande da ST para tudo isso, e diz que um iniciante levaria um ou dois anos para escrever uma. Quer saber? A esta altura a gente já tem bastante prática, e vamos escrever só o que precisamos. São umas 450 linhas, o arquivo mais comprido que você vai escrever neste curso. Então pegue alguma coisa para beber antes.
+O guia original usa uma biblioteca grande da ST para tudo isso, e diz que um iniciante levaria um ou dois anos para escrever uma. Quer saber? A esta altura a gente já tem bastante prática, e vamos escrever só o que precisamos. São cerca de 450 linhas, o arquivo mais comprido que você vai escrever neste curso. Então pegue alguma coisa para beber antes.
 
 Faça uma cópia do seu projeto do @sec-usart e chame de `usb-serial`. Do `usart.c` e do `usart.h` você não precisa. Os arquivos novos são o `usb.c` e o `usb.h`:
 
@@ -282,7 +282,7 @@ putty -serial COM5 -sercfg 115200,8,n,1,N
 ```
 :::
 
-Digite alguma coisa, aperte Enter, e ela responde "You said", que é "você disse". Fica igualzinho ao que a gente fez no @sec-usart. Só que desta vez não tem ninguém no meio!
+Digite alguma coisa, aperte Enter, e a placa responde "You said", que é "você disse". Fica igualzinho ao que a gente fez no @sec-usart. Só que desta vez não tem ninguém no meio!
 
 ::: {.mascot .broccoli}
 Não aparece nada? Primeiro olhe o DS0. Se ele está piscando, o programa está rodando. O DS1 está apagado? Então os dois não se conheceram: confira os jumpers do P9 e tente outro cabo. Esse é de longe o motivo mais comum. E se você tem duas placas, ou um debugger, pode haver mais de um `usbmodem`. Tire o cabo e veja qual deles some.

@@ -25,7 +25,7 @@ Agora é que fica bom. Você está na porta com a encomenda, e o telefone toca. 
 E existem dois tipos de prioridade, a **prioridade de preempção** e a **subprioridade** (tem quem chame de prioridade de *resposta*). As duas não se entendem muito bem sobre quem manda mais:
 
 ::: {.talk}
-**Preempção:** Se quem chegou tem um número menor comigo, entra direto. Interrompe até a interrupção!
+**Preempção:** Se o número de quem chegou for menor aqui comigo, ele entra direto. Interrompe até a interrupção!
 
 **Subprioridade:** Que maravilha. Às vezes o meu número também é menor. Por que eu não posso entrar?
 
@@ -67,7 +67,7 @@ Falta um detalhe. O chip tem quatro bits para a prioridade de cada interrupção
 Você escolhe um grupo para o chip inteiro, uma vez, no começo da `main`. A gente vai sempre de grupo 2, bem no meio: quatro níveis de cada. E depois, por favor, não mexa mais. Se mudar mais tarde, todos os números passam de repente a significar outra coisa.
 
 ::: {.pencil}
-Você está no grupo 2. Três campainhas tocam exatamente no mesmo instante. A porta serial tem preempção 1 e sub 3, um timer tem 1 e 0, e um botão tem 0 e 3. Quem vai em primeiro, segundo e terceiro?
+Você está no grupo 2. Três campainhas tocam exatamente no mesmo instante. A porta serial tem preempção 1 e sub 3, um timer tem 1 e 0, e um botão tem 0 e 3. Quem é atendido em primeiro, segundo e terceiro lugar?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
@@ -141,7 +141,7 @@ Mais um arquivo precisa entrar na lista do `Makefile`. As funções do NVIC mora
 
 ## Toque a sua própria campainha
 
-E agora a gente quer ouvir alguma coisa! Em geral quem toca a campainha é uma parte do chip. Mas tem uma função que deixa apertar esse botão na mão, e isso é perfeito para a primeira tentativa. Vamos usar a campainha chamada EXTI0. (Ela é dos pinos de número 0, mas no momento ninguém está usando.)
+E agora a gente quer ouvir alguma coisa! Em geral quem toca a campainha é uma parte do chip. Mas tem uma função que aperta esse botão pelo programa, e isso é perfeito para a primeira tentativa. Vamos usar a campainha chamada EXTI0. (Ela é dos pinos de número 0, mas no momento ninguém está usando.)
 
 O `main.c` começa com `delay.h` e `led.h`, como sempre. Depois vêm o handler e a `bell_init` ali de cima, e então isto:
 

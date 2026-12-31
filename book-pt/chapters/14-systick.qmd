@@ -44,7 +44,7 @@ Você deve estar esperando agora uma lista enorme de ajustes. Não tem:
 | CTRL | Os interruptores, e a flag |
 | CALIB | Um ajuste que vem de fábrica. A gente não vai precisar |
 
-Tem uma coisa para saber sobre o LOAD: só cabem 24 bits nele. O maior número é 16.777.215, e a 72 MHz isso acaba depois de uns 0,23 segundo. Para delays maiores, a gente só liga o timer várias vezes.
+Tem uma coisa para saber sobre o LOAD: só cabem 24 bits nele. O maior número é 16.777.215, e a 72 MHz isso acaba depois de cerca de 0,23 segundo. Para delays maiores, a gente só liga o timer várias vezes.
 
 E o CTRL? Cabem 32 interruptores, e ele usa quatro. O bit 0, `ENABLE`, liga e desliga. O bit 1, `TICKINT`, poderia chamar uma função sua toda vez que o timer chega a zero, e a gente deixa desligado. O bit 2, `CLKSOURCE`, escolhe a batida: com 1, ele conta todas as batidas do HCLK, e com 0, só uma a cada oito. E o bit 16, `COUNTFLAG`, é a flag. Ela levanta quando o tempo acaba e abaixa assim que você olha.
 
@@ -82,7 +82,7 @@ Acrescente o arquivo novo à primeira linha da lista no `Makefile`:
 ```{.makefile include="../../examples/14-systick/Makefile" start-line=5 end-line=5}
 ```
 
-No `main.c`, jogue fora a velha função `delay` (ela merece um descanso) e inclua o `delay.h` ao lado do `led.h`. A `LED_Init()` fica onde está. Embaixo dela sai o loop antigo, e os dois LEDs passam a se revezar:
+No `main.c`, jogue fora a velha função `delay` (ela merece um descanso) e inclua o `delay.h` ao lado do `led.h`. A `LED_Init()` fica onde está. Abaixo dela, o loop antigo vai embora, e os dois LEDs passam a se revezar:
 
 ```{.c include="../../examples/14-systick/main.c" snippet="loop" dedent=4}
 ```
@@ -118,7 +118,7 @@ Enquanto espera desse jeito, o chip não faz mais nada. Fica plantado na frente 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Você baixa o chip para 36 MHz, mas o `SystemCoreClock` continua dizendo 72000000. Quanto dura um `delay_ms(500)`?
+## Você baixa o clock do chip para 36 MHz, mas o `SystemCoreClock` continua dizendo 72000000. Quanto dura um `delay_ms(500)`?
 
 Um segundo inteiro. A `delay_us` continua contando 72 batidas para cada microssegundo, só que agora cada batida leva o dobro do tempo.
 :::
@@ -131,7 +131,7 @@ Por causa do menos um. Zero batidas menos um daria -1, e num número sem sinal i
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Alguém quer o DS0 aceso por um segundo. Ele apaga cedo demais, depois de uns 0,07 segundo. Por quê?
+Alguém quer o DS0 aceso por um segundo. Ele apaga cedo demais, depois de cerca de 0,07 segundo. Por quê?
 
 ```c
 LED0 = 0;

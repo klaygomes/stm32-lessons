@@ -65,7 +65,7 @@ Um amigo pega a sua placa emprestada e arranca os dois jumpers do P4. Você cone
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Sim e não. O intérprete fica do lado da USB, antes dos jumpers, então o computador acha a porta como sempre. Só que o caminho do intérprete até o microcontrolador está cortado, e tudo o que você mandar para ali mesmo.
+Sim e não. O intérprete fica do lado da USB, antes dos jumpers, então o computador acha a porta como sempre. Só que o caminho do intérprete até o microcontrolador está cortado, e tudo o que você mandar fica pelo caminho.
 ::::
 :::
 

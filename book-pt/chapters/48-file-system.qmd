@@ -27,7 +27,7 @@ No 2, depois no 5, depois no 6. Nada nessa trilha leva ao 3 ou ao 4, então eles
 ::::
 :::
 
-Agora seja o disco:
+Agora faça você o papel do disco:
 
 ::: {#fig-fat-lab}
 {{< include ../diagrams/_fat-lab.qmd >}}
@@ -73,7 +73,7 @@ git clone --depth 1 --branch R0.16 https://github.com/abbrev/fatfs.git fatfs-r01
 #define FF_NORTC_YEAR     2026
 ```
 
-A primeira deixa a gente preparar um disco novo, e a segunda dá algo parecido com o `printf`, só que para arquivos. `LFN` vem de *long file names*, nomes de arquivo compridos. Depois avisamos que são dois discos e damos a eles nomes que gente consegue lembrar, `card` (cartão) e `flash`. As duas últimas dizem que não temos relógio, então todo arquivo vai ser de 2026.
+A primeira deixa a gente preparar um disco novo, e a segunda dá algo parecido com o `printf`, só que para arquivos. `LFN` vem de *long file names*, nomes de arquivo compridos. Depois avisamos que são dois discos e damos a eles nomes fáceis de lembrar, `card` (cartão) e `flash`. As duas últimas dizem que não temos relógio, então todo arquivo vai ser de 2026.
 
 (Cartões de 64 GB para cima costumam vir com um sistema mais novo, o exFAT. Para eles, você também colocaria o `FF_FS_EXFAT` em 1. Isso a gente não testou.)
 

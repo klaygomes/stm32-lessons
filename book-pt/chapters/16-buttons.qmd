@@ -33,12 +33,12 @@ Pegue o KEY0. Quando você aperta, o PE4 fica ligado no terra e o chip lê 0. Es
 
 ## A mentirinha
 
-Agora, a mentira. Você aperta o botão uma vez. Só que metal tem mola, e quando dois pedaços batem um no outro, eles não grudam de primeira. Ficam quicando (é o tal do *bounce*), que nem bola que cai no chão. Levam uns 5 a 10 milissegundos para sossegar, e quando você solta acontece tudo de novo.
+Agora, a mentira. Você aperta o botão uma vez. Só que metal tem mola, e quando dois pedaços batem um no outro, eles não grudam de primeira. Ficam quicando (é o tal do *bounce*), que nem bola que cai no chão. Levam cerca de 5 a 10 milissegundos para sossegar, e quando você solta acontece tudo de novo.
 
 Você nunca ia perceber. Já para o chip, 10 milissegundos são uma eternidade. Ele olha o pino várias e várias vezes e vê: apertado, solto, apertado, solto, apertado. "Nossa, que pressa", ele pensa, e conta todas.
 
 ::: {.think}
-Não tem como impedir o metal de quicar. Mas dá para mudar o jeito como o programa olha. Você só tem o `delay_ms` e os dois olhos no pino. O que *você* faria?
+Não tem como impedir o metal de quicar. Mas dá para mudar o jeito como o programa olha. Você só tem a `delay_ms` e os dois olhos no pino. O que *você* faria?
 :::
 
 ::: {#fig-bounce}
@@ -49,7 +49,7 @@ Um aperto só, visto bem de perto. Cada bolinha é um aperto em que o chip acred
 
 A saída é esta: não acredite em tudo logo de cara. Olhe o botão, espere um instante e olhe de novo. Se as duas olhadas dizem a mesma coisa, é verdade. Se não, foi só um *bounce*, e você deixa para lá. Arraste o controle até o chip acertar! Este aperto aqui se resolve com 3 milissegundos. O próximo pode quicar um pouco mais, então a gente vai de 10 e dorme tranquilo.
 
-Isso se chama *debounce*. Também dá para fazer por hardware, com dois resistores e um capacitor do lado do botão (veja o [debounce por hardware](https://www.estacouveflor.com/debounce-por-hardware/)), mas aí você teria que comprar para cada botão. Esperar dez milissegundos sai de graça.
+Isso se chama *debounce*. Também dá para fazer por hardware, com dois resistores e um capacitor do lado do botão (veja o [debounce por hardware](https://www.estacouveflor.com/debounce-por-hardware/)), mas aí você teria que comprar essas peças para cada botão. Esperar dez milissegundos sai de graça.
 
 ## Dois arquivos para os botões
 
@@ -90,7 +90,7 @@ E esta é a função que você vai usar de verdade:
 ```{.c include="../../examples/16-buttons/key.c" snippet="scan"}
 ```
 
-1. `static int is_held` Variável dentro de função costuma sumir quando a função acaba. Com `static` na frente, ela fica, e na próxima vez ainda tem o valor. (A mesma palavra de ali em cima, com outro sentido. Quem inventou o C devia andar com pouco vocabulário.)
+1. `static int is_held` Variável dentro de função costuma sumir quando a função acaba. Com `static` na frente, ela fica, e na próxima vez ainda tem o valor. (A mesma palavra lá de cima, com outro sentido. Quem inventou o C devia andar com pouco vocabulário.)
 2. `key != which_key()` Olhe, espere 10 ms, olhe de novo. Duas respostas diferentes? Era um bounce, esqueça.
 3. `key == NO_KEY` Todos os botões estão soltos, então estamos prontos para um novo aperto.
 4. `is_held && !repeat` "Desse aqui eu já te contei."
@@ -103,7 +103,7 @@ Você segura o KEY1 por meio segundo, e o loop chama `KEY_Scan(0)` a cada 10 ms.
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Uma vez, logo na primeira. Daí em diante o `is_held` vale 1 e você recebe `NO_KEY`. Sem ele, seriam uns 50 apertos, um a cada 10 ms. Até um toquinho de um décimo de segundo contaria como dez!
+Uma vez, logo na primeira. Daí em diante o `is_held` vale 1 e você recebe `NO_KEY`. Sem ele, seriam cerca de 50 apertos, um a cada 10 ms. Até um toquinho de um décimo de segundo contaria como dez!
 ::::
 :::
 

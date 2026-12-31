@@ -19,7 +19,7 @@ Uma tela destas tem 320 pontos da esquerda para a direita e 480 de cima para bai
 
 E a gente tem que cuidar de todos eles, o tempo todo? Ainda bem que não. Nas costas da tela tem um chip, o *controlador*, com memória para a imagem inteira. A gente escreve uma cor lá uma vez, e ele continua mostrando.
 
-Uma cor é um número de 16 bits: 5 para o vermelho, 6 para o verde e 5 para o azul. O verde ganha um a mais porque o nosso olho é melhor com o verde. Ninguém quer fazer essa conta de cabeça, então deixamos para o compilador:
+Uma cor é um número de 16 bits: 5 para o vermelho, 6 para o verde e 5 para o azul. O verde ganha um a mais porque o nosso olho enxerga melhor o verde. Ninguém quer fazer essa conta de cabeça, então deixamos para o compilador:
 
 ```{.c include="../../examples/40-lcd/draw.h" snippet="color"}
 ```
@@ -34,7 +34,7 @@ Como se conversa com esse controlador? Ele tem 16 fios para os dados e mais algu
 
 Daria para mexer em todos eles na mão, como no @sec-i2c-eeprom. Para cada pixel, você ajeitaria 16 pinos, puxaria o WR para baixo e soltaria. Funcionaria, mas daria para assistir à imagem crescendo linha por linha.
 
-O nosso chip sabe fazer melhor. Ele tem uma parte chamada **FSMC**, feita para ligar memória extra. E memória precisa do mesmo tipo de fio: dados, "estou escrevendo", "quero ler". Então será que ela conversa com a nossa tela? As duas não têm tanta certeza:
+O nosso chip sabe fazer melhor. Ele tem uma parte chamada **FSMC**, feita para ligar memória extra. E memória precisa do mesmo tipo de fio: dados, "estou escrevendo", "quero ler". Então será que ela conversa com a nossa tela? Os dois não têm tanta certeza:
 
 ::: {.talk}
 **Tela:** Eu preciso saber o que você tá mandando, comando ou dado. É pra isso que serve o meu fio RS.
@@ -105,7 +105,7 @@ E a `bus_init` diz ao FSMC que tipo de memória ele tem pela frente:
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="bus" dedent=4}
 ```
 
-A tela é lenta quando a gente lê e rápida quando a gente escreve. Por isso são dois conjuntos de tempos, e é para isso que existe o `ExtendedMode`. Os números são degraus do clock de 72 MHz. Na escrita, o WR fica embaixo por cinco deles, o que dá 69 bilionésimos de segundo. Se a imagem sair com uns pontos esquisitos, aumente esses números e dê mais tempo à tela.
+A tela é lenta quando a gente lê e rápida quando a gente escreve. Por isso são dois conjuntos de tempos, e é para isso que existe o `ExtendedMode`. Os números são ciclos do clock de 72 MHz. Na escrita, o WR fica embaixo por cinco deles, o que dá 69 bilionésimos de segundo. Se a imagem sair com uns pontos esquisitos, aumente esses números e dê mais tempo à tela.
 
 ::: {.mascot .romanesco}
 Reparou na ordem? Os dois ponteiros recebem os valores *antes* da `FSMC_NORSRAMStructInit`. Essa função escreve através deles. Na primeira vez, a gente fez na ordem inversa, e o chip travou na hora.
@@ -250,7 +250,7 @@ Vermelho, o mais vermelho que existe. Os cinco bits da esquerda estão todos em 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Quantas vezes por segundo daria para pintar a tela inteira?
 
-Umas 16. O nosso chip precisa de 61 milissegundos para empurrar as cores de uma tela. Medimos isso sem tela nenhuma, então ninguém viu as cores chegarem. Para um filme não basta, mas é raro você ter que mudar tudo. Se só um número muda, pinte só o número.
+Cerca de 16 vezes. O nosso chip precisa de 61 milissegundos para empurrar as cores de uma tela. Medimos isso sem tela nenhuma, então ninguém viu as cores chegarem. Para um filme não basta, mas é raro você ter que mudar tudo. Se só um número muda, pinte só o número.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

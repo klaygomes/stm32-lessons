@@ -59,12 +59,12 @@ No `exti.c`, inclua o `exti.h`, o `beep.h`, o `key.h` e o `led.h`. E agora preci
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="wire" dedent=4}
 ```
 
-**Segundo, a EXTI pode tocar.** Também tem ficha para isso. A gente diz que quer uma interrupção, em quais fios e em qual borda. Os três botões que vão para o terra querem a mesma coisa, então cabem numa ficha só:
+**Segundo, deixar a EXTI tocar.** Também tem ficha para isso. A gente diz que quer uma interrupção, em quais fios e em qual borda. Os três botões que vão para o terra querem a mesma coisa, então cabem numa ficha só:
 
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="edges" dedent=4}
 ```
 
-(No lugar de `EXTI_Mode_Interrupt` você também pode escolher `EXTI_Mode_Event`. Aí ela nem toca no processador. Em vez disso, dá um tapinha no ombro de outra parte do chip, para começar uma medição, por exemplo, e o programa nem precisa ficar sabendo.)
+(No lugar de `EXTI_Mode_Interrupt` você também pode escolher `EXTI_Mode_Event`. Aí ela nem toca a campainha do processador. Em vez disso, dá um tapinha no ombro de outra parte do chip, para começar uma medição, por exemplo, e o programa nem precisa ficar sabendo.)
 
 **Terceiro, o NVIC tem que escutar.** Essa ficha você conhece do capítulo passado. Precisamos dela quatro vezes, e só duas linhas mudam, então ela ganha uma funçãozinha própria, acima da `Button_Bells_Init`:
 
@@ -86,7 +86,7 @@ E agora os handlers, no fim do `exti.c`. Este é o do KEY_UP:
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="handler"}
 ```
 
-1. `EXTI0_IRQHandler` O nome que vem do arquivo de inicialização, para o fio 0.
+1. `EXTI0_IRQHandler` O nome que vem do arquivo de startup, para o fio 0.
 2. `EXTI_ClearITPendingBit` A EXTI deixa um recado quando toca, e continua tocando até alguém riscar o recado. Se esquecer isso, o chip corre até a porta, volta, ouve a campainha, corre até a porta... e o programa principal nunca mais tem vez.
 ::::
 

@@ -64,7 +64,7 @@ São três ADCs. Posso perguntar para o segundo ou o terceiro?
 :   Para isto, não. O termômetro e a tensão de referência só têm ligação com o primeiro.
 :::
 
-Tem um cuidado. Este termômetro é um daqueles canudinhos finos, e a ST quer a porta aberta por uns 17 microssegundos. A nossa `ADC1_Measure` usa o ajuste mais longo. A 12 MHz, 239,5 batidas dão 20 microssegundos, então está tudo certo.
+Tem um cuidado. Este termômetro é um daqueles canudinhos finos, e a ST quer a porta aberta por cerca de 17 microssegundos. A nossa `ADC1_Measure` usa o ajuste mais longo. A 12 MHz, 239,5 batidas dão 20 microssegundos, então está tudo certo.
 
 No `Makefile`, acrescente o `temperature.c` à lista. No `main.c`, inclua o `temperature.h` no lugar do `adc.h`. A `main` nova imprime a temperatura duas vezes por segundo:
 
@@ -94,7 +94,7 @@ Você viu? Em três segundos, esquentou um grau inteiro. Ninguém encostou na pl
 Então quem está esquentando o chip? E se você tivesse que esfriar ele de novo, sem ventilador e sem geladeira, o que o seu programa poderia mudar?
 :::
 
-É o próprio chip. Ele trabalha, então esquenta, igualzinho a você numa corrida. A gente quis saber se era isso mesmo e foi testar. Deixamos o chip rodando a 72 MHz por meio minuto, e ele estacionou em uns 30 graus. Depois baixamos para 8 MHz por meio minuto, e ele esfriou até 28,2. Voltamos para 72 MHz e, quatro segundos depois, já estava em 29,6 outra vez.
+É o próprio chip. Ele trabalha, então esquenta, igualzinho a você numa corrida. A gente quis saber se era isso mesmo e foi testar. Deixamos o chip rodando a 72 MHz por meio minuto, e ele estacionou em cerca de 30 graus. Depois baixamos para 8 MHz por meio minuto, e ele esfriou até 28,2. Voltamos para 72 MHz e, quatro segundos depois, já estava em 29,6 outra vez.
 
 Então esta é a primeira coisa para guardar: o termômetro diz a temperatura do *chip*, não a da sala. E o chip está sempre um pouco mais quente que o ar em volta.
 
@@ -130,7 +130,7 @@ Quer que ele acerte na mosca? Ponha um termômetro de verdade do lado da placa f
 ::: {.callout-tip collapse="true" icon="false"}
 ## A resposta do ADC para o termômetro muda um único degrau. Isso dá quantos graus?
 
-Uns 0,2. Um degrau é 3,16 V dividido por 4096, ou 0,00077 V, e um grau inteiro são 0,0043 V. Então cabem entre cinco e seis degraus em cada grau. Não espere enxergar nada mais fino que isso.
+Cerca de 0,2. Um degrau é 3,16 V dividido por 4096, ou 0,00077 V, e um grau inteiro são 0,0043 V. Então cabem entre cinco e seis degraus em cada grau. Não espere enxergar nada mais fino que isso.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

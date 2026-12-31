@@ -90,7 +90,7 @@ Aliás, isso acontece mais do que se imagina. Um chip pronto não dá para mudar
 
 A gente sempre pega 256 de uma vez, o que dá 512 bytes. Lembre que um arquivo WAV quer o byte de baixo primeiro, então a gente troca os dois de lugar.
 
-O chip consegue segurar até 1024 números para nós. E se tiver mais de 768? Aí estamos muito atrasados, e ele está prestes a jogar tudo fora. Se a gente ler bem nessa hora, leva uma salada de velho com novo. Então esperamos até ele ter recomeçado do zero.
+O chip consegue segurar até 1.024 números para nós. E se tiver mais de 768? Aí estamos muito atrasados, e ele está prestes a jogar tudo fora. Se a gente ler bem nessa hora, leva uma salada de velho com novo. Então esperamos até ele ter recomeçado do zero.
 
 No `sound.h`, acrescente as funções novas e o quanto a gente pega de cada vez:
 
@@ -109,11 +109,11 @@ Pois a gente achou que ia ser fácil. Pede 256 números, escreve no arquivo, ped
 Cadê os outros cinco?
 
 ::: {.pencil}
-No chip cabem 1024 números, e a cada segundo chegam 8.000 novos. Quanto tempo dá para olhar para o outro lado antes de lotar?
+No chip cabem 1.024 números, e a cada segundo chegam 8.000 novos. Quanto tempo dá para olhar para o outro lado antes de lotar?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-1024 dividido por 8.000 dá 0,128. São só 128 milissegundos! E 1024 parecia tanta coisa.
+1.024 dividido por 8.000 dá 0,128. São só 128 milissegundos! E 1024 parecia tanta coisa.
 ::::
 :::
 
@@ -275,7 +275,7 @@ Enquanto ele escuta, dá para ouvir a própria voz no fone. É prático, mas dei
 :::
 
 ::: {.mascot .broccoli}
-Todos os números saem bem pequenos, por mais alto que você fale? Confira de novo os 30 números do `repair`. E olhe o MODE! Se você ligar também o bit 14, o microfone perde o amplificador, e tudo fica umas dez vezes mais baixo. Esse bit serve para coisas que já chegam fortes, como um rádio ligado no conector amarelo de baixo.
+Todos os números saem bem pequenos, por mais alto que você fale? Confira de novo os 30 números do `repair`. E olhe o MODE! Se você ligar também o bit 14, o microfone perde o amplificador, e tudo fica cerca de dez vezes mais baixo. Esse bit serve para coisas que já chegam fortes, como um rádio ligado no conector amarelo de baixo.
 :::
 
 ::: {.mascot .cauliflower}

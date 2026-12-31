@@ -120,7 +120,7 @@ That loop has no idea that there are any buttons in this world. It lets DS0 blin
 `make flash-usb`, and try it: KEY_UP switches DS1 on, KEY1 switches it off, KEY2 starts the buzzer, and KEY0 stops it.
 
 ::: {.mascot .broccoli}
-Is just one button silent? look at the numbers: does the wire fit the pin, and does the handler fit the wire?
+Is just one button silent? Look at the numbers: does the wire fit the pin, and does the handler fit the wire?
 :::
 
 ::: {.recap}

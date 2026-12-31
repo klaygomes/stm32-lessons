@@ -47,7 +47,7 @@ Faça uma cópia do seu projeto do @sec-printf e chame de `sd-card`. No `card.c`
 ```{.c include="../../examples/47-sd-card/card.c" snippet="names"}
 ```
 
-Logo abaixo, mais umas coisas que vamos precisar: quais flags querem dizer problema, quanto tempo a gente topa esperar e o que já descobrimos sobre o cartão.
+Logo abaixo, mais umas coisas de que vamos precisar: quais flags querem dizer problema, quanto tempo a gente topa esperar e o que já descobrimos sobre o cartão.
 
 ```c
 #define ALL_FLAGS       0x00C007FF
@@ -94,7 +94,7 @@ Agora vem a conversa da figura. Primeiro a gente acorda o cartão e descobre de 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="wake"}
 ```
 
-1. `WHAT_VOLTAGE, 0x1AA` "A gente roda com uns 3,3 V. Tudo bem?" O cartão moderno responde, o antigo fica calado, e é assim que separamos um do outro.
+1. `WHAT_VOLTAGE, 0x1AA` "A gente roda com mais ou menos 3,3 V. Tudo bem?" O cartão moderno responde, o antigo fica calado, e é assim que separamos um do outro.
 2. `1u << 30 : 0` Com este bit a gente diz: "Cartão grande, para nós, não é problema." Só dizemos isso a um cartão que respondeu.
 3. `ms < 1000` O cartão demora um pouco para acordar. Então perguntamos várias vezes, mas não para sempre.
 4. `1u << 31` "Acordei!"

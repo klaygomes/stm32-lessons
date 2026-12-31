@@ -18,7 +18,7 @@ O tocador de música. Dos dois conectores amarelos, o de cima é o do fone de ou
 ::: {.danger}
 **Na primeira vez que for testar, não coloque o fone no ouvido.** Deixe o fone em cima da mesa e rode o programa. Se der para escutar alguma coisa dali, está alto demais. Aí diminua o `volume` no `main.c` antes de colocar o fone na cabeça.
 
-E, por favor, só ligue fones de ouvido nesse conector. O anel de fora *não* é o terra da placa. O chip de música tem uma saída só para esse anel (`GBUF`), e a mantém em uns 1,2 V. O fabricante avisa que ela nunca pode ser ligada no terra. Um cabo até o aparelho de som ou até o computador pode fazer exatamente isso, e queimar o chip.
+E, por favor, só ligue fones de ouvido nesse conector. O anel de fora *não* é o terra da placa. O chip de música tem uma saída só para esse anel (`GBUF`), e a mantém em cerca de 1,2 V. O fabricante avisa que ela nunca pode ser ligada no terra. Um cabo até o aparelho de som ou até o computador pode fazer exatamente isso, e queimar o chip.
 :::
 
 ::: {.callout-note}
@@ -114,7 +114,7 @@ No final, a gente pergunta o STATUS. Quatro bits dele dizem a versão do chip, e
 ```{.c include="../../examples/51-music/sound.c" snippet="volume"}
 ```
 
-Ué, está de cabeça para baixo, né? O chip não quer saber que *volume* você quer. Ele quer saber quanto é para *tirar*. Com 0, é o máximo que dá, e cada degrau deixa o som meio decibel mais baixo. (O decibel, ou dB, funciona multiplicando, não somando: cada 6 dB a menos cortam pela metade a tensão que vai para o fone, e uns 10 dB a menos soam como metade do volume.) Ele guarda um número para cada orelha, os dois no mesmo registrador.
+Ué, está de cabeça para baixo, né? O chip não quer saber que *volume* você quer. Ele quer saber quanto é para *tirar*. Com 0, é o máximo que dá, e cada degrau deixa o som meio decibel mais baixo. (O decibel, ou dB, funciona multiplicando, não somando: cada 6 dB a menos cortam pela metade a tensão que vai para o fone, e cerca de 10 dB a menos soam como metade do volume.) Ele guarda um número para cada orelha, os dois no mesmo registrador.
 
 ::: {.pencil}
 A gente chama `Sound_SetVolume(60)`. Que número vai para cada orelha, e quantos decibéis são?
@@ -138,7 +138,7 @@ O quarto número da primeira linha, o `0x24`, é o que decide se o bipe é grave
 
 ## O chip esfomeado
 
-Agora vem o que decide se você vai ouvir música ou soluço. O chip tem um estômago pequeno. Cabem 2048 bytes de música nele, e ele não para de comer. Quando há espaço para pelo menos 32 bytes, ele acende a luzinha. Aí a gente leva 32 bytes, olha a luzinha de novo, leva mais 32, e assim por diante, até ele ficar cheio:
+Agora vem o que decide se você vai ouvir música ou soluço. O chip tem um estômago pequeno. Cabem 2.048 bytes de música nele, e ele não para de comer. Quando há espaço para pelo menos 32 bytes, ele acende a luzinha. Aí a gente leva 32 bytes, olha a luzinha de novo, leva mais 32, e assim por diante, até ele ficar cheio:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="feed"}
 ```
@@ -150,7 +150,7 @@ Um MP3 comum gasta 16.000 bytes por segundo. Um WAV de CD gasta 176.400, porque 
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-2048 dividido por 16.000 dá 0,128, então o MP3 deixa a gente com 128 milissegundos. Para o nosso chip, isso é uma eternidade. Com o CD, não chega nem a 12.
+2.048 dividido por 16.000 dá 0,128, então o MP3 deixa a gente com 128 milissegundos. Para o nosso chip, isso é uma eternidade. Com o CD, não chega nem a 12.
 ::::
 :::
 
@@ -187,7 +187,7 @@ O `wave` conta em que ponto do triângulo a gente está. Uma nota aguda anda com
 
 ## O fim de uma música
 
-Quando o arquivo acaba, ainda pode haver até 2048 bytes no estômago. Se a gente começar a próxima na mesma hora, corta o finalzinho da anterior. Então o chip ganha uma comida sem gosto nenhum, até todo o resto descer:
+Quando o arquivo acaba, ainda pode haver até 2.048 bytes no estômago. Se a gente começar a próxima na mesma hora, corta o finalzinho da anterior. Então o chip ganha uma comida sem gosto nenhum, até todo o resto descer:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="finish"}
 ```
@@ -237,10 +237,10 @@ E este é o coração de tudo:
 ```{.c include="../../examples/51-music/main.c" snippet="play"}
 ```
 
-1. `f_read(&song` Uma ida e tanto ao mercado: 4096 bytes do cartão de uma vez.
+1. `f_read(&song` Uma ida e tanto ao mercado: 4.096 bytes do cartão de uma vez.
 2. `while (!Sound_is_hungry())` É o nosso tempo livre, e a gente gasta com os botões.
 3. `goto finished` Já ouviu que `goto` é proibido? Aqui a gente precisa sair de um `switch` e de três loops de uma vez, e depois arrumar a bagunça. É um dos poucos lugares em que ele deixa o código mais fácil de ler.
-4. `Sound_Seconds()` Só depois de 4096 inteiros é que a gente pergunta em que ponto está.
+4. `Sound_Seconds()` Só depois dos 4.096 bytes inteiros é que a gente pergunta em que ponto está.
 ::::
 
 A `play` devolve 1 ou -1, e é para lá que a gente anda na lista. Juntando tudo, fica assim:
@@ -285,7 +285,7 @@ O chip sabe fazer mais. Ele tem botões de grave e de agudo, e consegue fingir q
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você tira o cartão no meio de uma música. O som para na hora?
 
-Não! Ainda tem comida no estômago, e talvez sobrem alguns dos 4096 bytes que a gente já leu. Com um MP3 comum, dá para ouvir quase 0,4 segundo a mais. Aí fica tudo quieto.
+Não! Ainda tem comida no estômago, e talvez sobrem alguns dos 4.096 bytes que a gente já leu. Com um MP3 comum, dá para ouvir quase 0,4 segundo a mais. Aí fica tudo quieto.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -325,5 +325,5 @@ Este capítulo segue o capítulo 51 do guia original (páginas 769 a 784 do PDF)
 - Lá, o nome, o tempo e a taxa de bits aparecem na tela. A gente imprime o nome e o tempo na janela serial.
 - Ele toca FLAC, com um arquivo extra do fabricante do chip. A gente deixou de fora.
 - Ele explica mais registradores, para o grave, o agudo e o efeito surround.
-- Ele para quando o arquivo termina. A gente alimenta o chip mais um pouco, para nada ficar cortado.
+- O programa de lá para quando o arquivo termina. A gente alimenta o chip mais um pouco, para nada ficar cortado.
 - A música do `tune.c` é nova, para dar para ouvir alguma coisa sem cartão.

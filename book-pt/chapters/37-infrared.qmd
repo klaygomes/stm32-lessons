@@ -59,7 +59,7 @@ De um toque da campainha até o outro, só existem quatro tempos possíveis:
  1125 µs   um 0
 ```
 
-O truque todo é esse. O pulso tem sempre o mesmo tamanho, então nem é preciso olhar a pausa separada.
+O truque todo é esse. O pulso tem sempre o mesmo tamanho, então nem é preciso olhar a pausa separadamente.
 
 Copie o projeto do @sec-printf e chame de `infrared`. Este é o `remote.h`:
 
@@ -82,7 +82,7 @@ A preparação não tem nenhuma novidade para você. Um pino com pull-up, o TIM4
 
 (As linhas de 5 a 9 dividem uma campainha só. Por isso o nome é `EXTI9_5`.)
 
-Controle remoto é coisa barata, e o clock dele não é muito certinho. Então a gente nunca pergunta "é 2250?", e sim "é *mais ou menos* 2250?", com uns nove por cento de folga para mais ou para menos. Se um tempo não se encaixa em nada, era outra coisa.
+Controle remoto é coisa barata, e o clock dele não é muito certinho. Então a gente nunca pergunta "é 2250?", e sim "é *mais ou menos* 2250?", com cerca de nove por cento de folga para mais ou para menos. Se um tempo não se encaixa em nada, era outra coisa.
 
 ::: {.pencil}
 Por que tanto rigor? Digamos que a gente aceite qualquer tempo até um quarto menor ou maior que o certo. Olhe de novo a nossa lista de quatro. Onde isso dá encrenca?
@@ -148,7 +148,7 @@ Não acontece nada? Primeiro, veja pela câmera do celular se o controle pisca m
 ::: {.callout-tip collapse="true" icon="false"}
 ## Quanto tempo leva para mandar uma tecla?
 
-Uns 68 milissegundos. São 13,5 do "Atenção!" e depois os 32 bits. E o tempo é sempre esse, para qualquer tecla! Para cada bit comprido, existe um curto no byte oposto. Então metade dos 32 bits é sempre comprida.
+Cerca de 68 milissegundos. São 13,5 do "Atenção!" e depois os 32 bits. E o tempo é sempre esse, para qualquer tecla! Para cada bit comprido, existe um curto no byte oposto. Então metade dos 32 bits é sempre comprida.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

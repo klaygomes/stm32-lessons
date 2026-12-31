@@ -37,7 +37,7 @@ Uma foto de celular tem 4.000 pontos de largura e 3.000 de altura. Quantos bytes
 ::::
 :::
 
-Se você já mandou uma foto para alguém, sabe que ela está mais para uns 3 megabytes. Cadê o resto? Alguém tem uma explicação, e tem outro que não gostou nada dela.
+Se você já mandou uma foto para alguém, sabe que ela está mais para 3 megabytes. Cadê o resto? Alguém tem uma explicação, e tem outro que não gostou nada dela.
 
 ::: {.talk}
 **BMP:** Todo ponto que me dão, eu devolvo. Igualzinho.

@@ -22,7 +22,7 @@ E tem um número que você escolhe, em algum ponto no meio. Enquanto o contador 
 Dê a comida dentro da janela verde. Os números são os do nosso programa.
 :::
 
-Quanto dura um passo? Este cachorro não tem clock próprio. Ele fica pendurado no APB1, a rua lenta, de 36 MHz. Primeiro o clock é dividido por 4096. (Sempre. A ST fez assim.) Depois dá para dividir mais uma vez, por 1, 2, 4 ou 8. Com o 8, cada passo leva 0,91 milissegundo, e descer de 127 até o fim leva uns 58. É o máximo de paciência dele, então é um cachorro para programas rápidos.
+Quanto dura um passo? Este cachorro não tem clock próprio. Ele fica pendurado no APB1, a rua lenta, de 36 MHz. Primeiro o clock é dividido por 4096. (Sempre. A ST fez assim.) Depois dá para dividir mais uma vez, por 1, 2, 4 ou 8. Com o 8, cada passo leva 0,91 milissegundo, e descer de 127 até o fim leva cerca de 58. É o máximo de paciência dele, então é um cachorro para programas rápidos.
 
 Isso também quer dizer que o cristal e os clocks grandes têm que estar vivos. Se eles param, este cachorro dorme e nem vê. Para isso existe o outro, e os dois podem trabalhar juntos.
 
@@ -120,7 +120,7 @@ Morde o tempo todo, mesmo sem ninguém encostar em nada? Então alguma coisa no 
 | | Independente (IWDG) | De janela (WWDG) |
 |---|---|---|
 | Clock | O LSI, só dele, não muito preciso | Vem do APB1, preciso como o seu cristal |
-| Paciência máxima | Uns 26 segundos | Uns 58 milissegundos |
+| Paciência máxima | Cerca de 26 segundos | Cerca de 58 milissegundos |
 | Morde quando a comida vem | Muito tarde | Muito tarde ou muito cedo |
 | Avisa antes de morder | Não | Sim, se você quiser |
 
@@ -128,7 +128,7 @@ Para quase tudo o que você montar, leve o independente. Ele é simples, e sobre
 
 ::: {.recap}
 - O contador começa no máximo em 127, e o cachorro morde no 63. Você escolhe o número em que a janela abre.
-- O clock vem do APB1, e uns 58 milissegundos é toda a paciência que ele tem.
+- O clock vem do APB1, e cerca de 58 milissegundos é toda a paciência que ele tem.
 - Ele toca uma campainha logo antes de morrer de fome. Use para as últimas palavras, não para a comida.
 - Ele só conta enquanto os clocks grandes estão rodando. O cachorro simples tem clock próprio.
 :::

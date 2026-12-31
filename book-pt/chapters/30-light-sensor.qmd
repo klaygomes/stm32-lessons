@@ -19,7 +19,7 @@ A sua placa também tem um. E como você já sabe medir tensão, boa parte do se
 O sensor de luz fica na borda de cima, com `Light` escrito do lado.
 :::
 
-O nome do sensor é LS1. Olhe bem o seu. Tem um risquinho em cima dele, que vai e volta feito uma cobrinha? Então é um *fotorresistor*, um resistor que diminui quando bate luz nele. É o que aparece na nossa foto. Já o desenho do circuito mostra um *fotodiodo*, que parece mais um LED transparente.
+O nome do sensor é LS1. Olhe bem o seu. Tem um risquinho em cima dele, que vai e volta feito uma cobrinha? Então é um *fotorresistor*, um resistor cuja resistência cai quando bate luz nele. É o que aparece na nossa foto. Já o desenho do circuito mostra um *fotodiodo*, que parece mais um LED transparente.
 
 Qual é a diferença? Por dentro, bastante. Para nós, nenhuma! Nos dois, a luz solta eletricidade. No escuro não passa quase nada, e quanto mais claro, mais eles deixam passar. Então não importa qual caiu na sua placa.
 
@@ -52,7 +52,7 @@ Reparou que é de ponta-cabeça? **Mais luz, número menor.** Guarde essa, porqu
 
 ::: {.questions}
 Tem um segundo resistor nessa linha, o R26. Para que ele serve?
-:   É por precaução. Se alguma coisa der errado, digamos, um programa transforma o PF8 em saída sem querer, não passam mais que uns 3 mA por ele. Um pino analógico quase não puxa corrente, então o seu número nem percebe que o R26 está ali.
+:   É por precaução. Se alguma coisa der errado, digamos, um programa transforma o PF8 em saída sem querer, a corrente por ele não passa de cerca de 3 mA. Um pino analógico quase não puxa corrente, então o seu número nem percebe que o R26 está ali.
 :::
 
 ## Por que precisamos de outro ADC
@@ -85,7 +85,7 @@ No final, já deixamos dito que queremos o canal 6. Nunca vamos pedir outro, ent
 
 Porque muita lâmpada treme! A eletricidade da tomada vai e volta 60 vezes por segundo (ou 50, dependendo do país), e a lâmpada pode ficar mais forte e mais fraca duas vezes em cada ida e volta. Você não vê, porque o olho é lento demais. Só que o ADC precisa de apenas 21 microssegundos. Se medir uma vez só, ele pode pegar a lâmpada num momento escuro, e na vez seguinte num momento claro.
 
-Então a gente espalha as 20 medições, uma a cada milissegundo. Isso cobre umas duas tremidas inteiras, com os momentos escuros e os claros, e a média fica quietinha.
+Então a gente espalha as 20 medições, uma a cada milissegundo. Isso cobre cerca de duas tremidas inteiras, com os momentos escuros e os claros, e a média fica quietinha.
 
 ## Desvirando o número
 

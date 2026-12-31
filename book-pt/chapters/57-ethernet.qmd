@@ -19,7 +19,7 @@ A entrada de rede e o chip que vem com ela.
 
 ::: {.callout-note}
 ## A nossa placa só visitou a si mesma
-Aqui não temos cabo de rede. Mas o chip de rede tem um espelho! Dá para mandar ele devolver tudo direto para si mesmo. Então deixamos a placa fazer os dois papéis: a página e a visita. Ela abriu a própria página 34 vezes, ligou para si mesma e mandou para si um cartão-postal de 1400 bytes. Saíram 218 pacotes, e os 218 voltaram. Já o pedido de endereço ao roteador, a gente testou com um roteador feito de software. O que ninguém fez ainda foi olhar a página de outro computador, ou chamar a placa com o `nc`. Você quer estrear?
+Aqui não temos cabo de rede. Mas o chip de rede tem um espelho! Dá para mandar ele devolver tudo direto para si mesmo. Então deixamos a placa fazer os dois papéis: a página e a visita. Ela abriu a própria página 34 vezes, ligou para si mesma e mandou para si um cartão-postal de 1.400 bytes. Saíram 218 pacotes, e os 218 voltaram. Já o pedido de endereço ao roteador, a gente testou com um roteador feito de software. O que ninguém fez ainda foi olhar a página de outro computador, ou chamar a placa com o `nc`. Você quer estrear?
 :::
 
 ## Envelope dentro de envelope
@@ -60,7 +60,7 @@ Os dois também têm um número para a *porta*. Uma casa tem um endereço só, m
 
 Tem mais. Alguém precisa descobrir quem está por trás de um endereço (isso se chama ARP). Alguém precisa pedir um endereço ao roteador, para começo de conversa (DHCP). E só o TCP já é um livro grosso.
 
-Você sabe o que a gente faz num caso desses: procura quem já fez! O nome é **lwIP**, o "IP levinho" (*lightweight IP*), e um engenheiro sueco chamado Adam Dunkels escreveu exatamente para chips pequenos assim. É de graça e está em milhões de aparelhos. Ele gostaria de ter uns 20 KB de RAM e 50 KB de flash.
+Você sabe o que a gente faz num caso desses: procura quem já fez! O nome é **lwIP**, o "IP levinho" (*lightweight IP*), e um engenheiro sueco chamado Adam Dunkels escreveu exatamente para chips pequenos assim. É de graça e está em milhões de aparelhos. Ele gostaria de ter cerca de 20 KB de RAM e 50 KB de flash.
 
 É como o FatFs. Sabe tudo sobre redes e nada sobre o nosso chip.
 
@@ -76,7 +76,7 @@ Crie uma pasta `lwip` no seu projeto e copie para ela três coisas de dentro de 
 - a pasta `include` inteira
 - da pasta `netif`, só o `ethernet.c`, para uma pasta nova `lwip/netif`
 
-Ele tem centenas de chavinhas de liga e desliga, e a gente ajusta todas num arquivo chamado `lwipopts.h`:
+O lwIP tem centenas de chavinhas de liga e desliga, e a gente ajusta todas num arquivo chamado `lwipopts.h`:
 
 ```{.c include="../../examples/57-ethernet/lwipopts.h"}
 ```
@@ -192,9 +192,9 @@ De onde vem o nosso endereço MAC? Normalmente, o fabricante compra. Mas os ende
 
 `dhcp_start` é a pergunta simpática: "Oi, acabei de chegar. Alguém tem um endereço para mim?" Na sua casa, quem responde é o roteador.
 
-E se não houver roteador? Você também pode ligar o cabo direto no computador. Aí o lwIP pergunta três vezes e, depois de uns 20 segundos, escolhe um endereço sozinho, que começa com `169.254`. O computador faz a mesma coisa. Assim os dois devem se achar, sem você mexer em configuração nenhuma.
+E se não houver roteador? Você também pode ligar o cabo direto no computador. Aí o lwIP pergunta três vezes e, depois de cerca de 20 segundos, escolhe um endereço sozinho, que começa com `169.254`. O computador faz a mesma coisa. Assim os dois devem se achar, sem você mexer em configuração nenhuma.
 
-No `main`, precisamos chamar esta aqui o tempo todo:
+Na `main`, precisamos chamar esta aqui o tempo todo:
 
 ```{.c include="../../examples/57-ethernet/network.c" snippet="work"}
 ```
@@ -241,7 +241,7 @@ Olhe os três números `keep_` em `become_friends`. Os dois primeiros são em mi
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Uns 25 segundos. A primeira pergunta vai depois de 10 segundos de silêncio, e depois a cada 5. Quando três perguntas ficam 5 segundos cada sem resposta, desligamos: 10 mais 3 vezes 5.
+Cerca de 25 segundos. A primeira pergunta vai depois de 10 segundos de silêncio, e depois a cada 5. Quando três perguntas ficam 5 segundos cada sem resposta, desligamos: 10 mais 3 vezes 5.
 ::::
 :::
 
@@ -260,7 +260,7 @@ A gente também pode chamar *o outro*. Aí alguém precisa estar esperando na po
 
 O `tcp_write` só põe o texto numa fila, e o `tcp_output` diz "agora, por favor". E com `MORE`, avisamos que a frase ainda não acabou.
 
-Cartão-postal é bem mais fácil. Não tem oi, e ninguém desliga. O que chegar na porta 8089, mostramos as primeiras 99 letras e devolvemos:
+Cartão-postal é bem mais fácil. Não tem oi, e ninguém desliga. O que chegar na porta 8089, a gente devolve, e mostra as primeiras 99 letras:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="postcard"}
 ```
@@ -380,7 +380,7 @@ Num programa com rede, nunca durma. Olhe o relógio, como fazemos com o cabo: "J
 
 1. Toda vez que você recarrega a página depois de clicar no DS0, o LED muda de novo! Consegue ver por quê? Transforme em quatro links: DS0 liga, DS0 desliga, e o mesmo para o DS1.
 2. Feito isso, coloque na página o sensor de luz do @sec-light-sensor ou o ângulo do @sec-mpu6050. Se você escrever `<meta http-equiv=refresh content=2>` nela, a página é carregada de novo a cada dois segundos.
-3. Faça a placa manter um diário no cartão e mostre as últimas linhas dele na página. (Mantenha a resposta inteira abaixo de 2920 bytes. Esse é o nosso `TCP_SND_BUF`, e mais que isso não cabe num `tcp_write`. Se quiser mandar mais, procure `tcp_sent` no arquivo `doc/rawapi.txt` do lwIP.)
+3. Faça a placa manter um diário no cartão e mostrar as últimas linhas dele na página. (Mantenha a resposta inteira abaixo de 2920 bytes. Esse é o nosso `TCP_SND_BUF`, e mais que isso não cabe num `tcp_write`. Se quiser mandar mais, procure `tcp_sent` no arquivo `doc/rawapi.txt` do lwIP.)
 
 ## E agora?
 

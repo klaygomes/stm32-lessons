@@ -21,7 +21,7 @@ Ligue só o segundo e o terceiro bit, o de um quarto e o de um oitavo. Que tens�
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Uns 1,24 V. Um quarto de 3,3 V é 0,825, um oitavo é 0,41, e juntos são três oitavos.
+Cerca de 1,24 V. Um quarto de 3,3 V é 0,825, um oitavo é 0,41, e juntos são três oitavos.
 ::::
 :::
 
@@ -56,7 +56,7 @@ Depois vem a ficha, com a chave geral no final:
 ```{.c include="../../examples/31-dac/dac.c" snippet="form" dedent=4}
 ```
 
-- O `Trigger` deixaria um timer decidir quando sai a próxima tensão, ou um pino. Com `None`, ela sai assim que a gente escreve um número.
+- O `Trigger` deixaria um timer, ou um pino, decidir quando sai a próxima tensão. Com `None`, ela sai assim que a gente escreve um número.
 - O `WaveGeneration` faz o DAC desenhar uma coisa sozinho. A gente já chega lá. Com `None`, a linha de baixo não importa.
 - O `OutputBuffer` é o ajudante na saída, e a gente manda ele para casa. Por quê? Essa merece uma história à parte.
 
@@ -97,7 +97,7 @@ Depois disso tudo, usar o DAC é uma linha só:
 ```{.c include="../../examples/31-dac/dac.c" snippet="write"}
 ```
 
-O `12b_R` quer dizer doze bits, encostados à direita. É a mesma escolha do `DataAlign` no ADC, e volta a ser um número normal.
+O `12b_R` quer dizer doze bits, encostados à direita. É a mesma escolha do `DataAlign` no ADC, e, de novo, o que você escreve é um número normal.
 
 Quanto demora para a tensão chegar lá? A ST diz 3 milionésimos de segundo, ou 4 no máximo. Então daria para falar até 250.000 números por segundo. Uma música de CD precisa de 44.100.
 
@@ -175,7 +175,7 @@ if (value < 0) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Um `uint16_t` não pode ser negativo. O `u` é de *unsigned*, sem sinal. Quando você tira 400 de 0, ele dá a volta, como o marcador de um carro velho que alguém gira para trás, e vai parar em 65.136. Isso é mais que 4095, então lá vai potência máxima.
+Um `uint16_t` não pode ser negativo. O `u` é de *unsigned*, sem sinal. Quando você tira 400 de 0, ele dá a volta, como o hodômetro de um carro velho quando alguém gira para trás, e vai parar em 65.136. Isso é mais que 4095, então lá vai potência máxima.
 
 O último `if` nunca faz nada, e o compilador até avisa. É por isso que o nosso `value` é um `int`.
 :::

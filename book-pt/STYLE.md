@@ -34,6 +34,21 @@ Do primeiro leitor brasileiro desta edição:
 - Mesmo quando a peça ganha um apelido carinhoso, o nome que se procura na internet aparece uma vez, em itálico.
 - O que quem lê escreve no próprio programa pode estar em português ("liga", "desliga").
 
+## Natural, e não traduzido
+
+Escreva a frase como um técnico brasileiro a diria, sem seguir a estrutura do inglês. A conversa continua, só que em português de verdade.
+
+- Use o termo técnico consagrado: "tolerância de 5%", "no pior caso", "garantido pelo datasheet".
+- Para aproximar um número, "cerca de" ou "mais ou menos", e não "uns" ou "umas".
+- Preserve o sentido técnico. Garantido, típico, recomendado e máximo são coisas diferentes.
+- Diga a referência: "dentro da faixa de 1,83 V a 3,6 V", e não "bem no meio", quando o texto não disse no meio de quê.
+- No fim, releia só o português, sem o inglês ao lado. Se soar traduzido, reescreva a frase inteira.
+
+| Soa traduzido | Natural |
+|---|---|
+| "resistores 5% errados para o pior lado" | "com resistores de 5% de tolerância, no pior caso" |
+| "lê 1 com certeza a partir de uns 1,83 V" | "só tem garantia de ser lido como 1 a partir de cerca de 1,83 V" |
+
 ## O que não muda
 
 - Código, nomes de arquivos, de pinos, de registradores, comandos, o que o programa imprime. Os programas são os mesmos nas duas edições, e foram testados assim. Quando o texto cita algo em inglês que aparece na tela, explique o sentido na primeira vez.

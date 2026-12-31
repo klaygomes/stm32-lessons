@@ -34,7 +34,7 @@ PA7:
   manual: "9.3.7"
 PC7:
   kind: chip
-  tip: "Pino 7 da porta C. Com o remapeamento completo, é por aqui que sai o canal 2 do TIM3."
+  tip: "Pino 7 da porta C. Com o remapeamento total, é por aqui que sai o canal 2 do TIM3."
   manual: "9.3.7"
 TIM1:
   kind: chip
@@ -440,7 +440,7 @@ HSE:
   manual: "7.2.1"
 LSI:
   kind: chip
-  tip: "O clock lento que fica dentro do chip, de uns 40 kHz."
+  tip: "O clock lento que fica dentro do chip, de cerca de 40 kHz."
   manual: "7.2.5"
 LSE:
   kind: chip
@@ -590,10 +590,10 @@ UART:
   tip: "Uma USART sem o S: não consegue usar um fio para o clock. A gente nunca precisa disso mesmo."
 RXNE:
   kind: chip
-  tip: "Registrador de recepção não vazio: chegou uma letra e ela está esperando por você."
+  tip: "O registrador de recepção não está vazio: chegou uma letra e ela está esperando por você."
 TXE:
   kind: chip
-  tip: "Registrador de transmissão vazio: já cabe a próxima letra."
+  tip: "O registrador de transmissão está vazio: já cabe a próxima letra."
 TC:
   kind: chip
   tip: "Transmissão completa: até o último bit já saiu pelo fio."
@@ -821,7 +821,7 @@ CANL:
   tip: "Um dos dois fios do CAN, aquele que desce quando alguém diz 0."
 SJW:
   kind: chip
-  tip: "Quantas fatias um bit pode ser esticado ou encurtado para não perder o passo com os outros."
+  tip: "De quantas fatias um bit pode ser esticado ou encurtado para não perder o passo com os outros."
   manual: "24.7.7"
 ABOM:
   kind: chip
@@ -942,7 +942,7 @@ GBK:
   tip: "Uma lista chinesa que dá a cada caractere chinês um número de dois bytes. Ela nasceu de uma lista anterior ao Unicode."
 MP3:
   kind: idea
-  tip: "Um jeito de deixar arquivos de música umas dez vezes menores. Ele joga fora o que o ouvido não ia perceber."
+  tip: "Um jeito de deixar arquivos de música cerca de dez vezes menores. Ele joga fora o que o ouvido não ia perceber."
 AAC:
   kind: idea
   tip: "O irmão mais novo do MP3. Celulares e sites de vídeo usam muito."

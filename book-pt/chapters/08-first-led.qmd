@@ -20,7 +20,7 @@ Mas nem todos estão livres. Alguns já têm emprego:
 - **Debug:** PA13, PA14, PA15, PB3 e PB4 são do debugger quando o chip liga. Dá para pegar emprestado depois, mas antes a porta de debug tem que largar o osso.
 - **Boot:** BOOT0 e PB2 (que também atende por BOOT1) decidem de onde o chip começa, como a gente viu no @sec-minimal-system.
 
-Os outros se dividem em portas de 16, com letras por nome. PB5 é o pino 5 da porta B, e a porta A vai do PA0 ao PA15.
+Os outros se dividem em portas de 16, cada uma com a sua letra. PB5 é o pino 5 da porta B, e a porta A vai do PA0 ao PA15.
 
 E como descobrir o que um pino sabe fazer? A resposta completa está no datasheet do chip, na tabela de pinos, que também conta quais deles aguentam 5 V (procure por "FT"). Mas tem um caminho mais fácil: o esquema da placa já traz as funções escritas do lado de cada pino.
 
@@ -56,7 +56,7 @@ E tem hora que quem manda no pino não é o nosso programa, e sim outra parte do
 
 Agora a metade de cima, a da entrada. O triângulo é um *Schmitt trigger*. Sinal de verdade é uma bagunça, e ele transforma aquilo num 0 ou num 1 bem limpinho, que a gente lê no IDR. Ele continua escutando mesmo no modo de saída (é a linha roxa do desenho), e assim dá para conferir o que o pino está fazendo de verdade. Outras partes do chip também podem escutar por aqui. É assim que a porta serial ouve o que o computador manda: o pino de recepção dela é uma entrada e pronto.
 
-Mas o que uma entrada lê quando não tem nada ligado nela? Sinceramente? Qualquer coisa. É a tal entrada **flutuante**. Encoste um multímetro num pino desses e você vai ver um volt e pouco, passeando para lá e para cá. Por isso a gente costuma ligar um dos dois resistorzinhos de dentro: com o **pull-up** o pino descansa em 1, e com o **pull-down**, em 0. Os dois usam o mesmo ajuste, e quem escolhe é o bit do pino no ODR: 1 para cima, 0 para baixo. Eles são fracos de propósito: com uns 40K, ou seja, 40.000 ohms, um botão ou outro chip ganha deles sem esforço, e quase não se gasta corrente enquanto isso. Se precisar de mais corrente, coloque um resistor seu por fora. Ah, e é flutuando que quase todo pino acorda depois de um reset.
+Mas o que uma entrada lê quando não tem nada ligado nela? Sinceramente? Qualquer coisa. É a tal entrada **flutuante**. Encoste um multímetro num pino desses e você vai ver um volt e pouco, passeando para lá e para cá. Por isso a gente costuma ligar um dos dois resistorzinhos de dentro: com o **pull-up** o pino descansa em 1, e com o **pull-down**, em 0. Os dois usam o mesmo ajuste, e quem escolhe é o bit do pino no ODR: 1 para cima, 0 para baixo. Eles são fracos de propósito: com cerca de 40K, ou seja, 40.000 ohms, um botão ou outro chip ganha deles sem esforço, e quase não se gasta corrente enquanto isso. Se precisar de mais corrente, coloque um resistor seu por fora. Ah, e é flutuando que quase todo pino acorda depois de um reset.
 
 Por último, o **analógico**. Para medir uma tensão, um 0 ou 1 limpinho não serve de nada, a gente quer o valor de verdade. Então, neste modo, o sinal vai direto para o ADC, ou vem direto do DAC, e todo o resto fica desligado.
 
@@ -84,20 +84,20 @@ Antes de mexer no desenho, faça uma aposta. Para acender o DS0, o PB5 tem que f
 ::: {#fig-led-circuit}
 {{< include ../diagrams/_led-circuit.qmd >}}
 
-Os 3,3 V do LED vêm da placa, e quem decide se passa corrente é o pino. Quer ver o que um simulador de circuitos mostraria? Ligue os volts e miliampères embaixo do desenho. Eles são calculados, supondo uns 2 V no LED: [volts]{.volts-word} num ponto, [miliampères]{.amps-word} pelo fio.
+Os 3,3 V do LED vêm da placa, e quem decide se passa corrente é o pino. Quer ver o que um simulador de circuitos mostraria? Ligue os volts e miliampères embaixo do desenho. Eles são calculados, supondo cerca de 2 V no LED: [volts]{.volts-word} num ponto, [miliampères]{.amps-word} pelo fio.
 :::
 
 Agora brinque à vontade com a @fig-led-circuit. Apostou em nível alto? Surpresa! O LED fica entre os 3,3 V e o nosso pino, então só passa corrente quando o pino está em **nível baixo**. Em 0 acende, em 1 apaga.
 
 E o R12, está fazendo o quê ali? Não podia ser só um fio? Um LED é um diodo, e depois que acende ele quase não segura nada. Só com um fio, passaria corrente demais, e o DS0 ou o pino iam se machucar. (O limite do pino é 25 mA.)
 
-Um resistor segura a corrente, como você viu no @sec-minimal-system. Dos 3,3 V, o LED fica com uns 2 V para ele (depende da cor). Sobra 1,3 V para o resistor, e com 1K isso deixa passar só uns 1,3 mA. Dá e sobra para enxergar. Agora experimente os outros na @fig-led-circuit: com 100 ohms brilha mais, mas gasta umas dez vezes mais corrente, e com 10K fica só um brilhinho fraco.
+Um resistor segura a corrente, como você viu no @sec-minimal-system. Dos 3,3 V, o LED fica com cerca de 2 V para ele (depende da cor). Sobra 1,3 V para o resistor, e com 1K isso deixa passar só cerca de 1,3 mA. Dá e sobra para enxergar. Agora experimente os outros na @fig-led-circuit: com 100 ohms brilha mais, mas gasta mais ou menos dez vezes mais corrente, e com 10K fica só um brilhinho fraco.
 
 A sua placa é outra? Sem problema. Procure o LED no esquema dela, troque o pino e o nível, e o resto fica igual.
 
 ## Mãos à obra
 
-Faça uma cópia do projeto vazio do @sec-project-files e chame de `first-led`. É nele que a gente vai trabalhar. Primeiro vêm os endereços, calculados do mesmo jeito que no @sec-registers. A GPIOB fica no barramento APB2, e o RCC, a peça que distribui os clocks, fica no AHB.
+Faça uma cópia do projeto vazio do @sec-project-files e chame de `first-led`. É nele que a gente vai trabalhar. Primeiro vêm os endereços, calculados do mesmo jeito que no @sec-registers. O GPIOB fica no barramento APB2, e o RCC, a peça que distribui os clocks, fica no AHB.
 
 ```{.c include="../../examples/08-first-led/registers.h" snippet="addresses"}
 ```
@@ -113,7 +113,7 @@ Agora a primeira linha para valer. Ela é curtinha, e é muito fácil de esquece
 ```{.c include="../../examples/08-first-led/main.c" snippet="clock" dedent=4}
 ```
 
-Para economizar energia, quase tudo dentro do chip fica desligado até a gente dar um clock. O bit 3 do RCC_APB2ENR é o interruptor da porta B. Se esquecer dele, não acontece nada: nem erro, nem aviso, só um LED apagado e você com aquela cara de interrogação.
+Para economizar energia, quase tudo dentro do chip fica desligado até a gente ligar o clock. O bit 3 do RCC_APB2ENR é o interruptor da porta B. Se esquecer dele, não acontece nada: nem erro, nem aviso, só um LED apagado e você com aquela cara de interrogação.
 
 Depois, a gente avisa o PB5 do que ele vai ser. Cada pino ganha quatro bits num registrador de ajuste. (Ficou a curiosidade? Está tudo listado [no manual da ST]{manual="9.2.1"}.) O CRL cuida dos pinos 0 a 7, e o CRH, dos pinos 8 a 15. O PB5 está no CRL, a partir do bit 20, porque 4 × 5 = 20. Primeiro a gente zera os quatro bits dele, para não sobrar nada velho, e só então escreve a escolha. (Passe o mouse nas linhas com sublinhado pontilhado, ou toque nelas, para ver os bits andando.)
 
@@ -153,7 +153,7 @@ Essa pausa, o *delay*, faz diferença. Sem ela, o LED piscaria tão depressa que
 ```{.c include="../../examples/08-first-led/main.c" snippet="delay"}
 ```
 
-Precisão não é com ela, e o tempo que leva depende da velocidade do chip. Por enquanto serve. Mais para frente a gente aprende a esperar direito.
+Precisão não é o forte desse delay, e o tempo que ele leva depende da velocidade do chip. Por enquanto serve. Mais para frente a gente aprende a esperar direito.
 
 Viu o `volatile` ali? É o mesmo truque dos registradores. Sem ele, o compilador pode reparar que o loop não faz nada de útil e jogar tudo fora, na surdina.
 
@@ -228,7 +228,7 @@ O clock, de novo. O bit 2 é da porta A, e o nosso LED está na porta B. Tem que
 
 Este capítulo segue o capítulo 8 do guia original (páginas 77 a 92 do PDF), com algumas diferenças:
 
-- O texto manda ligar o clock da porta C. O código liga o da porta B, e é o código que está certo.
+- O texto do original manda ligar o clock da porta C. O código liga o da porta B, e é o código que está certo.
 - Ele cita velocidades de saída de 2, 25 e 50 MHz. Este chip tem 2, 10 e 50.
 - A primeira lição de casa do original é ajustar o pino para 50 MHz, mas o programa já faz isso, então ficou de fora.
 - Ele sugere entrada flutuante para os botões. A gente prefere pull-up ou pull-down, para o pino ter sempre um valor claro.

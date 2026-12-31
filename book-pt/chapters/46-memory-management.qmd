@@ -71,7 +71,7 @@ Quando um grupo vai embora, a gente descobre o número do primeiro quarto pelo e
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="give"}
 ```
 
-E é bom saber quão cheio o hotel está:
+E é bom saber quanto do hotel está ocupado:
 
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="used"}
 ```
@@ -145,12 +145,12 @@ Muito programa para chip pequeno não faz nada disso. Num avião ou num marca-pa
 ::: {.callout-tip collapse="true" icon="false"}
 ## Por que não juntar os hóspedes e acabar com os buracos?
 
-Porque cada um tem na mão uma chave com o número do quarto. Em algum lugar do programa, existe um ponteiro para o lugar antigo, e a gente não sabe onde. Se mudássemos o pessoal, todos esses ponteiros passariam a apontar para outra pessoa.
+Porque cada um tem na mão uma chave com o número do quarto. Em algum lugar do programa, existe um ponteiro para o lugar antigo, e a gente não sabe onde. Se a gente mudasse o pessoal de quarto, todos esses ponteiros passariam a apontar para outra pessoa.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Este carrega uma imagem, anota uma coisinha e mostra a imagem. Só que sempre aparece uma faixa preta no alto dela. O que está errado?
+Este programa carrega uma imagem, anota uma coisinha e mostra a imagem. Só que sempre aparece uma faixa preta no alto dela. O que está errado?
 
 ```c
 uint16_t *picture = pool_take(&pantry, size);

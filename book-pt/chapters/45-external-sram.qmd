@@ -18,7 +18,7 @@ Conversar com ela você já sabe, porque a gente já usou esse truque. No @sec-l
 
 Ela pede um monte de fios. São 19 para dizer de que lugar a gente está falando e 16 para levar os dados. Depois vêm o "estou lendo", o "estou escrevendo", o "é com você" e mais dois que dizem "só a metade da esquerda" ou "só a metade da direita", para quando queremos escrever um byte só. São 40 pinos para um chip. (Agora você sabe por que o nosso microcontrolador tem 144 perninhas.)
 
-E quem faz tudo isso por nós é o FSMC. E a memória aparece direto no endereço **`0x68000000`**. Dali em diante, é um lugar como outro qualquer. Dá para apontar para ele, escrever nele e colocar variáveis lá.
+Quem faz tudo isso por nós é o FSMC. E a memória aparece direto no endereço **`0x68000000`**. Dali em diante, é um lugar como outro qualquer. Dá para apontar para ele, escrever nele e colocar variáveis lá.
 
 Faça uma cópia do seu projeto do @sec-printf e chame de `external-sram`. Os arquivos novos são `extra.h` e `extra.c`:
 
@@ -131,7 +131,7 @@ No `main.c`, inclua o `extra.h`. No `Makefile`, acrescente o `extra.c` e o `stm3
 Below 1048576, there are 82025 primes.
 ```
 
-A primeira linha diz que os 1024 KB estão bons, e a segunda, que abaixo de 1.048.576 existem 82.025 primos. E está certo! Contamos também num computador grande. A nossa plaquinha levou 1,4 segundo, e mexeu várias vezes em cada um daquele milhão de bytes.
+A primeira linha diz que os 1024 KB estão bons, e a segunda, que abaixo de 1.048.576 existem 82.025 primos. E está certo! Contamos também num computador grande. A nossa plaquinha levou 1,4 segundo, e mexeu várias vezes em cada byte daquele milhão.
 
 ::: {.mascot .broccoli}
 Só alguns KB funcionam, ou nenhum? Primeiro aumente o `FSMC_DataSetupTime`. Se não resolver, provavelmente está faltando um dos muitos pinos. Compare a lista de novo, porta por porta.
@@ -143,7 +143,7 @@ Tem uma coisa engraçada no circuito. Dois fios de endereço estão trocados! Fa
 
 ::: {.recap}
 - O FSMC faz toda a ligação, e o megabyte extra aparece em `0x68000000`.
-- Esperar de menos pode parecer que funciona no começo. Então use um tempo que o datasheet garanta, com folga.
+- Com espera de menos, pode parecer no começo que está tudo funcionando. Então use um tempo que o datasheet garanta, com folga.
 - O `IN_EXTRA_MEMORY` e umas linhas no `linker.ld` mandam um vetor para a despensa, e ninguém limpa a despensa por você.
 - Para testar uma memória, preencha tudo primeiro e só depois confira.
 :::
@@ -182,7 +182,7 @@ int main(void)
 
 Ele guarda o cumprimento na despensa antes de abrir a porta. Testamos na nossa placa: antes do `Extra_Init`, o que você escreve em `0x68000000` se perde, sem um pio. Aí o `printf` mostra o que já estava jogado lá.
 
-E olha a armadilha. Um reset não esvazia essa memória, só desligar. Se você acabou de rodar uma versão certa, o cumprimento velho continua lá, e o programa quebrado parece funcionar! Chame o `Extra_Init` primeiro, antes de qualquer outra coisa.
+E olhe a armadilha. Um reset não esvazia essa memória, só desligar. Se você acabou de rodar uma versão certa, o cumprimento velho continua lá, e o programa quebrado parece funcionar! Chame o `Extra_Init` primeiro, antes de qualquer outra coisa.
 :::
 
 ## Agora é com você {#your-turn}
@@ -198,4 +198,4 @@ Este capítulo segue o capítulo 45 do guia original (páginas 647 a 659 do PDF)
 - Lá, um botão escreve um texto na memória e outro lê. A gente procura números primos.
 - O teste de lá escreve e lê cada lugar na hora, e só um byte a cada KB. A gente testa tudo.
 - Lá se trabalha com endereços. A gente deixa o linker colocar as variáveis.
-- Lá diz que os fios de dados nunca podem ser trocados. Na verdade, isso também não faria diferença, desde que cada metade fique junta.
+- O guia diz que os fios de dados nunca podem ser trocados. Na verdade, isso também não faria diferença, desde que cada metade fique junta.

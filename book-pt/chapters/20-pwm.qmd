@@ -61,7 +61,7 @@ A que a gente quer é a do remapeamento parcial, porque leva o canal 2 até o PB
 
 ## Escrevendo o programa
 
-Desta vez voltamos aos registradores, no osso. Dá um pouco mais de trabalho, mas você vai ver cada chavinha que faz o LED respirar. (A biblioteca tem a vez dela no final.)
+Desta vez voltamos aos registradores, na unha. Dá um pouco mais de trabalho, mas você vai ver cada chavinha que faz o LED respirar. (A biblioteca tem a vez dela no final.)
 
 Faça uma cópia do `first-led` do @sec-first-led e chame de `breathe`. Precisamos de uns endereços a mais que da última vez, então troque tudo o que está no `registers.h` por isto:
 
@@ -142,7 +142,7 @@ Aperte Rodar na @fig-breath e alterne entre os dois. Depois mude a duração de 
 make flash-usb
 ```
 
-Dê um segundinho, e o DS0 começa a respirar, uns três segundos por respiração. Bonito, né?
+Dê um segundinho, e o DS0 começa a respirar, cerca de três segundos por respiração. Bonito, né?
 
 ::: {.mascot .broccoli}
 Continua apagado, ou aceso e parado? Volte à parte em que ligamos o timer ao LED e confira primeiro o remapeamento e a configuração do pino.
@@ -179,13 +179,13 @@ Só mais uma coisa antes de seguir. Se um dia você fizer isso com o TIM1 ou o T
 ::: {.callout-tip collapse="true" icon="false"}
 ## E se o `PERIOD_TICKS` fosse 50 em vez de 500?
 
-O LED piscaria dez vezes mais rápido, 20.000 vezes por segundo, e isso você nem notaria. O que talvez desse para notar é a parte fraca meio aos soluços, porque só teríamos 50 níveis de brilho para trabalhar.
+O LED piscaria dez vezes mais rápido, 20.000 vezes por segundo, e isso você nem notaria. O que talvez desse para notar é o brilho subindo meio aos pulos na parte fraca, porque só teríamos 50 níveis de brilho para trabalhar.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## E se o `TIMER_PRESCALER` fosse 8000?
 
-Aí cada tick leva um milissegundo inteiro, um ciclo dura meio segundo e dá para ver cada piscada. O LED pisca umas duas vezes por segundo, cada vez um pouco mais longa ou mais curta que a anterior, porque a respiração continua acontecendo por baixo.
+Aí cada tick leva um milissegundo inteiro, um ciclo dura meio segundo e dá para ver cada piscada. O LED pisca mais ou menos duas vezes por segundo, cada piscada um pouco mais longa ou mais curta que a anterior, porque a respiração continua acontecendo por baixo.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

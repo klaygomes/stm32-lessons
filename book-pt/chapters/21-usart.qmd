@@ -37,7 +37,7 @@ Um C. O primeiro bit no fio é o menor, então vire tudo ao contrário: `0100001
 
 Agora pense no outro lado. Ele só enxerga um fio subindo e descendo. Como vai saber onde um bit acaba e o seguinte começa? Não tem fio de clock para avisar.
 
-Os dois lados precisam combinar a velocidade antes. O nome dela é *baud rate*, e diz quantos bits passam pelo fio por segundo. Você vai encontrar muito 9600, e 115.200. Vamos de segundo, que dá umas 11 mil letras por segundo. O start bit acorda quem está ouvindo, e daí em diante cada um olha o próprio relógio.
+Os dois lados precisam combinar a velocidade antes. O nome dela é *baud rate*, e diz quantos bits passam pelo fio por segundo. Você vai encontrar muito 9600, e 115.200. Vamos com o segundo, que dá cerca de 11 mil letras por segundo. O start bit acorda quem está ouvindo, e daí em diante cada um olha o próprio relógio.
 
 Se um lado acha que é 9600 e o outro 115.200, só sai lixo, tipo `�x�⸮`. Guarde essa imagem! Quando ela aparecer, confira primeiro a velocidade.
 
@@ -77,7 +77,7 @@ Nunca ligue um plugue RS232 direto num pino do STM32. As tensões dele destroem 
 
 A parte do chip que faz tudo isso se chama **USART**. O nome comprido é *universal synchronous asynchronous receiver transmitter* (receptor e transmissor universal, síncrono e assíncrono), e você pode esquecer na mesma hora. (*Assíncrono* é o que acabamos de ver, cada um com o seu relógio. *Síncrono* seria com um fio a mais para o clock. As mais simples não sabem fazer isso, então nelas falta o S, e se chamam UART.)
 
-O nosso chip tem cinco: USART1 a USART3, mais UART4 e UART5. A USART1 é a que está ligada no nosso cabo. Ela ainda mora no caminho rápido, o APB2, e as outras quatro ficam no APB1. Elas sabem fazer [muito mais do que a gente precisa]{manual="27.2"}. Só queremos mandar e receber.
+O nosso chip tem cinco: USART1 a USART3, mais UART4 e UART5. A USART1 é a que está ligada no nosso cabo. Ela também mora no caminho rápido, o APB2, e as outras quatro ficam no APB1. Elas sabem fazer [muito mais do que a gente precisa]{manual="27.2"}. Só queremos mandar e receber.
 
 ## Preparando tudo
 
@@ -109,7 +109,7 @@ A biblioteca pega o baud rate, calcula como dividir os 72 MHz e escreve o result
 
 ## Mandando
 
-Para mandar uma letra, você põe ela na caixa de correio, e a USART cuida de todo o sobe e desce. Mas isso leva um tempinho, uns 87 microssegundos. Se você chegar com a próxima cedo demais, empurra a antiga para fora. Então a gente espera a caixa esvaziar, e essa flag se chama `TXE`, *transmit register empty* (registrador de transmissão vazio):
+Para mandar uma letra, você põe ela na caixa de correio, e a USART cuida de todo o sobe e desce. Mas isso leva um tempinho, cerca de 87 microssegundos. Se você chegar com a próxima cedo demais, empurra a antiga para fora. Então a gente espera a caixa esvaziar, e essa flag se chama `TXE`, *transmit register empty* (registrador de transmissão vazio):
 
 ```{.c include="../../examples/21-usart/usart.c" snippet="send"}
 ```
@@ -197,7 +197,7 @@ Só sai lixo? Confira o baud rate, nos dois lados. Não aparece nada? Os jumpers
 ::: {.callout-tip collapse="true" icon="false"}
 ## Quanto tempo leva para mandar "couve-flor" a 9600 baud?
 
-Uns 10,4 milissegundos. São 10 letras (o hífen também conta) com 10 bits cada, ou seja, 100 bits, e num segundo passam 9600. A 115.200, leva menos de um.
+Cerca de 10,4 milissegundos. São 10 letras (o hífen também conta) com 10 bits cada, ou seja, 100 bits, e num segundo passam 9600. A 115.200, leva menos de um.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

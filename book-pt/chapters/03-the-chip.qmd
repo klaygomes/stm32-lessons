@@ -114,7 +114,7 @@ Experimente os trajetos na @fig-chip-roads, e você vai reparar em algumas coisa
 
 - A leitura do programa tem uma rua só dela, direto da flash para o processador. Isso acontece o tempo todo, então é ótimo que nunca precise esperar no cruzamento.
 - Todo o resto passa pela matriz de barramento. Se dois querem ir pelo mesmo caminho no mesmo instante, cada um espera a sua vez.
-- O DMA também dirige por essas ruas, então busca dados sem pedir ajuda ao processador.
+- O DMA também circula por essas ruas, então busca dados sem pedir ajuda ao processador.
 - Os periféricos moram em três ruas. Alguns ficam na avenida principal, chamada **AHB**. Os outros estão em duas ruas laterais que saem dela por pequenas pontes: a **APB2**, a rápida, até 72 MHz, e a **APB1**, que só vai até 36 MHz.
 
 E aqui está a pegadinha. Quando o chip começa, quase todos os periféricos estão desligados, para economizar energia. Antes de usar um deles, é preciso ligar o clock dele, porque sem batida ele não se mexe.

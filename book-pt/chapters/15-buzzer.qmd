@@ -25,7 +25,7 @@ O da placa é dos ativos. Então hoje não tem aula de música. Com energia, api
 Então é só ligar no pino, que nem o LED, e pronto? Melhor perguntar primeiro para os dois interessados. (Eles conversam em mA, miliampères.)
 
 ::: {.talk}
-**Buzzer:** Oi, pino! Me vê uns 30 mA, por favor.
+**Buzzer:** Oi, pino! Me vê 30 mA, mais ou menos, por favor.
 
 **PB8:** Trinta? Com 25 eu já começo a me machucar. Isso aí não é onde eu fico confortável, é onde eu queimo.
 
@@ -75,13 +75,13 @@ Dava para escolher outro valor, claro. Antes de experimentar na @fig-beep-circui
 
 Com 100 ohms, são 26 mA, e o PB8 passa do limite de novo. Justamente o que o transistor estava ali para evitar.
 
-Com 10K, só passa mais ou menos um quarto de miliampère pelo R37, e o R38 ainda pega um pouco. (Já, já a gente conhece o R38.) Então o empurrão fica em menos de 0,2 mA. Isso basta? Um transistor como o nosso deixa passar umas cem vezes o que você põe na base. *Umas*, porque não existem dois iguais. Cem vezes 0,2 dá 20, e o buzzer quer 30. Com um pouco de sorte, o transistor é dos fortes e ainda funciona. Sem sorte, a torneira pode abrir só um pedaço. Aí o transistor fica com uma parte dos volts, o buzzer recebe o que sobra, e o bipe sai fraquinho.
+Com 10K, só passa mais ou menos um quarto de miliampère pelo R37, e o R38 ainda pega um pouco. (Já, já a gente conhece o R38.) Então o empurrão fica em menos de 0,2 mA. Isso basta? Um transistor como o nosso deixa passar mais ou menos cem vezes o que você põe na base. *Mais ou menos*, porque não existem dois iguais. Cem vezes 0,2 dá 20, e o buzzer quer 30. Com um pouco de sorte, o transistor é dos fortes e ainda funciona. Sem sorte, a torneira pode abrir só um pedaço. Aí o transistor fica com uma parte dos volts, o buzzer recebe o que sobra, e o bipe sai fraquinho.
 
-E com 1K? Para dar conta do buzzer, o transistor precisa de um empurrão de uns 0,3 mA, e recebe mais de oito vezes isso. É de propósito. Assim a torneira fica escancarada, mesmo com um transistor preguiçoso, e a gente continua bem longe dos 25 mA. 470 ohms ou 2,2K também serviriam. Não precisa ser exato, só precisa ficar no meio do caminho, com folga para os dois lados.
+E com 1K? Para dar conta do buzzer, o transistor precisa de um empurrão de cerca de 0,3 mA, e recebe mais de oito vezes isso. É de propósito. Assim a torneira fica escancarada, mesmo com um transistor preguiçoso, e a gente continua bem longe dos 25 mA. 470 ohms ou 2,2K também serviriam. Não precisa ser exato, só precisa ficar no meio do caminho, com folga para os dois lados.
 
 ## Silêncio, por favor
 
-E o R38, está ali para quê? Logo depois de um reset, ninguém disse ainda ao PB8 o que fazer. Ele não está nem em nível alto nem em nível baixo, fica boiando. O R38 puxa a base de leve para 0 V, para que um restinho de eletricidade perdida por aí não abra a torneira e faça o buzzer piar sem ninguém no comando. E é de leve mesmo: quando o PB8 empurra, o R38 desvia só 0,07 mA disso. (0,7 V divididos por 10.000 ohms. Viu? A regra funciona em todo canto!)
+E o R38, está ali para quê? Logo depois de um reset, ninguém disse ainda ao PB8 o que fazer. Ele não está nem em nível alto nem em nível baixo, fica boiando. O R38 puxa a base de leve para 0 V, para que um restinho de eletricidade perdida por aí não abra a torneira e faça o buzzer piar sem ninguém no comando. E é de leve mesmo: quando o PB8 empurra, o R38 desvia só 0,07 mA desse empurrão. (0,7 V divididos por 10.000 ohms. Viu? A regra funciona em todo canto!)
 
 Reparou que aqui é o contrário dos nossos LEDs? No buzzer, **nível alto** quer dizer ligado.
 
@@ -118,7 +118,7 @@ E no `main.c`, inclua também o `beep.h`, chame `BEEP_Init()` logo abaixo de `LE
 Dê mais uma olhada no loop. Uma linha diz ao LED "vire o que você não é", e a de baixo diz o mesmo ao buzzer. Os dois começam opostos, o LED em nível alto e o buzzer em nível baixo, e para um deles nível alto quer dizer apagado. Por isso os dois sempre ligam juntos.
 
 ::: {.mascot .broccoli}
-Nem um pio? Olhe primeiro o DS0. Se ele está piscando, o programa está rodando, então veja se o `BEEP_Init()` está sendo chamado e se o `beep.h` diz pino 8. Se o DS0 também está apagado, o problema é outro.
+Nem um pio? Olhe primeiro o DS0. Se ele está piscando, o programa está rodando, então veja se a `BEEP_Init()` está sendo chamada e se o `beep.h` diz pino 8. Se o DS0 também está apagado, o problema é outro.
 :::
 
 ::: {.recap}
@@ -165,7 +165,7 @@ int main(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-`BEEP == 0` é uma pergunta ("é 0?"), e ninguém escuta a resposta. O certo é `BEEP = 0`, com um `=` só. Com as nossas configurações, o compilador avisa sobre essa, então leia o que ele diz, mesmo quando ainda compila.
+`BEEP == 0` é uma pergunta ("é 0?"), e ninguém escuta a resposta. O certo é `BEEP = 0`, com um `=` só. Com as nossas configurações, o compilador avisa sobre esse erro, então leia o que ele diz, mesmo quando o programa compila.
 :::
 
 ## Agora é com você {#your-turn}

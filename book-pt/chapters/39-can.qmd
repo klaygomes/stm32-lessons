@@ -4,7 +4,7 @@ description: "Um carro tem dezenas de computadorzinhos, todos pendurados nos mes
 
 # CAN, o jeito que os carros conversam {#sec-can}
 
-Quando você mete o pé no freio, muita coisa precisa acontecer ao mesmo tempo. As rodas não podem travar, o motor tem que diminuir, as luzes de trás acendem e, quem sabe, o rádio abaixa um pouco. Para cada uma dessas coisas existe um computadorzinho. E eles precisam avisar uns aos outros *agora mesmo*.
+Quando você mete o pé no freio, muita coisa precisa acontecer ao mesmo tempo. As rodas não podem travar, o motor tem que reduzir a rotação, as luzes de trás acendem e, quem sabe, o rádio abaixa um pouco. Para cada uma dessas coisas existe um computadorzinho. E eles precisam avisar uns aos outros *agora mesmo*.
 
 No começo, era um fio para cada coisa, e os carros viviam entupidos de quilômetros de cobre. Então, em 1986, a empresa alemã Bosch inventou o **CAN**, de *controller area network* (uma rede de controladores). Dois fios atravessam o carro inteiro, e todo mundo se liga neles. Hoje ele não está só em carro: tem em navio, trator, elevador e cama de hospital.
 
@@ -85,7 +85,7 @@ Nesta aqui não existe um campo de "baud rate", a conta é sua. O CAN corta cada
 
 - O CAN mora no APB1, com 36 MHz. Dividindo por 4, saem 9 milhões de fatias por segundo.
 - Cada bit ganha 1 + 13 + 4 = 18 fatias. Aquele 1 está sempre lá. Isso dá 500.000 bits por segundo, uma velocidade muito comum em carro.
-- Depois das primeiras 14 fatias, o chip *olha* o fio. É já no finalzinho do bit, quando tudo se acalmou, mesmo num fio comprido.
+- Depois das primeiras 14 fatias, o chip *olha* o fio. Já é no finalzinho do bit, quando tudo se acalmou, mesmo num fio comprido.
 
 O `SJW` diz o quanto o chip pode adiantar ou atrasar esse instante para não perder o passo com os outros. E o `ABOM` deixa ele voltar sozinho, caso um dia tenha que sair da sala.
 
@@ -123,7 +123,7 @@ Quem entra fica esperando numa das duas salas de espera, chamadas *FIFO*. Cabem 
 ```{.c include="../../examples/39-can/can.c" snippet="say"}
 ```
 
-A `CAN_Transmit` coloca a nossa mensagem numa das três caixas de correio (as *mailboxes*), e o chip cuida do resto. Depois a gente espera até alguém ouvir. Se isso não acontecer em 10 milissegundos, desistimos.
+A `CAN_Transmit` coloca a nossa mensagem numa das três caixas de correio (as *mailboxes*), e o chip cuida do resto. Depois a gente espera até alguém ouvir. Se isso não acontecer em 10 milissegundos, a gente desiste.
 
 Escutar também é fácil. Tem alguém na sala de espera? Então a gente manda entrar:
 
@@ -222,7 +222,7 @@ Você quer mandar três coisas, e na sua bancada chega tudo. Mas, na estrada, o 
 
 O número maior sempre perde a disputa. Enquanto está tudo calmo, ninguém percebe. Mas quando o rádio tem muito assunto, o freio precisa esperar, e esperar de novo.
 
-Então os números não são só nomes. Antes de distribuir, pense em quem pode passar na frente de quem.
+Então os números não são só nomes. Antes de distribuir os números, pense em quem pode passar na frente de quem.
 :::
 
 ## Agora é com você {#your-turn}

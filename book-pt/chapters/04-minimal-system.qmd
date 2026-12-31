@@ -65,7 +65,7 @@ No @sec-the-chip, a gente disse que um clock é uma batida constante, e que tudo
 
 Consegue achar o Y1 na sua placa? Depois que um programa liga o cristal, ele bate 8 milhões de vezes por segundo (8 MHz), e você não ouve nadinha. Muita gente usa esse valor, porque o chip multiplica isso com facilidade até chegar à velocidade máxima, 72 MHz. Ele está ligado em dois pinos do chip, OSC_IN e OSC_OUT (pinos 23 e 24). Com o programa já rodando, dá para passar a usar o cristal.
 
-Um cristal precisa de uma ajudinha para balançar direito. É para isso que servem os dois *capacitores* pequenos ao lado dele, C28 e C29. Um capacitor é como um baldinho de eletricidade: ele enche e esvazia. O tamanho certo depende do cristal. Capacitor se mede em *farads*, e *pico* quer dizer um milionésimo de milionésimo: são baldinhos minúsculos mesmo. O certo costuma ficar entre 10 e 33 picofarads (pF), e aqui são 22.
+Um cristal precisa de uma ajudinha para balançar direito. É para isso que servem os dois *capacitores* pequenos ao lado dele, C28 e C29. Um capacitor é como um baldinho de eletricidade: ele enche e esvazia. O valor certo depende do cristal. Capacitor se mede em *farads*, e *pico* quer dizer um milionésimo de milionésimo: são baldinhos minúsculos mesmo. O certo costuma ficar entre 10 e 33 picofarads (pF), e aqui são 22.
 
 Tem um segundo cristal, mais lento, o Y2, com 32.768 batidas por segundo.
 
@@ -74,7 +74,7 @@ Que número esquisito! Comece com 32.768 e vá dividindo por dois. Quantas vezes
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Quinze vezes, e você cai exatamente no 1. A eletrônica é ótima em dividir por dois, então dá para dividir esse cristal até sobrar um tick por segundo, na medida.
+Quinze vezes, e você cai exatamente no 1. A eletrônica é ótima em dividir por dois, então dá para dividir a frequência desse cristal até sobrar exatamente um tick por segundo.
 ::::
 :::
 
@@ -171,7 +171,7 @@ Nada! O chip só olha o BOOT0 quando começa. Mas, no próximo reset, ele vai pa
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## O computador enxerga a placa, mas nenhum programa grava, e o LED de energia está apagado. O que houve?
+## O computador enxerga a placa, mas não dá para gravar programa nenhum, e o LED de energia está apagado. O que houve?
 
 A chave está desligada. O chip USB-serial recebe energia antes da chave, por isso o computador continua achando a porta. Já o microcontrolador não recebe nada.
 :::

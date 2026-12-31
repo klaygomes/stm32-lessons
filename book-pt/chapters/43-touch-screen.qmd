@@ -30,7 +30,7 @@ Você aperta a um quarto de distância da borda esquerda. Que tensão a outra ca
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Uns 2,5 volts, três quartos de 3,3 V, porque o dedo ainda está a três quartos de distância do lado do terra. Isso dá um número perto de 3070. (Um vidro de verdade não usa a faixa toda, então no seu vai ser um pouco diferente.)
+Cerca de 2,5 volts, três quartos de 3,3 V, porque o dedo ainda está a três quartos de distância do lado do terra. Isso dá um número perto de 3070. (Um vidro de verdade não usa a faixa toda, então no seu vai ser um pouco diferente.)
 ::::
 :::
 
@@ -94,7 +94,7 @@ O `PRESSED` é um fio à parte. O chip puxa ele para baixo enquanto alguém est�
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="init"}
 ```
 
-A troca é igualzinha à do @sec-spi-flash, só que a batida é marcada por nós:
+A troca é igualzinha à que a gente fez no @sec-spi-flash, só que a batida é marcada por nós:
 
 :::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="ask"}
@@ -207,7 +207,7 @@ while (1) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-O seu dedo é lento. Enquanto você toca uma vez, o loop dá voltas e mais voltas, fácil umas cem, e em cada uma ele inverte o buzzer. No fim, fica ligado ou desligado, dependendo do instante exato em que você soltou.
+O seu dedo é lento. Enquanto você toca uma vez, o loop dá voltas e mais voltas, fácil, cem ou mais, e em cada uma ele inverte o buzzer. No fim, fica ligado ou desligado, dependendo do instante exato em que você soltou.
 
 Depois de inverter, espere o dedo ir embora: `while (Touch_is_pressed()) {}`. É a mesma história dos botões de verdade.
 :::

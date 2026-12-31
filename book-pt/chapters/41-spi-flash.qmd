@@ -93,7 +93,7 @@ Ler é uma maravilha de simples. Diga o comando, diga o lugar e depois troque qu
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="read"}
 ```
 
-4096 bytes levam 9 milissegundos. (O fio daria conta em 2. A maior parte do tempo, ele fica esperando o nosso loop. Para coisas grandes, como imagens, o melhor é deixar o serviço com o DMA.)
+4.096 bytes levam 9 milissegundos. (O fio daria conta em 2. A maior parte do tempo, ele fica esperando o nosso loop. Para coisas grandes, como imagens, o melhor é deixar o serviço com o DMA.)
 
 ## Papel e tinta
 
@@ -116,7 +116,7 @@ Um byte está em branco, ou seja, tem `0xFF`. Você grava `0xF0` nele e, depois,
 Experimente: grave, e depois grave por cima.
 :::
 
-Quer o seu 1 de volta? Então jogue a folha fora e pegue uma nova. O nome disso é *apagar*. E não dá para apagar uma letrinha só. A menor folha tem **4096 bytes** e se chama *setor*.
+Quer o seu 1 de volta? Então jogue a folha fora e pegue uma nova. O nome disso é *apagar*. E não dá para apagar uma letrinha só. A menor folha tem **4.096 bytes** e se chama *setor*.
 
 Então, para mudar uma letra no meio de um setor, você precisa ler o setor inteiro, trocar a letra na memória, apagar e gravar tudo de volta. É isso que um computador passa o dia fazendo.
 
@@ -138,7 +138,7 @@ Com elas, apagar fica fácil:
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="erase"}
 ```
 
-O nosso levou 39 milissegundos. Depois disso, os 4096 bytes são todos `0xFF`.
+O nosso levou 39 milissegundos. Depois disso, os 4.096 bytes são todos `0xFF`.
 
 E gravar? Essa você já conhece da EEPROM. Tem de novo uma sala de espera, só que maior, de 256 bytes. Se você mandar mais, ela volta para o começo e escreve por cima de si mesma. Então a gente para no fim de cada *página*, espera e continua:
 
@@ -161,7 +161,7 @@ Como saber quanta coisa já está no diário? É só ir lendo, até chegar num l
 ```{.c include="../../examples/41-spi-flash/main.c" snippet="show"}
 ```
 
-Depois disso, cada linha que você digitar é gravada atrás da última. Não precisa apagar nada, porque ainda tem papel em branco. Só quando você aperta o KEY_UP é que a gente pega uma folha nova:
+Depois disso, cada linha que você digitar é gravada depois da última. Não precisa apagar nada, porque ainda tem papel em branco. Só quando você aperta o KEY_UP é que a gente pega uma folha nova:
 
 ```{.c include="../../examples/41-spi-flash/main.c" snippet="main"}
 ```
@@ -183,7 +183,7 @@ O nome é `000000` ou `FFFFFF`? Então ninguém está respondendo. O primeiro su
 ::: {.recap}
 - O SPI é rápido porque deixa coisas de fora: não tem endereço nem resposta depois de cada byte.
 - Os dois lados sempre trocam. Quer ouvir? Então mande alguma coisa, qualquer uma.
-- A menor coisa que dá para apagar é um setor de 4096 bytes.
+- A menor coisa que dá para apagar é um setor de 4.096 bytes.
 - A gravação vai em páginas de 256 bytes, com uma espera depois de cada uma.
 :::
 
@@ -221,7 +221,7 @@ printf("%d\r\n", count);
 
 Tinta em cima de tinta! Na primeira vez, um 1 é escrito em papel em branco. Na segunda, a gente quer um 2, que é `00000010`, mas lá já tem um `00000001`. Só dá para acrescentar zeros, então a memória fica com `00000000`. Daí em diante, sempre se lê 0 e se conta até 1.
 
-Você poderia apagar o setor a cada vez, mas aí ele se gasta depois de a placa ligar 100.000 vezes. Uma ideia melhor é gravar cada número novo *atrás* do anterior, como no nosso diário, e só apagar quando a folha encher.
+Você poderia apagar o setor a cada vez, mas aí ele se gasta depois de a placa ligar 100.000 vezes. Uma ideia melhor é gravar cada número novo *depois* do anterior, como no nosso diário, e só apagar quando a folha encher.
 :::
 
 ## Agora é com você {#your-turn}

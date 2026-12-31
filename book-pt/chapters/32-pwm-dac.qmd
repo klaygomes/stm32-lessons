@@ -34,7 +34,7 @@ Na sua placa tem dois em fila, entre o PA8 e um pino do J9. O segundo alisa o qu
                     GND             GND
 ```
 
-Por que esses valores? Atrás de cada resistor, o baldinho leva uns 5 milionésimos de segundo para ficar quase cheio. (nF são nanofarads, como no C32, lá do circuito de reset.) Isso é um pouco mais que uma volta do PWM, de 3,6 milionésimos, então os pulos rápidos são alisados, e o filtro continua rápido o bastante para o som. O segundo resistor é dez vezes maior, para que o segundo balde quase não esvazie o primeiro.
+Por que esses valores? Atrás de cada resistor, o baldinho leva cerca de 5 milionésimos de segundo para ficar quase cheio. (nF são nanofarads, como no C32, lá do circuito de reset.) Isso é um pouco mais que uma volta do PWM, de 3,6 milionésimos, então os pulos rápidos são alisados, e o filtro continua rápido o bastante para o som. O segundo resistor é dez vezes maior, para que o segundo balde quase não esvazie o primeiro.
 
 ::: {#fig-filter-lab}
 {{< include ../diagrams/_filter-lab.qmd >}}
@@ -52,7 +52,7 @@ Então ficamos com 256 degraus. São 8 bits, e um degrau vale 0,013 V. Não é t
 
 ::: {.questions}
 Então agora fica perfeitamente lisinho?
-:   Não de todo. Pelas nossas contas, a tensão ainda balança uns 0,06 V quando o PWM está meio a meio. Isso é mais que um degrau.
+:   Não totalmente. Pelas nossas contas, a tensão ainda balança cerca de 0,06 V quando o PWM está meio a meio. Isso é mais que um degrau.
 
 Então por que não pôr um capacitor bem maior e acabar logo com isso?
 :   O balanço ia sossegar, sim. Só que o balde também ia demorar para seguir você. E este filtro foi feito para som, então a música precisa passar.
@@ -99,7 +99,7 @@ No `Makefile`, o `pwm_dac.c` entra no lugar do `dac.c`, e o `stm32f10x_tim.c` no
 
 ::: {.callout-note}
 ## Não deu para mudar o jumper de lugar
-Não tinha ninguém na nossa placa quando escrevemos isto, então só testamos a primeira metade. O PWM no PA8 está certo: olhamos o pino 200.000 vezes para cada valor, e ele estava em nível alto exatamente tantas vezes quanto devia. Mas a tensão depois do filtro a gente não mediu. O guia original mostra uma foto em que o ADC lê quase 0,2 V a mais, e não sabemos por quê. Quanto dá aí?
+Não tinha ninguém mexendo na nossa placa quando escrevemos isto, então só testamos a primeira metade. O PWM no PA8 está certo: olhamos o pino 200.000 vezes para cada valor, e ele estava em nível alto exatamente tantas vezes quanto devia. Mas a tensão depois do filtro a gente não mediu. O guia original mostra uma foto em que o ADC lê quase 0,2 V a mais, e não sabemos por quê. Quanto dá aí?
 :::
 
 ::: {.mascot .broccoli}
@@ -118,13 +118,13 @@ O ADC mostra uma tensão que não tem nada a ver com a sua? Então, provavelment
 ::: {.callout-tip collapse="true" icon="false"}
 ## De que valor você precisa para 1 V, se a alimentação for mesmo de 3,3 V?
 
-Uns 78. É 256 / 3,3. E 1 V cravado não dá: com 77 sai 0,99, e com 78 sai 1,01. Na nossa placa, com os seus 3,16 V, dá mais ou menos 81.
+Cerca de 78. É 256 / 3,3. E 1 V cravado não dá: com 77 sai 0,99, e com 78 sai 1,01. Na nossa placa, com os seus 3,16 V, dá mais ou menos 81.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Um LED no J9 acenderia com essa tensão?
 
-Quase nada. Tudo tem que se espremer por 4,7K e depois 47K, e sobram alguns centésimos de miliampere. Essa saída é boa para medir e para escutar, não para iluminar.
+Quase nada. A corrente tem que se espremer por 4,7K e depois 47K, e sobram alguns centésimos de miliampere. Essa saída é boa para medir e para escutar, não para iluminar.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -134,13 +134,13 @@ Você quer mais degraus, então muda o `PWM_DAC_STEPS` para 65536. É mesmo o m�
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Agora uma volta leva 65.536 ticks, e cabem só umas 1.100 voltas por segundo. Para o seu olho, ainda é rápido. Para os nossos baldinhos, é uma eternidade. Eles enchem até a boca e esvaziam até o fundo toda vez, então o filtro não filtra mais nada.
+Agora uma volta leva 65.536 ticks, e cabem só cerca de 1.100 voltas por segundo. Para o seu olho, ainda é rápido. Para os nossos baldinhos, é uma eternidade. Eles enchem até a boca e esvaziam até o fundo toda vez, então o filtro não filtra mais nada.
 :::
 
 ## Agora é com você {#your-turn}
 
 1. Faça a tensão subir e descer devagar sozinha, e acompanhe com o ADC.
-2. Tire a média de uma medição só, em vez de 16. Dá para ver o balanço?
+2. Use uma medição só, em vez da média de 16. Dá para ver o balanço?
 3. Mude os degraus para 1024. A tensão fica mais fina, ou só com mais ruído?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}

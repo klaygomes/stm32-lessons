@@ -13,7 +13,7 @@ A 115200, cada caractere ocupa dez bits no fio. Quanto tempo leva a carta inteir
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Uns 434 milissegundos. São 50.000 bits, divididos por 115.200 bits por segundo.
+Cerca de 434 milissegundos. São 50.000 bits, divididos por 115.200 bits por segundo.
 ::::
 :::
 
@@ -115,7 +115,7 @@ Meanwhile, I switched DS1 9 times.
 Quer dizer "enquanto isso, mudei o DS1 9 vezes". Pode não parecer grande coisa. Mas o processador podia ter feito qualquer coisa nesse tempo. A gente quis saber quanto ele rende de verdade, e botou ele para contar o mais rápido que desse. Em 0,4 segundo, chegou a 1.371.428. E com o DMA mandando a carta? 1.371.204. Ele mal notou que tinha mais alguém trabalhando!
 
 ::: {.mascot .broccoli}
-Não chega nada? Os três clássicos são: o clock do DMA1 (ele está no barramento AHB, não no APB2), o canal errado, ou faltou a linha com o `USART_DMACmd`.
+Não chega nada? Os três clássicos são: o clock do DMA1 (ele está no barramento AHB, não no APB2), o canal errado ou a falta da linha com o `USART_DMACmd`.
 :::
 
 ## Variáveis que se preenchem sozinhas
@@ -180,18 +180,18 @@ O DMA também sabe tocar a campainha: quando metade da carga foi entregue, quand
 ::: {.callout-tip collapse="true" icon="false"}
 ## Um décimo de segundo depois da largada, o que diz o `DMA_GetCurrDataCounter`?
 
-Uns 3850. A 115200, saem cerca de 11.500 caracteres por segundo, então uns 1.150 já foram nessa hora. O contador diz quanto *falta*.
+Cerca de 3.850. A 115200, saem cerca de 11.500 caracteres por segundo, então mais ou menos 1.150 já foram a essa altura. O contador diz quanto *falta*.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Seria uma boa ideia mandar "Hello" com o DMA?
 
-Funciona, e você fica livre bem antes: o bilhete leva mais ou menos um microssegundo, enquanto a `send_text` ia prender você por volta de um quarto de milissegundo. Para cinco letras, quase não vale o trabalho. Entregador compensa quando a carga é grande, ou quando não acaba nunca.
+Funciona, e você fica livre bem antes: preparar o bilhete leva mais ou menos um microssegundo, enquanto a `send_text` ia prender você por volta de um quarto de milissegundo. Para cinco letras, quase não vale o trabalho. Entregador compensa quando a carga é grande, ou quando não acaba nunca.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Parece tão inocente. Mas o computador recebe um `H`, e depois lixo. A gente testou, é uma tristeza. O que aconteceu?
+Este código parece tão inocente. Mas o computador recebe um `H`, e depois lixo. A gente testou, é uma tristeza. O que aconteceu?
 
 ```c
 static void say_hello(void)

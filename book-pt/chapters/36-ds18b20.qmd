@@ -4,9 +4,9 @@ description: "Um termômetro de verdade para o seu quarto, com um fio só para t
 
 # Um termômetro num fio só {#sec-ds18b20}
 
-Lá no @sec-internal-temperature, a gente perguntou ao chip se estava quente. Ele respondeu com a maior boa vontade, só que ele sente a temperatura dele mesmo, e ainda pode errar por uns 20 graus.
+Lá no @sec-internal-temperature, a gente perguntou ao chip se estava quente. Ele respondeu com a maior boa vontade, só que ele sente a temperatura dele mesmo, e ainda pode errar em cerca de 20 graus.
 
-Para saber quanto está fazendo no seu *quarto*, o jeito é arranjar um termômetro de verdade. Tem um famoso, chamado **DS18B20**. Parece um transistor, uma coisinha preta de três pernas, e custa bem pouco. Ele aguenta desde 55 graus abaixo de zero até 125 acima, e entre -10 e 85 erra no máximo meio grau.
+Para saber quanto está fazendo no seu *quarto*, o jeito é arranjar um termômetro de verdade. Tem um famoso, chamado **DS18B20**. Parece um transistor, uma coisinha preta de três pernas, e custa bem pouco. Ele mede desde 55 graus abaixo de zero até 125 acima, e entre -10 e 85 erra no máximo meio grau.
 
 E olha o que ele tem de especial. A memória I2C precisava de dois fios. Este aqui só quer *um*, para ir e para voltar, e sem clock nenhum marcando o ritmo. Como é que isso funciona?
 
@@ -69,7 +69,7 @@ No `ds18b20.c`, inclua `bits.h`, `delay.h` e `ds18b20.h`. Depois a gente dá um 
 
 ## Puxões curtos e compridos
 
-Agora, os bits. Para mandar um **1**, a gente puxa o fio para baixo só um tiquinho. Para um **0**, segura embaixo o tempo todo, uns 60 microssegundos. O sensor olha em algum ponto no meio do caminho e entende o que a gente quis dizer.
+Agora, os bits. Para mandar um **1**, a gente puxa o fio para baixo só um tiquinho. Para um **0**, segura embaixo o tempo todo, cerca de 60 microssegundos. O sensor olha em algum ponto no meio do caminho e entende o que a gente quis dizer.
 
 A parte esperta é a leitura. O sensor nunca começa sozinho, então *a gente* tem que dar um puxão curto, que significa "próximo bit, por favor". Se o sensor quer dizer 0, ele segura o fio embaixo por mais um tempinho. Se quer dizer 1, não faz nada. Ou seja, é preciso olhar rápido, antes que ele solte!
 
@@ -79,7 +79,7 @@ A parte esperta é a leitura. O sensor nunca começa sozinho, então *a gente* t
 Olhe o fio em momentos diferentes. Quando a resposta sai certa, e quando sai errada?
 :::
 
-15 microssegundos, é só isso que o sensor promete. No nosso programa, a gente olha depois de uns 10:
+15 microssegundos, é só isso que o sensor promete. No nosso programa, a gente olha depois de cerca de 10:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bits"}
 ```
@@ -152,7 +152,7 @@ O primeiro é a metade de baixo, então juntos eles dão `0x0191`, que é 401. D
 ::: {.callout-tip collapse="true" icon="false"}
 ## A espera leva 800 ms. E a conversa toda, quanto leva?
 
-Conte os bits. Dois bytes para mandar medir, dois para pedir o resultado e nove de resposta. São 13 bytes, ou 104 bits, com uns 65 microssegundos cada: menos de 7 milissegundos. Os dois puxões compridos de "acorda" somam mais 2. Quase todo o tempo é espera, portanto. Se tiver coisa melhor para fazer nesse meio-tempo, faça, e volte depois.
+Conte os bits. Dois bytes para mandar medir, dois para pedir o resultado e nove de resposta. São 13 bytes, ou 104 bits, com cerca de 65 microssegundos cada: menos de 7 milissegundos. Os dois puxões compridos de "acorda" somam mais 2. Quase todo o tempo é espera, portanto. Se tiver coisa melhor para fazer nesse meio-tempo, faça, e volte depois.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

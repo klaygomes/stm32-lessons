@@ -79,7 +79,7 @@ Não se assuste com a montoeira de arquivos. A maior parte são exemplos, e do r
 
 ## Quem inclui quem
 
-Olha o punhado aí. O seu programa inclui um único arquivo `.h`, e esse inclui os próximos. Siga as setas:
+Aí está o tal punhado. O seu programa inclui um único arquivo `.h`, e esse inclui os próximos. Siga as setas:
 
 ::: {#fig-library-files}
 {{< include ../diagrams/_library-files.qmd >}}

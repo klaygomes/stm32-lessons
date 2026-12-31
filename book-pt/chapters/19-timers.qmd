@@ -6,7 +6,7 @@ description: "Oito reloginhos que continuam contando enquanto o seu programa faz
 
 Esperar com o SysTick tem um lado bem feio. Enquanto espera, o chip não faz mais nada. Fica plantado na frente do forno, encarando o relógio. Para uma luz só, tudo bem. Mas tente esta: o DS0 tem que piscar a cada 200 milissegundos, e o DS1 a cada 500. Com `delay_ms`, você teria que calcular na mão quem é o próximo, e depois de um tempo a cabeça dói.
 
-Bom mesmo seria mais um timer de cozinha, daqueles que você dá corda uma vez e ele toca sozinho, de novo e de novo, enquanto você cozinha. No @sec-interrupts você aprendeu como o chip ouve uma campainha. Então só falta alguém que toque na hora certa.
+Bom mesmo seria mais um timer de cozinha, daqueles em que você dá corda uma vez e ele toca sozinho, de novo e de novo, enquanto você cozinha. No @sec-interrupts você aprendeu como o chip ouve uma campainha. Então só falta alguém que toque na hora certa.
 
 E o chip tem oito desses.
 
@@ -34,7 +34,7 @@ O SysTick contava cada batida do clock, 72 milhões por segundo, e o espaço del
 
 Por isso eles têm um ajudante na entrada. Ele se chama *prescaler* (divisor), ou **PSC**, e só deixa passar uma batida a cada tantas. Mande dividir por 7.200, e das 72 milhões de batidas por segundo sobram 10.000. É uma a cada décimo de milissegundo. Cada uma dessas a gente chama de *tick*.
 
-Os ticks vão para o contador, o **CNT**. Ele sobe um a cada tick, até chegar ao número que está no terceiro, o **ARR**, o *auto-reload register* (registrador de recarga automática). Aí ele recomeça do 0, e é nessa hora que pode tocar. A ST chama isso de *update* (atualização).
+Os ticks vão para o contador, o **CNT**. Ele sobe um a cada tick, até chegar ao número guardado no terceiro registrador, o **ARR**, o *auto-reload register* (registrador de recarga automática). Aí ele recomeça do 0, e é nessa hora que pode tocar. A ST chama isso de *update* (atualização).
 
 Brinque com os números. Como se consegue exatamente um segundo?
 
@@ -161,7 +161,7 @@ TIM4_Init(1000, 72000);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-O contador só vai até 65.535, e 72.000 não cabe nos 16 bits dele. O que sobra são 6.464 ticks, então ele toca umas onze vezes por segundo. Ninguém avisa, porque a nossa função aceita números maiores. Quando um tempo sair curto demais, pergunte sempre: cabe? Dividir por 7.200 e contar 10.000 resolve do jeito certo.
+O contador só vai até 65.535, e 72.000 não cabe nos 16 bits dele. O que sobra são 6.464 ticks, então ele toca cerca de onze vezes por segundo. Ninguém avisa, porque a nossa função aceita números maiores. Quando um tempo sair curto demais, pergunte sempre: cabe? Dividir por 7.200 e contar 10.000 resolve do jeito certo.
 :::
 
 ## Agora é com você {#your-turn}

@@ -7,5 +7,5 @@
       where: "Sem muita pressa"
     - goal: "Configurar o ADC1 para conversões simples no grupo regular, disparadas por software"
       where: "Arrumando tudo"
-    - goal: "Converter as leituras em volts, imprimir e ver elas acompanharem o botão giratório"
+    - goal: "Converter as leituras em volts, imprimir e ver como elas acompanham o botão giratório"
       where: "Gire o botão"

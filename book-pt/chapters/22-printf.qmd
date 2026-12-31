@@ -6,7 +6,7 @@ description: "Uma das primeiras coisas que você aprendeu em C, agora saindo por
 
 `printf("Hello World!")`. Lembra? É bem capaz de ter sido a primeira linha de C que você escreveu na vida, e as palavras apareceram na tela como mágica.
 
-A nossa placa já fala, mas só texto pronto. Quer saber o que tem dentro de uma variável? Aí complica. `send_text(voltage)` não funciona, porque um número não é um texto. Dá para escrever uma função que transforma número em letra. Só que alguém já fez isso há uns cinquenta anos, e fez muito bem. Então bora trazer o `printf` para a placa.
+A nossa placa já fala, mas só texto pronto. Quer saber o que tem dentro de uma variável? Aí complica. `send_text(voltage)` não funciona, porque um número não é um texto. Dá para escrever uma função que transforma número em letra. Só que alguém já fez isso há cerca de cinquenta anos, e fez muito bem. Então bora trazer o `printf` para a placa.
 
 ## Uma tela que não existe
 
@@ -104,15 +104,15 @@ voltage = 12.34
 name    = cauliflower
 ```
 
-O programa fala inglês: é o número, o mesmo número em hexadecimal e em octal, a tensão e o nome, que por acaso é "couve-flor". E isso se repete duas vezes por segundo, para sempre, até você fechar a janela, e o DS0 muda junto.
+O programa fala inglês: aí estão o número, o mesmo número em hexadecimal e em octal, a tensão e o nome, que por acaso é "couve-flor". E isso se repete duas vezes por segundo, para sempre, até você fechar a janela, e o DS0 muda junto.
 
 A partir de hoje, acabou o chute. Será que essa função está sendo chamada? Imprime alguma coisa. O que tem neste registrador? Imprime. Não é elegante, e existem jeitos muito mais espertos de espiar um chip por dentro, como o debugger do @sec-your-board. Mas quase sempre isso basta.
 
 ## E quanto custa?
 
-Viu o tamanho quando compilou? Uns 22 KB! O projeto anterior tinha só 4.
+Viu o tamanho quando compilou? Cerca de 22 KB! O projeto anterior tinha só 4.
 
-Mais da metade é o pedaço das casas decimais. Tire o `-u _printf_float` e cai para uns 10. Com 512 KB de flash, a gente nem liga, mas num chip pequenininho ia dar o que pensar.
+Mais da metade é o pedaço das casas decimais. Tire o `-u _printf_float` e cai para cerca de 10. Com 512 KB de flash, a gente nem liga, mas num chip pequenininho ia dar o que pensar.
 
 ::: {.questions}
 Imprimir deixa o programa mais lento?

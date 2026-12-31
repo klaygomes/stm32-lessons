@@ -12,13 +12,13 @@ O clock é o coração do chip. Se ele para, para tudo, e se bate rápido demais
 
 Para que um chip precisa de mais de um? Ora, o seu coração também não bate sempre igual. Dispara quando você corre e vai devagarinho quando você dorme. O processador é o corredor, ele quer uma batida rápida. Já a parte que marca as horas só precisa de uma lenta, que quase não gasta energia e não para nunca.
 
-A maioria você já conhece, do @sec-the-chip e da placa, no @sec-minimal-system. Aqui está a família inteira, com os nomes que a ST deu:
+A maioria você já conhece, do @sec-the-chip e da placa que a gente viu no @sec-minimal-system. Aqui está a família inteira, com os nomes que a ST deu:
 
 | Nome | Quem é | Que velocidade? | Para que serve |
 |---|---|---|---|
 | HSI | O rápido de dentro do chip | 8 MHz | É com ele que o chip começa. Não precisa de peça nenhuma, mas não é muito preciso |
 | HSE | O cristal rápido, Y1 | 8 MHz aqui (vale de 4 a 16) | Um ponto de partida preciso para tudo o que é rápido |
-| LSI | O lento de dentro do chip | Uns 40 kHz | O watchdog independente e, se você quiser, o calendário |
+| LSI | O lento de dentro do chip | Cerca de 40 kHz | O watchdog independente e, se você quiser, o calendário |
 | LSE | O cristal lento, Y2 | 32,768 kHz | O calendário |
 | PLL | Um multiplicador | Até 72 MHz | Faz um clock rápido a partir de um mais lento |
 
@@ -86,7 +86,7 @@ E o passo 3, o que é aquilo? É que a flash e o processador não se entendem mu
 
 **Processador:** Batidas *a mais*? Então não vou ficar nove vezes mais rápido que antes!
 
-**Flash:** Não vai. A 8 MHz você nunca precisou esperar. É por isso que o seu pisca-pisca do @sec-first-led, num projeto com biblioteca, fica só umas sete vezes mais rápido.
+**Flash:** Não vai. A 8 MHz você nunca precisou esperar. É por isso que o seu pisca-pisca do @sec-first-led, num projeto com biblioteca, fica só mais ou menos sete vezes mais rápido.
 
 **Processador:** E se eu não esperar?
 

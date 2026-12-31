@@ -188,6 +188,6 @@ Conte só os bytes que *não* começam com os bits `10`, porque cada letra tem e
 
 Este capítulo segue o capítulo 49 do guia original (páginas 730 a 750 do PDF), com algumas diferenças:
 
-- Lá, o texto foi escrito para quem está na China e quer ver a própria língua numa tela. Aqui somos visitas, então a gente dá uma olhada em volta, e sem tela.
+- Lá, o texto foi escrito para quem está na China e quer ver a própria língua numa tela. Aqui a gente é visita, então dá uma olhada em volta, e sem tela.
 - Lá se explica como fazer os arquivos da fonte com dois programas para Windows, e eles são copiados de um cartão. A gente usa o que já está na placa.
 - Lá se trabalha direto com a lista chinesa. A gente começa pelo UTF-8, porque é o que o seu computador manda.

@@ -222,4 +222,4 @@ This chapter follows chapter 10 of the original guide (PDF pages 102 to 122), wi
 - It copies the library into the project. We keep one copy for all of them.
 - It says not to worry about what the two words in the settings mean. We take them out and look at what breaks.
 - It uses ST's startup file, and explains it word by word. We keep our own, and put the two next to each other.
-- It sets up the debugger again, and a small library for `printf`. We've done the first, and don't need the second yet.
+- It sets up the debugger again, and a small library for `printf`. The debugger is still optional for us, and we don't need the library yet.
