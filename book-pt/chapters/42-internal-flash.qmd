@@ -21,7 +21,7 @@ Duas coisas mudam:
 
 E a leitura? É a melhor parte. Não tem comando, não tem batida, não tem fio. A flash simplesmente está ali, do endereço `0x08000000` em diante, como qualquer outra memória. Então dá para ler com um ponteiro.
 
-## Não serre o galho que segura você
+## Não serre o galho em que você está sentado
 
 O nosso programa mora nessa mesma flash. Se a gente apagar a página errada, apaga *a si mesmo*, com o programa rodando. É tão ruim quanto parece.
 
@@ -48,7 +48,7 @@ De agora em diante, ele reclama se o programa não couber.
 
 Vamos construir uma coisa que dá para ver sem janela nenhuma. O DS0 pisca. Quando você aperta o KEY_UP, ele passa a piscar duas vezes mais rápido e, depois de alguns apertos, volta a piscar devagar. E a placa se lembra disso.
 
-Aqui o papel também se gasta. Uma página aguenta ser apagada umas **10.000 vezes**. Então como guardar um número novo? Dois jeitos de fazer não se bicam:
+Aqui o papel também se gasta. Uma página aguenta ser apagada cerca de **10.000 vezes**. Então como guardar um número novo? Dois jeitos de fazer não se bicam:
 
 ::: {.talk}
 **Borracha:** Número novo? Eu limpo a página e escrevo, tudo bem arrumadinho.
@@ -133,7 +133,7 @@ O chip parou de funcionar depois de uma experiência que deu errado? Sem pânico
 ::: {.recap}
 - A flash que guarda o programa também pode guardar as suas coisas. Você lê como qualquer memória.
 - Você apaga uma página inteira de 2.048 bytes e grava de dois em dois bytes. Deixe a sua página longe do programa.
-- Não apague a cada mudança. Grave atrás do número antigo e apague só quando a página encher.
+- Não apague a cada mudança. Grave depois do número antigo e apague só quando a página encher.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
@@ -188,6 +188,6 @@ O certo é `sizeof(text) / 2`. Aliás, o programa original tem o mesmo erro.
 Este capítulo segue o capítulo 42 do guia original (páginas 582 a 596 do PDF), com algumas diferenças:
 
 - Lá, um botão grava um texto fixo, e outro lê. O nosso é um ajuste que dá para ver.
-- Lá, a cada mudança, uma página inteira é lida para a memória, apagada e gravada de novo. A gente grava atrás do último número e quase nunca apaga.
+- Lá, a cada mudança, uma página inteira é lida para a memória, apagada e gravada de novo. A gente grava depois do último número e quase nunca apaga.
 - O guia fala dos *option bytes*, que podem trancar o chip. Neles a gente não põe a mão.
 - A gente deixa a última página fora do alcance do linker.

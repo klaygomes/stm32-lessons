@@ -186,7 +186,7 @@ Não. Se você aperta em dois lugares, as camadas encostam duas vezes, e a tens�
 ::: {.callout-tip collapse="true" icon="false"}
 ## Cinco respostas: 2010, 2013, 4095, 2008, 2011. Qual a gente pega?
 
-2011\. Em ordem, ficam 2008, 2010, 2011, 2013, 4095, e é ela que está no meio. A média daria 2427, e a sua linha ganharia um belo espinho.
+2011\. Em ordem, ficam 2008, 2010, 2011, 2013, 4095, e a do meio é a 2011. A média daria 2427, e a sua linha ganharia um belo espinho.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -216,7 +216,7 @@ Depois de inverter, espere o dedo ir embora: `while (Touch_is_pressed()) {}`. É
 
 1. Desenhe dois botões na tela, "liga" e "desliga", para comandar o DS0. (Não esqueça de acrescentar o `led.c` de novo.)
 2. Coloque pincéis mais grossos e mais finos na fileira de cima.
-3. Faça a placa se lembrar da sua pintura: não os 300 KB de pixels, mas o caminho do dedo. Guarde os pontos na flash do @sec-spi-flash e deixe o KEY1 pintar tudo de novo. Como você vai saber onde o dedo saiu da tela?
+3. Faça a placa se lembrar da sua pintura: não os 300 KB de pixels, mas o caminho do dedo. Guarde os pontos na flash do @sec-spi-flash e deixe o KEY1 pintar tudo de novo. Como você vai saber em que pontos o dedo se levantou?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

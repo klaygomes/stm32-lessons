@@ -4,7 +4,7 @@ description: "Mesmo LED, mesmo pino, mesmo pisca-pisca. Só que desta vez dá pa
 
 # O mesmo LED, agora com uma mãozinha {#sec-library-led}
 
-Pois é, o LED de novo. DS0, no PB5, nível baixo acende. Essa você sabe de cor, e é por isso mesmo que a gente vai nele: a luz não tem novidade nenhuma, então dá para ficar com os dois olhos no código.
+Pois é, o LED de novo. DS0, no PB5, nível baixo acende. Essa você sabe de cor, e é por isso mesmo que a gente vai nele: o LED não tem novidade nenhuma, então dá para ficar com os dois olhos no código.
 
 Lembra como era no @sec-first-led? Tinha um `0x3u << (4 * LED0_PIN)` no meio, e se você olhar para ele hoje, provavelmente vai ter que parar para pensar. Vamos escrever de novo, de um jeito em que ninguém precise fazer isso.
 
@@ -12,7 +12,7 @@ Lembra como era no @sec-first-led? Tinha um `0x3u << (4 * LED0_PIN)` no meio, e 
 
 Faça uma cópia do `library-project` do @sec-library-project e chame de `library-led`.
 
-Daria para escrever tudo no `main.c`, igual da última vez. Mas pense nos projetos que vêm por aí. Quase todos vão querer uma luzinha piscando em algum canto, e ninguém quer escrever as mesmas linhas toda hora. Então os LEDs ganham dois arquivos só para eles, `led.h` e `led.c`. Na próxima vez, é copiar os dois, e acabou.
+Daria para escrever tudo no `main.c`, igual da última vez. Mas pense nos projetos que vêm por aí. Quase todos vão querer um LED piscando em algum canto, e ninguém quer escrever as mesmas linhas toda hora. Então os LEDs ganham dois arquivos só para eles, `led.h` e `led.c`. Na próxima vez, é copiar os dois, e acabou.
 
 É a mesma ideia da biblioteca: o `.h` é o cardápio, e o `.c` é a cozinha. Este é o cardápio:
 
@@ -21,7 +21,7 @@ Daria para escrever tudo no `main.c`, igual da última vez. Mas pense nos projet
 
 Qual porta, qual pino, qual clock: está tudo nessas poucas linhas. A sua placa é outra, ou você mudou o LED de pino? Então mude aqui, e em mais lugar nenhum. (Só se o seu LED acender em nível *alto*, aí também é preciso trocar `GPIO_SetBits` e `GPIO_ResetBits` de lugar.) O resto do programa só fala em `LED0_PIN`, e não quer nem saber qual pino é.
 
-(Aliás, o DS0 é o LED0 e o DS1 é o LED1. São os nomes dos fios no esquema.)
+(Aliás, o DS0 é o LED0 e o DS1 é o LED1. São os nomes dos fios no esquemático.)
 
 ## Direto para a cozinha
 
@@ -200,7 +200,7 @@ Olhe a última linha: a ficha do DS1 foi entregue no guichê errado. Está escri
 ## Agora é com você {#your-turn}
 
 1. Acenda o DS1 em vez do DS0. Quantas palavras você precisa mudar?
-2. Faça o DS0 e o DS1 se revezarem, com a luz pulando de um para o outro.
+2. Faça o DS0 e o DS1 se revezarem: quando um acende, o outro apaga.
 3. No @sec-library você ficou pensando em como inverter um pino sem saber se está em 1 ou em 0. Agora faça de verdade, com o DS0, numa linha só. (Uma dica de amigo: `GPIO_WriteBit`, e um `!` em algum lugar dela.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
@@ -208,7 +208,7 @@ Olhe a última linha: a ficha do DS1 foi entregue no guichê errado. Está escri
 Este capítulo segue o capítulo 11 do guia original (páginas 123 a 132 do PDF), com algumas diferenças:
 
 - Ele transforma os pinos em saída primeiro e apaga os LEDs depois, então eles acendem por um instantinho quando a placa liga. A gente faz na ordem contrária.
-- Ele chama os LEDs de LED1 e LED2. A gente usa LED0 e LED1, como no esquema.
+- Ele chama os LEDs de LED1 e LED2. A gente usa LED0 e LED1, como no esquemático.
 - O delay do original conta até seis milhões, e o nosso até três.
 - Ele dá uma pasta para cada driver. Com dois arquivinhos, a gente deixa junto do `main.c`.
 - Ele explica de novo como um arquivo `.h` evita ser incluído duas vezes. A gente fez isso no @sec-project-files.

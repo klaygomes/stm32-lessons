@@ -8,7 +8,7 @@ Por quanto tempo você consegue apertar um botão? Quer dizer, por quão *pouco*
 
 Não dá para saber, e até agora a placa também não sabia. Com o que a gente tem, o jeito seria perguntar ao pino sem parar e ir contando. Só que a `KEY_Scan` olha de 10 em 10 milissegundos, então mais preciso que isso não ia ficar. E o seu chip sabe contar microssegundos!
 
-No @sec-timers eu contei que os timers têm canais, e que eles sabem anotar *quando* alguma coisa acontece num pino. Na época a gente deixou quieto. Hoje é a vez deles. O nome disso é *input capture*, ou captura de entrada.
+No @sec-timers a gente disse que os timers têm canais, e que eles sabem anotar *quando* alguma coisa acontece num pino. Na época a gente deixou quieto. Hoje é a vez deles. O nome disso é *input capture*, ou captura de entrada.
 
 ## O photo finish
 
@@ -31,7 +31,7 @@ Tem só um porém. O timer vai contar microssegundos, e só tem 16 bits. Então,
 ::: {#fig-capture-lab}
 {{< include ../diagrams/_capture-lab.qmd >}}
 
-Duas anotações, e quanto elas somam.
+Duas anotações, e a conta que sai delas.
 :::
 
 Primeiro segure pouquinho, para o contador não recomeçar no meio. Depois vá segurando mais, e acompanhe a conta.
@@ -117,9 +117,9 @@ Press KEY_UP.
 
 A primeira linha pede para apertar o KEY_UP, e as outras são o tempo de cada aperto, em microssegundos. O último deu 68 milissegundos. E o seu dedo, consegue um aperto mais curto?
 
-Pode ser que de vez em quando apareçam uns números bem pequenos, tipo 40 ou 300 microssegundos. Ninguém é tão rápido assim! É aquela mentirinha do @sec-buttons. Pela primeira vez, dá para ver o botão quicar. (O guia original tem uma foto da janela serial com 70, 48 e 993.242 microssegundos. Agora você sabe o que eram os dois primeiros.)
+Pode ser que de vez em quando apareçam uns números bem pequenos, tipo 40 ou 300 microssegundos. Ninguém é tão rápido assim! É aquela mentirinha do @sec-buttons. Pela primeira vez, dá para ver o bounce do botão. (O guia original tem uma foto da janela serial com 70, 48 e 993.242 microssegundos. Agora você sabe o que eram os dois primeiros.)
 
-E a precisão? Fizemos o chip apertar o próprio pino 9.000 vezes, por cerca de 700 microssegundos cada, e comparamos. Nunca errou mais que uns poucos microssegundos.
+E a precisão? Fizemos o chip imitar o botão no próprio pino 9.000 vezes, por cerca de 700 microssegundos cada, e comparamos. Nunca errou mais que uns poucos microssegundos.
 
 ::: {.mascot .broccoli}
 Não aparece número nenhum? Confira a última linha, a do `TIM_Cmd`, depois o nome do handler, e se está escrito `TIM5` em todo canto. E se os números não têm nada a ver com o tempo do aperto, é bem provável que você esteja medindo as pausas entre um aperto e outro. Aí o `Rising` e o `Falling` estão trocados.
@@ -181,7 +181,7 @@ Ele não conta as voltas. Em um segundo, o contador recomeça 15 vezes, e no res
 Não aperte o KEY_UP enquanto o fio do primeiro exercício estiver no lugar. O botão ligaria o PB5 direto nos 3,3 V, e isso pode queimar o pino.
 :::
 
-1. Meça o seu LED que respira. Deixe o TIM3 fazer o PWM, como no @sec-pwm, pegue um fio, ligue o PB5 no PA0 e imprima a duração dos pulsos. Dá para ver os pulsos crescendo e encolhendo? (Quando a luz está quase apagada ou quase no máximo, podem aparecer uns números estranhos. Aí o pulso acabou antes de a gente conseguir virar a chave.)
+1. Meça o seu LED que respira. Deixe o TIM3 fazer o PWM, como no @sec-pwm, pegue um fio, ligue o PB5 no PA0 e imprima a duração dos pulsos. Dá para ver os pulsos crescendo e encolhendo? (Quando o LED está quase apagado ou quase no máximo, podem aparecer uns números estranhos. Aí o pulso acabou antes de a gente conseguir virar a chave.)
 2. Faça um jogo. A placa diz "segure por exatamente um segundo" e depois diz por quanto você errou.
 3. Meça as pausas em vez dos apertos.
 

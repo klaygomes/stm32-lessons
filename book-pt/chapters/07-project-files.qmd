@@ -68,7 +68,7 @@ Esse alguém é este arquivo. Ele arruma a casa, para a `main` poder entrar e en
 O que acontece entre o reset e a main, num programa com duas variáveis: lives, que começa em 3, e score, a pontuação.
 :::
 
-O arquivo começa apresentando uns nomes. São nomes de endereços que outra pessoa vai preencher, e essa pessoa a gente conhece daqui a pouco:
+O arquivo começa apresentando uns nomes. São nomes de endereços que outra pessoa vai preencher, e essa pessoa a gente vai conhecer daqui a pouco:
 
 ```{.c include="../../examples/07-empty-project/startup.c" snippet="names"}
 ```
@@ -191,7 +191,7 @@ make flash-usb
 
 (No Windows, copie antes o `stm32flash.exe` para a sua pasta. Se a porta não for `COM3`, acrescente o nome dela: `make flash-usb PORT=COM5`. Isso vale para os outros sistemas também, caso o make escolha a porta errada.)
 
-E aí... a luz apaga. A DS0 estava piscando toda feliz, e agora está no escuro. Quebramos alguma coisa?
+E aí... o LED apaga. O DS0 estava piscando todo feliz, e agora está no escuro. Quebramos alguma coisa?
 
 Não! Esse é o seu programa. Você mandou o chip não fazer nada, e é exatamente o que ele está fazendo, alguns milhões de vezes por segundo. O pisca-pisca foi embora, porque você acabou de gravar por cima dele. Do primeiríssimo número depois do reset até aquele loop solitário na `main`, tudo o que o chip executa agora veio de você. Nada mau para um programa que não faz nada.
 

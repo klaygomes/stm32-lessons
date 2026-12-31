@@ -3,7 +3,7 @@
   goals:
     - goal: "Distinguir buzzer ativo de passivo, e piezoelétrico de magnético"
       where: "Quem é que apita aí?"
-    - goal: "Explicar por que quem alimenta o buzzer é um transistor, e não o pino"
+    - goal: "Explicar por que quem aciona o buzzer é um transistor, e não o pino"
       where: "Muita fome para um pino só"
     - goal: "Escrever um driver de buzzer que muda de pino trocando só as macros"
       where: "Mais dois arquivos"

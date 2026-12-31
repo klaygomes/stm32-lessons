@@ -41,7 +41,7 @@ Antes de começar a adivinhação, o ADC precisa segurar a tensão. Ele tem um b
 
 Se a tensão chega por um canudo fino, o balde demora mais para encher. Se você fecha a porta cedo demais, mede errado. Por isso dá para escolher quanto tempo ela fica aberta, de 1,5 batida do clock do ADC até 239,5. Com a porta fechada, a adivinhação leva mais 12,5 batidas. A gente não está com pressa, então deixa a porta aberta o máximo que dá.
 
-E a gente viu como isso pesa. Quando o jumper do J8 ainda ligava o PA1 à área de toque, medimos a área de toque. A área vai até os 3,3 V, através do resistor de um milhão de ohms, então o esperado seria o número cheio, 4.095. Deu 3728. Nem 239,5 batidas bastaram para um canudo tão fino!
+E a gente viu como isso pesa. Quando o jumper do J8 ainda ligava o PA1 à área de toque, medimos a área de toque. A área está ligada nos 3,3 V por um resistor de um milhão de ohms, então o esperado seria o número cheio, 4.095. Deu 3728. Nem 239,5 batidas bastaram para um canudo tão fino!
 
 ## Para onde ele pode olhar?
 
@@ -54,7 +54,7 @@ Na placa, ao lado do J8, há um botão giratório azul. É um resistor que dá p
 Desligue a placa e coloque o jumper do J8 nos dois pinos de baixo, **`ADC` e `RAD`**. (É onde ele estava quando a placa veio.) Agora o botão giratório está no PA1, que é o canal 1.
 
 ::: {.danger}
-Nunca coloque mais que 3,3 V num pino que está medindo. Isso pode destruir o chip. Nem abaixo de 0 V. Para medir uma bateria de 9 V, primeiro é preciso diminuir a tensão, com dois resistores.
+Nunca coloque mais que 3,3 V, nem menos que 0 V, num pino que está medindo. Isso pode destruir o chip. Para medir uma bateria de 9 V, primeiro é preciso diminuir a tensão, com dois resistores.
 :::
 
 E como é que dois resistores fazem isso? Ponha os dois em fila, entre o polo positivo e o negativo da bateria, ligue o negativo no GND e meça onde os dois se encontram. A mesma corrente passa pelos dois, então cada um fica com uma parte dos volts de acordo com os seus ohms. Com 22K do lado do positivo e 10K do lado do negativo, o pino recebe 10 de cada 32 partes, e os 9 V chegam como cerca de 2,8 V.
@@ -134,7 +134,7 @@ Suponha que a alimentação tenha na verdade só 3,0 V, e você meça exatamente
 
 O ADC não tem como saber que há algo errado. Para ele, 4.095 quer dizer "o mesmo tanto que a minha alimentação", seja qual for. É como medir com uma régua que alguém pode ter esticado.
 
-É para isso que serve o canal 17. Lá no fundo do chip há uma tensãozinha que é sempre a mesma, mais ou menos 1,2 V, não importa o quanto a alimentação tenha. Medindo essa tensão, dá para descobrir o comprimento real da sua régua. Coloque estas linhas na `main`, logo depois de `ADC1_Init();`:
+É para isso que serve o canal 17. Lá no fundo do chip há uma tensãozinha que é sempre a mesma, mais ou menos 1,2 V, seja qual for a tensão de alimentação. Medindo essa tensão, dá para descobrir o comprimento real da sua régua. Coloque estas linhas na `main`, logo depois de `ADC1_Init();`:
 
 ```c
 ADC_TempSensorVrefintCmd(ENABLE);

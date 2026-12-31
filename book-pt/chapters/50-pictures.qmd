@@ -127,7 +127,7 @@ Então como é que ele desembrulha uma foto do cartão na sua tela? O que ele te
 ```{.c include="../../examples/50-pictures/picture.c" snippet="jpeg"}
 ```
 
-Ele também sabe deixar a imagem 2, 4 ou 8 vezes menor enquanto desembrulha. Na redução de 8 vezes, ainda economiza um bocado de tempo, porque só precisa do primeiro padrão de cada ladrilho, o do "tudo igual". Então a gente vê quantas vezes tem que dividir a imagem por dois até ela caber. A foto de um celular bom continua grande demais depois disso, e aí voltamos a pular pontos.
+Ele também sabe deixar a imagem 2, 4 ou 8 vezes menor enquanto desembrulha. Na redução de 8 vezes, isso até economiza um bocado de tempo, porque só precisa do primeiro padrão de cada ladrilho, o do "tudo igual". Então a gente vê quantas vezes tem que dividir a imagem por dois até ela caber. A foto de um celular bom continua grande demais depois disso, e aí voltamos a pular pontos.
 
 É por isso que a `take_tile` faz tanta divisão. Ela calcula quais pontos do ladrilho sobraram e para onde vão. Às vezes não sobra nenhum.
 
@@ -159,7 +159,7 @@ O primeiro convidado do nosso porta-retratos. A placa levou um terço de segundo
 :::
 
 ::: {.mascot .broccoli}
-Apareceu "I can't read this one" (essa eu não consigo ler)? Abra a foto no computador e salve de novo como um JPEG normal. Algumas câmeras e páginas usam um tipo chamado *progressive* (progressivo), que chega em várias rodadas, primeiro borrado e depois nítido. O TJpgDec não conhece esse. E se uma foto nem aparecer, olhe o final do nome. O iPhone costuma criar arquivos `.heic`, e esses não são JPEG.
+Apareceu "I can't read this one" (essa eu não consigo ler)? Abra a foto no computador e salve de novo como um JPEG normal. Algumas câmeras e sites usam um tipo chamado *progressive* (progressivo), que chega em várias rodadas, primeiro borrado e depois nítido. O TJpgDec não conhece esse. E se uma foto nem aparecer, olhe o final do nome. O iPhone costuma criar arquivos `.heic`, e esses não são JPEG.
 :::
 
 ::: {.mascot .cauliflower}
@@ -185,7 +185,7 @@ Existe um terceiro famoso, o **GIF**. Ele só tem 256 cores, mas se mexe. O guia
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você abre um JPEG, salva, abre de novo, salva de novo, cem vezes. O que acontece?
 
-Pode piorar, porque toda vez que salva, ele arredonda as coisas outra vez. Se você só salva, sem mexer em nada, o estrago logo quase para de crescer. Mas se no meio do caminho você recorta ou clareia a foto, o estrago vai se acumulando. É por isso que fotógrafo guarda o original e só faz o JPEG bem no final.
+Pode piorar, porque toda vez que salva, ele arredonda as coisas outra vez. Se você só salva, sem mexer em nada, logo o estrago quase não aumenta mais. Mas se no meio do caminho você recorta ou clareia a foto, o estrago vai se acumulando. É por isso que fotógrafo guarda o original e só faz o JPEG bem no final.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

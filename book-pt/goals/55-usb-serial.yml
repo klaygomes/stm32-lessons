@@ -5,7 +5,7 @@
       where: "Tem alguém na porta"
     - goal: "Explicar os endpoints e a memória de pacotes do periférico USB"
       where: "Caixas de correio"
-    - goal: "Responder as perguntas do computador durante a enumeração"
+    - goal: "Responder às perguntas do computador durante a enumeração"
       where: "Respondendo perguntas"
     - goal: "Conectar e desconectar o aparelho por software"
       where: "Puxe o cabo, por favor"

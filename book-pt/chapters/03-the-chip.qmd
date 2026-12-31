@@ -1,5 +1,5 @@
 ---
-description: "De onde ele vem, o que quer dizer aquele nome enorme e o que acontece lá dentro."
+description: "De onde vem o chip, o que quer dizer aquele nome enorme e o que acontece lá dentro."
 ---
 
 # Afinal, o que é um STM32? {#sec-the-chip}
@@ -173,13 +173,13 @@ Quase todos estão mantendo o chip vivo. Mais de vinte levam energia para dentro
 ## Agora é com você {#your-turn}
 
 1. Ache o rótulo no seu próprio chip e leia letra por letra. Que parte do que está escrito no chip a @fig-chip-name não explica? (Uma dica de amigo: tem coisa ali que só diz onde e quando o chip foi fabricado.)
-2. Escolha uma coisa na sua casa que tenha um microcontrolador dentro. O que ela sente, o que decide e o que mexe?
+2. Escolha uma coisa na sua casa que tenha um microcontrolador dentro. O que ela sente, o que decide e o que faz se mexer?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
 Este capítulo segue o capítulo 3 do guia original (páginas 27 a 37 do PDF), com algumas diferenças:
 
-- Lá, todo periférico é ligado num registrador só, o RCC_AHBENR. Esse só vale para o que está no barramento AHB. O APB1 e o APB2 têm os deles.
+- Lá, todos os periféricos são ligados por um registrador só, o RCC_AHBENR. Esse só vale para o que está no barramento AHB. O APB1 e o APB2 têm os deles.
 - O original conta 11 timers. A gente conta à parte o pequeno do processador e os dois watchdogs.
 - O guia diz que a maioria dos pinos aguenta 5 V e cita só os analógicos como exceção. Há mais alguns, por isso mandamos você para o datasheet.
 - Lá aparecem processadores ARM antigos, os nomes das arquiteturas da ARM, uma comparação do STM32 com os chips de 8 bits da ST e um desenho com os 144 pinos. Tudo isso ficou de fora.

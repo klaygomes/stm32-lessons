@@ -1,5 +1,5 @@
 ---
-description: "A sua máquina de lavar se atualiza pelo Wi-Fi, e ninguém aparece lá com um debugger. Então quem é que coloca o programa novo lá dentro? Outro programa! Hoje você escreve um."
+description: "A sua máquina de lavar se atualiza pelo Wi-Fi, e ninguém aparece lá com um debugger. Então quem é que coloca o programa novo lá dentro? Outro programa! Hoje você vai escrever um."
 ---
 
 # Atualizando o programa pela porta serial {#sec-bootloader}
@@ -128,7 +128,7 @@ Fazer a mudança agora é fácil. Você já aprendeu a fazer isso no @sec-intern
 3. `int worked` O truque: os oito primeiros bytes vêm *por último*. São os dois números que dizem "eu sou um programa". Enquanto faltam, ninguém vai rodar aquilo por engano.
 ::::
 
-No bootloader, ninguém encosta. Então, dê o que der errado na mudança, é só mandar o arquivo de novo. É por isso que um bootloader nunca substitui a si mesmo.
+No bootloader, ninguém encosta. Então, se qualquer coisa der errado na mudança, é só mandar o arquivo de novo. É por isso que um bootloader nunca substitui a si mesmo.
 
 ## O pulo
 

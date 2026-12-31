@@ -28,7 +28,7 @@ Quando a gente testou, não tinha fone por perto. Cartão também não, então a
 
 ## Alguém que só cuida de música
 
-No @sec-pictures, o nosso chip desempacotou as fotos sozinho. Será que ele faria o mesmo com um MP3? Até faria. Só que teria de fazer isso sem parar, quarenta vezes por segundo, e não sobraria tempo para quase mais nada.
+No @sec-pictures, o nosso chip desembrulhou as fotos sozinho. Será que ele faria o mesmo com um MP3? Até faria. Só que teria de fazer isso sem parar, quarenta vezes por segundo, e não sobraria tempo para quase mais nada.
 
 Por isso a placa tem um especialista, o **VS1053**, de uma empresa pequena da Finlândia. Você entrega para ele os bytes de um arquivo, seja qual for: MP3, WAV, AAC, WMA, Ogg. Nem precisa dizer qual é. Ele espia os primeiros bytes, solta um "ahá, um MP3", e a música sai. Até o amplificador do fone já vem lá dentro.
 
@@ -77,7 +77,7 @@ O chip tem uma mania engraçada. Na hora de entregar música, dá para ir bem de
 ```{.c include="../../examples/51-music/sound.c" snippet="spi"}
 ```
 
-A `SPI_StructInit` preenche a ficha com respostas sensatas, e a gente só muda o que quiser. Escreva isto acima dela:
+A `SPI_StructInit` preenche a ficha com respostas sensatas, e a gente só muda o que quiser. Escreva isto acima da `set_speed`:
 
 ```c
 #define SLOW          SPI_BaudRatePrescaler_64
@@ -103,7 +103,7 @@ Agora dá para acordar o chip:
 ```{.c include="../../examples/51-music/sound.c" snippet="init"}
 ```
 
-E esse `FASTER_CLOCK`, faz o quê? O chip tem um cristal só dele, de 12,288 MHz, e isso é devagar demais para desempacotar um MP3. Ele tem um PLL, como o nosso. O `0x9800` manda ele rodar três vezes e meia mais rápido, e mais um pouco por um instante, quando a música é difícil de verdade.
+E esse `FASTER_CLOCK`, faz o quê? O chip tem um cristal só dele, de 12,288 MHz, e isso é devagar demais para desembrulhar um MP3. Ele tem um PLL, como o nosso. O `0x9800` manda ele rodar três vezes e meia mais rápido, e mais um pouco por um instante, quando a música é difícil de verdade.
 
 `SECONDS` é um reloginho que conta quanto de música já tocou. A gente zera, e zera duas vezes, porque é assim que o *datasheet* pede. (Pode ser que o próprio chip esteja escrevendo um valor novo ali bem nessa hora. Aí o primeiro zero se perde, mas o segundo fica.)
 
@@ -274,7 +274,7 @@ O chip sabe fazer mais. Ele tem botões de grave e de agudo, e consegue fingir q
 :::
 
 ::: {.recap}
-- Quem desempacota a música é o VS1053. A gente só carrega os bytes do arquivo até ele.
+- Quem desembrulha a música é o VS1053. A gente só carrega os bytes do arquivo até ele.
 - Ordem vai pelo XCS, devagar. Música vai pelo XDCS, depressa.
 - O volume é quanto o chip tira, então número pequeno é som alto.
 - O DREQ é o jeito de o chip avisar que está com fome.
@@ -323,7 +323,7 @@ Ninguém olha a luzinha! A gente é muito mais rápido que a música, então num
 Este capítulo segue o capítulo 51 do guia original (páginas 769 a 784 do PDF), com algumas diferenças:
 
 - Lá, o nome, o tempo e a taxa de bits aparecem na tela. A gente imprime o nome e o tempo na janela serial.
-- Ele toca FLAC, com um arquivo extra do fabricante do chip. A gente deixou de fora.
-- Ele explica mais registradores, para o grave, o agudo e o efeito surround.
+- Lá também se toca FLAC, com um arquivo extra do fabricante do chip. A gente deixou de fora.
+- Lá se explicam mais registradores, para o grave, o agudo e o efeito surround.
 - O programa de lá para quando o arquivo termina. A gente alimenta o chip mais um pouco, para nada ficar cortado.
-- A música do `tune.c` é nova, para dar para ouvir alguma coisa sem cartão.
+- A música do `tune.c` é nova, assim dá para ouvir alguma coisa sem cartão.

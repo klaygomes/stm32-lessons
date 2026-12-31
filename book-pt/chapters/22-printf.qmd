@@ -34,7 +34,7 @@ Faça uma cópia do seu projeto do @sec-usart, chame de `printf` e procure no `M
 ```{.makefile include="../../examples/22-printf/Makefile" start-line=17 end-line=17}
 ```
 
-- `-nostartfiles` é o que sobrou daquele desejo antigo. A biblioteca a gente quer, mas no nosso `startup.c` ela não põe a mão.
+- `-nostartfiles` é o que sobrou daquele nosso pedido antigo. A biblioteca a gente quer, mas no nosso `startup.c` ela não põe a mão.
 - `--specs=nano.specs` pega a versão magrinha da biblioteca. A grande foi feita para computador, e é gorda demais para nós.
 - `-u _printf_float` traz o pedaço que sabe escrever número com casas decimais. Ele é tão grande que só vem se alguém pedir.
 
@@ -106,7 +106,7 @@ name    = cauliflower
 
 O programa fala inglês: aí estão o número, o mesmo número em hexadecimal e em octal, a tensão e o nome, que por acaso é "couve-flor". E isso se repete duas vezes por segundo, para sempre, até você fechar a janela, e o DS0 muda junto.
 
-A partir de hoje, acabou o chute. Será que essa função está sendo chamada? Imprime alguma coisa. O que tem neste registrador? Imprime. Não é elegante, e existem jeitos muito mais espertos de espiar um chip por dentro, como o debugger do @sec-your-board. Mas quase sempre isso basta.
+A partir de hoje, acabou o chute. Será que essa função está sendo chamada? Imprima alguma coisa. O que tem neste registrador? Imprima. Não é elegante, e existem jeitos muito mais espertos de espiar um chip por dentro, como o debugger do @sec-your-board. Mas quase sempre isso basta.
 
 ## E quanto custa?
 

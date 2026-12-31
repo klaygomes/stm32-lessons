@@ -2,7 +2,7 @@
   subject: "Descobrir a orientação da placa com o MPU6050"
   goals:
     - goal: "Explicar o que o acelerômetro e o giroscópio medem"
-      where: "Dois sentidos num chip só"
+      where: "Dois sensores num chip só"
     - goal: "Configurar o sensor pelo I2C e ler os dados brutos"
       where: "Acorda!"
     - goal: "Combinar os dois sensores em ângulos de inclinação"

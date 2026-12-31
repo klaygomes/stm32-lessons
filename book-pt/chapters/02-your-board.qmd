@@ -1,10 +1,10 @@
 ---
-description: "Dê uma boa olhada nela, ligue na tomada e faça alguma coisa acontecer."
+description: "Dê uma boa olhada na placa, ligue o cabo e faça alguma coisa acontecer."
 ---
 
 # Muito prazer, sua placa {#sec-your-board}
 
-Vista de cima, a sua placa parece uma cidadezinha. Tem uma praça grande no meio, duas avenidas compridas e um monte de casinhas, todas com a mesma cara. Então, antes de inventar moda, vamos dar uma volta por ela. Depois a gente liga tudo e faz uma luz piscar, sem escrever uma linha de código.
+Vista de cima, a sua placa parece uma cidadezinha. Tem uma praça grande no meio, duas avenidas compridas e um monte de casinhas, todas com a mesma cara. Então, antes de inventar moda, vamos dar uma volta por ela. Depois a gente vai ligar tudo e fazer o LED piscar, sem escrever uma linha de código.
 
 ## O que tem nela?
 
@@ -19,7 +19,7 @@ A Z500. Aponte para uma parte para saber o que ela é, ou jogue uma rodada de "C
 Uma multidão, né? Não tente decorar ninguém. Você vai conhecer um por um, e hoje só precisa de três:
 
 - **O microcontrolador**, no meio. É um computadorzinho inteiro num chip só, com processador, memória e *pinos*: as perninhas de metal em toda a volta, que ligam o chip a todo o resto. O resto da placa existe para trabalhar com ele.
-- **A USB2**, embaixo à esquerda. Se uma placa tem porta da frente, é essa.
+- **A USB2**, embaixo à esquerda. É a entrada principal da placa.
 - **A chave liga/desliga**, logo abaixo.
 
 ::: {.mascot .romanesco}
@@ -28,7 +28,7 @@ São duas portas micro-USB do lado esquerdo, e elas são iguaizinhas! A que voc�
 
 ## Hora de ligar
 
-Pegue o cabo micro-USB, conecte a USB2 ao computador e ligue a chave. Acendeu uma luzinha do lado? Então a sua placa está viva! Daqui em diante, esse cabo faz tudo: alimenta a placa, leva os seus programas até ela e, mais para a frente, traz mensagens de volta.
+Pegue o cabo micro-USB, conecte a USB2 ao computador e ligue a chave. Acendeu um LED do lado? Então a sua placa está viva! Daqui em diante, esse cabo faz tudo: alimenta a placa, leva os seus programas até ela e, mais para a frente, traz mensagens de volta.
 
 Só tem um probleminha. Nesse cabo, o computador fala USB, e o microcontrolador espera uma coisa bem mais simples, chamada *serial*. Por isso a placa tem um intérprete sentado no meio do caminho, um chip chamado CH340. O computador nem desconfia. Na cabeça dele, está falando com uma porta serial comum.
 
@@ -42,7 +42,7 @@ Vamos ver se os dois se encontraram. Para isso, você precisa de um *terminal*, 
 
 Apareceu mais de uma? Desconecte a placa, olhe de novo e veja qual sumiu. Essa é a sua.
 
-O número no final provavelmente vai ser outro. Anote, que daqui a pouco a gente precisa dele.
+O número no final provavelmente vai ser outro. Anote, que daqui a pouco a gente vai precisar dele.
 
 ::: {.mascot .broccoli}
 Não apareceu nada? Antes de tudo, tente outro cabo. Muito cabo USB só serve para carregar, e é igualzinho aos bons. Depois confira se você está na USB2. Se o computador perguntar se pode liberar o dispositivo novo, diga que sim. No Windows, talvez falte o driver: procure por "CH341SER" no site do fabricante, a [WCH](https://www.wch-ic.com), e instale com a placa conectada.
@@ -108,7 +108,7 @@ Leva mais ou menos um segundo. E então:
 Wrote and verified address 0x080000e8 (100.00%) Done.
 ```
 
-Gravado, conferido e pronto. Agora olhe a placa, bem no meio da borda de baixo, onde está escrito LED. Uma luzinha chamada DS0 está piscando. É o *seu* programa, rodando no *seu* chip.
+Gravado, conferido e pronto. Agora olhe a placa, bem no meio da borda de baixo, onde está escrito LED. Um LED chamado DS0 está piscando. É o *seu* programa, rodando no *seu* chip.
 
 ::: {.mascot .broccoli}
 "Failed to open port" quer dizer que o nome da porta está errado, que outro programa está usando a porta ou (no Linux) que você ainda não tem permissão. "Failed to init device" quer dizer que a porta está boa, mas o chip não responde: olhe os jumpers e a chave liga/desliga. E se a gravação começa e morre no meio, vá mais devagar, trocando `115200` por `57600`.
@@ -124,7 +124,7 @@ E se eu gravar um programa muito ruim? A placa estraga?
 
 ## Tem outra porta de entrada
 
-Reparou no conector cinza grandão do lado esquerdo? É para um *debugger*, uma caixinha que se compra à parte (o nosso debugger fala *CMSIS-DAP*). Ele também grava programas, mas o talento dele mesmo é outro: parar o chip a qualquer momento e olhar lá dentro enquanto o programa roda.
+Reparou no conector cinza grandão do lado esquerdo? É para um *debugger*, uma caixinha que se compra à parte (o nosso debugger fala *CMSIS-DAP*). Ele também grava programas, mas o forte dele é outro: parar o chip a qualquer momento e olhar lá dentro enquanto o programa roda.
 
 Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não se desfaça dele. No dia em que um programa fizer você arrancar os cabelos, ele vai virar o seu melhor amigo.
 
@@ -138,8 +138,8 @@ Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não
 ## Agora é com você {#your-turn}
 
 1. Jogue "Consegue achar?" na @fig-board-map. Quantas você acerta de primeira? (Uma dica de amigo: muitas partes têm o nome impresso do lado.)
-2. Aperte o botão branco. O que acontece com a luz, e por que você acha que é assim?
-3. Com a DS0 piscando, bata na porta de novo, com o comando sem o `-w`. Fique de olho na luz. O que acontece com ela, e por quê?
+2. Aperte o botão branco. O que acontece com o LED, e por que você acha que é assim?
+3. Com o DS0 piscando, bata na porta de novo, com o comando sem o `-w`. Fique de olho no LED. O que acontece com ele, e por quê?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

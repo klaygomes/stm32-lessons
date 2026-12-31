@@ -6,11 +6,11 @@ description: "Um botão sem nenhuma peça que se mexe. Na verdade, é um botão 
 
 Olhe o canto de baixo da placa, à direita, do lado dos botões amarelos. Tem um quadradinho azul com quatro caracteres chineses, 触摸按键. Quer dizer só *botão de toque*. Aperte. Nada se mexe, nada faz clique. É só um pedaço de cobre achatado debaixo de uma camada de tinta.
 
-E mesmo assim é um botão. Você tem dezenas deles em casa, no fogão, na máquina de lavar, e a frente do celular é um inteirinho. Eles não gastam nunca, porque não têm nada dentro para quebrar. Mas como é que um pedaço de metal sabe que você está ali? A resposta passa pelo cronômetro do @sec-input-capture.
+E mesmo assim é um botão. Você tem dezenas deles em casa, no fogão, na máquina de lavar, e a frente inteira do celular é um deles. Eles não gastam nunca, porque não têm nada dentro para quebrar. Mas como é que um pedaço de metal sabe que você está ali? A resposta passa pelo cronômetro do @sec-input-capture.
 
 ## Você é um balde
 
-Lembra do capacitor do @sec-minimal-system, aquele baldinho de eletricidade? O engraçado é que nem precisa comprar um. Dois pedaços de metal pertinho um do outro já formam um pequeno, sozinhos. A área de toque (o *pad*, como se diz na bancada) e o metal em volta dela são um par desses. É um balde minúsculo, mas está lá.
+Lembra do capacitor do @sec-minimal-system, aquele baldinho de eletricidade? O engraçado é que nem precisa comprar um. Dois pedaços de metal pertinho um do outro já formam, sozinhos, um capacitor bem pequeno. A área de toque (o *pad*, como se diz na bancada) e o metal em volta dela são um par desses. É um balde minúsculo, mas está lá.
 
 E aí chega o seu dedo. Você é, em boa parte, água salgada, que conduz eletricidade muito bem. Então, quando você põe o dedo na área de toque, passa a fazer parte do balde. E você é grande!
 
@@ -114,7 +114,7 @@ Por que um quarto, e não outro número? Olhe o que a nossa área de toque disse
 O toquinho dá menos que o dedo descansando, porque o dedo não chega a se espalhar tanto.
 
 ::: {.pencil}
-A nossa primeira tentativa foi pedir metade a mais. Um toquinho dá cerca de 2.400, então parecia seguro. Só que gravamos 20 toques de um dedo de verdade, e o programa perdeu 4! Onde ficava essa linha, em ticks? E onde fica a linha com um quarto? Como as duas coisas podem ser verdade?
+A nossa primeira tentativa foi pedir metade a mais. Um toquinho dá cerca de 2.400, então parecia seguro. Só que gravamos 20 toques de um dedo de verdade, e o programa perdeu 4! Onde ficava esse limite, em ticks? E onde fica o limite com um quarto? Como as duas coisas podem ser verdade?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira

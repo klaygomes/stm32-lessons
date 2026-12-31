@@ -1,5 +1,5 @@
 ---
-description: "Você já fez do jeito difícil uma vez. Agora tem permissão para pegar o atalho."
+description: "Você já fez do jeito difícil uma vez. Agora já pode pegar o atalho."
 ---
 
 # A biblioteca da ST, e por que tanta gente usa {#sec-library}
@@ -22,7 +22,7 @@ Viu? Mágica nenhuma, são registradores com nomes mais bonitos. Às vezes a bib
 
 Foi por isso que você fez do jeito difícil primeiro: de agora em diante, quando uma dessas funções aprontar alguma, dá para abrir e entender o que está lá dentro.
 
-E por que se dar ao trabalho? Principalmente pensando no mês que vem, quando você vai ter que ler tudo isso de novo. `GPIO_ResetBits(GPIOB, GPIO_Pin_5)` já conta o que faz. `1u << 21` obriga a contar nos dedos. E quando o LED mudar de pino, você troca duas palavras, e não uma fileira de números.
+E por que usar a biblioteca, então? Principalmente pensando no mês que vem, quando você vai ter que ler tudo isso de novo. `GPIO_ResetBits(GPIOB, GPIO_Pin_5)` já conta o que faz. `1u << 21` obriga a contar nos dedos. E quando o LED mudar de pino, você troca duas palavras, e não uma fileira de números.
 
 ::: {.pencil}
 Agora fale em bibliotequês. Escreva a linha que *acende* o DS1. (Ele está no PE5, lembra?)

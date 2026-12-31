@@ -1,5 +1,5 @@
 ---
-description: "Incline a sua placa e outra, aqui nesta página, se inclina junto. Basta um chip minúsculo, um pouco de gravidade e uma mistura esperta."
+description: "Incline a sua placa, e uma outra, aqui nesta página, se inclina junto. Basta um chip minúsculo, um pouco de gravidade e uma mistura esperta."
 ---
 
 # Para que lado é em cima? Pergunte ao MPU6050 {#sec-mpu6050}
@@ -10,9 +10,9 @@ Como é que ele sabe? Lá dentro tem um chip que sente movimento. E a sua placa 
 
 Lembra que tinha mais alguém na sala quando a gente conversou com o chip de memória pelo I2C? Era ele!
 
-## Dois sentidos num chip só
+## Dois sensores num chip só
 
-Na verdade, são dois sensores ali dentro, e cada um sente uma coisa.
+São dois sensores ali dentro, e cada um sente uma coisa.
 
 **O primeiro sente um puxão.** O nome dele é *acelerômetro*. Imagine um pesinho pendurado em molas. Quando você inclina o chip, o pesinho cai para um lado, e é isso que ele mede. A Terra puxa o tempo todo, então esse sensor sempre sabe onde é *embaixo*. Um puxão do tamanho do da gravidade se chama **1 g**.
 
@@ -70,7 +70,7 @@ E os outros números, o que são?
 - O `POWER` leva um 1, que de quebra escolhe um clock melhor, vindo do próprio giroscópio.
 - O `TURN_RANGE` diz até que velocidade ele pode girar antes de o número estourar. A gente fica com 500 graus por segundo. É mais de uma volta inteira por segundo, sobra para uma mão.
 - O `PULL_RANGE` continua em 2 g, a faixa mais fina.
-- O `SMOOTHING` tira as tremidinhas rápidas, tudo o que se repete mais de cerca de 42 vezes por segundo.
+- O `SMOOTHING` tira as tremidinhas rápidas, tudo o que se repete mais de 42 vezes por segundo, mais ou menos.
 - O `SPEED` entrega números fresquinhos 200 vezes por segundo.
 
 No fim, a gente pergunta o nome dele. A resposta deve ser `0x68`, igual ao endereço.

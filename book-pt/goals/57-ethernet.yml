@@ -5,7 +5,7 @@
       where: "Envelope dentro de envelope"
     - goal: "Enviar e receber pacotes com o DM9000"
       where: "Sai e entra"
-    - goal: "Ligar o lwIP ao chip e conseguir um endereço por DHCP, ou escolher um sozinho"
+    - goal: "Ligar o lwIP ao chip para que ele consiga um endereço por DHCP, ou escolha um sozinho"
       where: "Junte os dois"
     - goal: "Servir uma página da web que controla a placa e mostra leituras"
       where: "A sua própria página na web"

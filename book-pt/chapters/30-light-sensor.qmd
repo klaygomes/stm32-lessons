@@ -21,7 +21,7 @@ O sensor de luz fica na borda de cima, com `Light` escrito do lado.
 
 O nome do sensor é LS1. Olhe bem o seu. Tem um risquinho em cima dele, que vai e volta feito uma cobrinha? Então é um *fotorresistor*, um resistor cuja resistência cai quando bate luz nele. É o que aparece na nossa foto. Já o desenho do circuito mostra um *fotodiodo*, que parece mais um LED transparente.
 
-Qual é a diferença? Por dentro, bastante. Para nós, nenhuma! Nos dois, a luz solta eletricidade. No escuro não passa quase nada, e quanto mais claro, mais eles deixam passar. Então não importa qual caiu na sua placa.
+Qual é a diferença? Por dentro, bastante. Para nós, nenhuma! Nos dois, é a luz que faz a eletricidade andar. No escuro não passa quase nada, e quanto mais claro, mais eles deixam passar. Então não importa qual caiu na sua placa.
 
 (Aliás, existe um monte de outros sensores de luz. A célula solar é um, e a câmera do celular é feita de milhões deles. Alguns enxergam até luz que a gente não vê, como o infravermelho do controle remoto. E dá para usar a luz para medir outras coisas: ponha um dedo entre uma lâmpada e um sensor, e dá para contar os batimentos do coração.)
 

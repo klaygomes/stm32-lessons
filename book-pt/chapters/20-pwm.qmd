@@ -1,5 +1,5 @@
 ---
-description: "O nosso pino só sabe ligar e desligar. Então como é que ele faz uma luz apagar tão suavemente?"
+description: "O nosso pino só sabe ligar e desligar. Então como é que ele faz um LED apagar tão suavemente?"
 ---
 
 # Ensinando um LED a respirar {#sec-pwm}
@@ -10,9 +10,9 @@ No @sec-timers, usamos o TIM4 para piscar o DS1. Foi um bom começo, mas um time
 
 ## O truque é ser rápido
 
-Pense no interruptor do seu quarto. Ligando e desligando devagar, o máximo que sai é um pisca-pisca irritante. Agora imagine fazer isso 2.000 vezes por segundo. O olho não acompanha, e o que você vê é um brilho firme. Deixe a luz acesa só um quarto de cada ciclo, e o brilho é fraco. Deixe acesa quase o ciclo inteiro, e é forte.
+Pense no interruptor do seu quarto. Ligando e desligando devagar, o máximo que sai é um pisca-pisca irritante. Agora imagine fazer isso 2.000 vezes por segundo. O olho não acompanha, e o que você vê é um brilho firme. Deixe o LED aceso só um quarto de cada ciclo, e o brilho é fraco. Deixe aceso quase o ciclo inteiro, e é forte.
 
-PWM é só isso. O nome completo, *pulse width modulation* (modulação por largura de pulso), faz parecer mais difícil do que é. Você também vai ouvir falar em **duty cycle** (ciclo de trabalho), que é quanto de cada ciclo a luz passa acesa. (A rigor, quase todo mundo conta o tempo em que o pino está em nível *alto*. O nosso LED acende com o pino em nível baixo, então aqui vamos contar o tempo aceso.)
+PWM é só isso. O nome completo, *pulse width modulation* (modulação por largura de pulso), faz parecer mais difícil do que é. Você também vai ouvir falar em **duty cycle** (ciclo de trabalho), que é quanto de cada ciclo o LED passa aceso. (A rigor, quase todo mundo conta o tempo em que o pino está em nível *alto*. O nosso LED acende com o pino em nível baixo, então aqui vamos contar o tempo aceso.)
 
 Vale muito a pena aprender, porque PWM aparece em todo canto: para regular lâmpada, controlar motor, em fonte de alimentação e até em alguns amplificadores de áudio.
 
@@ -39,7 +39,7 @@ Agora mexa à vontade na @fig-pwm e veja com os próprios olhos.
 Um número só, o `CCR2`, decide quanto tempo o LED fica aceso.
 :::
 
-Primeiro arraste o tempo aceso e fique de olho no código. Vá até as duas pontas: em 0 o LED não acende nunca, e em 500 não apaga nunca. Depois mude para 2 Hz. O LED continua aceso na mesma proporção do tempo, só que agora tudo anda devagar o bastante para acompanhar: veja a linha atravessar, e a luz apagar bem quando ela passa do fim da barra amarela. (Se o aparelho estiver configurado para reduzir movimento, arraste o tempo na mão.)
+Primeiro arraste o tempo aceso e fique de olho no código. Vá até as duas pontas: em 0 o LED não acende nunca, e em 500 não apaga nunca. Depois mude para 2 Hz. O LED continua aceso na mesma proporção do tempo, só que agora tudo anda devagar o bastante para acompanhar: veja a linha atravessar, e o LED apagar bem quando ela passa do fim da barra amarela. (Se o aparelho estiver configurado para reduzir movimento, arraste o tempo na mão.)
 
 ::: {.mascot .romanesco}
 Parece ao contrário que 0 queira dizer *aceso*? É a mesma ligação do @sec-first-led: o DS0 acende quando o PB5 vai para nível baixo.
@@ -98,10 +98,10 @@ Aí vem o PWM em si. Parece muita coisa, mas calma, metade você já conhece.
 
 1. `TIM3_PSC` Estas três primeiras linhas são os números da @fig-pwm.
 2. `TIM3_CCMR1` Escolhe o **modo PWM 1**: "fique ativo enquanto o contador estiver abaixo do `CCR2`". (O modo 2 faz exatamente o contrário.)
-3. `TIM3_CCER` Mas *ativo* quer dizer o quê? Quem decide é a gente. Para o nosso LED, é nível baixo, e assim um `CCR2` maior dá uma luz mais forte.
+3. `TIM3_CCER` Mas *ativo* quer dizer o quê? Quem decide é a gente. Para o nosso LED, é nível baixo, e assim um `CCR2` maior dá um brilho mais forte.
 ::::
 
-E aqueles bits marcados com "buffer" e "between cycles" (entre ciclos)? Eles fazem o timer terminar o ciclo atual antes de usar um valor novo, para nunca sair um pulso pela metade. O do `CCR2` é o que importa guardar, porque esse número a gente muda o tempo todo. O do `ARR` aqui é opcional, já que o nosso não muda.
+E aqueles bits marcados com "buffer" e "between cycles" (entre ciclos)? Eles fazem o timer terminar o ciclo atual antes de usar um valor novo, para nunca sair um pulso pela metade. O que vale a pena lembrar é o do `CCR2`, porque esse número a gente muda o tempo todo. O do `ARR` aqui é opcional, já que o nosso não muda.
 
 ::: {.mascot .cauliflower}
 Essa parte ainda não entrou? Deixe para depois. Todo o resto continua fazendo sentido sem ela.
@@ -126,7 +126,7 @@ E o programa inteiro é esse. Veja como o nosso loop tem pouco a fazer: escolhe 
 
 Muita gente vai perguntar por que escrevemos `step * step`. Um `step` sozinho não seria mais simples?
 
-Seria, e foi o que a gente tentou primeiro. Quando rodamos numa placa de verdade, aquilo mal parecia uma respiração. O LED parecia pular direto para o brilho forte e ficar por lá. O programa estava certo. É o nosso olho que não enxerga por igual. Na penumbra, a gente nota a menor mudança, mas quando a luz já está forte quase não vê diferença. Então damos passos pequenos enquanto está fraco e passos maiores conforme vai clareando.
+Seria, e foi o que a gente tentou primeiro. Quando rodamos numa placa de verdade, aquilo mal parecia uma respiração. O LED parecia pular direto para o brilho forte e ficar por lá. O programa estava certo. É o nosso olho que não enxerga por igual. Na penumbra, a gente nota a menor mudança, mas quando o brilho já está forte quase não vê diferença. Então damos passos pequenos enquanto está fraco e passos maiores conforme vai clareando.
 
 ::: {#fig-breath}
 {{< include ../diagrams/_breath-lab.qmd >}}
@@ -168,7 +168,7 @@ No loop, `TIM_SetCompare2` ajusta o brilho, e `delay_ms` cuida da espera. Aqui o
 Só mais uma coisa antes de seguir. Se um dia você fizer isso com o TIM1 ou o TIM8, os timers avançados, eles exigem um bit a mais, o `MOE`, antes de sair qualquer PWM. É fácil deixar passar, e dá para perder uma tarde inteira nisso. Fora isso, quem faz PWM num canal de timer faz em todos. Quando bater a curiosidade pelo resto, o manual de referência da ST (RM0008) tem todos os detalhes: [este capítulo]{manual="15.1"} trata dos timers de uso geral, e [estas tabelas]{manual="9.3.7"} listam todos os remapeamentos.
 
 ::: {.recap}
-- PWM é piscar tão rápido que o olho só percebe quanto do tempo a luz fica acesa.
+- PWM é piscar tão rápido que o olho só percebe quanto do tempo o LED fica aceso.
 - O `ARR` diz quanto dura um ciclo, e o `CCR2` diz quanto dele fica aceso.
 - Um canal de timer pode mudar de pino. É assim que o canal 2 chega ao nosso LED.
 - O timer faz os pulsos sozinho. O loop só muda o `CCR2`.

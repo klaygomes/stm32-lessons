@@ -64,7 +64,7 @@ In the middle comes the formula. Yes, it looks terrible. Take it one piece at a 
 
 1. `(address) & 0xF0000000` Keeps only the first digit, `0x40000000`, so the same line works for RAM too, which starts with a 2. Adding `0x02000000` then walks us over to the street with the doors.
 2. `(address) & 0x000FFFFF` The opposite: throw the beginning away. `0x10C0C` is left, the number of bytes before our register. Five hex digits are enough, because each area with doors is only 1 MB long.
-3. `<< 5` Times 32: that's 32 doors for every byte before us. And `<< 2`, times 4, adds 4 more for every bit.
+3. `<< 5` Times 32: every byte before us has 8 doors of 4 bytes each, and that makes 32 bytes. And `<< 2`, times 4, adds 4 more for every bit.
 4. `*(volatile uint32_t *)` An old friend from @sec-registers: "this number is an address, go there".
 ::::
 

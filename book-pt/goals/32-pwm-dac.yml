@@ -3,7 +3,7 @@
   goals:
     - goal: "Explicar como um filtro transforma um duty cycle em tensão"
       where: "Um balde que não dá conta"
-    - goal: "Trocar resolução do PWM por frequência e ondulação"
+    - goal: "Equilibrar a resolução do PWM com a frequência e a ondulação"
       where: "Rápido ou preciso, escolha um"
     - goal: "Gerar PWM no TIM1 com a saída principal habilitada"
       where: "Um timer avançado, com uma chave a mais"

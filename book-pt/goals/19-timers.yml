@@ -8,4 +8,4 @@
     - goal: "Configurar passo a passo a interrupção de update de um timer"
       where: "A receita"
     - goal: "Piscar um LED pela interrupção do timer enquanto a main pisca outro"
-      where: "Duas luzes, dois ritmos"
+      where: "Dois LEDs, dois ritmos"

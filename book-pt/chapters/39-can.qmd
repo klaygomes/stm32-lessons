@@ -28,10 +28,10 @@ Então uma mensagem tem um número que diz de que assunto ela é, o **ID**, e de
 No CAN não existe chefe. Quem tem algo a dizer espera o silêncio e começa. Mas um dia, dois vão começar no mesmo instante!
 
 ::: {.think}
-Dois estão falando juntos. Agora quem inventa é você. Quem deveria dar a vez, e o que acontece com a mensagem que já saiu pela metade?
+Dois estão falando juntos. Agora é você que está inventando o CAN. Quem deveria dar a vez, e o que acontece com a mensagem que já saiu pela metade?
 :::
 
-No CAN, dois falando ao mesmo tempo não é acidente. É de propósito. Os dois fios têm dois estados. Quando alguém diz **0**, afasta os fios para valer. Quando diz **1**, só solta. Então, se um diz 0 e o outro diz 1, o que se ouve é o 0. (É o I2C outra vez, em que puxar para baixo é mais forte que soltar.)
+No CAN, dois falando ao mesmo tempo não é acidente. É de propósito. Os dois fios têm dois estados. Quando alguém diz **0**, puxa as tensões dos dois fios para longe uma da outra. Quando diz **1**, só solta. Então, se um diz 0 e o outro diz 1, o que se ouve é o 0. (É o I2C outra vez, em que puxar para baixo é mais forte que soltar.)
 
 E todo mundo *escuta enquanto fala*. Se você diz 1 e ouve um 0, é porque outra pessoa está falando, e a mensagem dela é mais importante. Aí você para na hora, sem ficar de mal, e tenta de novo depois.
 

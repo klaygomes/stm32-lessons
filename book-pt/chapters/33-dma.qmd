@@ -115,7 +115,7 @@ Meanwhile, I switched DS1 9 times.
 Quer dizer "enquanto isso, mudei o DS1 9 vezes". Pode não parecer grande coisa. Mas o processador podia ter feito qualquer coisa nesse tempo. A gente quis saber quanto ele rende de verdade, e botou ele para contar o mais rápido que desse. Em 0,4 segundo, chegou a 1.371.428. E com o DMA mandando a carta? 1.371.204. Ele mal notou que tinha mais alguém trabalhando!
 
 ::: {.mascot .broccoli}
-Não chega nada? Os três clássicos são: o clock do DMA1 (ele está no barramento AHB, não no APB2), o canal errado ou a falta da linha com o `USART_DMACmd`.
+Não chega nada? Os três clássicos são: esquecer o clock do DMA1 (ele está no barramento AHB, não no APB2), errar o canal ou deixar de fora a linha com o `USART_DMACmd`.
 :::
 
 ## Variáveis que se preenchem sozinhas

@@ -6,7 +6,7 @@ description: "Tem um termômetro minúsculo escondido dentro do seu chip. Duas l
 
 Encoste o dedo no chip pretão bem no meio da placa. Está morno? Morno quanto, mais ou menos?
 
-Nem precisa chutar, porque o chip sabe contar. Lá dentro tem um termômetro pequenininho, ligado no ADC que a gente acabou de aprender a usar. Não tem fio para ligar nem peça para comprar. Ele está lá desde o primeiro capítulo, só esperando alguém perguntar.
+Nem precisa chutar, porque o próprio chip conta para você. Lá dentro tem um termômetro pequenininho, ligado no ADC que a gente acabou de aprender a usar. Não tem fio para ligar nem peça para comprar. Ele está lá desde o primeiro capítulo, só esperando alguém perguntar.
 
 Então vamos perguntar! E depois vamos descobrir até onde dá para confiar na resposta, que é a parte mais divertida.
 
@@ -152,7 +152,7 @@ return 25 + (voltage - 1.43f) / 0.0043f;
 
 Os dois números dos parênteses trocaram de lugar. Aí mais quente parece mais frio. Só com 25 graus cravados é que ninguém notaria.
 
-A fórmula do guia original tem o mesmo erro, aliás. O programa do lado dela faz do jeito certo. Viu como é fácil acontecer?
+A fórmula do guia original tem o mesmo erro, aliás. O programa que aparece ao lado, no guia, faz do jeito certo. Viu como é fácil acontecer?
 :::
 
 ## Agora é com você {#your-turn}

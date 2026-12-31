@@ -4,7 +4,7 @@ description: "Boa noite, chipinho. Como gastar quase nada de energia e ainda aco
 
 # Standby, ou como ensinar um chip a dormir {#sec-standby}
 
-Quase tudo o que a gente montou até agora é um desperdício danado. Pense na luz que pisca duas vezes por segundo. O processador conta milhões de batidas só para mudar um pino. É como deixar o carro ligado a noite toda porque de manhã você vai trabalhar.
+Quase tudo o que a gente montou até agora é um desperdício danado. Pense no LED que pisca duas vezes por segundo. O processador conta milhões de batidas só para mudar um pino. É como deixar o carro ligado a noite toda porque de manhã você vai trabalhar.
 
 Enquanto a placa está pendurada num cabo, e daí? Mas um dia você vai montar alguma coisa a pilha. Um sensor no jardim, um controle remoto, uma lampadinha para a barraca. E aí só uma pergunta importa: quanto tempo dura?
 
@@ -12,7 +12,7 @@ A resposta é simples, e você conhece por experiência própria. Se não tem na
 
 ## Cochilo, sono pesado e quase morto
 
-Antes mesmo de dormir, dá para economizar bastante. Rodar mais devagar, como no @sec-clocks, e desligar o clock de tudo o que você não usa. (Deu para notar que essa segunda parte a ST já faz pela gente: tudo nasce desligado até alguém pedir.)
+Antes mesmo de dormir, dá para economizar bastante. Rodar mais devagar, como no @sec-clocks, e desligar o clock de tudo o que você não usa. (Você já reparou que essa segunda parte a ST faz pela gente: tudo nasce desligado até alguém pedir.)
 
 E aí há três jeitos de dormir. Quanto mais fundo o sono, menos energia gasta, e mais difícil é acordar. Experimente todos:
 
@@ -43,7 +43,7 @@ E quanto dá isso? Estes números da ST saíram do datasheet do STM32F103C8, um 
 
 Não é erro de digitação. Entre a primeira linha e a última, a diferença é de mais de dez mil vezes!
 
-(Na sua placa, porém, nada disso aparece. A luz de energia, o chip da USB e todos os amigos dele continuam acordados. E eles gastam muito mais que o STM32 dormindo.)
+(Na sua placa, porém, nada disso aparece. O LED de energia, o chip da USB e todos os amigos dele continuam acordados. E eles gastam muito mais que o STM32 dormindo.)
 
 Hoje a gente vai no mais fundo de todos, o standby.
 

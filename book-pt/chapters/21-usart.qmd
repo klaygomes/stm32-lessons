@@ -4,7 +4,7 @@ description: "Você digita, a placa responde. Bastam dois fios e um pouco de con
 
 # USART, ou como a sua placa aprende a falar {#sec-usart}
 
-Até agora, o vocabulário da placa era bem curtinho. Uma luz, outra luz e um bipe. Se alguma coisa dava errado, o jeito era adivinhar pelas piscadas. Não seria muito melhor se ela pudesse *contar* o que houve?
+Até agora, o vocabulário da placa era bem curtinho. Um LED, outro LED e um bipe. Se alguma coisa dava errado, o jeito era adivinhar pelas piscadas. Não seria muito melhor se ela pudesse *contar* o que houve?
 
 Pode, e o fio já está aí. O mesmo cabo que leva os programas até o chip consegue levar palavras, nos dois sentidos. No fim deste capítulo, você vai digitar alguma coisa no computador, apertar Enter, e a placa vai responder.
 
@@ -229,7 +229,7 @@ Ele ouve a campainha, mas nunca esvazia a caixa de correio. A USART toca enquant
 
 1. Ensine um comando para a placa. Quando você digitar `liga`, o DS1 acende, e quando digitar `desliga`, ele apaga. (Uma dica de amigo: compare as letras uma a uma. O `line[0]` já basta para saber qual é qual.)
 2. Faça a placa mostrar cada letra conforme você digita. Onde é que isso entra? (A `send_char` pode ter que esperar, e você sabe o que a gente disse sobre esperar num handler. Mas ninguém digita tão rápido, então só desta vez pode.)
-3. Crie um segredinho: a placa responde com cada letra andando uma casa no alfabeto, ou seja, A vira B. Você consegue ler?
+3. Invente um código secreto: a placa responde com cada letra andando uma casa no alfabeto, ou seja, A vira B. Você consegue ler?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

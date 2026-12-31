@@ -1,5 +1,5 @@
 ---
-description: "Quem toca o tambor lá dentro, como se chega a 72 milhões de batidas por segundo, e como mudar isso."
+description: "Quem marca o ritmo dentro do chip, como ele chega a 72 milhões de batidas por segundo e como mudar isso."
 ---
 
 # O clock, o coração do chip {#sec-clocks}
@@ -106,9 +106,9 @@ Copie o projeto do @sec-library-led e chame de `clocks`. No `main.c`, coloque es
 
 Parece comprida, mas essa história você já conhece. A `RCC_DeInit` volta para o HSI e limpa os ajustes. A gente liga o cristal e espera por ele. Se ele não vier, a gente desiste, e o chip fica nos 8 MHz. Depois vêm os três caminhos, depois o PLL, com mais um pouco de espera. Aí a gente faz a troca, e aquele `0x08` é o jeito de o chip dizer "pronto, agora estou no PLL".
 
-A última linha é para os outros. A ST guarda a velocidade atual numa variável chamada `SystemCoreClock`, e algumas funções consultam. A `SystemCoreClockUpdate` coloca o número novo lá. Se a gente desistiu cedo por causa do cristal, ela continua dizendo 72 milhões, e num produto de verdade você ia querer cuidar disso.
+A última linha é para avisar o resto do programa. A ST guarda a velocidade atual numa variável chamada `SystemCoreClock`, e algumas funções consultam. A `SystemCoreClockUpdate` coloca o número novo lá. Se a gente desistiu cedo por causa do cristal, ela continua dizendo 72 milhões, e num produto de verdade você ia querer cuidar disso.
 
-E a flash? A `SystemInit` já deixou a espera ajustada para 72 MHz. Em qualquer velocidade menor, ela tem mais paciência do que precisaria, mas isso não faz mal.
+E a flash? A `SystemInit` já deixou a espera ajustada para 72 MHz. Em qualquer velocidade menor, o processador espera mais do que precisaria, mas isso não faz mal.
 
 Agora chame a função no começo da `main`:
 
@@ -145,13 +145,13 @@ E por que alguém ia querer andar mais devagar?
 
 São mais de trinta funções no `stm32f10x_rcc.c`, e na primeira vez que se passa o olho, é coisa demais. Mas fique um tempo olhando os nomes e você vai ver que quase todos são de uma destas cinco famílias.
 
-Umas ligam ou desligam o clock de uma parte, como a `RCC_APB2PeriphClockCmd`. Outras fazem o mesmo com o próprio clock, como `RCC_HSICmd`, `RCC_LSICmd`, `RCC_PLLCmd` ou `RCC_RTCCLKCmd`. Todas querem ouvir `ENABLE` ou `DISABLE`.
+Umas ligam ou desligam o clock de uma parte, como a `RCC_APB2PeriphClockCmd`. Outras ligam e desligam os clocks em si, como `RCC_HSICmd`, `RCC_LSICmd`, `RCC_PLLCmd` ou `RCC_RTCCLKCmd`. Todas querem ouvir `ENABLE` ou `DISABLE`.
 
 As que terminam em `Config` são as escolhas: qual clock pegar, e por quanto multiplicar ou dividir. As que têm `Get` no meio são perguntas, tipo "em qual clock a gente está?" ou "já está pronto?". E tem ainda a `RCC_APB1PeriphResetCmd` e a `RCC_APB2PeriphResetCmd`. Elas dão um recomeço a uma parte do chip, como se você apertasse o reset só dela.
 
 ::: {.recap}
-- Dois clocks moram dentro do chip (HSI e LSI), dois batem em cristais (HSE e LSE), e o PLL multiplica.
-- O SYSCLK é o coração, e três caminhos levam a batida dele embora.
+- Dois clocks moram dentro do chip (HSI e LSI), dois vêm de cristais (HSE e LSE), e o PLL multiplica.
+- O SYSCLK é o coração, e três caminhos levam a batida dele para o resto do chip.
 - Mudar de velocidade é: ir para um clock seguro, ligar o novo, esperar e só então trocar.
 :::
 

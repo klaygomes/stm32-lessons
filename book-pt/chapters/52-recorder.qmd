@@ -6,11 +6,11 @@ description: "Aperte um botão, fale alguma coisa, aperte de novo, e pronto: um 
 
 O nosso chip de música já sabe tocar. Mas você reparou na coisinha redonda logo acima dele? É um microfone! O mesmo chip também sabe escutar.
 
-Então hoje a gente monta um gravador de voz. Aperte um botão, e ele anota tudo o que ouve. Aperte outro, e ele toca para você. O arquivo que sai dali é um WAV absolutamente normal. Dá para colocar o cartão no computador, clicar duas vezes, e lá está você, com a voz esquisita, como todo mundo em gravação.
+Então hoje a gente vai montar um gravador de voz. Aperte um botão, e ele anota tudo o que ouve. Aperte outro, e ele toca para você. O arquivo que sai dali é um WAV absolutamente normal. Dá para colocar o cartão no computador, clicar duas vezes, e lá está você, com a voz esquisita, como todo mundo em gravação.
 
 ::: {.callout-note}
 ## O nosso microfone só ouviu o silêncio da madrugada
-A gente testou tudo isso na placa, com o chip de flash no lugar do cartão. Os segundos bateram, a pausa funcionou, todos os botões fizeram o seu serviço, e o chip de música tocou os nossos arquivos. Só que era de madrugada, e não tinha fone. Então tudo o que a gente sabe é que o microfone escuta *alguma coisa*, e que ela cresce quando a gente pede mais. Dê um oi para o seu por nós!
+A gente testou tudo isso na placa, com o chip de flash no lugar do cartão. Os segundos bateram, a pausa funcionou, todos os botões fizeram o seu serviço, e o chip de música tocou os nossos arquivos. Só que era de madrugada, e não tinha fone. Então tudo o que a gente sabe é que o microfone escuta *alguma coisa*, e que ela cresce quando a gente pede mais. Dê um oi por nós para o microfone da sua placa!
 :::
 
 ## Números, 8.000 vezes por segundo
@@ -90,7 +90,7 @@ Aliás, isso acontece mais do que se imagina. Um chip pronto não dá para mudar
 
 A gente sempre pega 256 de uma vez, o que dá 512 bytes. Lembre que um arquivo WAV quer o byte de baixo primeiro, então a gente troca os dois de lugar.
 
-O chip consegue segurar até 1.024 números para nós. E se tiver mais de 768? Aí estamos muito atrasados, e ele está prestes a jogar tudo fora. Se a gente ler bem nessa hora, leva uma salada de velho com novo. Então esperamos até ele ter recomeçado do zero.
+O chip consegue segurar até 1.024 números para nós. E se tiver mais de 768? Aí estamos muito atrasados, e ele está prestes a jogar tudo fora. Se a gente ler nesse mesmo momento, leva uma salada de velho com novo. Então esperamos até ele ter recomeçado do zero.
 
 No `sound.h`, acrescente as funções novas e o quanto a gente pega de cada vez:
 
@@ -294,7 +294,7 @@ O chip também sabe escrever um tipo menor de WAV, chamado IMA ADPCM. Ele não g
 ::: {.callout-tip collapse="true" icon="false"}
 ## Quanto tempo dá para gravar num cartão de 32 GB?
 
-Um segundo tem 16.000 bytes. Então são dois milhões de segundos, ou 23 dias sem parar! Só que um arquivo WAV não passa de 4 GB, porque há apenas 32 bits para o tamanho. Isso dá uns três dias.
+Um segundo tem 16.000 bytes. Então são dois milhões de segundos, ou 23 dias sem parar! Só que um arquivo WAV não passa de 4 GB, porque há apenas 32 bits para o tamanho. Isso dá cerca de três dias.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -329,7 +329,7 @@ Não é só porque uma interrupção não deve esperar. O SysTick é um só, e a
 ## Agora é com você {#your-turn}
 
 1. Grave com 16.000 números por segundo. O que precisa mudar? E quanto tempo a sala de espera aguenta nesse caso?
-2. Faça a gravação começar sozinha quando o barulho aumentar. Agora você descobre o que o seu gato faz o dia inteiro.
+2. Faça a gravação começar sozinha quando o barulho aumentar. Agora você vai descobrir o que o seu gato faz o dia inteiro.
 3. Toque a gravação de trás para a frente! (O que você precisa inverter são os números, não os bytes.)
 4. Faça a gravação sobreviver a um cabo puxado. A cada cinco segundos, escreva a etiqueta de novo, volte para o fim do arquivo com `f_lseek(&file, f_size(&file))` e chame a `f_sync`, que salva tudo e deixa o arquivo aberto. Depois puxe o cabo no meio de uma gravação. Ela está lá?
 
@@ -339,6 +339,6 @@ Este capítulo segue o capítulo 52 do guia original (páginas 785 a 799 do PDF)
 
 - Lá, o mesmo loop lê o chip e escreve no cartão. A gente agarra o som com um timer, para um cartão lento não fazer buracos nele.
 - Ele liga o bit da entrada de linha. Nesta placa é o mesmo pino, só que sem o amplificador do microfone. A gente deixa o bit desligado.
-- Lá, a última gravação é tocada com a tecla de toque. A gente usa o KEY2.
-- Ele também explica a parte "fact" de um arquivo WAV, que só serve para os comprimidos.
+- Lá, a última gravação toca quando se usa a área de toque. A gente usa o KEY2.
+- Ele também explica a parte "fact" de um arquivo WAV, que só serve para os arquivos comprimidos.
 - Lá, tudo aparece na tela. A gente usa a janela serial.

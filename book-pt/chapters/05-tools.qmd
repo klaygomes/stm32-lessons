@@ -193,6 +193,6 @@ Este capítulo segue o capítulo 5 do guia original (páginas 46 a 54 do PDF), m
 
 - O original instala o Keil5, um programa grande para Windows que faz tudo num lugar só. A gente usa ferramentas pequenas e gratuitas, que funcionam em qualquer sistema e deixam você ver cada passo.
 - Boa parte do capítulo mostra como contornar a licença do Keil. Deixamos de fora. As nossas ferramentas não precisam de licença e não limitam o tamanho do programa.
-- Lá se instala um pacote que ensina o Keil sobre o chip e traz alguns arquivos para ele. A gente só diz ao compilador qual é o processador, e esses arquivos vão ser escritos por nós mesmos.
+- Lá se instala um pacote que ensina o Keil sobre o chip e traz alguns arquivos para ele. A gente só diz ao compilador qual é o processador, e esses arquivos quem vai escrever somos nós.
 - O conselho de não correr atrás da versão mais nova continua aqui. O guia também avisa sobre caracteres especiais no nome da pasta do Keil, e a gente diz o mesmo sobre as suas pastas.
 - O testezinho com o compilador é nosso. Testamos num Mac, mas ainda não testamos os passos de instalação em todos os sistemas. Se no seu for diferente, conte para a gente.

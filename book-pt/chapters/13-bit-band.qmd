@@ -1,18 +1,18 @@
 ---
-description: "Cada bit ganha uma porta da frente só para ele, e acender um LED vira LED0 = 0."
+description: "Cada bit ganha um endereço só dele, e para acender um LED basta escrever LED0 = 0."
 ---
 
 # Um bit de cada vez, com bit-banding {#sec-bit-band}
 
-Não seria uma maravilha escrever `LED0 = 0;` e a luz acender? Sem função, sem porta, sem pino. Quem já mexeu num velho chip 8051 conhece isso: ele tem uma palavra especial, `sbit`, que dá nome a um pino, e daí em diante é só usar como uma variável.
+Não seria uma maravilha escrever `LED0 = 0;` e o LED acender? Sem função, sem porta, sem pino. Quem já mexeu num velho chip 8051 conhece isso: ele tem uma palavra especial, `sbit`, que dá nome a um pino, e daí em diante é só usar como uma variável.
 
 O STM32 não tem essa palavra. Mas tem uma coisa escondida no mapa de memória que é no mínimo tão boa quanto, e com umas poucas linhas a gente consegue exatamente o mesmo. O nome é *bit-banding*. Parece nome de banda punk, mas é um truque muito esperto.
 
 ## Uma portinha para cada bit
 
-Imagine um registrador como uma casa com 32 quartos, um para cada bit, e uma porta da frente só: o endereço. Para mudar alguma coisa no quarto 5, você entra por essa porta, anota o que tem em todos os outros quartos, muda o que queria e coloca tudo de volta. É exatamente o que fazem o `|=` e o `&= ~`.
+Imagine um registrador como uma casa com 32 quartos, um para cada bit, e uma única porta de entrada: o endereço. Para mudar alguma coisa no quarto 5, você entra por essa porta, anota o que tem em todos os outros quartos, muda o que queria e coloca tudo de volta. É exatamente o que fazem o `|=` e o `&= ~`.
 
-Aí alguém na ARM teve uma ideia. Lembra da rua comprida do @sec-registers, cheia de terrenos vazios? Por que não aproveitar alguns e dar a cada quarto uma porta da frente só dele?
+Aí alguém na ARM teve uma ideia. Lembra da rua comprida do @sec-registers, cheia de terrenos vazios? Por que não aproveitar alguns e dar a cada quarto uma porta só dele?
 
 E foi o que fizeram. Em outro canto da cidade existe uma rua comprida em que cada portinha leva a um único bit. Abriu, tem um 1 ou um 0. Coloque um 1 ou um 0 ali, e só esse bit muda. O bit não saiu do lugar. Só que agora existem dois caminhos até ele.
 
@@ -24,7 +24,7 @@ Escolha um bit e ache a portinha dele.
 
 ::: {.questions}
 Por que as portinhas ficam de 4 em 4, se um bit é tão pequeno?
-:   Cada bit ganha como portinha uma palavra inteira de 32 bits, e uma palavra ocupa 4 bytes. Um byte tem 8 bits, então as portinhas dele ocupam 8 vezes 4, que dá 32. A matemática toda é essa.
+:   A portinha de cada bit é uma palavra inteira, de 32 bits, e uma palavra ocupa 4 bytes. Um byte tem 8 bits, então as portinhas dele ocupam 8 vezes 4, que dá 32. A matemática toda é essa.
 
 E essas portinhas novas... não comem a minha memória?
 :   Não. São só endereços. Ninguém construiu 32 MB de coisa nenhuma, e você nem tem tudo isso!
@@ -64,7 +64,7 @@ No meio vai a fórmula. Sim, ela é feia de doer. Vá um pedaço de cada vez e a
 
 1. `(address) & 0xF0000000` Fica só com o primeiro dígito, `0x40000000`, e assim a mesma linha serve para a RAM, que começa com 2. Somar `0x02000000` leva a gente até a rua das portinhas.
 2. `(address) & 0x000FFFFF` O contrário: joga o começo fora. Sobra `0x10C0C`, o número de bytes antes do nosso registrador. Cinco dígitos hexadecimais bastam, porque cada região com portinhas tem só 1 MB.
-3. `<< 5` Vezes 32: são 32 portinhas para cada byte antes da gente. E o `<< 2`, vezes 4, soma mais 4 para cada bit antes do nosso.
+3. `<< 5` Vezes 32: cada byte antes da gente tem 8 portinhas de 4 bytes, e isso dá 32 bytes. E o `<< 2`, vezes 4, soma mais 4 para cada bit antes do nosso.
 4. `*(volatile uint32_t *)` Um velho amigo do @sec-registers: "este número é um endereço, vá lá".
 ::::
 
@@ -92,7 +92,7 @@ Mais um passo. No `led.h`, inclua o `bits.h` no lugar do `stm32f10x.h` (ele já 
 #define LED1  PEout(5)
 ```
 
-E é isso! De agora em diante, `LED0 = 0;` acende a luz e `LED0 = 1;` apaga.
+E é isso! De agora em diante, `LED0 = 0;` acende o LED e `LED0 = 1;` apaga.
 
 ## Piscar numa linha só
 
@@ -110,7 +110,7 @@ Digite `make flash-usb`, e o DS0 pisca como antes. (No `Makefile` não muda nada
 Em algumas coisas, sim:
 
 - **É curtinho.** `LED0 = 1` é difícil de superar, e dá para ler de relance.
-- **É bom para sacudir pinos.** Tem chip, como o *shift register* 74HC595, que quer receber os dados bit por bit num pino, enquanto outro pino marca o ritmo. É sobe, desce, sobe, desce, centenas de vezes, e aí cada linha curta é uma bênção.
+- **É bom para ficar ligando e desligando pinos.** Tem chip, como o *shift register* 74HC595, que quer receber os dados bit por bit num pino, enquanto outro pino marca o ritmo. É sobe, desce, sobe, desce, centenas de vezes, e aí cada linha curta é uma bênção.
 - **Muda um bit, e só ele.** Você escreve um 1 ou um 0 pela portinha, e o chip faz o resto de uma tacada. O programa nem precisa olhar os outros bits antes.
 
 Para um pino, o BSRR também dá conta desse último. Só que BSRR é coisa de pino. As portinhas existem para quase todos os registradores do chip.

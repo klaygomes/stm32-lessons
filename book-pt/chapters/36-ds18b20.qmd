@@ -1,5 +1,5 @@
 ---
-description: "Um termômetro de verdade para o seu quarto, com um fio só para tudo o que ele tem a dizer. A única exigência dele é pontualidade."
+description: "Um termômetro de verdade para o seu quarto, que manda tudo por um fio só. Em troca, ele só exige pontualidade."
 ---
 
 # Um termômetro num fio só {#sec-ds18b20}

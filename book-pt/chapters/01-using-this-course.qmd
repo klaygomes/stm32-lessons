@@ -8,7 +8,7 @@ description: "Como tudo isso funciona, e o que fazer no dia em que nada funciona
 
 O nosso é um STM32, e ele está bem no meio da **Z500**, a placa que a PRECHIN fez justamente para isso. Se a sua vista for boa, dá para ler o nome completo em cima do chip: STM32F103ZET6.
 
-Sua placa é outra, mas também tem um STM32F103? Dá para acompanhar, sim. Só que quando a gente disser "olhe a luzinha na borda de baixo", a sua vai estar em outro lugar, ligada em outro pino, e metade da noite vai embora nessa tradução. Se der para arranjar uma igual, faça esse favor a você. (Na placa está escrito 普中-准端-Z500, e o site da PRECHIN chama de 朱雀, Zhuque.)
+Sua placa é outra, mas também tem um STM32F103? Dá para acompanhar, sim. Só que quando a gente disser "olhe o LED na borda de baixo", o da sua placa vai estar em outro lugar, ligado em outro pino, e metade da noite vai embora nessa tradução. Se der para arranjar uma igual, faça esse favor a você. (Na placa está escrito 普中-准端-Z500, e o site da PRECHIN chama de 朱雀, Zhuque.)
 
 ## Como é um capítulo
 
@@ -82,6 +82,6 @@ Não faz ideia, né? Por isso, na próxima, vá passar um café, refaça os últ
 
 Este capítulo segue o capítulo 1 do guia original (páginas 16 e 17 do PDF), com algumas diferenças. Quer ler o próprio guia? A PRECHIN o entrega, em chinês, junto com os arquivos da placa: procure por 朱雀 (Zhuque) na [lista de downloads](http://www.prechin.cn/gongsixinwen/208.html) dela. Os arquivos ficam no Baidu, uma nuvem chinesa, e o guia de lá é a versão 2.1, mais nova que a nossa 2.0, então os números de página podem mudar.
 
-- Lá, os dois documentos são chamados de manuais oficiais da ST. O guia do Cortex-M3 é um livro à parte, que não é da ST.
+- Lá, o manual de referência e o guia do Cortex-M3 são chamados de manuais oficiais da ST. Só que o guia do Cortex-M3 é um livro à parte, que não é da ST.
 - Para suporte, o original indica a PRECHIN, em chinês: o site [www.prechin.cn](http://www.prechin.cn), o fórum [www.prechin.net](http://www.prechin.net) e o telefone 0755-36564227. O link para a loja deles ficou de fora.
 - As cores, os bilhetes e os três amigos são por nossa conta.

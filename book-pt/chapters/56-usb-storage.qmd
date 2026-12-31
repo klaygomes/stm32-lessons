@@ -211,7 +211,7 @@ Agora arraste um arquivo para lá! E tenha paciência. O nosso USB faz no máxim
 :::
 
 ::: {.mascot .romanesco}
-Nunca deixe dois escreverem no mesmo disco. Se o computador está com ele aberto e a sua placa usa o FatFs nele ao mesmo tempo, cada um muda o índice sem avisar o outro. Depois de um minuto, vira uma bagunça. Câmera de verdade sabe disso, e quando você liga no computador, ela deixa de ser câmera.
+Nunca deixe os dois lados escreverem no mesmo disco. Se o computador está com ele aberto e a sua placa usa o FatFs nele ao mesmo tempo, cada um muda o índice sem avisar o outro. Depois de um minuto, vira uma bagunça. Câmera de verdade sabe disso, e quando você liga no computador, ela deixa de ser câmera.
 :::
 
 ::: {.recap}

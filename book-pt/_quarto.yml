@@ -54,7 +54,7 @@ book:
         - chapters/03-the-chip.qmd
         - chapters/04-minimal-system.qmd
         - chapters/05-tools.qmd
-    - part: "A primeira luz"
+    - part: "O primeiro LED"
       chapters:
         - chapters/06-registers.qmd
         - chapters/07-project-files.qmd

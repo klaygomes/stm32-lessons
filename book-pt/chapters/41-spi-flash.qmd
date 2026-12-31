@@ -69,7 +69,7 @@ Agora, o chip de flash. É isto que a gente quer fazer com ele, no `storage.h`:
 ```{.c include="../../examples/41-spi-flash/storage.h"}
 ```
 
-O `storage.c` inclui `bits.h`, `spi.h` e `storage.h`. O chip entende uns trinta comandos, e a gente precisa de seis. Cada um é só um byte, e vamos dar nomes a eles:
+O `storage.c` inclui `bits.h`, `spi.h` e `storage.h`. O chip entende cerca de trinta comandos, e a gente precisa de seis. Cada um é só um byte, e vamos dar nomes a eles:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="names"}
 ```
@@ -84,7 +84,7 @@ Por educação, vamos primeiro perguntar o nome dele. A gente puxa o CS para bai
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="name"}
 ```
 
-O primeiro byte é a empresa, e o último indica o tamanho. O nosso diz `684018`. O guia fala que ali deveria ter um EN25Q128, e no desenho é um W25Q128. E o nosso não é nenhum dos dois! O `68` é uma empresa chamada Boya. Isso é bem normal, a fábrica compra o que tiver para comprar. Todos entendem os mesmos comandos. O que importa é o `18` do final. `0x18` é 24, e 2 elevado a 24 bytes dá 16 megabytes.
+O primeiro byte é a empresa, e o último indica o tamanho. O nosso diz `684018`. O guia fala que ali deveria ter um EN25Q128, e no esquemático da placa é um W25Q128. E o nosso não é nenhum dos dois! O `68` é uma empresa chamada Boya. Isso é bem normal, a fábrica compra o que tiver para comprar. Todos entendem os mesmos comandos. O que importa é o `18` do final. `0x18` é 24, e 2 elevado a 24 bytes dá 16 megabytes.
 
 ## Leia de onde quiser
 

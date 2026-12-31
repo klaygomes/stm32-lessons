@@ -43,7 +43,7 @@ E se eu ficar com o botão apertado?
 ::: {#fig-remote-lab}
 {{< include ../diagrams/_remote-lab.qmd >}}
 
-Oito bits de uma tecla. Para baixo quer dizer luz. O bit menor vem primeiro, então cuidado com a ponta por onde você começa!
+Oito bits de uma tecla. Nível baixo quer dizer luz. O bit menor vem primeiro, então cuidado com a ponta por onde você começa!
 :::
 
 ## Uma campainha e um cronômetro
@@ -154,7 +154,7 @@ Cerca de 68 milissegundos. São 13,5 do "Atenção!" e depois os 32 bits. E o te
 ::: {.callout-tip collapse="true" icon="false"}
 ## O vizinho tem a mesma placa. O seu controle funciona na dele?
 
-Se vocês estiverem na mesma sala, funciona. Luz não atravessa parede, então geralmente ninguém liga. É por isso que todos esses controles podem usar os mesmos números.
+Se vocês estiverem na mesma sala, funciona. Luz não atravessa parede, então isso quase nunca é problema. É por isso que todos esses controles podem usar os mesmos números.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

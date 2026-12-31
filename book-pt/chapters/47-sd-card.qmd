@@ -108,7 +108,7 @@ E o resto da cerimônia:
 
 No fim, passamos para os quatro fios e para a batida rápida.
 
-Tem uma parte feia, que é o tamanho. Todo cartão tem uma tabelinha com 128 bits sobre ele mesmo, e o tamanho está em algum lugar no meio, picado em pedaços. Nos cartões grandes, fica num lugar diferente dos pequenos. Não precisa entender isto, saiu direto do [livro de regras dos cartões SD](https://www.sdcard.org/downloads/pls/), a *Physical Layer Specification*, em inglês:
+Tem uma parte feia, que é descobrir o tamanho do cartão. Todo cartão tem uma tabelinha com 128 bits sobre ele mesmo, e o tamanho está em algum lugar no meio, picado em pedaços. Nos cartões grandes, fica num lugar diferente dos pequenos. Não precisa entender isto, saiu direto do [livro de regras dos cartões SD](https://www.sdcard.org/downloads/pls/), a *Physical Layer Specification*, em inglês:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="size"}
 ```

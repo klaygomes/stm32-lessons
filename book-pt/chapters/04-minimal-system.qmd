@@ -78,11 +78,11 @@ Quinze vezes, e você cai exatamente no 1. A eletrônica é ótima em dividir po
 ::::
 :::
 
-O chip usa esse cristal para marcar as horas, mesmo quando o resto está dormindo. Ele também tem dois capacitorzinhos, C26 e C27.
+O chip usa esse cristal para marcar as horas, mesmo quando o resto está dormindo. Esse cristal também tem dois capacitorzinhos, C26 e C27.
 
 Todas essas ligações estão desenhadas no *esquemático* da placa, uma espécie de mapa dos fios. Na hora de ler um, repare nos nomes escritos nos fios. Se dois fios têm o mesmo nome, estão ligados, mesmo sem nenhuma linha desenhada entre eles. O fio do cristal e o pino 23 do chip se chamam OSC_IN, então são o mesmo fio.
 
-E o da nossa, onde está? A PRECHIN entrega o esquemático junto com os arquivos da placa: na [lista de downloads](http://www.prechin.cn/gongsixinwen/208.html) dela, em chinês, procure por 朱雀 (Zhuque), o nome que ela dá à nossa placa. Os arquivos ficam no Baidu, uma nuvem chinesa que pode pedir um cadastro, e o esquemático está na pasta `2--开发板原理图`. Não conseguiu pegar? Siga em frente: a gente desenha os pedaços que precisar.
+E o esquemático da nossa placa, onde está? A PRECHIN entrega o esquemático junto com os arquivos da placa: na [lista de downloads](http://www.prechin.cn/gongsixinwen/208.html) dela, em chinês, procure por 朱雀 (Zhuque), o nome que ela dá à nossa placa. Os arquivos ficam no Baidu, uma nuvem chinesa que pode pedir um cadastro, e o esquemático está na pasta `2--开发板原理图`. Não conseguiu pegar? Siga em frente: a gente desenha os pedaços que precisar.
 
 ## Começar de novo: o reset
 
@@ -185,8 +185,8 @@ A espera passaria de mais ou menos um milésimo de segundo para um centésimo. V
 ## Agora é com você {#your-turn}
 
 1. Ache na sua placa as partes da @fig-minimal-parts. Consegue achar também os capacitorzinhos, do C26 ao C29? (Uma dica de amigo: estão coladinhos nos cristais.)
-2. Você vai segurar o botão RST apertado. Antes disso, diga o que cada luz vai fazer, a DS0 e o LED de energia. Depois tente.
-3. Agora faça o seu programa desaparecer, e depois traga de volta! Desligue a placa. Mude o jumper que une BT0 e GND para unir BT0 e 3.3V, uma posição acima, e deixe o outro jumper quieto. Ligue de novo. Cadê a luz piscando? Então desligue, ponha o jumper no lugar e ligue.
+2. Você vai segurar o botão RST apertado. Antes disso, diga o que cada LED vai fazer, o DS0 e o de energia. Depois tente.
+3. Agora faça o seu programa desaparecer, e depois traga de volta! Desligue a placa. Mude o jumper que une BT0 e GND para unir BT0 e 3.3V, uma posição acima, e deixe o outro jumper quieto. Ligue de novo. Cadê o LED piscando? Então desligue, ponha o jumper no lugar e ligue.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

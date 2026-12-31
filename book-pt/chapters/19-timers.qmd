@@ -4,7 +4,7 @@ description: "Oito reloginhos que continuam contando enquanto o seu programa faz
 
 # Timers, ou como fazer duas coisas ao mesmo tempo {#sec-timers}
 
-Esperar com o SysTick tem um lado bem feio. Enquanto espera, o chip não faz mais nada. Fica plantado na frente do forno, encarando o relógio. Para uma luz só, tudo bem. Mas tente esta: o DS0 tem que piscar a cada 200 milissegundos, e o DS1 a cada 500. Com `delay_ms`, você teria que calcular na mão quem é o próximo, e depois de um tempo a cabeça dói.
+Esperar com o SysTick tem um lado bem feio. Enquanto espera, o chip não faz mais nada. Fica plantado na frente do forno, encarando o relógio. Para um LED só, tudo bem. Mas tente esta: o DS0 tem que piscar a cada 200 milissegundos, e o DS1 a cada 500. Com `delay_ms`, você teria que calcular na mão quem é o próximo, e depois de um tempo a cabeça dói.
 
 Bom mesmo seria mais um timer de cozinha, daqueles em que você dá corda uma vez e ele toca sozinho, de novo e de novo, enquanto você cozinha. No @sec-interrupts você aprendeu como o chip ouve uma campainha. Então só falta alguém que toque na hora certa.
 
@@ -20,7 +20,7 @@ Eles vêm em três tamanhos:
 | De uso geral | TIM2, TIM3, TIM4, TIM5 | O mesmo, e cada um tem quatro canais, ligados a pinos |
 | Avançados | TIM1, TIM8 | Tudo isso, mais uns extras para controlar motores grandes |
 
-Para que servem os canais? Um timer pode vigiar um pino e anotar exatamente *quando* uma coisa aconteceu. Isso se chama *input capture* (captura de entrada), e é assim que se mede quanto tempo um botão ficou apertado. Ou ele pode fazer o caminho contrário e mudar um pino bem na hora certa, e aí é *output compare* (comparação de saída). Um timer consegue até acompanhar os giros de um botão giratório, pegar o ritmo num pino em vez do clock ou dar a partida em outro timer. Hoje vamos deixar tudo isso de lado e só contar. É o que todos têm em comum, e o resto se apoia nisso.
+Para que servem os canais? Um timer pode vigiar um pino e anotar exatamente *quando* uma coisa aconteceu. Isso se chama *input capture* (captura de entrada), e é assim que se mede quanto tempo um botão ficou apertado. Ou ele pode fazer o caminho contrário e mudar um pino bem na hora certa, e aí é *output compare* (comparação de saída). Um timer consegue até acompanhar os giros de um botão giratório, tirar o ritmo de um pino, e não do clock ou dar a partida em outro timer. Hoje vamos deixar tudo isso de lado e só contar. É o que todos têm em comum, e o resto se apoia nisso.
 
 Cada um trabalha por conta própria, e nenhum atrapalha o outro. Quem entende um já conhece quase tudo sobre os outros. Vamos pegar o TIM4. Ele está bem no meio e anda sem nada para fazer.
 
@@ -86,7 +86,7 @@ void TIM4_Init(uint32_t divide_by, uint32_t ticks)
 ```{.c include="../../examples/19-timers/timer.c" snippet="form" dedent=4}
 ```
 
-`TIM_CounterMode` diz para que lado contar (existe também um `TIM_CounterMode_Down`). Os dois seguintes não são bem para nós. `TIM_ClockDivision` serve para limpar sinais que entram por um pino, e `TIM_RepetitionCounter` só os timers avançados têm. Mas ficha com linha em branco é má ideia, porque aí o que vai parar nela é um lixo qualquer da pilha.
+`TIM_CounterMode` diz para que lado contar (existe também um `TIM_CounterMode_Down`). Os dois seguintes não interessam muito para nós. `TIM_ClockDivision` serve para limpar sinais que entram por um pino, e `TIM_RepetitionCounter` só os timers avançados têm. Mas ficha com linha em branco é má ideia, porque aí o que vai parar nela é um lixo qualquer da pilha.
 
 **Três, a campainha.** O timer pode tocar quando recomeça, e o NVIC tem que escutar. A primeira linha risca um recado velho, porque preencher a ficha faz o timer tocar uma vez, sozinho, antes de a gente estar pronto:
 
@@ -105,7 +105,7 @@ void TIM4_Init(uint32_t divide_by, uint32_t ticks)
 
 Por que ele pergunta primeiro quem é? Um timer tem uma campainha só para várias coisas, e ela também pode tocar quando um dos canais tem algo a dizer. A gente só deu um motivo para ele tocar, então nem precisava perguntar. Mas é um bom hábito.
 
-## Duas luzes, dois ritmos
+## Dois LEDs, dois ritmos
 
 Dois arquivos vão para a lista do `Makefile`: o `timer.c` na primeira linha e, no final, a gaveta dos timers da ST:
 
@@ -147,7 +147,7 @@ Quase um minuto! 65.536 vezes 65.536 ticks, divididos por 72 milhões, dão 59,6
 ::: {.callout-tip collapse="true" icon="false"}
 ## `TIM4_Init(7200, 5000)` e `TIM4_Init(36000, 1000)`: qual pisca mais rápido?
 
-Nenhum. Os dois dão meio segundo. A diferença é o tamanho dos ticks, um décimo de milissegundo no primeiro, meio milissegundo no segundo. Para uma luz, tanto faz.
+Nenhum. Os dois dão meio segundo. A diferença é o tamanho dos ticks, um décimo de milissegundo no primeiro, meio milissegundo no segundo. Para um LED, tanto faz.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -177,4 +177,4 @@ Este capítulo segue o capítulo 19 do guia original (páginas 196 a 210 do PDF)
 - Lá, o timer é carregado com 1.000, o que dá 1.001 ticks. Então os 500 milissegundos do guia são na verdade 500,5. A gente tira um.
 - O guia explica o interior de um timer caixa por caixa, com tudo o que ele faz. Ficamos só com o que precisa para contar.
 - Ele risca o recado no fim do handler, e a gente faz isso primeiro.
-- Medimos as duas luzes na placa.
+- Medimos os dois LEDs na placa.

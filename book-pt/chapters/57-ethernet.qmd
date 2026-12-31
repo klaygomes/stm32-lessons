@@ -92,7 +92,7 @@ Ele também quer saber como imprimir alguma coisa e onde arrumar um número alea
 
 Entre o nosso chip e a entrada fica um **DM9000**. Ele escuta o cabo e, quando chega um pacote para nós, confere e guarda na memória dele, até a gente ter tempo.
 
-Ele está ligado no FSMC, como a tela no @sec-lcd. São 16 fios para os dados e um que diz se estamos mandando um *número* ou um *valor*. Desta vez é o `A7`, então os dois endereços ficam a `0x100` de distância.
+Ele está ligado no FSMC, como a tela no @sec-lcd. São 16 fios para os dados e um que diz se estamos mandando o *número* de um registrador ou um *valor*. Desta vez é o `A7`, então os dois endereços ficam a `0x100` de distância.
 
 Este é o `ethernet.h` inteiro:
 
@@ -223,7 +223,7 @@ O lwIP chama a gente sempre que acontece alguma coisa. Alguém chegou. Alguém f
 ```{.c include="../../examples/57-ethernet/web.c" snippet="start"}
 ```
 
-Depois da resposta, a gente encerra a ligação. Era assim no começo da web, e todo navegador ainda entende. E para que o `on_silence`? Navegadores adoram ligar antes da hora, para o caso de você clicar em alguma coisa. Eles iam ocupar as nossas oito linhas todas.
+Depois da resposta, a gente encerra a ligação. Era assim no começo da web, e todo navegador ainda entende. E para que serve o `on_silence`? Navegadores adoram ligar antes da hora, para o caso de você clicar em alguma coisa. Eles iam ocupar as nossas oito linhas todas.
 
 O `web.h` só tem `int Web_Start(void);`.
 
@@ -328,7 +328,7 @@ O que você digita ali aparece na janela serial, e vice-versa. Para chamar o seu
 :::
 
 ::: {.mascot .broccoli}
-O roteador não deu endereço nenhum? Olhe as luzinhas na entrada de rede. Se estão apagadas, é o cabo, ou a outra ponta está desligada. Se estão acesas e o endereço começa com `169.254`, ninguém respondeu à nossa pergunta. Tem mesmo um roteador na outra ponta? E se você tem endereço, mas a página não abre, experimente `ping` e o endereço num terminal. Será que você está no Wi-Fi de visitantes? Muitos roteadores deixam esse separado.
+O roteador não deu endereço nenhum? Olhe os LEDs na entrada de rede. Se estão apagados, é o cabo, ou a outra ponta está desligada. Se estão acesos e o endereço começa com `169.254`, ninguém respondeu à nossa pergunta. Tem mesmo um roteador na outra ponta? E se você tem endereço, mas a página não abre, experimente `ping` e o endereço num terminal. Será que você está no Wi-Fi de visitantes? Muitos roteadores deixam esse separado.
 :::
 
 ::: {.mascot .cauliflower}

@@ -821,7 +821,7 @@ CANL:
   tip: "Um dos dois fios do CAN, aquele que desce quando alguém diz 0."
 SJW:
   kind: chip
-  tip: "De quantas fatias um bit pode ser esticado ou encurtado para não perder o passo com os outros."
+  tip: "Quantas fatias um bit pode ganhar ou perder para continuar no passo dos outros."
   manual: "24.7.7"
 ABOM:
   kind: chip

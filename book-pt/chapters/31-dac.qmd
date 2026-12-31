@@ -8,13 +8,13 @@ Dê play no celular. A música é só uma lista comprida de números, milhões d
 
 Então alguém precisa traduzir. No @sec-adc, a gente transformou tensão em número. Agora é o caminho de volta, e quem faz isso é o **DAC**, o *conversor digital-analógico*. Os dois formam uma dupla: o ADC escuta, e o DAC fala.
 
-Ué, mas isso a gente não já fez, com o LED que respirava? Não exatamente. O PWM só *finge*. O pino continuava ou todo ligado ou todo desligado, só que tão depressa que o olho não acompanhava. Um DAC entrega 1,5 V de verdade, que fica ali parado.
+Ué, mas a gente já não fez isso, com o LED que respirava? Não exatamente. O PWM só *finge*. O pino continuava ou todo ligado ou todo desligado, só que tão depressa que o olho não acompanhava. Um DAC entrega 1,5 V de verdade, que fica ali parado.
 
 ## Somando metades
 
 Lembra do jogo de adivinhação? Cada bit respondia uma pergunta: é mais que a metade, mais que um quarto?
 
-O DAC joga o mesmo jogo de trás para a frente. O primeiro bit vale a metade de 3,3 V, o seguinte um quarto, o outro um oitavo, e assim por diante, até sobrar uma migalhinha. Aí ele pega os que você ligou e soma tudo.
+O DAC joga o mesmo jogo de trás para a frente. O primeiro bit vale a metade de 3,3 V, o seguinte um quarto, o terceiro um oitavo, e assim por diante, até sobrar uma migalhinha. Aí ele pega os que você ligou e soma tudo.
 
 ::: {.pencil}
 Ligue só o segundo e o terceiro bit, o de um quarto e o de um oitavo. Que tensão sai?

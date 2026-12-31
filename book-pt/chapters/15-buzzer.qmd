@@ -4,7 +4,7 @@ description: "Um pino, um transistor e um som que não vai fazer de você a pess
 
 # Hora do barulho: o buzzer {#sec-buzzer}
 
-Chega de luzinha. Tem uma pecinha redonda e preta na placa que está há um tempão quietinha, esperando a vez. Hoje ela ganha voz, e você vai se assustar com o barulho que uma coisa desse tamanho consegue fazer. (Talvez seja bom esperar o pessoal acordar.)
+Chega de LED. Tem uma pecinha redonda e preta na placa que está há um tempão quietinha, esperando a vez. Hoje ela ganha voz, e você vai se assustar com o barulho que uma coisa desse tamanho consegue fazer. (Talvez seja bom esperar o pessoal acordar.)
 
 Para o programa, é tão fácil quanto um LED: um pino, nível alto ou nível baixo. Só que desta vez a ligação tem um truque, e você vai topar com ele de novo e de novo: em motor, em lâmpada e em tudo quanto é coisa comilona.
 
@@ -52,7 +52,7 @@ Esse alguém mais forte é o *driver* de que você ouviu falar no @sec-first-led
 ::: {#fig-beep-circuit}
 {{< include ../diagrams/_beep-circuit.qmd >}}
 
-O PB8 só abre a torneira. A energia do buzzer vem da placa. Ligue os volts e miliampères embaixo do desenho e aparecem números como num simulador de circuitos: [volts]{.volts-word} em cada ponto, [miliampères]{.amps-word} em cada fio. (B, C e E são as três perninhas do Q2. Já, já a gente chega nelas.)
+O PB8 só abre a torneira. A energia do buzzer vem da placa. Ative as opções de volts e miliampères embaixo do desenho e aparecem números como num simulador de circuitos: [volts]{.volts-word} em cada ponto, [miliampères]{.amps-word} em cada fio. (B, C e E são as três perninhas do Q2. Já, já a gente chega nelas.)
 :::
 
 O transistor, o Q2, deixa passar os 30 mA que o buzzer quer, direto dos 3,3 V da placa. O PB8 só dá um empurrãozinho, e o chip quase nem percebe.
@@ -134,7 +134,7 @@ Nem um pio? Olhe primeiro o DS0. Se ele está piscando, o programa está rodando
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você coloca um `LED0 = 0;` logo antes do loop. O que muda?
 
-Agora eles se revezam! A luz começa acesa e o buzzer desligado. Na primeira volta os dois viram, e a luz apaga bem na hora em que o bipe começa.
+Agora eles se revezam! O LED começa aceso e o buzzer desligado. Na primeira volta os dois viram, e o LED apaga bem na hora em que o bipe começa.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

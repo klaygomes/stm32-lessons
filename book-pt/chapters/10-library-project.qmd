@@ -1,5 +1,5 @@
 ---
-description: "Duas linhas novas de C, uma lista de compras mais comprida, e quatrocentas funções se mudam para a sua casa."
+description: "Duas linhas novas de C, uma lista de compras mais comprida, e você ganha quatrocentas funções prontas para usar."
 ---
 
 # Um projeto em volta da biblioteca {#sec-library-project}
@@ -76,7 +76,7 @@ E chame logo antes da `main`:
 Parece uma linhazinha, mas faz uma diferença enorme. Até agora, o chip vinha passeando com o clock interno, a 8 MHz. A `SystemInit` passa o chip para o cristal e multiplica a frequência dele até 72 MHz, a velocidade máxima em que este chip pode rodar. A gente mediu na nossa placa: antes 8, depois 72.
 
 ::: {.mascot .romanesco}
-Guarde isso para quando trouxer um programa antigo para um projeto com biblioteca. Tudo o que espera contando agora vai contar bem mais depressa.
+Guarde isso para quando trouxer um programa antigo para um projeto com biblioteca. Toda espera feita na base da contagem agora vai acabar bem mais depressa.
 :::
 
 ## Hora de compilar
@@ -100,7 +100,7 @@ Peraí, 2284 bytes? Para um programa que não faz *nada*? O vazio tinha 136!
 
 A maior parte são as funções do `rcc` e do `gpio`. Ninguém chama, mas elas vêm de carona. Com 512 KB de flash, nem precisa esquentar a cabeça. (Se isso incomoda, veja o primeiro exercício lá embaixo.)
 
-Grave na placa com `make flash-usb`. As luzes ficam apagadas, igual da última vez, e é isso mesmo. Esta pasta é o seu novo ponto de partida: sempre que quiser montar alguma coisa com a biblioteca, faça uma cópia dela.
+Grave na placa com `make flash-usb`. Os LEDs ficam apagados, igual da última vez, e é isso mesmo. Esta pasta é o seu novo ponto de partida: sempre que quiser montar alguma coisa com a biblioteca, faça uma cópia dela.
 
 ::: {.mascot .broccoli}
 Apareceu "No such file or directory" (não existe esse arquivo ou pasta), ou "No rule to make target" (não sei como gerar esse alvo)? Então algum caminho está errado. Espie a pasta `library`: a `Libraries` tem que aparecer logo de cara. Se você pegou o zip da ST, pode ter vindo mais uma pasta em volta de tudo.

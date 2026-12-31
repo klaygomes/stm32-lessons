@@ -4,7 +4,7 @@ description: "Até agora só o chip falava. Hoje ele aprende a escutar, e descob
 
 # Tem alguém apertando esse botão? {#sec-buttons}
 
-Até aqui, a conversa foi meio de mão única. A gente manda, o chip acende umas luzes, e ele nem desconfia que você existe. Hoje isso muda. Você aperta um botão, e a placa responde.
+Até aqui, a conversa foi meio de mão única. A gente manda, o chip acende uns LEDs, e ele nem desconfia que você existe. Hoje isso muda. Você aperta um botão, e a placa responde.
 
 Tem cara de ser o capítulo mais fácil de todos. Ou o botão está apertado ou não está, o que pode dar errado? Pois é, você vai ver. Botão é um mentirosinho, e o chip é tão rápido que pega cada uma das mentiras.
 
@@ -121,9 +121,9 @@ No `main.c`, inclua o `key.h`, chame `KEY_Init()` abaixo das outras duas e ponha
 ```{.c include="../../examples/16-buttons/main.c" snippet="loop" dedent=4}
 ```
 
-O KEY_UP acende o DS1, e o KEY1 apaga. O KEY2 solta o buzzer, e o KEY0 (obrigado!) faz ele calar a boca.
+O KEY_UP acende o DS1, e o KEY1 apaga. O KEY2 liga o buzzer, e o KEY0 (obrigado!) faz ele calar a boca.
 
-E aquilo ali no fim? É o que deixa o DS0 piscando o tempo todo, como um coração batendo. Cada volta do loop leva 10 milissegundos, porque é isso que a `KEY_Scan` espera, então a cada 20 voltas o DS0 muda. É um hábito que vale a pena: enquanto essa luz pisca, você sabe que o programa está vivo. Se um botão não funciona e a luz continua piscando, o problema é o botão. Se a luz parou, é o programa.
+E aquilo ali no fim? É o que deixa o DS0 piscando o tempo todo, como um coração batendo. Cada volta do loop leva 10 milissegundos, porque é isso que a `KEY_Scan` espera, então a cada 20 voltas o DS0 muda. É um hábito que vale a pena: enquanto esse LED pisca, você sabe que o programa está vivo. Se um botão não funciona e o LED continua piscando, o problema é o botão. Se o LED parou, é o programa.
 
 Digite `make flash-usb` e saia apertando!
 
@@ -175,7 +175,7 @@ O programa está dormindo. Ele olha os botões por 10 milissegundos e depois fic
 ## Agora é com você {#your-turn}
 
 1. Faça um botão só dar conta dos dois serviços: o KEY_UP acende o DS1, e na vez seguinte apaga.
-2. Segure o KEY1 para o DS0 piscar cada vez mais rápido, e o KEY2 para ir mais devagar. (Uma dica de amigo: é serviço para a `KEY_Scan(1)`. As respostas chegam cem vezes por segundo, então talvez seja bom dar ouvidos só a uma em cada dez. E quando o 20 virar variável, compare com `>=` em vez de `==`, senão a luz pode parar.)
+2. Segure o KEY1 para o DS0 piscar cada vez mais rápido, e o KEY2 para ir mais devagar. (Uma dica de amigo: é serviço para a `KEY_Scan(1)`. As respostas chegam cem vezes por segundo, então talvez seja bom dar ouvidos só a uma em cada dez. E quando o 20 virar variável, compare com `>=` em vez de `==`, senão o LED pode parar.)
 3. Monte um jogo de reflexo. O DS1 acende, e você tem que apertar o KEY0 o mais rápido que puder. Conte as voltas do loop. Se precisou de menos de 30, o buzzer dá os parabéns.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
@@ -184,6 +184,6 @@ Este capítulo segue o capítulo 16 do guia original (páginas 167 a 174 do PDF)
 
 - Lá está escrito que apertar o botão separa as pernas que estão ligadas. Elas continuam ligadas.
 - A função do guia olha duas vezes quando você aperta, mas uma só quando solta. A nossa olha duas vezes nos dois casos.
-- A lição de casa de lá muda o som do buzzer com os botões. Na nossa, eles mudam a velocidade da luz.
+- A lição de casa de lá muda o som do buzzer com os botões. Na nossa, eles mudam a velocidade com que o LED pisca.
 - O guia diz que todos os botões ficam com a mesma prioridade se forem só `if`s simples. Como cada um dá `return`, o primeiro continua ganhando.
 - Testamos o programa sem encostar na placa: o debugger apertou os botões por nós. Ele apertou o KEY2 60 vezes, com bounce e tudo, e o chip contou 60.

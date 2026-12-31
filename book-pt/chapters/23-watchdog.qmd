@@ -16,7 +16,7 @@ Então você põe a comida no loop principal. Enquanto o loop vai girando, o cac
 
 Ele não quer saber o que deu errado. A única pergunta dele é "estou com fome?", e é impressionante como isso ajuda.
 
-O chip tem dois desses cachorros. O outro é um pouco mais complicado, então hoje a gente fica com o **watchdog independente**, o **IWDG**. Independente por quê? Porque ele tem um clock só dele, o LSI, aquele lentinho de dentro do chip que você conheceu no @sec-clocks. O cristal pode quebrar e o resto todo parar, que esse cachorro continua ficando com fome.
+O chip tem dois desses cachorros. O outro é um pouco mais complicado, então hoje a gente vai ficar com o **watchdog independente**, o **IWDG**. Independente por quê? Porque ele tem um clock só dele, o LSI, aquele lentinho de dentro do chip que você conheceu no @sec-clocks. O cristal pode quebrar e o resto todo parar, que esse cachorro continua ficando com fome.
 
 ## Quanta paciência ele tem?
 
@@ -84,7 +84,7 @@ Três arquivos entram na lista do `Makefile`: o `watchdog.c` e o `key.c`, que s�
 ```{.c include="../../examples/23-watchdog/main.c" snippet="main"}
 ```
 
-O cachorro só come quando você aperta o KEY_UP. É uma bobagem, claro. Num programa de verdade, a comida ficaria direto no loop. Mas assim o programa que trava é *você*.
+O cachorro só come quando você aperta o KEY_UP. É uma bobagem, claro. Num programa de verdade, a comida ficaria direto no loop. Mas assim quem faz o papel de programa travado é *você*.
 
 Logo no começo, ele faz uma pergunta esperta. Depois de um reset, o chip ainda sabe por que ele aconteceu. A flag `RCC_FLAG_IWDGRST` está levantada se foi o cachorro. A gente imprime a resposta, e a `RCC_ClearFlag` limpa a lousa para a próxima.
 

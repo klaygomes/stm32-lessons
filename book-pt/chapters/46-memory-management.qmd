@@ -6,7 +6,7 @@ description: "Quem fica com qual pedaço de memória, e por quanto tempo? Cuidar
 
 Até aqui, a gente decidia tudo sobre a memória antes de o programa começar. "Este vetor tem 200 lugares, e aquele, um milhão." Cada variável tinha o seu cantinho fixo, a vida inteira.
 
-Mas e quando não dá para saber antes? Digamos que você vá carregar uma imagem e não saiba o tamanho dela. Agora é uma pequena, daqui a um minuto é uma enorme. Daria para reservar o suficiente para a maior, para tudo, o tempo todo. É como reservar um hotel inteiro, vai que todos os seus parentes resolvem aparecer juntos.
+Mas e quando não dá para saber antes? Digamos que você vá carregar uma imagem e não saiba o tamanho dela. Agora é uma pequena, daqui a um minuto é uma enorme. Daria para reservar, para cada coisa, o tamanho da maior, e deixar reservado o tempo todo. É como reservar um hotel inteiro, vai que todos os seus parentes resolvem aparecer juntos.
 
 Bem mais esperto é pedir quando precisar e devolver quando terminar. O C tem duas funções para isso, que talvez você já tenha visto: `malloc` e `free`. Elas vêm com o compilador, mas não fazem ideia de que existe uma despensa do lado da nossa cozinha. Então vamos fazer as nossas! Não é tão difícil, e finalmente você vai ver o que acontece lá dentro.
 

@@ -179,7 +179,7 @@ A gente só usa o começo da memória. Quando olhamos dentro do nosso chip, acha
 Se você chamar todos os endereços de 0 a 127 e anotar quem responde, ganha uma lista de todos os chips que estão nos dois fios. É a primeira coisa a fazer quando algo não funciona. Na nossa placa, dois disseram oi: o `0x50`, que é a nossa memória, e o `0x68`. (Esse é o sensor de movimento, um MPU6050.)
 
 ::: {.recap}
-- O I2C são dois fios divididos, um de clock e um de dados, e cada chip neles tem um endereço.
+- O I2C são dois fios compartilhados, um de clock e um de dados, e cada chip neles tem um endereço.
 - Ninguém empurra. Ou você puxa a linha para baixo, ou solta, e os resistores fazem o resto.
 - Cada byte leva nove batidas: oito bits e a resposta.
 - O primeiro byte leva o endereço e diz se você quer escrever ou ler.

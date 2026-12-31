@@ -16,7 +16,7 @@ Não tem muita coisa nessa ilha. O RTC mora lá, junto com 42 caixinhas para rec
 
 Ela também tem um cristal só dela, de **32.768** batidas por segundo. Que número estranho! Mas divida por dois, e de novo, e de novo, quinze vezes, e você cai em 1 cravado. É por isso que o mesmo cristal está em quase todo relógio de pulso.
 
-Daria para usar o clock lento que já vem dentro do chip, ou um pedaço do cristal rápido. Só que o primeiro não é preciso, e os dois param quando o cabo sai.
+Daria para usar o clock lento que já vem dentro do chip, ou um pedaço do cristal rápido. Só que o primeiro não é muito exato, e os dois param quando o cabo sai.
 
 ## Ele só sabe contar
 
@@ -213,7 +213,7 @@ while (days >= 365) {
 
 No último dia de um ano bissexto, `days` vale exatamente 365. Isso basta para entrar no loop, mas não basta para um ano bissexto inteiro. Aí ele cai no `else`, e ali alguém escreveu um `year++` por engano. O ano acaba um dia antes, e os 365 dias continuam esperando para virar meses. Os doze meses de 2029 engolem esses 365 dias, e o loop dos meses nem assim para. Ele passa do fim da lista e lê o que vier em seguida na memória. O mês que sai depende do que estiver por lá. Na nossa placa, saiu 15.
 
-Isso não é invenção. Está no programa original, e só acontece uma vez a cada quatro anos. É por isso que testamos o nosso dia por dia!
+Isso não é invenção. Está no programa original, e só acontece uma vez a cada quatro anos. É por isso que testamos o nosso calendário dia por dia!
 :::
 
 ## Agora é com você {#your-turn}

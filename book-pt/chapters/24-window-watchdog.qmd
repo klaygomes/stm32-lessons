@@ -22,7 +22,7 @@ E tem um número que você escolhe, em algum ponto no meio. Enquanto o contador 
 Dê a comida dentro da janela verde. Os números são os do nosso programa.
 :::
 
-Quanto dura um passo? Este cachorro não tem clock próprio. Ele fica pendurado no APB1, a rua lenta, de 36 MHz. Primeiro o clock é dividido por 4096. (Sempre. A ST fez assim.) Depois dá para dividir mais uma vez, por 1, 2, 4 ou 8. Com o 8, cada passo leva 0,91 milissegundo, e descer de 127 até o fim leva cerca de 58. É o máximo de paciência dele, então é um cachorro para programas rápidos.
+Quanto dura um passo? Este cachorro não tem clock próprio. Ele fica pendurado no APB1, o caminho lento, de 36 MHz. Primeiro o clock é dividido por 4096. (Sempre. A ST fez assim.) Depois dá para dividir mais uma vez, por 1, 2, 4 ou 8. Com o 8, cada passo leva 0,91 milissegundo, e descer de 127 até o fim leva cerca de 58. É o máximo de paciência dele, então é um cachorro para programas rápidos.
 
 Isso também quer dizer que o cristal e os clocks grandes têm que estar vivos. Se eles param, este cachorro dorme e nem vê. Para isso existe o outro, e os dois podem trabalhar juntos.
 
@@ -61,7 +61,7 @@ E esta é a função que põe tudo para andar:
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="start"}
 ```
 
-1. `RCC_APB1PeriphClockCmd` O outro cachorro tinha clock próprio. Este mora numa rua, então a gente precisa ligar o clock dele.
+1. `RCC_APB1PeriphClockCmd` O outro cachorro tinha clock próprio. Este fica pendurado num barramento, então a gente precisa ligar o clock dele.
 2. `WWDG_Enable(FULL)` Contador lá no alto, e lá vai ele. Igual ao outro, só um reset faz parar.
 3. `WWDG_ClearFlag` Primeiro a gente risca algum recado velho. *Depois* libera a campainha.
 4. `PreemptionPriority = 0` A prioridade mais alta que existe. Quem só tem um milissegundo não pode pegar fila.
@@ -86,7 +86,7 @@ No `Makefile`, troque `watchdog.c` por `window.c`, e `stm32f10x_iwdg.c` por `stm
 ```{.c include="../../examples/24-window-watchdog/main.c" snippet="main"}
 ```
 
-Ele finge que trabalha. A `KEY_Scan` leva 10 milissegundos, depois vêm mais 30, e aí ele dá a comida. São 40, bem no meio da janela. E é assim que se escolhe o número num programa seu: deixe a janela abrir um pouco *antes* de o serviço acabar.
+O programa finge que trabalha. A `KEY_Scan` leva 10 milissegundos, depois vêm mais 30, e aí ele dá a comida. São 40, bem no meio da janela. E é assim que se escolhe o número num programa seu: deixe a janela abrir um pouco *antes* de o serviço acabar.
 
 Com os botões, dá para estragar. O KEY_UP deixa uma volta curta demais, e o KEY1 deixa uma longa demais. `make flash-usb`, abra a janela serial e experimente os dois:
 
@@ -144,7 +144,7 @@ Vira o cachorro simples. O contador começa em 0x7F, então a janela já nasce a
 ::: {.callout-tip collapse="true" icon="false"}
 ## E se puser em 0x40?
 
-Aí a janela fica aberta por um passo só, menos de um milissegundo, bem antes do fim. Só um programa com a precisão de um relógio suíço acertaria. Dê uma folga para você!
+Aí a janela fica aberta por um passo só, menos de um milissegundo, bem antes do fim. Só um programa com a precisão de um relógio suíço acertaria. Deixe uma boa folga!
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

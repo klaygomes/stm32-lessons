@@ -30,7 +30,7 @@ As teclas são 2 abc, 3 def, 4 ghi, 5 jkl, 6 mno, 7 pqrs, 8 tuv e 9 wxyz. Quanto
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Doze! Quatro para o z, dois para o h, três para o o, dois para o n e um para o g. Tudo isso por uma palavrinha.
+Doze! Quatro para o *z*, dois para o *h*, três para o *o*, dois para o *n* e um para o *g*. Tudo isso por uma palavrinha.
 ::::
 :::
 
@@ -274,6 +274,6 @@ O `break` sai do loop de uma vez. A primeira linha da tabela é "a", com a tecla
 Este capítulo segue o capítulo 53 do guia original (páginas 800 a 815 do PDF), com algumas diferenças:
 
 - Ele mostra os caracteres, mas não deixa escolher. No nosso dá, então você consegue escrever palavras inteiras.
-- Ele tira as teclas que não batem, até sobrar o maior pedaço que bate. A gente nem deixa você apertar essas, e vai mostrando no que pode dar enquanto você digita.
+- Ele tira as teclas que não batem, até sobrar o maior pedaço que bate. A gente nem deixa você apertar essas, e vai mostrando o que aquilo pode virar enquanto você digita.
 - A tabela dele vem do fabricante da placa. A nossa é feita a partir do banco de dados Unihan, do Unicode Consortium.
 - Ele só funciona com tela. O nosso também escuta a janela serial.

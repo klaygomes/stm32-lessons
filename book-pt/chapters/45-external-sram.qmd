@@ -25,7 +25,7 @@ Faça uma cópia do seu projeto do @sec-printf e chame de `external-sram`. Os ar
 ```{.c include="../../examples/45-external-sram/extra.h"}
 ```
 
-Daqui a pouco a gente volta àquela linha esquisita no meio. No `extra.c`, inclua o `extra.h` e o `stm32f10x.h`. Primeiro vem uma lista enorme de pinos, numa função chamada `pins_init`:
+Daqui a pouco a gente vai voltar àquela linha esquisita no meio. No `extra.c`, inclua o `extra.h` e o `stm32f10x.h`. Primeiro vem uma lista enorme de pinos, numa função chamada `pins_init`:
 
 ```{.c include="../../examples/45-external-sram/extra.c" snippet="pins" dedent=4}
 ```

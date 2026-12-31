@@ -4,7 +4,7 @@ description: "A sua placa tem uma segunda entrada USB, e ninguém nunca ligou na
 
 # Fingindo ser uma porta serial {#sec-usb-serial}
 
-Desde o comecinho, a nossa placa conversa com o computador pela USB2. Mas, sendo bem sinceros, não éramos nós. Atrás daquela entrada mora um chip pequeno, e é ele que leva toda a conversa. O nosso microcontrolador só conhece a velha porta serial, e o outro faz a tradução.
+Desde o comecinho, a nossa placa conversa com o computador pela USB2. Mas, sendo bem sinceros, quem conversava não era bem a gente. Atrás daquela entrada mora um chip pequeno, e é ele que leva toda a conversa. O nosso microcontrolador só conhece a velha porta serial, e o outro faz a tradução.
 
 Só que o nosso chip sabe falar USB *sozinho*! É para isso que existe a segunda entrada, a **USB1**:
 
@@ -177,7 +177,7 @@ Repare no `new_address`. Por que não assumir o número novo na mesma hora? Escu
 
 ## Aconteceu alguma coisa!
 
-A parte USB toca a campainha para tudo. Um pacote, um reset ou quando fica tudo quieto:
+A parte USB toca a campainha para tudo. Chegou um pacote, veio um reset, ficou tudo quieto? Ela toca:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="interrupt"}
 ```
