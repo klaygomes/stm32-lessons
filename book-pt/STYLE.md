@@ -48,6 +48,9 @@ Escreva a frase como um técnico brasileiro a diria, sem seguir a estrutura do i
 |---|---|
 | "resistores 5% errados para o pior lado" | "com resistores de 5% de tolerância, no pior caso" |
 | "lê 1 com certeza a partir de uns 1,83 V" | "só tem garantia de ser lido como 1 a partir de cerca de 1,83 V" |
+| "O filtro agora é seu. Ele acerta todas as mensagens que o pessoal rotulou, e nas novas daria na mesma jogar uma moeda." | "O filtro agora é seu, ele acerta todas as mensagens que o pessoal rotulou, mas para as mensagens novas ainda é o mesmo que jogar uma moeda." |
+
+Um pensamento, uma frase: junte com vírgula, "e", "mas", "porque", "então" o que a gente fala de uma vez. O contraste leva "mas". Use a ordem da fala, sem inverter para dar efeito. Fica curta só a frase que é a piada, a virada ou o aviso.
 
 ## O que não muda
 
