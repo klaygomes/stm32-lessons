@@ -146,8 +146,9 @@ A reader should see what a piece of text is for before reading it. Each level ha
 | Aside | A character says something beside the story | Colored bubble, sans serif, with a label |
 | Warning | Something that can break the board, the computer, or worse | Solid yellow panel, bold label |
 | Practice | Guess, spot the bug, your turn | One lilac panel at the end |
-| Files | The chapter's starting and finished projects, added after the lead by itself | Story column between two thin lines, plain text links. Nothing boxed inside |
+| Files | The chapter's starting and finished projects, added after the lead by itself | One white panel per download, like "Way on": a dark LED for the starting files, a lit one for the finished ones |
 | Background | What we changed from the original | Small and gray, under a line |
+| Way on | The chapters before and after, added by itself. The words are in `styles.css`, for both languages | Two white panels side by side, stacked on a phone |
 
 - A warning is `::: {.danger}`. Use it only when something can really break, so that readers keep taking it seriously.
 - Everything lines up to one column: same left edge, same right edge. The same level has the same font, size, and color on every page. `make check` measures this in a real browser, on desktop and phone width, and stops when something differs.

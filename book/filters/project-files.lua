@@ -6,8 +6,17 @@ local function read(...)
   return text
 end
 
-local function download(name, text)
-  return pandoc.Link(text, "../downloads/projects/" .. name, "", { download = name })
+local LED = [[<svg class="files-led" viewBox="0 0 40 52" aria-hidden="true" focusable="false">
+<g class="rays"><path d="M20 2v5M6.5 7.5l3.4 3.7M33.5 7.5l-3.4 3.7M1.5 20h4.5M38.5 20h-4.5"/></g>
+<path class="legs" d="M16 34v15M24 34v10"/><path class="dome" d="M11 29v-8a9 9 0 0 1 18 0v8z"/><path class="foot" d="M9 29h22v5H9z"/><path class="shine" d="M15 21a5 5 0 0 1 4-4.9"/></svg>]]
+
+local function download(name, text, state)
+  local words = pandoc.Span({
+    pandoc.Span(text, { class = "files-label" }),
+    pandoc.Space(),
+    pandoc.Span(name, { class = "files-name" }),
+  }, { class = "files-words" })
+  return pandoc.Link({ pandoc.RawInline("html", LED), words }, "../downloads/projects/" .. name, "", { class = state, download = name })
 end
 
 function Pandoc(doc)
@@ -20,12 +29,11 @@ function Pandoc(doc)
   local box = { pandoc.Para({ pandoc.Span(labels["files"], { class = "files-title" }) }) }
   for _, project in ipairs(projects) do
     local stem = number .. "-" .. project.folder
-    local row = { pandoc.Span(project.folder, { class = "files-folder" }), pandoc.Space() }
+    local row = {}
     if project.copy then
-      table.insert(row, download(stem .. "-start.zip", labels["files-start"]))
-      table.insert(row, pandoc.Space())
+      table.insert(row, download(stem .. "-start.zip", labels["files-start"], "files-off"))
     end
-    table.insert(row, download(stem .. "-finished.zip", labels["files-finished"]))
+    table.insert(row, download(stem .. "-finished.zip", labels["files-finished"], "files-on"))
     table.insert(box, pandoc.Para(row))
   end
 
