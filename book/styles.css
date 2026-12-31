@@ -228,9 +228,10 @@ div.sourceCode code.sourceCode span.dv, div.sourceCode code.sourceCode span.bn {
 
 .lab label, .lab select { min-width: 0; max-width: 100%; }
 .lab select { width: 100%; text-overflow: ellipsis; }
-main.content table { display: block; max-width: 100%; overflow-x: auto; font-family: var(--font); font-size: 0.95rem; line-height: 1.5; }
+main.content table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; font-family: var(--font); font-size: 0.95rem; line-height: 1.5; }
 main.content th { color: var(--magenta-700); }
 main.content td code { white-space: nowrap; }
+.unit { white-space: nowrap; }
 board-photo { display: block; overflow: hidden; border-radius: 1.25rem; background: #ffffff; box-shadow: var(--shadow-card); }
 board-photo svg { display: block; width: 100%; height: auto; }
 .badge circle { r: 23px; fill: var(--purple-900); stroke: var(--yellow); stroke-width: 5; }

@@ -131,6 +131,7 @@ filters:
   - filters/code-notes.lua
   - filters/terms.lua
   - filters/project-files.lua
+  - filters/keep-together.lua
   - bit-explorer
 
 crossref:

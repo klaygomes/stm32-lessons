@@ -153,6 +153,7 @@ A reader should see what a piece of text is for before reading it. Each level ha
 - A warning is `::: {.danger}`. Use it only when something can really break, so that readers keep taking it seriously.
 - Everything lines up to one column: same left edge, same right edge. The same level has the same font, size, and color on every page. `make check` measures this in a real browser, on desktop and phone width, and stops when something differs.
 - Reuse the spacing that's there: blocks sit 2.5rem apart, and nothing gets a box inside a box. No indented paragraphs under list items.
+- A number never leaves its unit (“72 MHz” stays on one line), and a table column takes the width its text needs. `filters/keep-together.lua` does both, so write plain text and plain tables.
 - Never set a width or a color inside a chapter. If a new kind of text is needed, add it as a level to this table and to `styles.css`.
 - The story must make sense when somebody skips every aside. Never put a step or a definition in one.
 - Keep the headings "Before you go on, take a guess" (or "Before you run it, take a guess"), "Can you spot the bug?", "Your turn", and "What we changed from the original" exactly like this. The look depends on them.
