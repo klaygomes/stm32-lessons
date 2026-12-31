@@ -116,7 +116,7 @@ Use o que se fala em bancadas e cursos no Brasil. Se uma busca em português pel
 | EXTI wire | fio (*Line* no código) | |
 | bounce, debounce | bounce, debounce | quique, repique |
 | alternate function | função alternativa | |
-| delay | espera | |
+| delay | delay | espera (só o verbo, ou no sentido comum) |
 | loop | loop | laço |
 | slot (SD card) | encaixe | |
 | sheet, sector (flash) | folha, setor | |

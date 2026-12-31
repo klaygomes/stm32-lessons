@@ -7,5 +7,5 @@
       where: "Como o nosso LED está ligado?"
     - goal: "Ligar o clock da porta, configurar um pino como saída push-pull e colocar em nível baixo pelos registradores"
       where: "Mãos à obra"
-    - goal: "Fazer o LED piscar com uma espera"
+    - goal: "Fazer o LED piscar com um delay"
       where: "Agora faça piscar"

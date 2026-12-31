@@ -149,7 +149,7 @@ Não. Sai um "Yum." só, e logo depois vem a mordida do mesmo jeito. A `KEY_Scan
 ::: {.callout-tip collapse="true" icon="false"}
 ## Ele morde enquanto o programa está parado num `delay_ms(2000)`?
 
-Morde, se a paciência for menor que isso. O cachorro não sabe se você está esperando de propósito. Ou dê mais paciência, ou quebre a espera longa em pedaços e dê comida entre eles.
+Morde, se a paciência for menor que isso. O cachorro não sabe se você está esperando de propósito. Ou dê mais paciência, ou quebre o delay longo em pedaços e dê comida entre eles.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

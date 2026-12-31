@@ -148,7 +148,7 @@ Luz acesa é legal, mas luz piscando prova que o programa está vivo. Acende, es
 ```{.c include="../../examples/08-first-led/main.c" snippet="blink" dedent=4}
 ```
 
-A espera faz diferença. Sem ela, o LED piscaria tão depressa que a gente só veria um brilho meio fraco. Aqui vai a espera mais simples que existe: deixar o chip ocupado fazendo contagem regressiva.
+Essa pausa, o *delay*, faz diferença. Sem ela, o LED piscaria tão depressa que a gente só veria um brilho meio fraco. Aqui vai o delay mais simples que existe: deixar o chip ocupado fazendo contagem regressiva.
 
 ```{.c include="../../examples/08-first-led/main.c" snippet="delay"}
 ```
@@ -222,7 +222,7 @@ O clock, de novo. O bit 2 é da porta A, e o nosso LED está na porta B. Tem que
 
 1. Faça o DS1 piscar no lugar do DS0. Ele está no PE5, então você vai precisar do clock e dos endereços da porta E. (Uma dica de amigo: o clock dela é o bit 6, e os registradores começam em `0x40011800`, na mesma ordem dos da porta B.)
 2. Acenda os dois LEDs usando o ODR em vez do BSRR. Ele fica no offset (deslocamento) `0x0C` de cada porta, então coloque o endereço no `registers.h` primeiro. Com o que é preciso tomar cuidado?
-3. Faça o DS0 e o DS1 se revezarem, como um mini letreiro. Se você só enxergar duas luzes paradas, a espera está curta demais.
+3. Faça o DS0 e o DS1 se revezarem, como um mini letreiro. Se você só enxergar duas luzes paradas, o delay está curto demais.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
@@ -232,6 +232,6 @@ Este capítulo segue o capítulo 8 do guia original (páginas 77 a 92 do PDF), c
 - Ele cita velocidades de saída de 2, 25 e 50 MHz. Este chip tem 2, 10 e 50.
 - A primeira lição de casa do original é ajustar o pino para 50 MHz, mas o programa já faz isso, então ficou de fora.
 - Ele sugere entrada flutuante para os botões. A gente prefere pull-up ou pull-down, para o pino ter sempre um valor claro.
-- Colocamos `volatile`, para o compilador não sumir com a espera nem com os acessos aos registradores.
+- Colocamos `volatile`, para o compilador não sumir com o delay nem com os acessos aos registradores.
 - Ele usa o Keil. A gente usa ferramentas de linha de comando gratuitas, então o relatório de tamanho é diferente.
 - Ele explica o arquivo de startup aqui. A gente fez isso no @sec-project-files, e no @sec-library-project aparece a versão da própria ST.

@@ -51,7 +51,13 @@ FatFs knows everything about files, but nothing about cards or flash chips. So t
 
 Copy your project from @sec-sd-card and call it `file-system`. We'd like to have *two* disks: a card, and the flash chip on the board. So bring `spi.c`, `spi.h`, `storage.c`, and `storage.h` from @sec-spi-flash, and `key.c` and `key.h` from @sec-buttons.
 
-Now go to [the home of FatFs](https://elm-chan.org/fsw/ff/), and download it. At the bottom of the page, there's a link called *Download*. We've used version R0.16. Make a folder `fatfs` in your project, and copy these files from the `source` folder into it: `ff.c`, `ff.h`, `diskio.h`, `ffunicode.c`, and `ffconf.h`.
+FatFs has [its own home](https://elm-chan.org/fsw/ff/), and somebody keeps a copy of it on GitHub. We've used version R0.16. In your `stm32` folder, type:
+
+```bash
+git clone --depth 1 --branch R0.16 https://github.com/abbrev/fatfs.git fatfs-r016
+```
+
+(`--depth 1` means "only this version, not its whole history". If git mutters about a "detached head", let it.) Now make a folder `fatfs` in your project, and copy these files from `fatfs-r016/source` into it: `ff.c`, `ff.h`, `diskio.h`, `ffunicode.c`, and `ffconf.h`.
 
 `ffconf.h` is where you say what you need. It's full of explanations. Change these nine lines, and leave the rest alone:
 

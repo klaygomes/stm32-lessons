@@ -323,7 +323,7 @@ void TIM4_IRQHandler(void)
 
 Não é só porque uma interrupção não deve esperar. O SysTick é um só, e a `KEY_Scan`, lá na `main`, está usando ele na `delay_ms` dela. A interrupção chega no meio, acerta o despertador para si e desliga quando termina. Aí a `main` fica esperando um alarme que não toca nunca mais.
 
-É por isso também que a `wait_until_ready`, no `sound.c`, só conta e não usa espera.
+É por isso também que a `wait_until_ready`, no `sound.c`, só conta e não usa delay.
 :::
 
 ## Agora é com você {#your-turn}

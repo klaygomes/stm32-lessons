@@ -155,7 +155,7 @@ O código escreve no IDR, que só serve para escutar. O chip não reclama, só i
 
 ## Agora é com você {#your-turn}
 
-1. Faça o DS1 piscar, com uma linha só e a espera dentro do loop.
+1. Faça o DS1 piscar, com uma linha só e o delay dentro do loop.
 2. Faça o DS0 e o DS1 se revezarem de novo, como no @sec-library-led. Quão curto você consegue deixar?
 3. O interruptor de um clock também é só um bit. Dá para ligar o clock da porta E com `BIT(RCC->APB2ENR, 6) = 1;`, sem a biblioteca? Na `LED_Init`, tire o `| LED1_CLOCK` da linha da biblioteca, coloque a sua logo abaixo e veja se o DS1 continua funcionando.
 
