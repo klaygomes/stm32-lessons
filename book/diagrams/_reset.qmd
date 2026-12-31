@@ -2,7 +2,7 @@
 <reset-lab class="lab">
   <svg viewBox="0 0 600 250" role="img" aria-label="Left: a resistor pulls the reset line up to 3.3 volts, a capacitor and the RST button connect it to ground. Right: the voltage on the reset line over time. The drawing shows the voltage on the line and the current through the resistor.">
     <text x="60" y="22" text-anchor="middle">3.3 V</text>
-    <path d="M60 30V48M60 92V130H200M130 130V150M130 166V200M200 130V150M200 200V186M60 200H200M130 200V212" fill="none" stroke="var(--lab-line)" stroke-width="3" />
+    <path d="M60 30V48M60 92V130H200M130 130V150M130 166V200M200 130V150M200 200V186M130 200H200M130 200V212" fill="none" stroke="var(--lab-line)" stroke-width="3" />
     <rect x="50" y="48" width="20" height="44" fill="none" stroke="var(--lab-line)" stroke-width="3" />
     <text x="78" y="64">R19, 10K</text><text class="amps" x="78" y="88" data-amps></text>
     <path d="M114 150H146M114 166H146" fill="none" stroke="var(--lab-line)" stroke-width="4" />
@@ -29,5 +29,6 @@
     </fieldset>
     <label><span>Move through time <output data-ms></output></span><input data-time type="range" min="0" max="50" value="4"></label>
   </form>
+  <form class="controls values-toggle" onsubmit="return false"><label><input type="checkbox" data-values> Show volts and milliamps</label></form>
 </reset-lab>
 ```

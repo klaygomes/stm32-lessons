@@ -109,6 +109,8 @@ Nobody should have to work out `(0x6u << 12) | (1u << 11)` in their head. The bi
 - Every part that a diagram shows gets explained in the text: why it's there, what would happen without it, and why it has that value. Show the reader what goes wrong with a value that's too small or too big. If a part isn't worth a sentence, leave it out of the drawing. `chapters/15-buzzer.qmd` shows how.
 - A unit or a rule that nobody has explained yet (ohms, amps, K, Ohm's law) is explained the first time it's needed.
 
+- Live volts and milliamps are off until the reader switches them on: class `volts` or `amps` on the text (`rail` keeps a supply label visible), and the `values-toggle` form under the drawing. The choice holds for every circuit.
+- Every wire ends on something. Check a screenshot for gaps and loose ends.
 - Everything in a diagram follows the controls. Nothing moves on its own clock.
 - Put the controls in a `<form onsubmit="return false">`, so two copies on one page never share radio buttons.
 - Pointing at a chapter link shows its title and lead paragraph, so the lead has to make sense on its own.

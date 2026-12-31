@@ -754,3 +754,7 @@ footer.footer .nav-footer { padding-inline: calc(var(--page-side) + 1rem); }
 .files a.file-link { padding: 0.3rem 0.9rem; border-radius: 2rem; background: var(--lilac); color: var(--purple-900); font-weight: 600; text-decoration: none; }
 .files a.file-link:hover, .files a.file-link:focus-visible { background: var(--purple-900); color: var(--yellow); }
 .files-note { display: block; color: var(--muted); font-size: 0.85rem; }
+beep-circuit path.arrow { fill: #b9aec4; stroke: none; }
+html:not(.show-values) :is(beep-circuit, led-circuit, reset-lab, light-lab) svg :is(.volts, .amps):not(.rail) { display: none; }
+.values-toggle { margin-top: 0.75rem; }
+.lab .values-toggle label { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 0.5rem; }

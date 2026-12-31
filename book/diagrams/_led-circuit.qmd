@@ -2,7 +2,7 @@
 <led-circuit class="lab">
   <svg viewBox="0 0 520 190" role="img" aria-label="3.3 volts goes through resistor R12 and the LED DS0 to pin PB5. Current flows only when PB5 is low. The drawing shows the voltage between R12 and DS0, and the current through them.">
     <path data-wire d="M20 80H130M210 80H282M318 80H390" fill="none" stroke-width="4" />
-    <text class="volts" x="20" y="60">3.3 V</text>
+    <text class="volts rail" x="20" y="60">3.3 V</text>
     <rect data-wire data-body x="130" y="66" width="80" height="28" fill="none" stroke-width="4" />
     <path data-wire data-short d="M130 80H210" fill="none" stroke-width="4" />
     <text x="170" y="126" text-anchor="middle" data-resistor></text>
@@ -37,5 +37,6 @@
     </fieldset>
   </form>
   <dl class="line-states"><div><dt>Through the pin</dt><dd data-shown="current"></dd></div><div><dt>DS0 is</dt><dd data-shown="light"></dd></div><div><dt>What happens</dt><dd data-shown="story"></dd></div></dl>
+  <form class="controls values-toggle" onsubmit="return false"><label><input type="checkbox" data-values> Show volts and milliamps</label></form>
 </led-circuit>
 ```

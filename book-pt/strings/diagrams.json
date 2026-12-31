@@ -1,4 +1,12 @@
 {
+ "scripts/ResetLab|[name=reset-event]:checked": null,
+ "scripts/BeepCircuit|[data-values]": null,
+ "scripts/BeepCircuit|checked": null,
+ "scripts/BeepCircuit|change": null,
+ "_beep-circuit|Show volts and milliamps": "Mostrar volts e miliampères",
+ "_led-circuit|Show volts and milliamps": "Mostrar volts e miliampères",
+ "_reset|Show volts and milliamps": "Mostrar volts e miliampères",
+ "_light-lab|Show volts and milliamps": "Mostrar volts e miliampères",
  "_adc-lab|A scale from 0 to 3.3 volts. With each question, the part where the voltage can be gets half as wide.": "Uma escala de 0 a 3,3 volts. A cada pergunta, o trecho onde a tensão pode estar cai pela metade.",
  "_adc-lab|Last question": "Última pergunta",
  "_adc-lab|Questions so far": "Perguntas até agora",

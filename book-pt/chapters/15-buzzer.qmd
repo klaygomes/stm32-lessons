@@ -52,7 +52,7 @@ Esse alguém mais forte é o *driver* de que você ouviu falar no @sec-first-led
 ::: {#fig-beep-circuit}
 {{< include ../diagrams/_beep-circuit.qmd >}}
 
-O PB8 só abre a torneira. A energia do buzzer vem da placa. Os números são calculados, como num simulador de circuitos: [volts]{.volts-word} em cada ponto, [miliampères]{.amps-word} em cada fio. (B, C e E são as três perninhas do Q2. Já, já a gente chega nelas.)
+O PB8 só abre a torneira. A energia do buzzer vem da placa. Ligue os volts e miliampères embaixo do desenho e aparecem números como num simulador de circuitos: [volts]{.volts-word} em cada ponto, [miliampères]{.amps-word} em cada fio. (B, C e E são as três perninhas do Q2. Já, já a gente chega nelas.)
 :::
 
 O transistor, o Q2, deixa passar os 30 mA que o buzzer quer, direto dos 3,3 V da placa. O PB8 só dá um empurrãozinho, e o chip quase nem percebe.

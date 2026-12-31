@@ -1,15 +1,15 @@
 ```{=html}
 <beep-circuit class="lab">
   <svg viewBox="0 8 580 340" role="img" aria-label="PB8 sends a small current through R37 into B, the base of the transistor Q2. The transistor then lets the big current flow from 3.3 volts through the buzzer to ground. Every wire shows its current, and every joint its voltage.">
-    <path data-small d="M120 205H190M280 205H425" /><path data-rest d="M350 205V235M350 295V330H460" /><path data-big d="M460 25V65M460 125V180M460 230V330" />
+    <path data-small d="M120 205H190M280 205H440" /><path data-rest d="M350 205V235M350 295V330H460" /><path data-big d="M460 25V65M460 125V180M460 230V330" />
     <circle class="joint" cx="350" cy="205" r="5" /><circle class="joint" cx="460" cy="146" r="5" />
     <rect data-pin x="10" y="175" width="110" height="60" rx="8" /><text class="on-pin" x="65" y="201" text-anchor="middle">PB8</text><text class="on-pin" x="65" y="223" text-anchor="middle" data-level></text>
     <rect class="part" data-body x="190" y="190" width="90" height="30" /><path data-small data-wire d="M190 205H280" /><text x="235" y="178" text-anchor="middle" data-resistor></text>
     <rect class="part" x="335" y="235" width="30" height="60" /><text x="322" y="262" text-anchor="end">R38, 10K</text>
-    <circle class="part" cx="460" cy="205" r="35" /><path class="part" d="M440 183V227M440 197L460 180M440 213L460 230" /><text x="508" y="211">Q2</text><text class="small" x="414" y="196" text-anchor="middle">B</text><text class="small" x="476" y="172">C</text><text class="small" x="476" y="252">E</text>
+    <circle class="part" cx="460" cy="205" r="35" /><path class="part" d="M440 183V227M440 197L460 180M440 213L460 230" /><path class="arrow" d="M457 227.5L445 224L451.5 216Z" /><text x="508" y="211">Q2</text><text class="small" x="414" y="196" text-anchor="middle">B</text><text class="small" x="476" y="172">C</text><text class="small" x="476" y="252">E</text>
     <circle data-buzzer cx="460" cy="95" r="30" /><circle class="part" cx="460" cy="95" r="5" /><text x="508" y="88">buzzer</text>
     <g data-waves><path d="M400 75Q388 95 400 115M385 65Q366 95 385 125" /></g>
-    <text class="volts" x="474" y="32">3.3 V</text><text class="volts" x="474" y="336">0 V</text>
+    <text class="volts rail" x="474" y="32">3.3 V</text><text class="volts rail" x="474" y="336">0 V</text>
     <text class="volts" x="350" y="190" text-anchor="middle" data-at="base"></text><text class="volts" x="474" y="151" data-at="collector"></text>
     <text class="amps" x="156" y="252" text-anchor="middle" data-at="gives"></text><text class="amps" x="392" y="232" text-anchor="middle" data-at="push"></text><text class="amps" x="322" y="284" text-anchor="end" data-at="leak"></text><text class="amps" x="508" y="110" data-at="buzzer"></text>
   </svg>
@@ -20,5 +20,6 @@
     <fieldset><legend>Your neighbors</legend><label><input type="checkbox" data-sound> are awake, let me hear it</label></fieldset>
   </form>
   <dl class="line-states"><div><dt>PB8 gives</dt><dd data-shown="gives"></dd></div><div><dt>Q2 could handle</dt><dd data-shown="lets"></dd></div><div><dt>What happens</dt><dd data-shown="story"></dd></div></dl>
+  <form class="controls values-toggle" onsubmit="return false"><label><input type="checkbox" data-values> Show volts and milliamps</label></form>
 </beep-circuit>
 ```

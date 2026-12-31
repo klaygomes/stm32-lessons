@@ -84,7 +84,7 @@ Before you touch the picture, make a bet. To light DS0, do we make PB5 high or l
 ::: {#fig-led-circuit}
 {{< include ../diagrams/_led-circuit.qmd >}}
 
-The LED gets its 3.3 V from the board, and the pin decides whether current can flow. The numbers are calculated, like in a circuit simulator, with about 2 V across the LED: [volts]{.volts-word} at a point, and [milliamps]{.amps-word} through the wire.
+The LED gets its 3.3 V from the board, and the pin decides whether current can flow. Want to see what a circuit simulator would show? Switch on the volts and milliamps under the drawing. They are calculated, with about 2 V across the LED: [volts]{.volts-word} at a point, and [milliamps]{.amps-word} through the wire.
 :::
 
 Now play with @fig-led-circuit. Did you bet on high? Surprise! The LED sits between 3.3 V and our pin, so current only flows when the pin is **low**. Low means on, high means off.

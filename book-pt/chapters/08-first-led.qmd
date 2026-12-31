@@ -84,7 +84,7 @@ Antes de mexer no desenho, faça uma aposta. Para acender o DS0, o PB5 tem que f
 ::: {#fig-led-circuit}
 {{< include ../diagrams/_led-circuit.qmd >}}
 
-Os 3,3 V do LED vêm da placa, e quem decide se passa corrente é o pino. Os números são calculados, como num simulador de circuitos, supondo uns 2 V no LED: [volts]{.volts-word} num ponto, [miliampères]{.amps-word} pelo fio.
+Os 3,3 V do LED vêm da placa, e quem decide se passa corrente é o pino. Quer ver o que um simulador de circuitos mostraria? Ligue os volts e miliampères embaixo do desenho. Eles são calculados, supondo uns 2 V no LED: [volts]{.volts-word} num ponto, [miliampères]{.amps-word} pelo fio.
 :::
 
 Agora brinque à vontade com a @fig-led-circuit. Apostou em nível alto? Surpresa! O LED fica entre os 3,3 V e o nosso pino, então só passa corrente quando o pino está em **nível baixo**. Em 0 acende, em 1 apaga.
