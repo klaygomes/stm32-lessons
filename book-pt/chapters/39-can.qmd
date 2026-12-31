@@ -71,7 +71,7 @@ Copie o projeto do @sec-printf, chame de `can` e traga o `key.c` e o `key.h` do 
 ```{.c include="../../examples/39-can/can.h"}
 ```
 
-O `can.c` inclui `string.h`, `can.h` e `delay.h`, e a `CAN_Start` começa pelos pinos. O CAN usa o **PA11** para escutar e o **PA12** para falar:
+O `can.c` inclui `string.h`, `can.h` e `delay.h`, e a `CAN_Start` começa pelos pinos. O CAN usa o **PA11** para escutar e o **PA12** para falar. Esses dois só sabem dizer 0 e 1, então entre eles e os fios compridos fica um tradutor, o **TJA1040**. É ele que empurra e solta o CANH e o CANL pela gente, e devolve para o PA11 o que está vendo. Agora, os pinos:
 
 ```{.c include="../../examples/39-can/can.c" snippet="pins" dedent=4}
 ```

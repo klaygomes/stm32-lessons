@@ -134,6 +134,7 @@ A reader should see what a piece of text is for before reading it. Each level ha
 | Aside | A character says something beside the story | Colored bubble, sans serif, with a label |
 | Warning | Something that can break the board, the computer, or worse | Solid yellow panel, bold label |
 | Practice | Guess, spot the bug, your turn | One lilac panel at the end |
+| Files | The chapter's starting and finished projects, added after the lead by itself | Quiet box with two buttons |
 | Background | What we changed from the original | Small and gray, under a line |
 
 - A warning is `::: {.danger}`. Use it only when something can really break, so that readers keep taking it seriously.
@@ -166,6 +167,14 @@ The owner of this course found these in finished chapters. The facts were right,
 | "That one cable does three jobs: it powers the board, loads your programs, and carries messages." | A tidy list where a person would react | "Did a small light come on? Then your board is alive!" |
 
 After writing a chapter, read only its paragraphs, from top to bottom, and ask of each one: does somebody say this to somebody? Is there a reason to care, a reaction, a small picture, or a question? Three plain statements in a row are the warning sign. Tables, steps, and lists of facts may stay dry.
+
+## Chapter files
+
+Every chapter with a program offers two downloads, added after the lead: the files you start with and the finished ones. Nothing is written in the chapter.
+
+- `projects.json` says, for each chapter, which example to copy, which files to bring from other chapters, and which example is the result. Keep it in step with the chapter's own "copy your project" sentence.
+- `tools/make_downloads.py` zips the examples before each render, so the downloads never lag behind the code.
+- `stm32f10x_conf.h` is ST's file and stays out of the zips.
 
 ## Say what we could not test
 

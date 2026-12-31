@@ -1,6 +1,6 @@
 PROBLEMS = Unable to resolve|WARN|ERROR|Cannot open
 SOURCE_CHECKS = check-coverage check-goals check-terms check-files check-explorer
-PAGE_CHECKS = check-tips check-versions check-layout
+PAGE_CHECKS = check-tips check-versions check-downloads check-layout
 
 check:
 	@$(MAKE) --no-print-directory -j5 $(SOURCE_CHECKS)
@@ -28,6 +28,8 @@ check-tips:
 	@python3 tools/check_tips_stay_in_text.py
 check-versions:
 	@python3 tools/stamp_files.py --check
+check-downloads:
+	@python3 tools/check_downloads.py
 check-layout:
 	@node tools/check_layout.mjs
 

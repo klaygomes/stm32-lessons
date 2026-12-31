@@ -11,5 +11,9 @@
   "board": "On the board",
   "chip": "Inside the chip",
   "idea": "Good to know",
-  "manual": "ST's manual, page %d"
+  "manual": "ST's manual, page %d",
+  "files": "The files for this chapter",
+  "files-start": "Starting files",
+  "files-finished": "Finished files",
+  "files-library": "Unzip them next to your `library` folder. A project that uses the library also needs your own `stm32f10x_conf.h` inside it: that file is ST's, so it isn't in the zip."
 }

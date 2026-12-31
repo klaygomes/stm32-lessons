@@ -71,7 +71,7 @@ Copy your project from @sec-printf, call it `can`, and bring `key.c` and `key.h`
 ```{.c include="../../examples/39-can/can.h"}
 ```
 
-`can.c` asks for `string.h`, `can.h` and `delay.h`, and `CAN_Start` begins with the pins. CAN has got **PA11** for listening and **PA12** for talking:
+`can.c` asks for `string.h`, `can.h` and `delay.h`, and `CAN_Start` begins with the pins. CAN has got **PA11** for listening and **PA12** for talking. Those two only say 0 and 1, so between them and the long wires sits a translator, the **TJA1040**. It does the pushing and letting go on CANH and CANL for us, and passes what it sees back to PA11. Now the pins:
 
 ```{.c include="../../examples/39-can/can.c" snippet="pins" dedent=4}
 ```

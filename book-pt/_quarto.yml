@@ -130,6 +130,7 @@ filters:
   - filters/mascots.lua
   - filters/code-notes.lua
   - filters/terms.lua
+  - filters/project-files.lua
   - bit-explorer
 
 crossref:

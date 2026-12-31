@@ -34,6 +34,8 @@ Na sua placa tem dois em fila, entre o PA8 e um pino do J9. O segundo alisa o qu
                     GND             GND
 ```
 
+Por que esses valores? Atrás de cada resistor, o baldinho leva uns 5 milionésimos de segundo para ficar quase cheio. (nF são nanofarads, como no C32, lá do circuito de reset.) Isso é um pouco mais que uma volta do PWM, de 3,6 milionésimos, então os pulos rápidos são alisados, e o filtro continua rápido o bastante para o som. O segundo resistor é dez vezes maior, para que o segundo balde quase não esvazie o primeiro.
+
 ::: {#fig-filter-lab}
 {{< include ../diagrams/_filter-lab.qmd >}}
 

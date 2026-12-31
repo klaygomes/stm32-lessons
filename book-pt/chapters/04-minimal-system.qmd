@@ -65,7 +65,7 @@ No @sec-the-chip, a gente disse que um clock é uma batida constante, e que tudo
 
 Consegue achar o Y1 na sua placa? Depois que um programa liga o cristal, ele bate 8 milhões de vezes por segundo (8 MHz), e você não ouve nadinha. Muita gente usa esse valor, porque o chip multiplica isso com facilidade até chegar à velocidade máxima, 72 MHz. Ele está ligado em dois pinos do chip, OSC_IN e OSC_OUT (pinos 23 e 24). Com o programa já rodando, dá para passar a usar o cristal.
 
-Um cristal precisa de uma ajudinha para balançar direito. É para isso que servem os dois *capacitores* pequenos ao lado dele, C28 e C29. Um capacitor é como um baldinho de eletricidade: ele enche e esvazia. O tamanho certo depende do cristal. A medida é o picofarad (pF), em geral alguma coisa entre 10 e 33, e aqui são 22.
+Um cristal precisa de uma ajudinha para balançar direito. É para isso que servem os dois *capacitores* pequenos ao lado dele, C28 e C29. Um capacitor é como um baldinho de eletricidade: ele enche e esvazia. O tamanho certo depende do cristal. Capacitor se mede em *farads*, e *pico* quer dizer um milionésimo de milionésimo: são baldinhos minúsculos mesmo. O certo costuma ficar entre 10 e 33 picofarads (pF), e aqui são 22.
 
 Tem um segundo cristal, mais lento, o Y2, com 32.768 batidas por segundo.
 
@@ -97,7 +97,9 @@ O circuito de reset. Aperte o botão, ou ligue a energia, e veja o que a tensão
 Esse circuitinho faz dois serviços:
 
 - **O botão.** No dia a dia, o R19 segura a linha em 3,3 V. Ele é um *resistor*, uma peça que só deixa passar um pouquinho de eletricidade. Quando você aperta o botão, liga a linha direto no 0 V (o GND), e o chip para. Solte, e ele começa do início.
-- **O primeiro instante.** Quando a energia chega, o capacitor C32 está vazio, e um capacitor vazio segura a linha lá embaixo. Ele leva mais ou menos um milésimo de segundo para encher através do resistor. Nesse tempinho a energia se acomoda, e aí o chip acorda sozinho. (O chip também tem um vigia próprio. Ele espera a energia ficar alta o bastante, e depois mais uns milésimos de segundo, só por garantia.)
+
+    E por que um resistor, em vez de um fio direto para os 3,3 V? Só com um fio, apertar o RST ligaria os 3,3 V direto no 0 V, e toda a eletricidade que a fonte consegue dar passaria de uma vez pelo botão. O R19 tem 10K, ou seja, 10.000 *ohms* (o K vale mil), a unidade que diz com quanta força um resistor segura a eletricidade. Então, pelo R19, só passa um fiozinho de 0,33 mA (mA, miliampères, contam quanta eletricidade está passando, e esse fluxo se chama *corrente*). Já um resistor muito maior seguraria a linha tão de leve que um tiquinho de ruído elétrico poderia resetar o chip.
+- **O primeiro instante.** Quando a energia chega, o capacitor C32 está vazio, e um capacitor vazio segura a linha lá embaixo. O C32 guarda 100 nF (um nanofarad são mil picofarads), e leva mais ou menos um milésimo de segundo para encher através do R19. Nesse tempinho a energia se acomoda, e aí o chip acorda sozinho. (O chip também tem um vigia próprio. Ele espera a energia ficar alta o bastante, e depois mais uns milésimos de segundo, só por garantia.)
 
 Ou seja, toda vez que você liga a placa, ela já faz um reset, sem precisar apertar nada.
 
@@ -170,6 +172,12 @@ Nada! O chip só olha o BOOT0 quando começa. Mas, no próximo reset, ele vai pa
 ## O computador enxerga a placa, mas nenhum programa grava, e o LED de energia está apagado. O que houve?
 
 A chave está desligada. O chip USB-serial recebe energia antes da chave, por isso o computador continua achando a porta. Já o microcontrolador não recebe nada.
+:::
+
+::: {.callout-tip collapse="true" icon="false"}
+## E se o C32 fosse mesmo dez vezes maior?
+
+A espera passaria de mais ou menos um milésimo de segundo para um centésimo. Você não ia notar, nem ao ligar a placa, nem ao soltar o RST. As duas esperas são curtas demais para o olho perceber.
 :::
 
 ## Agora é com você {#your-turn}

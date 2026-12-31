@@ -57,6 +57,8 @@ Desligue a placa e coloque o jumper do J8 nos dois pinos de baixo, **`ADC` e `RA
 Nunca coloque mais que 3,3 V num pino que está medindo. Isso pode destruir o chip. Nem abaixo de 0 V. Para medir uma bateria de 9 V, primeiro é preciso diminuir a tensão, com dois resistores.
 :::
 
+E como é que dois resistores fazem isso? Ponha os dois em fila, entre o polo positivo e o negativo da bateria, ligue o negativo no GND e meça onde os dois se encontram. A mesma corrente passa pelos dois, então cada um fica com uma parte dos volts de acordo com os seus ohms. Com 22K do lado do positivo e 10K do lado do negativo, o pino recebe 10 de cada 32 partes, e os 9 V chegam como uns 2,8 V.
+
 ## Arrumando tudo
 
 Copie o projeto do @sec-printf e chame de `adc`. Os arquivos novos são `adc.h` e `adc.c`:

@@ -31,6 +31,8 @@ The ADC can't measure "more gets through". It needs a voltage. So we need one mo
 
 R27 gently pulls the line up to 3.3 V. The sensor sits between that line and ground, and pulls it down. It's just like a button, but one that you can press a little, or a bit more, or all the way.
 
+Why 47K? It's somewhere between what the sensor is like in bright light and in the dark, so the voltage has room to swing. With only 1K there, it would hang near 3.3 V in any ordinary room.
+
 ::: {.pencil}
 You point a torch straight at the sensor. Does the voltage on the line go up or down? And what about the number from the ADC?
 
@@ -50,7 +52,7 @@ Did you notice that it's upside down? **More light, smaller number.** Keep that 
 
 ::: {.questions}
 There's a second resistor on that line, R26. What's it for?
-:   It sits between the sensor and the pin, to be on the safe side. An analog pin draws hardly any current, so your number doesn't notice it.
+:   It's a little insurance. If something goes wrong, say a program makes PF8 an output by mistake, no more than about 3 mA can flow through it. An analog pin draws hardly any current, so your number doesn't notice R26 at all.
 :::
 
 ## Why we need another ADC

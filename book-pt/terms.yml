@@ -1075,3 +1075,6 @@ PA3:
 FA_CREATE_ALWAYS:
   kind: idea
   tip: "Pede ao FatFs um arquivo novo e vazio. Se já existe um com esse nome, ele vai para o lixo."
+GBUF:
+  kind: chip
+  tip: "A saída do chip de música para o anel de fora do conector de fone. Fica em mais ou menos 1,2 V e nunca pode encostar no terra."

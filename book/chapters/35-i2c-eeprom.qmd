@@ -43,6 +43,8 @@ But what if two of them speak at the same time? Two kinds of output have views o
 
 So on I2C, nobody ever pushes a line up. Two small resistors, 4.7K each, pull both lines up to 3.3 V when nobody touches them. So a 1 means "I let go", and a 0 means "I'm pulling". If several chips pull at once, nothing bad happens.
 
+Why 4.7K? It's small enough to pull a wire back up quickly, and big enough that pulling it down takes less than 1 mA: 3.3 V divided by 4700 ohms is 0.7 mA.
+
 That's *open-drain* from @sec-first-led, and here's where it shines!
 
 ## One byte, step by step

@@ -61,7 +61,7 @@ static uint32_t my_number;
 static uint32_t sector_count;
 ```
 
-Os seis pinos são entregues ao SDIO numa função chamada `pins_init`. A placa já tem resistores que puxam as linhas para cima:
+Os seis pinos são entregues ao SDIO numa função chamada `pins_init`. A placa já tem resistores que puxam para cima as linhas de dados e de comando, para cada fio descansar num 1 firme enquanto ninguém está mandando nele, por exemplo antes de o cartão acordar. Eles puxam bem de leve, são de 47K cada um, então quem fala ganha deles sem esforço:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="pins" dedent=4}
 ```

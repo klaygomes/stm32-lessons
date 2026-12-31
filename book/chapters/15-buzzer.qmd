@@ -22,7 +22,7 @@ The one on your board is an active one. So we don't need any music lessons today
 
 ## Too hungry for a pin
 
-So let's connect it to a pin, like the LED, and we're done? Let's ask the two of them first. (They talk in mA, milliamps, which tell you how much electricity flows.)
+So let's connect it to a pin, like the LED, and we're done? Let's ask the two of them first. (They talk in mA, milliamps.)
 
 ::: {.talk}
 **Buzzer:** Hello, pin! About 30 mA for me, please.
@@ -65,9 +65,9 @@ Let's see what's waiting on the other side. A transistor has three legs. The **b
 
 PB8 pushes with 3.3 V. So one of them says 3.3, the other one says 0.7, and with only a wire between them, something has to give. The current shoots up far beyond 25 mA, and the pin or the transistor gets hurt.
 
-R37 keeps the peace. It sits between the two and takes the difference, 3.3 minus 0.7, so 2.6 V. How hard a resistor holds back is counted in *ohms*, and the 1K on R37 means 1000 of them. Then there's a wonderfully simple rule, *Ohm's law*: **the volts across a resistor, divided by its ohms, are the amps that flow**. (One amp is 1000 mA.) Here that's 2.6 V divided by 1000 ohms, so 0.0026 amps, or 2.6 mA. PB8 doesn't even break a sweat.
+R37 keeps the peace. It sits between the two and takes the difference, 3.3 minus 0.7, so 2.6 V. Remember ohms? R37's 1K is 1000 of them. Then there's a wonderfully simple rule, *Ohm's law*: **the volts across a resistor, divided by its ohms, are the amps that flow**. (One amp is 1000 mA.) Here that's 2.6 V divided by 1000 ohms, so 0.0026 amps, or 2.6 mA. PB8 doesn't even break a sweat.
 
-(That's also why your LEDs have R12 and R14. An LED is stubborn in the same way, only at a higher voltage.)
+(That's R12's job next to DS0, too. An LED is stubborn in the same way, only at about 2 V. So R12 takes the other 1.3 V, and 1.3 V divided by 1000 ohms is 0.0013 amps, or 1.3 mA.)
 
 ## And why 1K, of all values?
 

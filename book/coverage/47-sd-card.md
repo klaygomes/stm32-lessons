@@ -70,7 +70,7 @@ Every point in the original, and where it went.
 | 686 | CMD9 with the RCA reads the CSD: capacity and sector size; see the SD 2.0 specification on the disc | kept | The ceremony |
 | 686-687 | CMD7 selects the card, then it can be read and written; SD cards are complex but using one needs only a few API functions | kept | The ceremony |
 | 687 | Hardware used: DS0, serial port 1, TFTLCD, a TF card | kept | Is anybody in the slot? |
-| 687 | Figure: schematic TF1 socket: D0 to D3, CK, CMD; RP2 and R5 47K pull-ups to 3.3 V; C7 100 nF; card detect pin unconnected | kept | Ask a question |
+| 687 | Figure: schematic TF1 socket: D0 to D3, CK, CMD; RP2 and R5 47K pull-ups to 3.3 V on D0 to D3 and CMD, none on the clock; C7 100 nF; card detect pin unconnected | kept | Ask a question |
 | 687 | Figure: chip pins: D0-D3 on PC8-PC11, CK on PC12, CMD on PD2 | kept | Ask a question |
 | 687 | The board has one TF socket; bring your own card | kept | The introduction |
 | 688 | Program outline: init card, block read and write, main | kept | Ask a question and Is anybody in the slot? |

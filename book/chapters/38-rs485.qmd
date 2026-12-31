@@ -149,7 +149,7 @@ PD7 has a second job. It's also connected to the reset pin of the network chip. 
 
 If you shout in the mountains, your voice comes back. A signal does the same thing at the end of a long wire! It bounces, runs back, and disturbs the next bits.
 
-A resistor of 120 ohms at each end swallows the echo. There's one on your board already, that's R35. So in a long line of many, only the first one and the last one should have it. (On our board it's soldered on. If you ever build a long line of Z500s, the ones in the middle have to lose theirs.) And it really should be a line, not a star, because every loose end makes its own echo.
+A resistor of 120 ohms at each end swallows the echo. Why 120? To a quick change, a cable made for this, with its two wires twisted around each other, behaves like a resistor of about 120 ohms, so a real one of the same size at the end soaks it all up, and nothing turns back. There's one on your board already, that's R35. So in a long line of many, only the first one and the last one should have it. (On our board it's soldered on. If you ever build a long line of Z500s, the ones in the middle have to lose theirs.) And it really should be a line, not a star, because every loose end makes its own echo.
 
 There are two more resistors, R30 and R34. They pull A up and B down a little, all the time. Whoever presses the button is much stronger than that. But when nobody does, they keep the line from hanging in the air. Otherwise, everybody would hear ghosts.
 

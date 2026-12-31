@@ -31,6 +31,8 @@ O ADC não sabe medir "passa mais". Ele precisa de uma tensão. Então falta uma
 
 O R27 puxa a linha de leve para os 3,3 V. O sensor fica entre essa linha e o terra, puxando para baixo. É igualzinho a um botão, só que um botão que dá para apertar um pouquinho, um pouco mais, ou até o fundo.
 
+E por que 47K? É um valor no meio do caminho entre o que o sensor vale em ohms no claro e no escuro, e assim a tensão tem espaço para balançar. Com só 1K ali, ela ficaria pendurada perto dos 3,3 V em qualquer sala comum.
+
 ::: {.pencil}
 Você aponta uma lanterna bem na cara do sensor. A tensão na linha sobe ou desce? E o número do ADC?
 
@@ -50,7 +52,7 @@ Reparou que é de ponta-cabeça? **Mais luz, número menor.** Guarde essa, porqu
 
 ::: {.questions}
 Tem um segundo resistor nessa linha, o R26. Para que ele serve?
-:   Ele fica entre o sensor e o pino, por segurança. Um pino analógico quase não puxa corrente, então o seu número nem percebe que ele está ali.
+:   É por precaução. Se alguma coisa der errado, digamos, um programa transforma o PF8 em saída sem querer, não passam mais que uns 3 mA por ele. Um pino analógico quase não puxa corrente, então o seu número nem percebe que o R26 está ali.
 :::
 
 ## Por que precisamos de outro ADC

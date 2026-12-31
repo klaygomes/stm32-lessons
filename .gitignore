@@ -9,6 +9,8 @@ stm32f10x_conf.h
 /PLAN.md
 
 # Built files
+/book/downloads/projects/
+/book-pt/projects.json
 /preview/
 *.elf
 *.bin

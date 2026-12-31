@@ -18,7 +18,7 @@ O tocador de música. Dos dois conectores amarelos, o de cima é o do fone de ou
 ::: {.danger}
 **Na primeira vez que for testar, não coloque o fone no ouvido.** Deixe o fone em cima da mesa e rode o programa. Se der para escutar alguma coisa dali, está alto demais. Aí diminua o `volume` no `main.c` antes de colocar o fone na cabeça.
 
-E, por favor, só ligue fones de ouvido nesse conector. O anel de fora *não* é o terra da placa, então um cabo até o aparelho de som ou até o computador pode queimar o chip.
+E, por favor, só ligue fones de ouvido nesse conector. O anel de fora *não* é o terra da placa. O chip de música tem uma saída só para esse anel (`GBUF`), e a mantém em uns 1,2 V. O fabricante avisa que ela nunca pode ser ligada no terra. Um cabo até o aparelho de som ou até o computador pode fazer exatamente isso, e queimar o chip.
 :::
 
 ::: {.callout-note}
@@ -114,7 +114,7 @@ No final, a gente pergunta o STATUS. Quatro bits dele dizem a versão do chip, e
 ```{.c include="../../examples/51-music/sound.c" snippet="volume"}
 ```
 
-Ué, está de cabeça para baixo, né? O chip não quer saber que *volume* você quer. Ele quer saber quanto é para *tirar*. Com 0, é o máximo que dá, e cada degrau deixa o som meio decibel mais baixo. Ele guarda um número para cada orelha, os dois no mesmo registrador.
+Ué, está de cabeça para baixo, né? O chip não quer saber que *volume* você quer. Ele quer saber quanto é para *tirar*. Com 0, é o máximo que dá, e cada degrau deixa o som meio decibel mais baixo. (O decibel, ou dB, funciona multiplicando, não somando: cada 6 dB a menos cortam pela metade a tensão que vai para o fone, e uns 10 dB a menos soam como metade do volume.) Ele guarda um número para cada orelha, os dois no mesmo registrador.
 
 ::: {.pencil}
 A gente chama `Sound_SetVolume(60)`. Que número vai para cada orelha, e quantos decibéis são?

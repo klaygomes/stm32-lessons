@@ -57,6 +57,8 @@ Switch the board off, and put the cap on J8 on the two lowest pins, **`ADC` and 
 Never put more than 3.3 V on a pin that you're measuring with. It can destroy the chip. And nothing below 0 V, either. If you want to measure a battery with 9 V, you have to make it smaller first, with two resistors.
 :::
 
+How do two resistors do that? Put them in a row from the battery's plus to its minus, join the minus to GND, and measure where the two meet. The same current goes through both, so each takes its share of the volts by its ohms. With 22K on top and 10K below, the pin gets 10 of every 32 parts, so 9 V arrives as about 2.8 V.
+
 ## Setting it up
 
 Copy your project from @sec-printf and call it `adc`. The new files are `adc.h` and `adc.c`:

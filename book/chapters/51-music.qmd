@@ -18,7 +18,7 @@ The music player. The upper one of the two yellow sockets is for your headphones
 ::: {.danger}
 **Don't have the headphones on your ears when you try this for the first time.** Put them on the table and start the program. If you can hear something from there, it's much too loud. Then make `volume` in `main.c` smaller before you put them on.
 
-And please connect only headphones to that socket. Its outer ring is *not* the ground of the board, so a cable to your stereo or your computer could break the chip.
+And please connect only headphones to that socket. Its outer ring is *not* the ground of the board. The music chip has an output just for that ring (`GBUF`), and holds it at about 1.2 V. Its maker says that it must never be connected to ground. A cable to your stereo or your computer can do exactly that, and break the chip.
 :::
 
 ::: {.callout-note}
@@ -114,7 +114,7 @@ At the end, we ask for the STATUS. There are four bits in it with the version of
 ```{.c include="../../examples/51-music/sound.c" snippet="volume"}
 ```
 
-That's upside down, isn't it? The chip doesn't want to know how *loud* you'd like it. It wants to know how much it should take *away*. 0 is as loud as it gets, and each step makes it half a decibel softer. It has one number for each ear, and they share a register.
+That's upside down, isn't it? The chip doesn't want to know how *loud* you'd like it. It wants to know how much it should take *away*. 0 is as loud as it gets, and each step makes it half a decibel softer. (Decibels count loudness by multiplying, not adding: every 6 dB less halves the voltage going to your headphones, and about 10 dB less sounds half as loud.) It has one number for each ear, and they share a register.
 
 ::: {.pencil}
 We call `Sound_SetVolume(60)`. Which number goes to one ear, and how many decibels is that?

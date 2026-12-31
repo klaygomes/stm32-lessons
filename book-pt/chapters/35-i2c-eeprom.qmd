@@ -43,6 +43,8 @@ E se dois falarem ao mesmo tempo? Dois tipos de saída têm opinião sobre isso.
 
 Por isso, no I2C, ninguém nunca empurra uma linha para cima. Dois resistores pequenos, de 4,7K cada, puxam as duas linhas para 3,3 V quando ninguém está mexendo nelas. Então 1 quer dizer "soltei", e 0 quer dizer "estou puxando". Se vários chips puxarem juntos, não acontece nada de ruim.
 
+Por que 4,7K? É pequeno o bastante para puxar o fio de volta para cima bem depressa, e grande o bastante para que puxar o fio para baixo custe menos de 1 mA: 3,3 V divididos por 4.700 ohms dá 0,0007 ampère, ou 0,7 mA.
+
 Esse é o *open-drain* do @sec-first-led, e é aqui que ele brilha!
 
 ## Um byte, passo a passo

@@ -8,7 +8,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SOURCE, TARGET = ROOT / "book", ROOT / "book-pt"
-COPIED = ["_extensions", "filters", "fonts", "art", "downloads", "styles.css", "theme.scss", "manual.json"]
+COPIED = ["_extensions", "filters", "fonts", "art", "downloads", "projects.json", "styles.css", "theme.scss", "manual.json"]
 MARKED = ["data-text", "data-where", "aria-label", "title", "placeholder", "alt", "aria-valuetext"]
 MEASURE = re.compile(r"^[~≈]?\d+\.\d+ ?(?:V|ms|mA|µs|s|MHz|GHz|°C)$")
 HYPHENATED = re.compile(r"^[A-Z][a-z]*-[a-z]+$")

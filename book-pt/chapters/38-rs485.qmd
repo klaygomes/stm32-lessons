@@ -151,7 +151,7 @@ O PD7 faz um bico por fora: ele também está ligado no reset do chip de rede. O
 
 Quem grita na montanha ouve a própria voz voltando. No fim de um fio comprido, um sinal faz a mesma coisa! Ele bate na ponta, volta correndo e atrapalha os próximos bits.
 
-Um resistor de 120 ohms em cada ponta engole o eco. A sua placa já vem com um, o R35. Então, numa linha comprida com muita gente, só as duas placas das pontas deveriam ficar com o resistor. (Na nossa placa ele é soldado. Se um dia você montar uma fila enorme de Z500, as do meio vão ter que perder o delas.) E tem que ser uma fila mesmo, não uma estrela, porque cada ponta solta inventa o próprio eco.
+Um resistor de 120 ohms em cada ponta engole o eco. Por que 120? Quando o sinal muda depressa, um cabo feito para esse tipo de ligação, com os dois fios trançados um no outro, se comporta como um resistor de uns 120 ohms. Aí um resistor de verdade, do mesmo tamanho, na ponta, bebe tudo, e nada volta. A sua placa já vem com um, o R35. Então, numa linha comprida com muita gente, só as duas placas das pontas deveriam ficar com o resistor. (Na nossa placa ele é soldado. Se um dia você montar uma fila enorme de Z500, as do meio vão ter que perder o delas.) E tem que ser uma fila mesmo, não uma estrela, porque cada ponta solta inventa o próprio eco.
 
 Tem mais dois resistores, o R30 e o R34. O tempo todo, eles puxam o A um pouquinho para cima e o B um pouquinho para baixo. Quem está com o botão apertado puxa com muito mais força que eles. Mas quando ninguém está apertando, eles não deixam a linha solta no ar. Senão, todo mundo ia ouvir fantasma.
 

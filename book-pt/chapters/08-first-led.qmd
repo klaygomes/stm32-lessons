@@ -56,11 +56,11 @@ E tem hora que quem manda no pino não é o nosso programa, e sim outra parte do
 
 Agora a metade de cima, a da entrada. O triângulo é um *Schmitt trigger*. Sinal de verdade é uma bagunça, e ele transforma aquilo num 0 ou num 1 bem limpinho, que a gente lê no IDR. Ele continua escutando mesmo no modo de saída (é a linha roxa do desenho), e assim dá para conferir o que o pino está fazendo de verdade. Outras partes do chip também podem escutar por aqui. É assim que a porta serial ouve o que o computador manda: o pino de recepção dela é uma entrada e pronto.
 
-Mas o que uma entrada lê quando não tem nada ligado nela? Sinceramente? Qualquer coisa. É a tal entrada **flutuante**. Encoste um multímetro num pino desses e você vai ver um volt e pouco, passeando para lá e para cá. Por isso a gente costuma ligar um dos dois resistorzinhos de dentro: com o **pull-up** o pino descansa em 1, e com o **pull-down**, em 0. Os dois usam o mesmo ajuste, e quem escolhe é o bit do pino no ODR: 1 para cima, 0 para baixo. Eles são fracos de propósito. Se precisar de mais corrente, coloque um resistor seu por fora. Ah, e é flutuando que quase todo pino acorda depois de um reset.
+Mas o que uma entrada lê quando não tem nada ligado nela? Sinceramente? Qualquer coisa. É a tal entrada **flutuante**. Encoste um multímetro num pino desses e você vai ver um volt e pouco, passeando para lá e para cá. Por isso a gente costuma ligar um dos dois resistorzinhos de dentro: com o **pull-up** o pino descansa em 1, e com o **pull-down**, em 0. Os dois usam o mesmo ajuste, e quem escolhe é o bit do pino no ODR: 1 para cima, 0 para baixo. Eles são fracos de propósito: com uns 40K, ou seja, 40.000 ohms, um botão ou outro chip ganha deles sem esforço, e quase não se gasta corrente enquanto isso. Se precisar de mais corrente, coloque um resistor seu por fora. Ah, e é flutuando que quase todo pino acorda depois de um reset.
 
 Por último, o **analógico**. Para medir uma tensão, um 0 ou 1 limpinho não serve de nada, a gente quer o valor de verdade. Então, neste modo, o sinal vai direto para o ADC, ou vem direto do DAC, e todo o resto fica desligado.
 
-O desenho deixou uma coisa de fora: cada pino também tem dois diodinhos de proteção, que seguram tensões um pouco altas ou um pouco baixas demais.
+O desenho deixou uma coisa de fora: cada pino também tem dois *diodos* minúsculos de proteção (peças que só deixam a eletricidade passar num sentido), que seguram tensões um pouco altas ou um pouco baixas demais.
 
 ::: {.pencil}
 Duas charadas. (a) Um botão liga o pino nos 3,3 V quando alguém aperta. Qual é o modo? (b) Alguém ligou um LED do outro jeito: entre o pino e o 0 V. Qual modo de saída acende esse LED, e com 1 ou com 0?
@@ -84,10 +84,14 @@ Antes de mexer no desenho, faça uma aposta. Para acender o DS0, o PB5 tem que f
 ::: {#fig-led-circuit}
 {{< include ../diagrams/_led-circuit.qmd >}}
 
-Os 3,3 V do LED vêm da placa. Quem decide se passa corrente é o pino.
+Os 3,3 V do LED vêm da placa, e quem decide se passa corrente é o pino. Os números são calculados, como num simulador de circuitos, supondo uns 2 V no LED: [volts]{.volts-word} num ponto, [miliampères]{.amps-word} pelo fio.
 :::
 
 Agora brinque à vontade com a @fig-led-circuit. Apostou em nível alto? Surpresa! O LED fica entre os 3,3 V e o nosso pino, então só passa corrente quando o pino está em **nível baixo**. Em 0 acende, em 1 apaga.
+
+E o R12, está fazendo o quê ali? Não podia ser só um fio? Um LED é um diodo, e depois que acende ele quase não segura nada. Só com um fio, passaria corrente demais, e o DS0 ou o pino iam se machucar. (O limite do pino é 25 mA.)
+
+Um resistor segura a corrente, como você viu no @sec-minimal-system. Dos 3,3 V, o LED fica com uns 2 V para ele (depende da cor). Sobra 1,3 V para o resistor, e com 1K isso deixa passar só uns 1,3 mA. Dá e sobra para enxergar. Agora experimente os outros na @fig-led-circuit: com 100 ohms brilha mais, mas gasta umas dez vezes mais corrente, e com 10K fica só um brilhinho fraco.
 
 A sua placa é outra? Sem problema. Procure o LED no esquema dela, troque o pino e o nível, e o resto fica igual.
 

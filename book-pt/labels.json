@@ -11,5 +11,9 @@
   "board": "Na placa",
   "chip": "Dentro do chip",
   "idea": "Bom saber",
-  "manual": "Manual da ST, página %d"
+  "manual": "Manual da ST, página %d",
+  "files": "Os arquivos deste capítulo",
+  "files-start": "Arquivos iniciais",
+  "files-finished": "Arquivos finais",
+  "files-library": "Descompacte ao lado da sua pasta `library`. Um projeto que usa a biblioteca também precisa da sua própria cópia de `stm32f10x_conf.h` dentro dele: esse arquivo é da ST, por isso não vem no zip."
 }

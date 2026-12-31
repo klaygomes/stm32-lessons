@@ -9,6 +9,7 @@ language:
 project:
   type: book
   output-dir: _book
+  pre-render: python3 tools/make_downloads.py
   post-render: python3 tools/stamp_files.py
   resources:
     - fonts
@@ -128,6 +129,7 @@ filters:
   - filters/mascots.lua
   - filters/code-notes.lua
   - filters/terms.lua
+  - filters/project-files.lua
   - bit-explorer
 
 crossref:

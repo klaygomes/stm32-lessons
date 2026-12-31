@@ -186,19 +186,36 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
   customElements.define('breath-lab', BreathLab);
 })();
 (() => {
+  const SUPPLY = 3.3;
+  const LED_DROP = 2;
+  const PIN_LIMIT = 25;
   class LedCircuit extends HTMLElement {
     connectedCallback() {
       this.addEventListener('change', () => this.draw());
       this.draw();
     }
     draw() {
-      const low = this.querySelector('input:checked').value === 'low';
+      const low = this.querySelector('[name=level]:checked').value === 'low';
+      const ohms = Number(this.querySelector('[name=resistor]:checked').value);
+      const milliamps = !low ? 0 : ohms ? ((SUPPLY - LED_DROP) / ohms) * 1000 : Infinity;
+      const isTooMuch = milliamps > PIN_LIMIT;
+      const amps = `${short(Number(milliamps.toPrecision(2)))} mA`;
       this.classList.toggle('flowing', low);
-      this.querySelector('[data-led]').style.opacity = low ? 1 : 0;
-      this.querySelector('[data-flow]').style.opacity = low ? 1 : 0;
+      this.classList.toggle('wired', !ohms);
+      this.classList.toggle('too-much', isTooMuch);
+      this.querySelector('[data-led]').style.opacity = !low ? 0 : ohms === 10000 ? 0.4 : ohms === 1000 ? 0.8 : 1;
+      this.querySelector('[data-resistor]').textContent = { 0: visible('a wire'), 100: 'R12, 100', 1000: 'R12, 1K', 10000: 'R12, 10K' }[ohms];
+      this.querySelector('[data-node]').textContent = !low || !ohms ? '3.3 V' : `${decimal(LED_DROP, 1)} V`;
+      this.querySelector('[data-amps]').textContent = isTooMuch ? '!!!' : low ? `${amps} →` : amps;
       this.querySelector('[data-level]').textContent = low ? '0 V' : '3.3 V';
       this.querySelector('[data-value]').textContent = low ? '1u << (16 + 5)' : '1u << 5';
       this.querySelector('[data-result]').textContent = low ? '// PB5 low: LED on' : '// PB5 high: LED off';
+      const show = {
+        current: isTooMuch ? visible('far too much') : amps,
+        light: !low ? visible('dark') : !ohms ? visible('very bright, but not for long') : ohms === 100 ? visible('very bright') : ohms === 1000 ? visible('bright') : visible('faint'),
+        story: !low ? visible('Both ends sit at 3.3 V, so nothing flows.') : !ohms ? visible('Nothing holds the current back. DS0 or the pin gets hurt.') : ohms === 100 ? visible('The pin can take it, but it is far more than a little light needs.') : ohms === 1000 ? visible('Plenty of light, and the pin hardly notices.') : visible('Very gentle, and a lot dimmer.'),
+      };
+      for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
   }
   customElements.define('led-circuit', LedCircuit);
@@ -535,6 +552,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
   const SUPPLY = 3.3;
   const AWAKE_ABOVE = 2;
   const RC_MS = 1;
+  const PULL_UP_OHMS = 10_000;
 
   class ResetLab extends HTMLElement {
     connectedCallback() {
@@ -554,6 +572,9 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       part('dot').setAttribute('cx', x);
       part('dot').setAttribute('cy', y);
       part('ms').textContent = `${decimal(ms, 1)} ms`;
+      const through = ((SUPPLY - volts(ms)) / PULL_UP_OHMS) * 1000;
+      part('volts').textContent = `${decimal(volts(ms), 1)} V`;
+      part('amps').textContent = `${decimal(through, 2)} mA`;
       part('state').textContent = volts(ms) >= AWAKE_ABOVE ? 'free to start from the beginning.' : 'held in reset.';
     }
   }
@@ -1656,6 +1677,8 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       const share = resistance / (resistance + PULL_UP);
       const number = Math.round(share * LARGEST);
       this.querySelector('[data-volts]').textContent = `${decimal(share * SUPPLY, 2)} V`;
+      const microamps = ((SUPPLY * (1 - share)) / PULL_UP) * 1000;
+      for (const place of this.querySelectorAll('[data-amps]')) place.textContent = microamps < 1 ? visible('under 0.001 mA') : `${short(Number((microamps / 1000).toPrecision(2)))} mA`;
       this.querySelector('[data-flow]').style.strokeWidth = 2 + 10 * (1 - share);
       this.querySelector('[data-sun]').style.opacity = 0.12 + (0.88 * light) / 100;
       const show = {

@@ -56,11 +56,11 @@ And sometimes it isn't our program that should drive the pin, but another part o
 
 Now the top half, the input side. The triangle is a *Schmitt trigger*. Real signals are messy, and it turns them into a clean 0 or 1, which we read from IDR. It keeps listening in output mode too (that's the purple line in the picture), so you can check what the pin is really doing. Other parts of the chip can listen here as well. That's how the serial port hears what your computer sends: its receiving pin is simply an input.
 
-But what does an input read when nothing is connected to it? Honestly, anything. That's a **floating** input. Put a multimeter on one and you'll see one point something volts, wandering about. So we usually switch on one of the two small resistors inside: the **pull-up** makes the pin rest at 1, and the **pull-down** makes it rest at 0. Both use the same setting, and the pin's bit in ODR picks which one you get: 1 for up, 0 for down. They're weak on purpose. If you need more current than that, add your own resistor outside. By the way, floating is how almost every pin wakes up after a reset.
+But what does an input read when nothing is connected to it? Honestly, anything. That's a **floating** input. Put a multimeter on one and you'll see one point something volts, wandering about. So we usually switch on one of the two small resistors inside: the **pull-up** makes the pin rest at 1, and the **pull-down** makes it rest at 0. Both use the same setting, and the pin's bit in ODR picks which one you get: 1 for up, 0 for down. They're weak on purpose: at about 40K, so 40,000 ohms, a button or another chip easily wins against them, and hardly any current is wasted while it does. If you need more current than that, add your own resistor outside. By the way, floating is how almost every pin wakes up after a reset.
 
 Last, there's **analog**. For measuring a voltage, a clean 0 or 1 is no use to us, we want the real thing. So in this mode the signal goes straight to the ADC, or comes straight from the DAC, and everything else is switched off.
 
-One thing the picture leaves out: each pin also has two tiny protection diodes, which catch voltages that are a little too high or too low.
+One thing the picture leaves out: each pin also has two tiny protection *diodes* (parts that let electricity through one way only), which catch voltages that are a little too high or too low.
 
 ::: {.pencil}
 Two puzzles. (a) A button connects the pin to 3.3 V when you press it. Which mode? (b) Somebody wires an LED the other way, from the pin to 0 V. Which output mode lights it, and with a 1 or a 0?
@@ -84,10 +84,14 @@ Before you touch the picture, make a bet. To light DS0, do we make PB5 high or l
 ::: {#fig-led-circuit}
 {{< include ../diagrams/_led-circuit.qmd >}}
 
-The LED gets its 3.3 V from the board. The pin decides whether current can flow.
+The LED gets its 3.3 V from the board, and the pin decides whether current can flow. The numbers are calculated, like in a circuit simulator, with about 2 V across the LED: [volts]{.volts-word} at a point, and [milliamps]{.amps-word} through the wire.
 :::
 
 Now play with @fig-led-circuit. Did you bet on high? Surprise! The LED sits between 3.3 V and our pin, so current only flows when the pin is **low**. Low means on, high means off.
+
+And what is R12 doing there? Couldn't it be a plain wire? An LED is a diode, and once it's lit it hardly holds back at all. With only a wire, far too much would rush through, and DS0 or the pin would get hurt. (The pin's limit is 25 mA.)
+
+A resistor holds back, as you saw in @sec-minimal-system. The LED keeps about 2 V of the 3.3 for itself (that depends on its color). The resistor gets the other 1.3 V, and through 1K that lets only about 1.3 mA flow. That's plenty to see. Now try the others in @fig-led-circuit: 100 ohms is brighter but wastes about ten times as much, and 10K leaves only a faint glow.
 
 If you have a different board, no problem. Find the LED in your schematic, change the pin and the level, and everything else stays the same.
 

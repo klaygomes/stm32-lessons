@@ -1075,3 +1075,6 @@ PA3:
 FA_CREATE_ALWAYS:
   kind: idea
   tip: "Asks FatFs for a new, empty file. If there's one with that name already, it's thrown away."
+GBUF:
+  kind: chip
+  tip: "The music chip's output for the outer ring of the headphone socket. It sits at about 1.2 V and must never touch ground."

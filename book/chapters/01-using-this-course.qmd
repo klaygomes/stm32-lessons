@@ -20,6 +20,9 @@ Do I have to read the chapters in order?
 
 Will you keep asking me to guess things?
 :   Yes, because you remember what you had to think about. Being wrong is fine.
+
+Can I download the code instead of typing it?
+:   You can. Every chapter with a program has a small box at the top, with the files you start with and the finished ones. But type it yourself first. The finished files are for the evening when nothing works and you want to compare.
 :::
 
 At the end there's always something to try on your own. It's tempting to skip that and read on, we know. But you can read about riding a bike all day long, and you'll still fall off the first time you try.

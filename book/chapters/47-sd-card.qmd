@@ -61,7 +61,7 @@ static uint32_t my_number;
 static uint32_t sector_count;
 ```
 
-The six pins get handed over to the SDIO, in a function called `pins_init`. There are resistors on the board that pull the lines up:
+The six pins get handed over to the SDIO, in a function called `pins_init`. There are resistors on the board that pull the data and command lines up, so that each wire rests at a steady 1 while nobody is driving it, for example before the card has woken up. They're gentle, 47K each, so whoever talks easily wins:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="pins" dedent=4}
 ```

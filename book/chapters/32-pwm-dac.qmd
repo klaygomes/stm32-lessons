@@ -34,6 +34,8 @@ On your board, there are two of them in a row, between PA8 and a pin on J9. The 
                     GND             GND
 ```
 
+Why those values? Each resistor with its capacitor needs about 5 millionths of a second to fill most of the way. (nF are nanofarads, like on C32 at the reset button.) That's a bit longer than one PWM round of 3.6 millionths, so the quick jumps get smoothed, and still quick enough for sound. The second resistor is ten times bigger, so that the second bucket hardly drains the first.
+
 ::: {#fig-filter-lab}
 {{< include ../diagrams/_filter-lab.qmd >}}
 

@@ -20,6 +20,9 @@ Preciso ler os capítulos na ordem?
 
 Vocês vão ficar me pedindo para adivinhar coisas?
 :   Vamos, sim, porque a gente lembra daquilo que teve que pensar. Pode errar à vontade.
+
+Dá para baixar o código em vez de digitar?
+:   Dá. Todo capítulo com programa tem uma caixinha no começo, com os arquivos de partida e os prontos. Mas primeiro digite. Os prontos são para aquela noite em que nada funciona e você quer comparar.
 :::
 
 No final sempre tem alguma coisa para você tentar por conta própria. Dá uma vontade danada de pular e seguir lendo, a gente sabe. Só que dá para passar o dia inteiro lendo sobre como andar de bicicleta e, mesmo assim, levar um tombo na primeira tentativa.

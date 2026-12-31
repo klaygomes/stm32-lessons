@@ -22,7 +22,7 @@ O da placa é dos ativos. Então hoje não tem aula de música. Com energia, api
 
 ## Muita fome para um pino só
 
-Então é só ligar no pino, que nem o LED, e pronto? Melhor perguntar primeiro para os dois interessados. (Eles conversam em mA, miliampères, que dizem quanta eletricidade está passando.)
+Então é só ligar no pino, que nem o LED, e pronto? Melhor perguntar primeiro para os dois interessados. (Eles conversam em mA, miliampères.)
 
 ::: {.talk}
 **Buzzer:** Oi, pino! Me vê uns 30 mA, por favor.
@@ -65,9 +65,9 @@ Vamos ver o que está esperando do outro lado. Um transistor tem três perninhas
 
 Só que o PB8 empurra com 3,3 V. Um diz 3,3, o outro diz 0,7, e só com um fio entre os dois alguém vai ter que ceder. A corrente dispara muito além dos 25 mA, e o pino ou o transistor se machuca.
 
-O R37 é quem aparta a briga. Ele fica entre os dois e segura a diferença, 3,3 menos 0,7, ou seja, 2,6 V. A força com que um resistor segura a corrente se mede em *ohms*, e o 1K do R37 quer dizer 1.000 deles. Aí vem uma regra maravilhosamente simples, a *lei de Ohm*: **pegue os volts que o resistor está segurando, divida pelos ohms dele, e você tem os ampères que passam**. (Um ampère vale 1.000 mA.) Aqui são 2,6 V divididos por 1.000 ohms, o que dá 0,0026 ampère, ou 2,6 mA. O PB8 nem chega a suar.
+O R37 é quem aparta a briga. Ele fica entre os dois e segura a diferença, 3,3 menos 0,7, ou seja, 2,6 V. Lembra dos ohms? O 1K do R37 são 1.000 deles. Aí vem uma regra maravilhosamente simples, a *lei de Ohm*: **pegue os volts que o resistor está segurando, divida pelos ohms dele, e você tem os ampères que passam**. (Um ampère vale 1.000 mA.) Aqui são 2,6 V divididos por 1.000 ohms, o que dá 0,0026 ampère, ou 2,6 mA. O PB8 nem chega a suar.
 
-(É por isso também que os LEDs têm o R12 e o R14. O LED é teimoso do mesmo jeito, só que numa tensão mais alta.)
+(É o mesmo serviço que o R12 faz ao lado do DS0. O LED é teimoso do mesmo jeito, só que lá pelos 2 V. Então o R12 segura o 1,3 V que sobra, e 1,3 V divididos por 1.000 ohms dá 0,0013 ampère, ou 1,3 mA.)
 
 ## E por que logo 1K?
 

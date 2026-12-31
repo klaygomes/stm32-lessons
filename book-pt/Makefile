@@ -1,7 +1,7 @@
 PROBLEMS = Unable to resolve|WARN|ERROR|Cannot open
 TOOLS = ../book/tools
 SOURCE_CHECKS = check-translation check-goals check-terms
-PAGE_CHECKS = check-tips check-versions check-layout
+PAGE_CHECKS = check-tips check-versions check-downloads check-layout
 
 check: localize
 	@$(MAKE) --no-print-directory -j3 $(SOURCE_CHECKS)
@@ -11,6 +11,7 @@ check: localize
 	@echo 'Edição em português pronta.'
 
 localize:
+	@python3 $(TOOLS)/make_downloads.py
 	@python3 $(TOOLS)/localize.py
 	@cat goals/*.yml > goals.yml
 
@@ -29,6 +30,8 @@ check-tips:
 	@python3 $(TOOLS)/check_tips_stay_in_text.py
 check-versions:
 	@python3 $(TOOLS)/stamp_files.py --check
+check-downloads:
+	@python3 $(TOOLS)/check_downloads.py
 check-layout:
 	@node $(TOOLS)/check_layout.mjs
 
