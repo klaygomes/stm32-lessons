@@ -131,7 +131,7 @@ Um byte está em branco, ou seja, tem `0xFF`. Você grava `0xF0` nele e, depois,
 Experimente: grave, e depois grave por cima.
 :::
 
-Quer o seu 1 de volta? Então jogue a folha fora e pegue uma nova. O nome disso é *apagar*. E não dá para apagar uma letrinha só. A menor folha tem **4.096 bytes** e se chama *setor*.
+Quer o seu 1 de volta? Então jogue a folha fora e pegue uma nova (isso é *apagar*). E não dá para apagar uma letrinha só. A menor folha (um *setor*) tem **4.096 bytes**.
 
 Então, para mudar uma letra no meio de um setor, você precisa ler o setor inteiro, trocar a letra na memória, apagar e gravar tudo de volta. É isso que um computador passa o dia fazendo.
 

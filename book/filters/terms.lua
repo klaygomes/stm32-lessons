@@ -19,6 +19,9 @@ local function load_terms()
     terms[name] = {
       kind = pandoc.utils.stringify(entry.kind),
       tip = pandoc.utils.stringify(entry.tip),
+      formal = entry.formal and pandoc.utils.stringify(entry.formal),
+      url = entry.url and pandoc.utils.stringify(entry.url),
+      url_label = entry.url_label and pandoc.utils.stringify(entry.url_label),
       section = entry.manual and pandoc.utils.stringify(entry.manual),
     }
     assert(KINDS[terms[name].kind], "terms.yml: unknown kind for " .. name)
@@ -53,14 +56,25 @@ local function manual_data(section)
   return string.format(' data-manual-url="%s" data-manual-label="%s" data-manual-title="%s"', escape(url), escape(label), escape(title))
 end
 
+local function link_data(term)
+  if term.section or not term.url then return manual_data(term.section) end
+  local label = assert(term.url_label, "terms.yml: a url needs a url_label")
+  return string.format(' data-manual-url="%s" data-manual-label="%s" data-manual-title="%s"', escape(term.url), escape(label), escape(label))
+end
+
+local function formal_data(formal)
+  if not formal then return "" end
+  return string.format(' data-formal="%s" data-formal-label="%s"', escape(formal), escape(LABELS.formally))
+end
+
 local function render(name)
   local term = terms[name]
   local tag = term.kind == "idea" and "span" or "code"
   local tabindex = seen[name] and "-1" or "0"
   seen[name] = true
   return pandoc.RawInline("html", string.format(
-    '<%s class="term term-%s" tabindex="%s" data-label="%s" data-tip="%s"%s>%s</%s>',
-    tag, term.kind, tabindex, LABELS[term.kind], escape(term.tip), manual_data(term.section), escape(name), tag))
+    '<%s class="term term-%s" tabindex="%s" data-label="%s" data-tip="%s"%s%s>%s</%s>',
+    tag, term.kind, tabindex, LABELS[term.kind], escape(term.tip), formal_data(term.formal), link_data(term), escape(name), tag))
 end
 
 local function phrase_at(inlines, start, words)

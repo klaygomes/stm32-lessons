@@ -55,7 +55,7 @@ São poucas regras:
 
 1. **Começo.** O mestre puxa o SDA para baixo com o SCL ainda em nível alto. É o sinal de "Atenção!"
 2. **Oito bits**, o maior primeiro. O SDA só pode mudar com o SCL em nível baixo. Com o SCL em nível alto, o bit vale.
-3. **Uma resposta.** No nono pulso de clock, o mestre solta o SDA. Se o outro entendeu, puxa a linha para baixo. Isso se chama *ACK*. Se ninguém puxa, a linha continua em nível alto, e isso é um *NACK*.
+3. **Uma resposta.** No nono pulso de clock, o mestre solta o SDA. Se o outro entendeu, puxa a linha para baixo (um *ACK*). Se ninguém puxa, a linha continua em nível alto (um *NACK*).
 4. Depois de quantos bytes você quiser, **o fim**: o SDA sobe com o SCL em nível alto.
 
 ::: {#fig-wire-lab}

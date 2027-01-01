@@ -69,7 +69,7 @@ Nessas linhas você não precisa mexer nunca mais. Copie o `printf.c` para qualq
 
 ## Especificadores de formato, ou preenchendo as lacunas
 
-E como se diz para o `printf` o que escrever? Você monta a frase e deixa uma lacuna onde for entrar um valor. Em C, essa lacuna se chama *especificador de formato*. Ele começa com `%`, e a letra que vem depois diz que tipo de coisa vai ali. Depois vêm os valores, um para cada especificador, na mesma ordem.
+E como se diz para o `printf` o que escrever? Você monta a frase e, onde for entrar um valor, deixa uma lacuna (em C, um *especificador de formato*). Ele começa com `%`, e a letra que vem depois diz que tipo de coisa vai ali. Depois vêm os valores, um para cada especificador, na mesma ordem.
 
 ::: {.pencil}
 `%d` é para número inteiro, `%f` é para número com casas decimais, e `.2` quer dizer duas casas depois do ponto. Mas e o 6, faz o quê? Antes de brincar com a figura, anote o que vai aparecer, com os espaços e tudo.

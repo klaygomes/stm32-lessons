@@ -55,7 +55,7 @@ There are only a few rules:
 
 1. **Begin.** The master pulls SDA down while SCL is still high. That's the signal for "Attention!"
 2. **Eight bits**, the biggest one first. SDA may only change while SCL is low. While SCL is high, the bit counts.
-3. **One answer.** For the ninth clock pulse, the master lets go of SDA. If the other one has understood, it pulls the line down. That's called an *ACK*. If nobody pulls, the line stays high, and that's a *NACK*.
+3. **One answer.** For the ninth clock pulse, the master lets go of SDA. If the other one has understood, it pulls the line down (an *ACK*). If nobody pulls, the line stays high (a *NACK*).
 4. After as many bytes as you like, **the end**: SDA goes up while SCL is high.
 
 ::: {#fig-wire-lab}

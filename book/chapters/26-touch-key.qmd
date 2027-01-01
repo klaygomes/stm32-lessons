@@ -10,7 +10,7 @@ And still, it's a button. You have dozens of these at home, on your stove, on yo
 
 ## You are part of the capacitor
 
-Do you remember the capacitor from @sec-minimal-system, which stores electricity? The funny thing is that you don't have to buy one. Any two pieces of metal that are close together make a small one, all by themselves. The copper pad and the metal around it are such a pair. It's a really tiny capacitor, but it's there.
+Do you remember the capacitor from @sec-minimal-system, which stores electric charge? The funny thing is that you don't have to buy one. Any two pieces of metal that are close together make a small one, all by themselves. The copper pad and the metal around it are such a pair. It's a really tiny capacitor, but it's there.
 
 And now comes your finger. You're mostly made of salty water, and that conducts electricity quite well. So when you put your finger on the pad, you become part of the capacitor. And you're big!
 

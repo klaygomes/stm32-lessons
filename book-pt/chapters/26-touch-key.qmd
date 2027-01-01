@@ -10,7 +10,7 @@ E mesmo assim é um botão. Você tem dezenas deles em casa, no fogão, na máqu
 
 ## Você faz parte do capacitor
 
-Lembra do capacitor do @sec-minimal-system, que armazena eletricidade? O engraçado é que nem precisa comprar um. Dois pedaços de metal pertinho um do outro já formam, sozinhos, um capacitor bem pequeno. A área de toque (o *pad*, como se diz na bancada) e o metal em volta dela são um par desses. É um capacitor minúsculo, mas está lá.
+Lembra do capacitor do @sec-minimal-system, que armazena carga elétrica? O engraçado é que nem precisa comprar um. Dois pedaços de metal pertinho um do outro já formam, sozinhos, um capacitor bem pequeno. A área de toque (o *pad*, como se diz na bancada) e o metal em volta dela são um par desses. É um capacitor minúsculo, mas está lá.
 
 E aí chega o seu dedo. Você é, em boa parte, água salgada, que conduz eletricidade muito bem. Então, quando você põe o dedo na área de toque, passa a fazer parte do capacitor. E você é grande!
 

@@ -56,6 +56,14 @@ Um pensamento, uma frase: junte com vírgula, "e", "mas", "porque", "então" o q
 
 Regra geral: a metáfora apresenta o conceito novo. Depois de explicado, use sempre o nome real, também nos capítulos seguintes: interrupção, e não campainha; bit-banding, e não portinha; struct, e não ficha; arquivo, e não gaveta. Os apelidos da tabela abaixo valem só para a primeira explicação.
 
+## O termo ao lado do que ele nomeia
+
+O termo técnico vai entre parênteses, junto da explicação: "de nível baixo para alto (borda de subida, ou *rising*) e de alto para baixo (borda de descida, ou *falling*)". Não deixe para uma frase depois ("A ST chama de..."). Em seguida, diga o que fazer com ele. A frase separada só vale quando o nome é a surpresa ou a piada.
+
+## Diga o que acontece de verdade
+
+Descreva o circuito pelo que dá para medir: "quando pressionado, o KEY_UP eleva a tensão do pino para 3,3 V", e não "o KEY_UP traz 3,3 V" nem "o botão traz o terra". Se o texto faz uma pergunta, a resposta vem logo em seguida e com o nome certo ("então é a borda de subida").
+
 ## O que não muda
 
 - Código, nomes de arquivos, de pinos, de registradores, comandos, o que o programa imprime. Os programas são os mesmos nas duas edições, e foram testados assim. Quando o texto cita algo em inglês que aparece na tela, explique o sentido na primeira vez.

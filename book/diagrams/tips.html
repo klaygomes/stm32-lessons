@@ -19,6 +19,14 @@
     label.textContent = term.dataset.label;
     box.className = `tip tip-${term.className.split('term-')[1]}`;
     box.append(label, term.dataset.tip);
+    if (term.dataset.formal) {
+      const formal = document.createElement('p');
+      const name = document.createElement('b');
+      name.textContent = `${term.dataset.formalLabel}: `;
+      formal.className = 'tip-formal';
+      formal.append(name, term.dataset.formal);
+      box.append(formal);
+    }
     if (term.dataset.manualUrl) {
       const link = document.createElement('a');
       Object.assign(link, { className: 'manual-link', href: term.dataset.manualUrl, target: '_blank', title: term.dataset.manualTitle, textContent: term.dataset.manualLabel });

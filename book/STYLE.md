@@ -87,6 +87,20 @@ Go from broad to narrow, like a news story: a scene from everyday life, then the
 
 When the text mentions a function, a macro, a struct, a register, a file, or a pin, its name comes in the same sentence: "`NVIC_SetPendingIRQ` triggers an interrupt from your program", not "there's a function that triggers an interrupt". Without the name, the reader has to stop and search the code for it. The sentence before a code block names what the block defines and says what it's for.
 
+## Put the term next to what it names
+
+Give a technical term in parentheses right where its meaning is explained, not in a sentence of its own afterwards. Then say what the reader does with it.
+
+| Term comes late | Term in place |
+|---|---|
+| "A pin can change in two directions, from low to high or from high to low. You tell the EXTI which one. ST calls them the rising and the falling edge." | "A pin can change in two directions: from low to high (the *rising* edge) and from high to low (the *falling* edge). You tell the EXTI which of them you're interested in." |
+
+A sentence of its own is right when the name is the surprise or the joke ("It's called bit-banding. Sounds like a punk band").
+
+## Say what really happens, and answer the question
+
+Describe a circuit or a chip by what you could measure: the voltage of the pin, in volts, and which way it goes. Not "the button brings ground", but "the button pulls the pin down to nearly 0 V". When the text asks a question, the next sentences answer it with the real term: "so that's the falling edge".
+
 ## New code gets a real explanation
 
 The owner of this course found a chapter that showed six pieces of new code and hardly said what the lines do. Code that appears for the first time gets all of this:
@@ -112,6 +126,8 @@ If a word means something else in one place, write `[remapping]{.plain}` there, 
 
 Write each tip as one or two friendly sentences. If a chip pin is wired to something on the board, say so. `make check` fails when a chapter uses a technical name in capitals that has no tip.
 
+Every `chip` entry also has a `formal` line. The friendly tip says what the thing is for; the formal line, shown smaller below it, gives an engineer the exact version: the official name, the width, the address, the reset value, the bus, the allowed values. One line, at most 170 characters, taken from RM0008 or the datasheet and never from memory. It doesn't repeat the friendly tip, and it may use names the course hasn't explained. Write it with quotes: `formal: "GPIOB_ODR: 32 bits at 0x40010C0C, reset value 0x00000000."`
+
 ## Lose nothing by accident
 
 1. Before writing, list every point of the original in `coverage/NN-name.md`, with its PDF page. Include figures, tips, warnings, and homework.
@@ -125,6 +141,7 @@ Write each tip as one or two friendly sentences. If a chip pin is wired to somet
 Give the section number, never the page. The page is looked up in `manual.json`, and the link opens ST's own copy (RM0008, revision 21).
 
 - For a term or a register, add `manual: "15.4.7"` in `terms.yml` or `registers.yml`. The tip and the bit explorer then link to the right page.
+- When RM0008 has nothing on a term (the ARM parts, such as SysTick and the NVIC), give `url:` and `url_label:` of another official document, opened and checked.
 - In the text, write `[these tables]{manual="9.3.7"}`.
 - After replacing the PDF, run `python3 tools/find_manual_pages.py`. The build stops if a section no longer exists.
 

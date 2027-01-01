@@ -14,9 +14,9 @@ Do you remember that somebody else answered when we talked to the memory chip ov
 
 In fact, there are two sensors in there, and each of them feels something different.
 
-**The first one feels a pull.** It's called an *accelerometer*. Imagine a tiny weight on springs. When you tilt the chip, the weight hangs to one side, and that's what it measures, as an *acceleration*. The earth pulls all the time, so this sensor always knows where *down* is. A pull as strong as gravity is called **1 g**.
+**The first one feels a pull** (the *accelerometer*). Imagine a tiny weight on springs. When you tilt the chip, the weight hangs to one side, and that's what it measures, as an *acceleration*. The earth pulls all the time, as strongly as gravity does (**1 g**), so this sensor always knows where *down* is.
 
-**The second one feels turning.** That's a *gyroscope*. It can't tell you where you are, only how fast you're turning at the moment, in degrees per second.
+**The second one feels turning** (the *gyroscope*). It can't tell you where you are, only how fast you're turning at the moment, in degrees per second.
 
 Each of them works in three directions: **x** points to the right, **y** to the upper edge of your board, and **z** straight out of it, up into the air.
 

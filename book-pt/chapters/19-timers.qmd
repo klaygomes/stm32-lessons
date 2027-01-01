@@ -20,7 +20,7 @@ Eles vêm em três tamanhos:
 | De uso geral | TIM2, TIM3, TIM4, TIM5 | O mesmo, e cada um tem quatro canais, ligados a pinos |
 | Avançados | TIM1, TIM8 | Tudo isso, mais uns extras para controlar motores grandes |
 
-Para que servem os canais? Um timer pode vigiar um pino e anotar exatamente *quando* uma coisa aconteceu. Isso se chama *input capture* (captura de entrada), e é assim que se mede quanto tempo um botão ficou apertado. Ou ele pode fazer o caminho contrário e mudar um pino bem na hora certa, e aí é *output compare* (comparação de saída). Um timer consegue até acompanhar os giros de um botão giratório, receber o clock por um pino ou dar a partida em outro timer. Hoje vamos deixar tudo isso de lado e só contar. É o que todos têm em comum, e o resto se apoia nisso.
+Para que servem os canais? Um timer pode vigiar um pino e anotar exatamente *quando* uma coisa aconteceu (*input capture*, ou captura de entrada), e é assim que se mede quanto tempo um botão ficou apertado. Ou ele pode fazer o caminho contrário e mudar um pino bem na hora certa (*output compare*, ou comparação de saída). Um timer consegue até acompanhar os giros de um botão giratório, receber o clock por um pino ou dar a partida em outro timer. Hoje vamos deixar tudo isso de lado e só contar. É o que todos têm em comum, e o resto se apoia nisso.
 
 Cada um trabalha por conta própria, e nenhum atrapalha o outro. Quem entende um já conhece quase tudo sobre os outros. Vamos pegar o TIM4. Ele está bem no meio e anda sem nada para fazer.
 
@@ -32,9 +32,9 @@ O manual da ST tem [uma lista do que um timer de uso geral sabe fazer]{manual="1
 
 O SysTick contava cada pulso do clock, 72 milhões por segundo, e o espaço dele acabava depois de um quinto de segundo. Os outros timers têm menos espaço ainda. São só 16 bits, então não passam de 65.535. Naquela velocidade, tudo acabava em menos de um milissegundo!
 
-Por isso eles têm na entrada um *prescaler* (divisor), ou **PSC**, que só deixa passar um pulso a cada tantos. Mande dividir por 7.200, e dos 72 milhões de pulsos por segundo sobram 10.000. É um a cada décimo de milissegundo. Cada um desses a gente chama de *tick*.
+Por isso eles têm na entrada um *prescaler* (divisor), ou **PSC**, que só deixa passar um pulso a cada tantos. Mande dividir por 7.200, e dos 72 milhões de pulsos por segundo sobram 10.000, um a cada décimo de milissegundo (um *tick*).
 
-Os ticks vão para o contador, o **CNT**. Ele sobe um a cada tick, até chegar ao número guardado no terceiro registrador, o **ARR**, o *auto-reload register* (registrador de recarga automática). Aí ele recomeça do 0, e é nessa hora que ele pode mandar um pedido de interrupção. A ST chama isso de *update* (atualização).
+Os ticks vão para o contador, o **CNT**. Ele sobe um a cada tick, até chegar ao número guardado no terceiro registrador, o **ARR**, o *auto-reload register* (registrador de recarga automática). Aí ele recomeça do 0 (um *update*, ou atualização, como diz a ST), e é nessa hora que ele pode mandar um pedido de interrupção.
 
 Brinque com os números. Como se consegue exatamente um segundo?
 

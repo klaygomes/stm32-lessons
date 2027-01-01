@@ -26,9 +26,9 @@ That means that you can't listen to PA0 and PB0 at the same time. It's a good th
 
 ## Up or down?
 
-A pin can change in two directions, from low to high or from high to low. You tell EXTI which one is interesting. ST calls them the *rising* and the *falling* edge.
+A pin can change in two directions: from low to high (the *rising* edge) and from high to low (the *falling* edge). You tell the EXTI which of them you're interested in.
 
-Which one do we need? Think back to how the buttons are connected. KEY_UP brings 3.3 V, so when you press it, the pin goes up. The other three bring ground, so there the pin goes down.
+And which one do we need? When you press KEY_UP, it raises the pin to 3.3 V, so that's the rising edge. The other three pull their pins down to nearly 0 V, and that's the falling edge.
 
 ::: {#fig-bell-wire}
 {{< include ../diagrams/_bell-wire.qmd >}}
@@ -81,7 +81,7 @@ In `exti.c`, include `exti.h`, `beep.h`, `key.h`, and `led.h`. And now we need t
 2. `EXTI_Mode_Interrupt` A change on the line becomes an interrupt request to the NVIC.
 3. `EXTI_LineCmd = ENABLE` Switches the lines on. `DISABLE` switches them off.
 4. `EXTI_Line0` Which line: KEY_UP is on PA0.
-5. `EXTI_Trigger_Rising` KEY_UP brings 3.3 V, so we take the rising edge.
+5. `EXTI_Trigger_Rising` KEY_UP raises the pin to 3.3 V, so we take the rising edge.
 6. `EXTI_Init(&line)` Only now does the chip change: a 1 for the line in `EXTI_IMR` (it may interrupt) and in `EXTI_RTSR` (rising edge).
 7. `EXTI_Line2 | EXTI_Line3` Each line is one bit, so we can name three at once.
 8. `EXTI_Trigger_Falling` These buttons go to ground: falling edge, kept in `EXTI_FTSR`.

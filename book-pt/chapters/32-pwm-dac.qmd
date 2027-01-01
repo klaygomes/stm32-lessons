@@ -22,7 +22,7 @@ Em algum lugar no meio, tudo bem, mas *onde*? E o que o seu programa teria que m
 
 Se o canudo passa metade do tempo na caixa cheia, o balde fica pela metade. Se passa um quarto do tempo, um quarto.
 
-Isso é um DAC! O nome dele é *filtro passa-baixa*, porque as mudanças lentas passam e as rápidas não.
+Isso é um DAC! As mudanças lentas passam e as rápidas não (é um *filtro passa-baixa*).
 
 Na sua placa tem dois em fila, entre o PA8 e um pino do J9. O segundo alisa o que o primeiro deixou sobrar:
 

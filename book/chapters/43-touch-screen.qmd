@@ -50,7 +50,7 @@ Try it. First without the crosses, and then with them:
 Draw something with your finger or with the mouse. Where does the ink come out?
 :::
 
-Has a machine ever asked you to touch a little cross? Now you know why! You touch three points that the program knows. Then it has three pairs, "the panel says this, and the screen means that". And with three pairs, you can work out everything: how much it's shifted, how much it's stretched, and how it's turned. That's called *calibration*.
+Has a machine ever asked you to touch a little cross? Now you know why! You touch three points that the program knows (that's *calibration*). Then it has three pairs, "the panel says this, and the screen means that". And with three pairs, you can work out everything: how much it's shifted, how much it's stretched, and how it's turned.
 
 ## The file with the school maths
 

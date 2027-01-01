@@ -15,7 +15,7 @@ It isn't soldered to the board, and many kits come with one. Yours didn't? Look 
 
 ## 153,600 tiny lamps
 
-A screen like this has 320 dots from left to right, and 480 from top to bottom. That's 153,600 dots, and each one of them can have its own color. They're called *pixels*. Behind every pixel, there's a tiny transistor that holds its color until you change it. (That's where the name comes from: *TFT*, thin-film *transistor*.)
+A screen like this has 320 dots from left to right, and 480 from top to bottom. That's 153,600 dots (the *pixels*), and each one of them can have its own color. Behind every pixel, there's a tiny transistor that holds its color until you change it. (That's where the name comes from: *TFT*, thin-film *transistor*.)
 
 Do we have to look after all of them, all the time? Luckily not. There's a chip on the back of the screen, the *controller*, with a memory for the whole picture. We write a color into it once, and it keeps showing it.
 

@@ -28,7 +28,7 @@ It also means that it needs the crystal and the big clocks to be alive. If they 
 
 ## Last words
 
-It has one more trick, and it's a lovely one. Just before the reset, in the very last step, it can trigger an interrupt. ST calls that the *early wakeup interrupt*. You have less than a millisecond, and then it's over.
+It has one more trick, and it's a lovely one. Just before the reset, in the very last step, it can trigger an interrupt that warns you early (ST's *early wakeup interrupt*). You have less than a millisecond, and then it's over.
 
 ::: {.questions}
 Can't I just feed it in there, and carry on?

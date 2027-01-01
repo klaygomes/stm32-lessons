@@ -131,7 +131,7 @@ A byte is empty, so it holds `0xFF`. You write `0xF0` into it, and later `0x3C` 
 Try it yourself: write, and write again on top.
 :::
 
-If you want your 1 back, you have to throw away the sheet and take a new one. That's called *erasing*. And you can't just erase a single letter. The smallest sheet has **4096 bytes**, it's called a *sector*.
+If you want your 1 back, you have to throw away the sheet and take a new one (that's *erasing*). And you can't just erase a single letter. The smallest sheet (a *sector*) has **4096 bytes**.
 
 So if you'd like to change one letter in the middle of a sector, you have to read the whole sector, change the letter in memory, erase, and write everything back. That's what a computer does all day long.
 

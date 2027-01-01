@@ -28,7 +28,7 @@ Isso também quer dizer que o cristal e os clocks grandes têm que estar vivos. 
 
 ## Últimas palavras
 
-Ele tem mais um truque, e é uma graça. Logo antes do reset, no último passo, ele dispara uma interrupção. A ST chama isso de *early wakeup interrupt*, a interrupção que avisa antes. Você tem menos de um milissegundo, e acabou.
+Ele tem mais um truque, e é uma graça. Logo antes do reset, no último passo, ele dispara uma interrupção que avisa antes (a *early wakeup interrupt*, como diz a ST). Você tem menos de um milissegundo, e acabou.
 
 ::: {.questions}
 Não dá para alimentar ali mesmo e seguir a vida?

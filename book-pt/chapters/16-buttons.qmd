@@ -29,7 +29,7 @@ Por que o KEY_UP é tão especial? O pino dele faz um bico: consegue acordar o c
 
 Pegue o KEY0. Quando você aperta, o PE4 fica ligado no terra e o chip lê 0. Essa parte está clara. E quando você não aperta? Aí o pino não está ligado em nada. E você sabe, desde o @sec-first-led, o que uma entrada lê quando não está ligada em nada: o que der na telha.
 
-É para isso que servem os dois resistorzinhos dentro do pino. No KEY0 a gente liga o *pull-up*, que segura o pino em 1 com delicadeza. Quando você aperta o botão, o terra é muito mais forte, e o pino vai para 0. No KEY_UP é o contrário. Apertar traz os 3,3 V, então precisamos do *pull-down*, que segura o pino em 0 até aparecer alguém.
+É para isso que servem os dois resistorzinhos dentro do pino. No KEY0 a gente liga o *pull-up*, um resistor que mantém o pino em 3,3 V, ou seja, em 1. Quando pressionado, o botão liga o pino direto no terra, a tensão cai para perto de 0 V e o chip lê 0. No KEY_UP é o contrário: quando pressionado, ele eleva a tensão do pino para 3,3 V. Então precisamos do *pull-down*, que mantém o pino em 0 V até alguém apertar.
 
 ## A mentirinha
 

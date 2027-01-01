@@ -29,7 +29,7 @@ Why is KEY_UP so special? Its pin has a second job: it can wake the chip up when
 
 Take KEY0. When you press it, PE4 is connected to ground, so the chip reads a 0. That part is clear. But what if you don't press it? Then the pin is connected to nothing at all. And you know from @sec-first-led what an input reads when it's connected to nothing: anything it likes.
 
-That's what the two small resistors inside the pin are for. For KEY0, we switch on the *pull-up*, and it gently holds the pin at 1. When you press the button, ground is much stronger, and the pin goes to 0. For KEY_UP it's just the opposite. Pressing it brings 3.3 V, so we need the *pull-down*, which holds the pin at 0 until somebody comes.
+That's what the two small resistors inside the pin are for. For KEY0, we switch on the *pull-up*, a resistor that keeps the pin at 3.3 V, which is a 1. When you press the button, it connects the pin directly to ground, the voltage drops to nearly 0 V, and the chip reads a 0. For KEY_UP it's just the opposite: when you press it, it raises the pin to 3.3 V. So we need the *pull-down*, which keeps the pin at 0 V until somebody presses.
 
 ## The little lie
 

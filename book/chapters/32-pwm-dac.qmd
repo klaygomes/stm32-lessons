@@ -22,7 +22,7 @@ Somewhere in the middle, fine, but *where*? And what would your program have to 
 
 If the straw is at the full tank half of the time, the bucket is half full. If it's there a quarter of the time, a quarter.
 
-That's a DAC! And it's called a *low-pass filter*, because slow changes get through and quick ones don't.
+That's a DAC! Slow changes get through and quick ones don't (a *low-pass filter*).
 
 On your board, there are two of them in a row, between PA8 and a pin on J9. The second one smooths out what the first one has left over:
 

@@ -170,7 +170,7 @@ Que história é essa de *montar*?
 :   Quer dizer: "Dê uma olhada neste disco e guarde o que está onde."
 
 E se o disco for novinho?
-:   Aí não tem sistema de arquivos nenhum nele. O FatFs avisa, e a gente cria um com o `f_mkfs`. Isso se chama *formatar*.
+:   Aí não tem sistema de arquivos nenhum nele. O FatFs avisa, e a gente cria um com o `f_mkfs` (ou seja, *formata*).
 :::
 
 ::: {.danger}

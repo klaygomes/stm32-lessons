@@ -190,7 +190,7 @@ Porque imprimir uma linha leva cerca de dois milissegundos, e interrupção tem 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Um cristal erra 20 ciclos em um milhão. Quanto isso dá num mês?
 
-Cerca de 52 segundos. Um mês tem 2,6 milhões de segundos, e 20 milionésimos disso são 52. É bem normal para um cristal. (Se o seu adiantar, o chip consegue até frear um pouquinho. O nome disso é *calibração do RTC*.)
+Cerca de 52 segundos. Um mês tem 2,6 milhões de segundos, e 20 milionésimos disso são 52. É bem normal para um cristal. (Se o seu adiantar, o chip consegue até frear um pouquinho, com a *calibração do RTC*.)
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

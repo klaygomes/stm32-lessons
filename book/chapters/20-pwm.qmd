@@ -49,7 +49,7 @@ Feels backwards that 0 means *on*? It's the same wiring as in @sec-first-led: DS
 
 There's one small problem. TIM3's channel 2 normally comes out on PA7, and our LED isn't there. It's on PB5.
 
-So do we need to get out the soldering iron? No need. The chip lets us move the signal to another pin, which is called **remapping**. Pick each option in @fig-remap and watch where the signal goes.
+So do we need to get out the soldering iron? No need. The chip lets us move the signal to another pin (**remapping**). Pick each option in @fig-remap and watch where the signal goes.
 
 ::: {#fig-remap}
 {{< include ../diagrams/_pin-route.qmd >}}

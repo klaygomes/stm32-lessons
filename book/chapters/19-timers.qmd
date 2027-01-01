@@ -20,7 +20,7 @@ They come in three sizes:
 | General-purpose | TIM2, TIM3, TIM4, TIM5 | The same, and they have four channels each, which are connected to pins |
 | Advanced | TIM1, TIM8 | All of that, and a few extras for controlling big motors |
 
-What are those channels for? A timer can watch a pin and write down exactly *when* something happened. That's called *input capture*, and it's how you'd measure how long a button was pressed. Or it can work the other way round and change a pin at exactly the right moment, and that's *output compare*. A timer can even follow the turns of a knob, get its clock from a pin, or start another timer. We'll leave all of that alone today and only count. That's the part they all have in common, and everything else builds on it.
+What are those channels for? A timer can watch a pin and write down exactly *when* something happened (*input capture*), and it's how you'd measure how long a button was pressed. Or it can work the other way round and change a pin at exactly the right moment (*output compare*). A timer can even follow the turns of a knob, get its clock from a pin, or start another timer. We'll leave all of that alone today and only count. That's the part they all have in common, and everything else builds on it.
 
 Every one of them works on its own, and none of them gets in the way of another. So if you understand one, you know most of the others. We'll take TIM4. It's right in the middle, and it has nothing to do at the moment.
 
@@ -32,9 +32,9 @@ ST's manual has [a list of what a general-purpose timer can do]{manual="15.2"}, 
 
 SysTick counted every clock pulse, 72 million per second, and ran out of room after a fifth of a second. The other timers have even less room. They only have 16 bits, so they can't count higher than 65,535. At that speed, it would be over in less than a millisecond!
 
-That's why there's a *prescaler* in front of them, or **PSC**, and it lets only every so-many-th pulse through. Tell it to divide by 7200, and out of 72 million pulses per second, 10,000 are left. That's one every tenth of a millisecond. We call one of those a *tick*.
+That's why there's a *prescaler* in front of them, or **PSC**, and it lets only every so-many-th pulse through. Tell it to divide by 7200, and out of 72 million pulses per second, 10,000 are left, one every tenth of a millisecond (a *tick*).
 
-The ticks go to the counter, **CNT**. It goes up by one with each tick, until it reaches the number in the third one, **ARR**, the *auto-reload register*. Then it starts again from 0, and that's the moment when it can send an interrupt request. ST calls it an *update*.
+The ticks go to the counter, **CNT**. It goes up by one with each tick, until it reaches the number in the third one, **ARR**, the *auto-reload register*. Then it starts again from 0 (an *update*, as ST calls it), and that's the moment when it can send an interrupt request.
 
 Play with the numbers. How do you get exactly one second?
 

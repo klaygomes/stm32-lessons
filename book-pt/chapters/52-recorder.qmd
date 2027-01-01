@@ -85,7 +85,7 @@ A `Sound_Listen` liga a gravação, e a `Sound_SetGain` ajusta o ganho:
 5. `NEW_WAY | RECORD | RESTART` O chip só lê esses ajustes neste reinício. Depois vem o `repair()`.
 ::::
 
-E o **ganho** (*gain*)? Um microfone é uma criatura tímida, as tensões dele são minúsculas. Com 1024, o chip pega as tensões do jeito que vêm, e com 2048, dobra. O 0 é especial. Aí o chip decide sozinho: aumenta quando você cochicha e abaixa quando você grita. Isso se chama AGC, *automatic gain control*, controle automático de ganho.
+E o **ganho** (*gain*)? Um microfone é uma criatura tímida, as tensões dele são minúsculas. Com 1024, o chip pega as tensões do jeito que vêm, e com 2048, dobra. O 0 é especial. Aí o chip decide sozinho (é o AGC, *automatic gain control*, controle automático de ganho): aumenta quando você cochicha e abaixa quando você grita.
 
 ## Um chip com um errinho
 
@@ -98,7 +98,7 @@ Só que o chip tem um pouquinho de memória para programas pequenos. Então eles
 
 Consegue ler? Nem eu. É um programa para o processador que mora dentro do chip de música. Só tome cuidado para não trocar número nenhum.
 
-Aliás, isso acontece mais do que se imagina. Um chip pronto não dá para mudar, então, quando tem um erro lá dentro, o fabricante ensina como contornar. A ST também tem uma lista de erros assim para o nosso chip. É a *errata sheet*, a folha de erratas.
+Aliás, isso acontece mais do que se imagina. Um chip pronto não dá para mudar, então, quando tem um erro lá dentro, o fabricante ensina como contornar. A ST também tem uma lista de erros assim para o nosso chip (a *errata sheet*, a folha de erratas).
 
 ## Buscando os números
 

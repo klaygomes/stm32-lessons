@@ -71,7 +71,7 @@ Yes, and no. The CH340 sits on the USB side of those jumpers, so your computer f
 
 ## Load a program
 
-Time to put something on it! People call this *flashing*, because the program goes into a kind of memory called flash, and there it stays, even when you pull the plug.
+Time to put something on it, in other words, to *flash* it! The program goes into a kind of memory called flash, and there it stays, even when you pull the plug.
 
 The tool that does it is called `stm32flash`, and you only have to install it once:
 

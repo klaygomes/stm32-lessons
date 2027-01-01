@@ -56,7 +56,7 @@ These questions from the computer are called **requests**. Endpoint 0 is for the
 
 (We'll never put anything into number 3. But a serial port once was a modem, and modems have news. So we need it to be believed.)
 
-"To the computer" doesn't mean that we send it. We put a packet into the endpoint, and it waits there until the computer comes by. If the endpoint is empty, our chip says "nothing yet" all by itself. That's called a NAK, and it can happen thousands of times per second. We don't notice any of it.
+"To the computer" doesn't mean that we send it. We put a packet into the endpoint, and it waits there until the computer comes by. If the endpoint is empty, our chip says "nothing yet" all by itself (a NAK), and that can happen thousands of times per second. We don't notice any of it.
 
 ## The packet memory
 
@@ -149,7 +149,7 @@ For 67: a packet of 64, and one of 3. It's short, so that was it. For 128: 64, 6
 ::::
 :::
 
-The first requests are always "describe yourself", and each such answer is called a **descriptor**. `describe` picks the right one, and `describe_name` builds the names:
+The first requests are always "describe yourself", and for each one, we answer with a description (a **descriptor**). `describe` picks the right one, and `describe_name` builds the names:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="describe"}
 ```

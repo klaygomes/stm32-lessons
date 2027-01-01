@@ -38,7 +38,7 @@ Let's start with the bottom half of @fig-pin-inside, the output side. We write a
 
 **Open-drain** is the odd one. Here the upper transistor never switches on, so the pin can pull down but it can't push up. Send a 1 and it simply lets go. Why would anyone want that? Because then several chips can share one wire: any of them can pull it low, and nobody fights. An outside resistor brings the wire back up. That's how I2C and SMBus work, two popular ways for chips to talk to each other. It's also a way to get 5 V out of a 3.3 V chip, by connecting that resistor to 5 V, as long as the pin is one that tolerates 5 V.
 
-And sometimes it isn't our program that should drive the pin, but another part of the chip, like a timer or the serial port. That's called an **alternate function**, and a switch in the middle of the picture chooses who drives the pin. Somebody isn't happy about that:
+And sometimes it isn't our program that should drive the pin, but another part of the chip (an **alternate function**), like a timer or the serial port. A switch in the middle of the picture chooses who drives the pin. Somebody isn't happy about that:
 
 ::: {.talk}
 **ODR:** I wrote a 1. Why isn't the pin doing what I said?

@@ -15,7 +15,7 @@ Ela não é soldada na placa, e muitos kits já vêm com uma. O seu kit veio sem
 
 ## 153.600 lampadinhas
 
-Uma tela destas tem 320 pontos da esquerda para a direita e 480 de cima para baixo. São 153.600 pontos, e cada um pode ter a própria cor. O nome deles é *pixel*. Atrás de cada pixel tem um transistorzinho que segura a cor até você mudar. (É daí que vem o nome *TFT*, de *thin-film transistor*, um transistor de película fina.)
+Uma tela destas tem 320 pontos da esquerda para a direita e 480 de cima para baixo. São 153.600 pontos (os *pixels*), e cada um pode ter a própria cor. Atrás de cada pixel tem um transistorzinho que segura a cor até você mudar. (É daí que vem o nome *TFT*, de *thin-film transistor*, um transistor de película fina.)
 
 E a gente tem que cuidar de todos eles, o tempo todo? Ainda bem que não. Nas costas da tela tem um chip, o *controlador*, com memória para a imagem inteira. A gente escreve uma cor lá uma vez, e ele continua mostrando.
 

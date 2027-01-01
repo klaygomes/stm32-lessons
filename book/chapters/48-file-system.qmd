@@ -170,7 +170,7 @@ What's *mounting*?
 :   It means: "Have a look at this disk, and remember what's where."
 
 And if the disk is completely new?
-:   Then there's no file system on it. FatFs says so, and we make one with `f_mkfs`. That's called *formatting*.
+:   Then there's no file system on it. FatFs says so, and we make one with `f_mkfs` (that's *formatting*).
 :::
 
 ::: {.danger}

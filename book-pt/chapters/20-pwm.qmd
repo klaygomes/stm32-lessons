@@ -49,7 +49,7 @@ Parece ao contrário que 0 queira dizer *aceso*? É a mesma ligação do @sec-fi
 
 Tem um probleminha. O canal 2 do TIM3 normalmente sai pelo PA7, e o nosso LED não está lá. Está no PB5.
 
-E aí, vai ser no ferro de solda? Não precisa. O chip deixa a gente mudar o sinal para outro pino, e o nome disso é **remapeamento** (*remap*). Escolha cada opção na @fig-remap e veja para onde o sinal vai.
+E aí, vai ser no ferro de solda? Não precisa. O chip deixa a gente mudar o sinal para outro pino (o **remapeamento**, ou *remap*). Escolha cada opção na @fig-remap e veja para onde o sinal vai.
 
 ::: {#fig-remap}
 {{< include ../diagrams/_pin-route.qmd >}}

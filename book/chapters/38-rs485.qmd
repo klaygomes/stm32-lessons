@@ -37,7 +37,7 @@ RS485 says nothing about what you send. It could be the same bytes as always, fr
 
 But we've used up both wires for one direction. So how does the other one answer?
 
-Over the same two wires, just not at the same time. It's like with a walkie-talkie: you press the button to talk, and you let it go to listen. If two people press at once, nobody understands anything. (That's called *half duplex*. When both can talk at once, like on the phone, it's *full duplex*.)
+Over the same two wires, just not at the same time (*half duplex*). It's like with a walkie-talkie: you press the button to talk, and you let it go to listen. If two people press at once, nobody understands anything. (When both can talk at once, like on the phone, it's *full duplex*.)
 
 Our button is the pin **PD7**, which sets the direction of the transceiver. If it's high, the transceiver sends. If it's low, it listens. PD7 should be low nearly all of the time, because as long as it's high, nobody else can say a word.
 

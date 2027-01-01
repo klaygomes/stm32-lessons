@@ -38,7 +38,7 @@ Comece pela metade de baixo da @fig-pin-inside, o lado da saída. A gente escrev
 
 O **open-drain** é o diferentão. Nele o transistor de cima não liga nunca, então o pino sabe puxar para baixo, mas não sabe empurrar para cima. Mandou um 1? Ele só solta o fio. E quem vai querer uma coisa dessas? Quem tem vários chips dividindo o mesmo fio: qualquer um puxa para baixo, e ninguém briga. Um resistor do lado de fora traz o fio de volta para cima. É assim que funcionam o I2C e o SMBus, dois jeitos bem comuns de um chip falar com outro. Também é um truque para tirar 5 V de um chip de 3,3 V: é só ligar esse resistor nos 5 V, desde que o pino seja dos que aguentam.
 
-E tem hora que quem manda no pino não é o nosso programa, e sim outra parte do chip, como um timer ou a porta serial. O nome disso é **função alternativa**, e uma chave seletora no meio do desenho escolhe quem comanda o pino. Tem gente que não gosta nada disso:
+E tem hora que quem manda no pino não é o nosso programa, e sim outra parte do chip (uma **função alternativa**), como um timer ou a porta serial. Uma chave seletora no meio do desenho escolhe quem comanda o pino. Tem gente que não gosta nada disso:
 
 ::: {.talk}
 **ODR:** Escrevi um 1. Cadê? Por que o pino não me obedece?

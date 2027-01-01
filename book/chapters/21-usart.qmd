@@ -12,7 +12,7 @@ It can, and the wire is already there. The same cable that brings your programs 
 
 How do you send the letter A through a wire? You can't push it through. But the chip knows letters only as numbers anyway, and an A is 65, or `01000001` in binary. And eight ones and zeros, that's something a wire can do.
 
-You could take eight wires and send all the bits at once. That's called *parallel*, and it's fast. But eight wires are expensive, they get in the way, and over a longer distance the bits don't arrive at quite the same time. So mostly you take a single one and send the bits one after another. That's *serial*, and that's where the serial port got its name.
+You could take eight wires and send all the bits at once (in *parallel*), and that's fast. But eight wires are expensive, they get in the way, and over a longer distance the bits don't arrive at quite the same time. So mostly you take a single one and send the bits one after another. That's *serial*, and that's where the serial port got its name.
 
 Pick a letter, and see what the wire does:
 
@@ -37,7 +37,7 @@ A C. The first bit on the wire is the smallest, so turn them around: `01000011`.
 
 Now think about the other side. It only sees a wire going up and down. How does it know where one bit ends and the next one begins? There's no clock wire that tells it.
 
-Both sides simply have to agree on the speed beforehand. It's called the *baud rate*, and it says how many bits go through the wire per second. You'll meet 9600 a lot, and 115,200. We take the second one, that's about 11,000 letters per second. The start bit wakes the listener up, and from then on it looks at its own watch.
+Both sides simply have to agree beforehand on the speed (the *baud rate*), which says how many bits go through the wire per second. You'll meet 9600 a lot, and 115,200. We take the second one, that's about 11,000 letters per second. The start bit wakes the listener up, and from then on it looks at its own watch.
 
 If one side thinks it's 9600 and the other one 115,200, you get complete nonsense, like `�x�⸮`. Remember that picture! When you see it, check the speed first.
 
@@ -113,7 +113,7 @@ void USART1_Init(uint32_t baud_rate)
 
 The library takes the baud rate, works out how to divide the 72 MHz for it, and writes the result into `USART1_BRR` for us. For 115,200 that's exactly 625, without anything left over.
 
-**And the interrupt.** We want one every time a letter arrives. The name for that is `RXNE`, *read data register not empty*. (You've got mail!) Then we switch the whole thing on:
+**And the interrupt.** We want one every time a letter arrives, which means the read data register isn't empty anymore (`RXNE`, *read data register not empty*). (You've got mail!) Then we switch the whole thing on:
 
 :::: {.code-notes}
 ```{.c include="../../examples/21-usart/usart.c" snippet="bell" dedent=4}

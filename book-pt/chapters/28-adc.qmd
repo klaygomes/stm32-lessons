@@ -31,7 +31,7 @@ Mais que 1,65 V? Sim, 1. Mais que 2,475 V, três quartos? Não, 0. Então tente 
 A parte amarela é onde a tensão ainda pode estar. Faça uma pergunta atrás da outra.
 :::
 
-Doze bits são 4.096 números diferentes, do 0, que é nada, ao 4.095, que é o máximo. Um degrau é menos de um milésimo de volt. (Os engenheiros chamam isso de *aproximações sucessivas*. Existem outros tipos de ADC, como o *sigma-delta*, mas este é rápido, e por isso está em quase todo microcontrolador.)
+Doze bits são 4.096 números diferentes, do 0, que é nada, ao 4.095, que é o máximo. Um degrau é menos de um milésimo de volt. Esse jogo de adivinhação (as *aproximações sucessivas*) não é o único tipo de ADC: existem outros, como o *sigma-delta*, mas este é rápido, e por isso está em quase todo microcontrolador.
 
 Rápido quanto? Dá para fazer em pouco mais de um milionésimo de segundo.
 
@@ -45,7 +45,7 @@ E a gente viu como isso pesa. Quando o jumper do J8 ainda ligava o PA1 à área 
 
 ## Para onde ele pode olhar?
 
-O chip tem três ADCs, e o primeiro consegue olhar 16 pinos diferentes, um de cada vez. São os *canais*. Do PA0 ao PA7 são os canais 0 a 7, o PB0 e o PB1 são o 8 e o 9, e do PC0 ao PC5 são os canais 10 a 15. Quem sabe ler um, sabe ler todos. Só confira antes se não há outra coisa da placa usando aquele pino.
+O chip tem três ADCs, e o primeiro consegue olhar 16 pinos diferentes, um de cada vez (os *canais*). Do PA0 ao PA7 são os canais 0 a 7, o PB0 e o PB1 são o 8 e o 9, e do PC0 ao PC5 são os canais 10 a 15. Quem sabe ler um, sabe ler todos. Só confira antes se não há outra coisa da placa usando aquele pino.
 
 Há mais dois canais que nem pino são. O número 16 é um sensor de temperatura dentro do chip, e o número 17 é uma tensão de referência. Este a gente vai usar já, já.
 

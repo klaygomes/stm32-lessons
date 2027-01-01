@@ -24,7 +24,7 @@ Dê um passeio pela @fig-memory-map. Três blocos interessam para a gente:
 - A **RAM** é onde moram as variáveis: são 64 KB, a partir de `0x20000000`.
 - O bloco dos **periféricos** é onde está a diversão. As portas de GPIO, os timers e todo o resto do hardware moram aqui, a partir de `0x40000000`.
 
-Agora escolha o bloco lá de baixo e olhe o endereço 0. Ele é um espelho: dá um segundo endereço a uma memória que já tem um, e isso se chama [*remapeamento*]{.plain}. O processador sempre começa a ler no 0, e os pinos de BOOT decidem o que ele encontra lá. Esse é o truque por trás dos modos de boot do @sec-minimal-system.
+Agora escolha o bloco lá de baixo e olhe o endereço 0. Ele é um espelho: dá um segundo endereço a uma memória que já tem um (é o [*remapeamento*]{.plain}). O processador sempre começa a ler no 0, e os pinos de BOOT decidem o que ele encontra lá. Esse é o truque por trás dos modos de boot do @sec-minimal-system.
 
 Os periféricos não estão todos amontoados. Cada um fica num dos três barramentos que a gente viu no @sec-the-chip: APB1, APB2 ou AHB. Você vai precisar saber em qual barramento está um periférico na hora de ligar o clock dele, e [esta tabela]{manual="3.3"} do manual da ST mostra.
 

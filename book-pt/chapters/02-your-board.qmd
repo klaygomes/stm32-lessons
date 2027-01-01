@@ -71,7 +71,7 @@ Sim e não. O CH340 fica do lado da USB, antes dos jumpers, então o computador 
 
 ## Grave um programa
 
-Hora de colocar alguma coisa lá dentro! O nome disso é *gravar* (em inglês, *to flash*), porque o programa vai para um tipo de memória chamado flash, e ali ele fica, mesmo que você tire da tomada.
+Hora de colocar alguma coisa lá dentro, ou seja, de *gravar* (em inglês, *to flash*)! O programa vai para um tipo de memória chamado flash, e ali ele fica, mesmo que você tire da tomada.
 
 Quem faz o serviço é uma ferramenta chamada `stm32flash`, que você instala uma vez só:
 

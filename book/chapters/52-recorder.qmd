@@ -85,7 +85,7 @@ Now we teach `sound.c` to listen. There are a few more registers for that. One o
 5. `NEW_WAY | RECORD | RESTART` The chip reads these settings only at this restart. Then `repair()` follows.
 ::::
 
-And the **gain**? A microphone is a shy thing, its voltages are tiny. With 1024, the chip takes them as they are, and with 2048, it doubles them. A 0 is special. Then the chip decides for itself: it turns up when you whisper, and down when you shout. That's called AGC, *automatic gain control*.
+And the **gain**? A microphone is a shy thing, its voltages are tiny. With 1024, the chip takes them as they are, and with 2048, it doubles them. A 0 is special. Then the chip decides for itself (AGC, *automatic gain control*): it turns up when you whisper, and down when you shout.
 
 ## A chip with a small mistake
 
@@ -98,7 +98,7 @@ But the chip has a bit of memory for small programs. So they wrote 30 numbers th
 
 Can you read that? Me neither. It's a program for the processor inside the music chip. Just make sure that you don't mix up any of the numbers.
 
-This happens more often than you'd think, by the way. A finished chip can't be changed, so if there's a mistake in it, the maker tells you how to get around it. ST has such a list for our chip as well. It's called an *errata sheet*.
+This happens more often than you'd think, by the way. A finished chip can't be changed, so if there's a mistake in it, the maker tells you how to get around it. ST has such a list for our chip as well (the *errata sheet*).
 
 ## Fetching the numbers
 

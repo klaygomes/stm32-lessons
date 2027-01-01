@@ -26,9 +26,9 @@ Isso quer dizer que não dá para escutar o PA0 e o PB0 ao mesmo tempo. Bom sabe
 
 ## Subindo ou descendo?
 
-Um pino pode mudar em duas direções, de nível baixo para alto ou de alto para baixo. Você diz à EXTI qual delas interessa. A ST chama de borda de subida (*rising*) e borda de descida (*falling*).
+Um pino pode mudar em duas direções: de nível baixo para alto (borda de subida, ou *rising*) e de alto para baixo (borda de descida, ou *falling*). Você diz à EXTI qual delas interessa.
 
-E a gente precisa de qual? Lembre como os botões estão ligados. O KEY_UP traz 3,3 V, então quando você aperta, o pino sobe. Os outros três trazem o terra, então ali o pino desce.
+E a gente precisa de qual? O KEY_UP, quando pressionado, eleva a tensão do pino para 3,3 V, então é a borda de subida. Já os outros três derrubam a tensão para perto de 0 V, por isso é a borda de descida.
 
 ::: {#fig-bell-wire}
 {{< include ../diagrams/_bell-wire.qmd >}}
@@ -81,7 +81,7 @@ No `exti.c`, inclua o `exti.h`, o `beep.h`, o `key.h` e o `led.h`. E agora preci
 2. `EXTI_Mode_Interrupt` Uma mudança na linha vira um pedido de interrupção para o NVIC.
 3. `EXTI_LineCmd = ENABLE` Liga as linhas. `DISABLE` desliga.
 4. `EXTI_Line0` Qual linha: o KEY_UP está no PA0.
-5. `EXTI_Trigger_Rising` O KEY_UP traz 3,3 V, então vale a borda de subida.
+5. `EXTI_Trigger_Rising` O KEY_UP eleva o pino para 3,3 V, então vale a borda de subida.
 6. `EXTI_Init(&line)` Só aqui o chip muda: um 1 para a linha no `EXTI_IMR` (ela pode interromper) e no `EXTI_RTSR` (borda de subida).
 7. `EXTI_Line2 | EXTI_Line3` Cada linha é um bit, então dá para citar três de uma vez.
 8. `EXTI_Trigger_Falling` Estes botões vão para o terra: borda de descida, guardada no `EXTI_FTSR`.

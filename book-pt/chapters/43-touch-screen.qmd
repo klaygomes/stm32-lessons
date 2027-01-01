@@ -50,7 +50,7 @@ Experimente. Primeiro sem as cruzes, depois com elas:
 Desenhe alguma coisa com o dedo ou com o mouse. Onde a tinta aparece?
 :::
 
-Alguma máquina já pediu para você tocar numa cruzinha? Agora você sabe por quê! Você toca em três pontos que o programa conhece. Aí ele fica com três pares, "o painel diz isto, e na tela isso é aquilo". E com três pares dá para calcular tudo: quanto está deslocado, quanto está esticado e como está virado. O nome disso é *calibração*.
+Alguma máquina já pediu para você tocar numa cruzinha? Agora você sabe por quê! Você toca em três pontos que o programa conhece (é a *calibração*). Aí ele fica com três pares, "o painel diz isto, e na tela isso é aquilo". E com três pares dá para calcular tudo: quanto está deslocado, quanto está esticado e como está virado.
 
 ## O arquivo com a matemática da escola
 

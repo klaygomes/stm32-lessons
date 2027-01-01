@@ -28,7 +28,7 @@ Agora os nomes de verdade. Um quarto é um *bloco*: um número fixo de bytes. O 
 Aloque uns blocos. Clique numa alocação e ela é liberada. Consegue ficar com seis blocos livres e nenhum lugar para seis?
 :::
 
-Conseguiu? Esse é o grande problema de todo pool desse tipo. Bloco livre tem de sobra, mas está tudo espalhado. O nome disso é *fragmentação*, e é por causa dela que programas que ficam meses rodando tentam alocar e liberar o mínimo possível.
+Conseguiu? Esse é o grande problema de todo pool desse tipo. Bloco livre tem de sobra, mas está tudo espalhado (é a *fragmentação*), e é por causa disso que programas que ficam meses rodando tentam alocar e liberar o mínimo possível.
 
 ## O pool e seus blocos
 
@@ -127,9 +127,9 @@ Olhe o nosso programa de novo. Ele guarda todo pedaço que alocou, no vetor `pie
 Imagine que a gente tivesse um ponteiro só, `p`. Você aperta o KEY_UP, e o `p` ganha cinco blocos. Aperta de novo, e o `p` ganha cinco blocos *novos*. Agora você quer devolver os cinco primeiros. O que você entrega para a `pool_give_back`?
 :::
 
-Não tem o que entregar. Ninguém mais tem o endereço deles, então ninguém consegue liberar. Ficam ocupados para sempre.
+Não tem o que entregar. Ninguém mais tem o endereço deles, então ninguém consegue liberar. Ficam ocupados para sempre (um *vazamento de memória*, ou *memory leak*).
 
-O nome disso é *vazamento de memória* (*memory leak*). É um dos erros mais famosos do mundo, e é cruel porque no começo não acontece nada. O programa roda uma hora, um dia, uma semana. E de repente não sobra memória, e ninguém sabe por quê. Já ouviu alguém dizer para "reiniciar uma vez por semana"? Muitas vezes, é isso que está por trás.
+Esse é um dos erros mais famosos do mundo, e é cruel porque no começo não acontece nada. O programa roda uma hora, um dia, uma semana. E de repente não sobra memória, e ninguém sabe por quê. Já ouviu alguém dizer para "reiniciar uma vez por semana"? Muitas vezes, é isso que está por trás.
 
 A regra é simples: **quem aloca também tem que liberar.** Decida quem é antes de escrever a primeira linha.
 

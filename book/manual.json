@@ -1,76 +1,4 @@
 {
- "12.5.3": {
-  "page": 9,
-  "title": "DAC channel1 12-bit right-aligned data holding register"
- },
- "12.5.4": {
-  "page": 9,
-  "title": "DAC channel1 12-bit left aligned data holding register"
- },
- "12.5.5": {
-  "page": 9,
-  "title": "DAC channel1 8-bit right aligned data holding register"
- },
- "12.5.6": {
-  "page": 9,
-  "title": "DAC channel2 12-bit right aligned data holding register"
- },
- "12.5.7": {
-  "page": 9,
-  "title": "DAC channel2 12-bit left aligned data holding register"
- },
- "12.5.8": {
-  "page": 9,
-  "title": "DAC channel2 8-bit right-aligned data holding register"
- },
- "12.5.9": {
-  "page": 9,
-  "title": "Dual DAC 12-bit right-aligned data holding register"
- },
- "12.5.10": {
-  "page": 9,
-  "title": "DUAL DAC 12-bit left aligned data holding register"
- },
- "12.5.11": {
-  "page": 9,
-  "title": "DUAL DAC 8-bit right aligned data holding register"
- },
- "13.4.3": {
-  "page": 10,
-  "title": "DMA channel x configuration register (DMA_CCRx) (x = 1..7,"
- },
- "13.4.4": {
-  "page": 10,
-  "title": "DMA channel x number of data register (DMA_CNDTRx) (x = 1..7,"
- },
- "13.4.5": {
-  "page": 10,
-  "title": "DMA channel x peripheral address register (DMA_CPARx) (x = 1..7,"
- },
- "13.4.6": {
-  "page": 10,
-  "title": "DMA channel x memory address register (DMA_CMARx) (x = 1..7,"
- },
- "21.6.6": {
-  "page": 16,
-  "title": "Computation of the error correction code (ECC)"
- },
- "22.4.7": {
-  "page": 16,
-  "title": "Stream access, stream write and stream read (MultiMediaCard only) 584"
- },
- "25.5.5": {
-  "page": 20,
-  "title": "SPI CRC polynomial register (SPI_CRCPR) (not used in I2S"
- },
- "28.16.5": {
-  "page": 23,
-  "title": "OTG_FS power and clock gating control register"
- },
- "31.9": {
-  "page": 25,
-  "title": "AHB-AP (AHB access port) - valid for both JTAG-DP"
- },
  "2.1": {
   "page": 45,
   "title": "General information"
@@ -1015,6 +943,42 @@
   "page": 268,
   "title": "DAC software trigger register (DAC_SWTRIGR)"
  },
+ "12.5.3": {
+  "page": 269,
+  "title": "DAC channel1 12-bit right-aligned data holding register"
+ },
+ "12.5.4": {
+  "page": 269,
+  "title": "DAC channel1 12-bit left aligned data holding register"
+ },
+ "12.5.5": {
+  "page": 269,
+  "title": "DAC channel1 8-bit right aligned data holding register"
+ },
+ "12.5.6": {
+  "page": 270,
+  "title": "DAC channel2 12-bit right aligned data holding register"
+ },
+ "12.5.7": {
+  "page": 270,
+  "title": "DAC channel2 12-bit left aligned data holding register"
+ },
+ "12.5.8": {
+  "page": 270,
+  "title": "DAC channel2 8-bit right-aligned data holding register"
+ },
+ "12.5.9": {
+  "page": 271,
+  "title": "Dual DAC 12-bit right-aligned data holding register"
+ },
+ "12.5.10": {
+  "page": 271,
+  "title": "DUAL DAC 12-bit left aligned data holding register"
+ },
+ "12.5.11": {
+  "page": 272,
+  "title": "DUAL DAC 8-bit right aligned data holding register"
+ },
  "12.5.12": {
   "page": 272,
   "title": "DAC channel1 data output register (DAC_DOR1)"
@@ -1078,6 +1042,22 @@
  "13.4.2": {
   "page": 285,
   "title": "DMA interrupt flag clear register (DMA_IFCR)"
+ },
+ "13.4.3": {
+  "page": 286,
+  "title": "DMA channel x configuration register (DMA_CCRx) (x = 1..7,"
+ },
+ "13.4.4": {
+  "page": 287,
+  "title": "DMA channel x number of data register (DMA_CNDTRx) (x = 1..7,"
+ },
+ "13.4.5": {
+  "page": 288,
+  "title": "DMA channel x peripheral address register (DMA_CPARx) (x = 1..7,"
+ },
+ "13.4.6": {
+  "page": 288,
+  "title": "DMA channel x memory address register (DMA_CMARx) (x = 1..7,"
  },
  "13.4.7": {
   "page": 289,
@@ -1895,6 +1875,10 @@
   "page": 553,
   "title": "NAND Flash prewait functionality"
  },
+ "21.6.6": {
+  "page": 554,
+  "title": "Computation of the error correction code (ECC)"
+ },
  "21.6.7": {
   "page": 555,
   "title": "PC Card/CompactFlash operations"
@@ -1950,6 +1934,10 @@
  "22.4.6": {
   "page": 584,
   "title": "Block read"
+ },
+ "22.4.7": {
+  "page": 584,
+  "title": "Stream access, stream write and stream read (MultiMediaCard only)"
  },
  "22.4.8": {
   "page": 585,
@@ -2435,6 +2423,10 @@
   "page": 746,
   "title": "SPI data register (SPI_DR)"
  },
+ "25.5.5": {
+  "page": 746,
+  "title": "SPI CRC polynomial register (SPI_CRCPR) (not used in I2S"
+ },
  "25.5.6": {
   "page": 747,
   "title": "SPI RX CRC register (SPI_RXCRCR) (not used in I2S mode)"
@@ -2843,6 +2835,10 @@
   "page": 889,
   "title": "Device-mode registers"
  },
+ "28.16.5": {
+  "page": 912,
+  "title": "OTG_FS power and clock gating control register"
+ },
  "28.16.6": {
   "page": 913,
   "title": "OTG_FS register map"
@@ -3138,6 +3134,10 @@
  "31.8.6": {
   "page": 1093,
   "title": "SW-AP registers"
+ },
+ "31.9": {
+  "page": 1093,
+  "title": "AHB-AP (AHB access port) - valid for both JTAG-DP"
  },
  "31.10": {
   "page": 1095,

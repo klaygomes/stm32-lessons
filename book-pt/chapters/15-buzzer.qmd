@@ -81,7 +81,7 @@ E com 1K? Para dar conta do buzzer, o transistor precisa de um empurrão de cerc
 
 ## Silêncio, por favor
 
-E o R38, está ali para quê? Logo depois de um reset, ninguém disse ainda ao PB8 o que fazer. Ele não está nem em nível alto nem em nível baixo, fica boiando. O R38 puxa a base de leve para 0 V, para que um restinho de eletricidade perdida por aí não ligue o transistor e faça o buzzer piar sem ninguém no comando. E é de leve mesmo: quando o PB8 empurra, o R38 desvia só 0,07 mA desse empurrão. (0,7 V divididos por 10.000 ohms. Viu? A regra funciona em todo canto!)
+E o R38, está ali para quê? Logo depois de um reset, ninguém disse ainda ao PB8 o que fazer. Ele não está nem em nível alto nem em nível baixo, fica boiando. O R38 puxa a base de leve para 0 V, para que uma corrente minúscula, perdida por aí, não ligue o transistor e faça o buzzer piar sem ninguém no comando. E é de leve mesmo: quando o PB8 empurra, o R38 desvia só 0,07 mA desse empurrão. (0,7 V divididos por 10.000 ohms. Viu? A regra funciona em todo canto!)
 
 Reparou que aqui é o contrário dos nossos LEDs? No buzzer, **nível alto** quer dizer ligado.
 

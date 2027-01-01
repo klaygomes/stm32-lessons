@@ -81,7 +81,7 @@ And 1K? To feed the buzzer, the transistor needs a push of about 0.3 mA, and it 
 
 ## Quiet, please
 
-Then what's R38 for? Right after a reset, PB8 hasn't been told what to do yet. It's neither high nor low, it just floats around. R38 pulls the base gently down to 0 V, so a bit of stray electricity can't switch the transistor on and make the buzzer chirp while nobody's in charge. And it really is gentle: when PB8 pushes, R38 takes only 0.07 mA of it. (0.7 V divided by 10,000 ohms. You see, the rule works everywhere!)
+Then what's R38 for? Right after a reset, PB8 hasn't been told what to do yet. It's neither high nor low, it just floats around. R38 pulls the base gently down to 0 V, so a tiny stray current can't switch the transistor on and make the buzzer chirp while nobody's in charge. And it really is gentle: when PB8 pushes, R38 takes only 0.07 mA of it. (0.7 V divided by 10,000 ohms. You see, the rule works everywhere!)
 
 Did you notice that it's the other way round than with our LEDs? Here, **high** means on.
 

@@ -56,7 +56,7 @@ Aquelas perguntas do computador se chamam *requests*, ou pedidos. O endpoint 0 �
 
 (Na número 3 a gente nunca vai colocar nada. Só que uma porta serial um dia foi um modem, e modem tem novidades. Então precisamos dela para acreditarem na gente.)
 
-"Para o computador" não quer dizer que a gente envia. A gente põe um pacote no endpoint, e ele fica ali esperando até o computador passar. Se o endpoint está vazio, o nosso chip responde "ainda nada" sozinho. Isso se chama NAK, e pode acontecer milhares de vezes por segundo. A gente nem fica sabendo.
+"Para o computador" não quer dizer que a gente envia. A gente põe um pacote no endpoint, e ele fica ali esperando até o computador passar. Se o endpoint está vazio, o nosso chip responde "ainda nada" sozinho (um NAK), e isso pode acontecer milhares de vezes por segundo. A gente nem fica sabendo.
 
 ## A memória de pacotes
 
@@ -149,7 +149,7 @@ Com 67: um pacote de 64 e um de 3. Esse é curto, então acabou. Com 128: 64, 64
 ::::
 :::
 
-Os primeiros pedidos são sempre "descreva-se", e cada resposta dessas se chama **descritor**. A `describe` escolhe o certo, e a `describe_name` monta os nomes:
+Os primeiros pedidos são sempre "descreva-se", e para cada um a gente responde com uma descrição (um **descritor**). A `describe` escolhe o certo, e a `describe_name` monta os nomes:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="describe"}
 ```

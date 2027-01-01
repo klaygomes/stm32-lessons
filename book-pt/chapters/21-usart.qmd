@@ -12,7 +12,7 @@ Pode, e o fio já está aí. O mesmo cabo que leva os programas até o chip cons
 
 Como se manda a letra A por um fio? Não dá para enfiar a letra dentro do fio. Mas para o chip letra é número mesmo, e o A é o 65, ou `01000001` em binário. E oito uns e zeros, isso um fio sabe mandar.
 
-Você poderia usar oito fios e mandar todos os bits de uma vez. Isso se chama *paralelo*, e é rápido. Só que oito fios custam caro, atrapalham, e em distâncias maiores os bits não chegam exatamente juntos. Então quase sempre se usa um só, com os bits indo um atrás do outro. Isso é *serial*, e é daí que vem o nome da porta serial.
+Você poderia usar oito fios e mandar todos os bits de uma vez (em *paralelo*), e é rápido. Só que oito fios custam caro, atrapalham, e em distâncias maiores os bits não chegam exatamente juntos. Então quase sempre se usa um só, com os bits indo um atrás do outro. Isso é *serial*, e é daí que vem o nome da porta serial.
 
 Escolha uma letra e veja o que o fio faz:
 
@@ -37,7 +37,7 @@ Um C. O primeiro bit no fio é o menor, então vire tudo ao contrário: `0100001
 
 Agora pense no outro lado. Ele só enxerga um fio subindo e descendo. Como vai saber onde um bit acaba e o seguinte começa? Não tem fio de clock para avisar.
 
-Os dois lados precisam combinar a velocidade antes. O nome dela é *baud rate*, e diz quantos bits passam pelo fio por segundo. Você vai encontrar muito 9600, e 115.200. Vamos com o segundo, que dá cerca de 11 mil letras por segundo. O start bit acorda quem está ouvindo, e daí em diante cada um olha o próprio relógio.
+Os dois lados precisam combinar antes a velocidade (o *baud rate*), que diz quantos bits passam pelo fio por segundo. Você vai encontrar muito 9600, e 115.200. Vamos com o segundo, que dá cerca de 11 mil letras por segundo. O start bit acorda quem está ouvindo, e daí em diante cada um olha o próprio relógio.
 
 Se um lado acha que é 9600 e o outro 115.200, só sai lixo, tipo `�x�⸮`. Guarde essa imagem! Quando ela aparecer, confira primeiro a velocidade.
 
@@ -113,7 +113,7 @@ void USART1_Init(uint32_t baud_rate)
 
 A biblioteca pega o baud rate, calcula como dividir os 72 MHz e escreve o resultado no `USART1_BRR` para nós. Para 115.200 dá exatamente 625, sem sobrar nada.
 
-**E a interrupção.** Queremos uma cada vez que chega uma letra. O nome disso é `RXNE`, *read data register not empty* (registrador de leitura não está vazio). Ou seja: chegou carta! Depois ligamos o conjunto todo:
+**E a interrupção.** Queremos uma cada vez que chega uma letra, ou seja, cada vez que o registrador de leitura não está vazio (`RXNE`, *read data register not empty*). Chegou carta! Depois ligamos o conjunto todo:
 
 :::: {.code-notes}
 ```{.c include="../../examples/21-usart/usart.c" snippet="bell" dedent=4}

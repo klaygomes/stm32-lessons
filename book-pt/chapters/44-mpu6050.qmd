@@ -14,9 +14,9 @@ Lembra que mais alguém respondeu quando a gente conversou com o chip de memóri
 
 São dois sensores ali dentro, e cada um sente uma coisa.
 
-**O primeiro sente um puxão.** O nome dele é *acelerômetro*. Imagine um pesinho pendurado em molas. Quando você inclina o chip, o pesinho cai para um lado, e é isso que ele mede, na forma de uma *aceleração*. A Terra puxa o tempo todo, então esse sensor sempre sabe onde é *embaixo*. Um puxão do tamanho do da gravidade se chama **1 g**.
+**O primeiro sente um puxão** (o *acelerômetro*). Imagine um pesinho pendurado em molas. Quando você inclina o chip, o pesinho cai para um lado, e é isso que ele mede, na forma de uma *aceleração*. A Terra puxa o tempo todo, com a força da gravidade (**1 g**), então esse sensor sempre sabe onde é *embaixo*.
 
-**O segundo sente o giro.** Esse é o *giroscópio*. Ele não faz ideia de onde você está, só sabe com que rapidez você está virando naquele momento, em graus por segundo.
+**O segundo sente o giro** (o *giroscópio*). Ele não faz ideia de onde você está, só sabe com que rapidez você está virando naquele momento, em graus por segundo.
 
 Os dois trabalham em três direções: **x** aponta para a direita, **y** para a borda de cima da placa e **z** sai direto dela, para o alto.
 

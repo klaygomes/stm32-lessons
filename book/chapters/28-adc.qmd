@@ -31,7 +31,7 @@ More than 1.65 V? Yes, 1. More than 2.475 V, three quarters? No, 0. So try halfw
 The yellow part is where the voltage can still be. Ask one question after another.
 :::
 
-Twelve bits, that's 4096 different numbers, from 0 for nothing to 4095 for full. One step is less than a thousandth of a volt. (Engineers call this *successive approximation*. There are other kinds of ADCs, such as *sigma-delta*, but this one is quick, and that's why it's in nearly every microcontroller.)
+Twelve bits, that's 4096 different numbers, from 0 for nothing to 4095 for full. One step is less than a thousandth of a volt. This guessing game (engineers call it *successive approximation*) isn't the only kind of ADC: there are others, such as *sigma-delta*, but this one is quick, and that's why it's in nearly every microcontroller.
 
 And how quick is it? It could be done in a bit more than a millionth of a second.
 
@@ -45,7 +45,7 @@ We've seen how much that matters. When the jumper on J8 still connected PA1 to t
 
 ## Where can it look?
 
-The chip has three ADCs, and the first one can look at 16 different pins, one after the other. These are called *channels*. PA0 to PA7 are the channels 0 to 7, PB0 and PB1 are 8 and 9, and PC0 to PC5 are 10 to 15. If you can read one of them, you can read them all. Just check first that nothing else on the board is using that pin.
+The chip has three ADCs, and the first one can look at 16 different pins, one after the other (the *channels*). PA0 to PA7 are the channels 0 to 7, PB0 and PB1 are 8 and 9, and PC0 to PC5 are 10 to 15. If you can read one of them, you can read them all. Just check first that nothing else on the board is using that pin.
 
 There are two more channels that aren't pins at all. Number 16 is a temperature sensor inside the chip, and number 17 is a reference voltage. We'll use that one in a minute.
 

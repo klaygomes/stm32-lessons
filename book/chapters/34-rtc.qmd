@@ -190,7 +190,7 @@ Because printing a line takes about two milliseconds, and an interrupt should be
 ::: {.callout-tip collapse="true" icon="false"}
 ## A crystal is wrong by 20 cycles in a million. How much is that in a month?
 
-About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a crystal. (If yours is too fast, the chip can even slow it down a little. It's called *RTC calibration*.)
+About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a crystal. (If yours is too fast, the chip can even slow it down a little, with *RTC calibration*.)
 :::
 
 ## Can you spot the bug?

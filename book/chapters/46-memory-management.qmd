@@ -28,7 +28,7 @@ Now the real names. A room is a *block*: a fixed number of bytes. The whole hote
 Allocate some blocks. Click on an allocation, and it's freed. Can you manage to have six free blocks, but no place for six?
 :::
 
-Did you make it? That's the big trouble with every pool of this kind. There are enough free blocks, but they're scattered everywhere. It's called *fragmentation*, and that's why programs that run for months try to allocate and free as little as possible.
+Did you make it? That's the big trouble with every pool of this kind. There are enough free blocks, but they're scattered everywhere (*fragmentation*), and that's why programs that run for months try to allocate and free as little as possible.
 
 ## The pool and its blocks
 
@@ -127,9 +127,9 @@ Look at our program again. It keeps every piece that it has allocated, in the ar
 Suppose we had only one pointer, `p`. You press KEY_UP, and `p` gets five blocks. You press it again, and `p` gets five *new* ones. Now you'd like to give back the first five. What do you hand to `pool_give_back`?
 :::
 
-You've got nothing to hand over. Nobody has their address anymore, so nobody can free them. They're used, forever.
+You've got nothing to hand over. Nobody has their address anymore, so nobody can free them. They're used, forever (a *memory leak*).
 
-That's called a *memory leak*. It's one of the most famous mistakes in the world, and it's so mean because nothing happens at first. The program runs for an hour, for a day, for a week. And then, all of a sudden, there's no memory left, and nobody knows why. Have you ever heard that you should "just restart it once a week"? Quite often, that's what's behind it.
+This is one of the most famous mistakes in the world, and it's so mean because nothing happens at first. The program runs for an hour, for a day, for a week. And then, all of a sudden, there's no memory left, and nobody knows why. Have you ever heard that you should "just restart it once a week"? Quite often, that's what's behind it.
 
 So here's the rule, and it's a simple one: **whoever allocates something also has to free it.** Decide who that is before you write the first line.
 

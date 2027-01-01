@@ -69,7 +69,7 @@ You'll never have to touch these lines again. Copy `printf.c` into any project t
 
 ## Format specifiers, or filling in the blanks
 
-So how do you tell `printf` what to print? You write your sentence, and leave a blank wherever a value should go. C calls such a blank a *format specifier*. It starts with `%`, and the letter after it says what kind of thing goes in there. Then come the values, one for each specifier, in the same order.
+So how do you tell `printf` what to print? You write your sentence, and wherever a value should go, you leave a blank (in C, a *format specifier*). It starts with `%`, and the letter after it says what kind of thing goes in there. Then come the values, one for each specifier, in the same order.
 
 ::: {.pencil}
 `%d` is for a whole number, `%f` is for one with decimals, and `.2` means two places after the point. But what's the 6 for? Before you play with the picture, write down what appears, spaces and all.

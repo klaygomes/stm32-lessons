@@ -37,7 +37,7 @@ O RS485 não dá palpite nenhum sobre o que você manda. Podem ser os bytes de s
 
 Só que a gente gastou os dois fios com um sentido só. E o outro lado, responde por onde?
 
-Pelos mesmos dois fios, mas não ao mesmo tempo. É como no walkie-talkie: aperta o botão para falar, solta para ouvir. Se os dois apertam juntos, ninguém entende nada. (O nome disso é *half duplex*. Quando os dois podem falar ao mesmo tempo, como no telefone, é *full duplex*.)
+Pelos mesmos dois fios, mas não ao mesmo tempo (*half duplex*). É como no walkie-talkie: aperta o botão para falar, solta para ouvir. Se os dois apertam juntos, ninguém entende nada. (Quando os dois podem falar ao mesmo tempo, como no telefone, é *full duplex*.)
 
 O nosso botão é o pino **PD7**, que escolhe o sentido do transceiver. Com o PD7 em nível alto, o transceiver transmite. Em nível baixo, ele escuta. E é em nível baixo que o PD7 deve ficar quase o tempo todo, porque enquanto ele está em nível alto, ninguém mais consegue dar um pio.
 

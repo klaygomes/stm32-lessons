@@ -16,73 +16,98 @@ Z500:
 STM32F103:
   kind: chip
   tip: "The microcontroller family on our board."
+  formal: "Performance line, Arm Cortex-M3. High-density parts have 256 to 512 Kbytes of flash."
+  manual: "2.3"
 STM32F103ZET6:
   kind: chip
   tip: "The exact microcontroller on our board, with 512 KB of flash and 64 KB of RAM."
+  formal: "Z: 144 pins, E: 512 Kbytes flash, T: LQFP, 6: -40 to 85 °C. High-density, Cortex-M3 at up to 72 MHz."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=135"
+  url_label: "ST datasheet STM32F103xE, page 135"
 PB5:
   kind: chip
   tip: "Pin 5 of port B. On our board it's wired to the LED DS0."
+  formal: "Port B bit 5, not 5 V tolerant. Alternate function TIM3_CH2 with partial remap."
+  manual: "9.3.7"
 PB6:
   kind: chip
   tip: "Pin 6 of port B. On the Z500 it's the clock line of I2C."
+  formal: "Port B bit 6, 5 V tolerant (FT). Alternate functions include I2C1_SCL and TIM4_CH1."
+  manual: "9.3.9"
 PB8:
   kind: chip
   tip: "Pin 8 of port B. On our board it controls the buzzer."
+  formal: "Port B bit 8, 5 V tolerant (FT). Alternate function TIM4_CH3 without remap."
+  manual: "9.3.7"
 PA7:
   kind: chip
   tip: "Pin 7 of port A. TIM3 channel 2 comes out here unless we remap it."
+  formal: "Port A bit 7, not 5 V tolerant. Default alternate functions include TIM3_CH2, SPI1_MOSI and ADC12_IN7."
   manual: "9.3.7"
 PC7:
   kind: chip
   tip: "Pin 7 of port C. TIM3 channel 2 comes out here with the full remap."
+  formal: "Port C bit 7, 5 V tolerant (FT). TIM3_CH2 needs the full remap, TIM3_REMAP[1:0] = 11."
   manual: "9.3.7"
 TIM1:
   kind: chip
   tip: "An advanced timer. It needs the MOE bit before PWM comes out."
+  formal: "Advanced-control timer on APB2 at 0x40012C00: 16-bit auto-reload counter, 16-bit prescaler, up to 4 channels, dead-time and break input."
   manual: "14.1"
 TIM3:
   kind: chip
   tip: "A general-purpose timer with four channels."
+  formal: "General-purpose timer on APB1 at 0x40000400: 16-bit auto-reload counter, 16-bit programmable prescaler."
   manual: "15.1"
 TIM4:
   kind: chip
   tip: "A general-purpose timer with four channels, just like TIM3."
+  formal: "General-purpose timer on APB1 at 0x40000800: 16-bit auto-reload counter, 16-bit programmable prescaler."
   manual: "15.1"
 TIM6:
   kind: chip
   tip: "A basic timer. It can count, but it has no outputs."
+  formal: "Basic timer on APB1 at 0x40001000: 16-bit upcounter, 16-bit prescaler, can trigger the DAC."
   manual: "17.1"
 TIM7:
   kind: chip
   tip: "A basic timer. It can count, but it has no outputs."
+  formal: "Basic timer on APB1 at 0x40001400: 16-bit upcounter, 16-bit prescaler, can trigger the DAC."
   manual: "17.1"
 TIM8:
   kind: chip
   tip: "An advanced timer, like TIM1."
+  formal: "Advanced-control timer on APB2 at 0x40013400: 16-bit auto-reload counter, 16-bit prescaler, up to 4 channels, dead-time and break input."
   manual: "14.1"
 ARR:
   kind: chip
   tip: "Auto-reload register: the number where the timer starts over."
+  formal: "TIMx_ARR: 16 bits, offset 0x2C, rw, reset value 0xFFFF. The counter is blocked while it is zero."
   manual: "15.4.12"
 CCR2:
   kind: chip
   tip: "Compare register for channel 2: the number that sets how long the LED stays on."
+  formal: "TIMx_CCR2: 16 bits, offset 0x38, reset value 0x0000. Read-only when channel 2 is an input."
   manual: "15.4.14"
 CCMR1:
   kind: chip
   tip: "Picks what channels 1 and 2 do, such as PWM mode 1."
+  formal: "TIMx_CCMR1: offset 0x18, reset value 0x0000. Output mode fields OC1M is [6:4] and OC2M is [14:12]."
   manual: "15.4.7"
 CCER:
   kind: chip
   tip: "Turns each timer output on, and says whether active means high or low."
+  formal: "TIMx_CCER: offset 0x20, reset value 0x0000. Per channel, CCxE enables it and CCxP = 1 makes an output active low."
   manual: "15.4.9"
 AFIO:
   kind: chip
   tip: "The part of the chip that connects pins to interrupts and moves signals between pins."
+  formal: "Alternate-function I/O registers at 0x40010000 on APB2: event output, remap and EXTI line selection. Clocked by AFIOEN."
   manual: "9.4"
 MOE:
   kind: chip
   tip: "Main output enable: the master switch for the outputs of TIM1 and TIM8."
+  formal: "TIMx_BDTR[15], offset 0x44, rw, 0 at reset. 0: outputs disabled or idle; 1: enabled if CCxE or CCxNE. A break clears it."
   manual: "14.4.18"
 RM0008:
   kind: idea
@@ -113,120 +138,159 @@ GPIO:
 PB2:
   kind: chip
   tip: "Pin 2 of port B. While the chip starts, it's BOOT1."
+  formal: "Port B bit 2, 5 V tolerant (FT). BOOT pins are latched on the 4th rising edge of SYSCLK after a reset."
   manual: "3.4"
 PB3:
   kind: chip
   tip: "Pin 3 of port B. The debugger can use it when the chip starts."
+  formal: "Port B bit 3, 5 V tolerant (FT). After reset it is JTDO / TRACESWO, until SWJ_CFG in AFIO_MAPR frees it."
   manual: "9.3.5"
 PB4:
   kind: chip
   tip: "Pin 4 of port B. The debugger can use it when the chip starts."
+  formal: "Port B bit 4, 5 V tolerant (FT). After reset it is NJTRST, until SWJ_CFG in AFIO_MAPR frees it."
   manual: "9.3.5"
 PA0:
   kind: chip
   tip: "Pin 0 of port A. On the Z500 it listens to the button KEY_UP."
+  formal: "Port A bit 0, named PA0-WKUP, not 5 V tolerant. It can wake the chip from Standby."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=32"
+  url_label: "ST datasheet STM32F103xE, page 32"
 PA13:
   kind: chip
   tip: "The debugger's data line (SWDIO)."
+  formal: "Port A bit 13, 5 V tolerant (FT). After reset it is JTMS / SWDIO."
   manual: "9.3.5"
 PA14:
   kind: chip
   tip: "The debugger's clock line (SWCLK)."
+  formal: "Port A bit 14, 5 V tolerant (FT). After reset it is JTCK / SWCLK."
   manual: "9.3.5"
 PA15:
   kind: chip
   tip: "The last pin of port A. The debugger can use it when the chip starts."
+  formal: "Port A bit 15, 5 V tolerant (FT). After reset it is JTDI, until SWJ_CFG in AFIO_MAPR frees it."
   manual: "9.3.5"
 PC14:
   kind: chip
   tip: "One of the two pins for the slow clock crystal."
-  manual: "7.2.4"
+  formal: "OSC32_IN. Works as GPIO only with the LSE off; as an output, 2 MHz at most, and it drives very little current."
+  manual: "9.3.1"
 PC15:
   kind: chip
   tip: "One of the two pins for the slow clock crystal."
-  manual: "7.2.4"
+  formal: "OSC32_OUT. Works as GPIO only with the LSE off; as an output, 2 MHz at most, and it drives very little current."
+  manual: "9.3.1"
 PE5:
   kind: chip
   tip: "Pin 5 of port E. On our board it's wired to the LED DS1."
+  formal: "Port E bit 5, 5 V tolerant (FT). Other functions: TRACED2 and FSMC_A21."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=31"
+  url_label: "ST datasheet STM32F103xE, page 31"
 NRST:
   kind: chip
   tip: "The reset pin. Pull it low and the chip starts over."
+  formal: "A low level causes a system reset. It has an internal weak pull-up, typically 40 kΩ."
   manual: "7.1.1"
 BOOT0:
   kind: chip
   tip: "Low when the chip starts: it runs our program. High: it waits for a download, or runs from RAM if BOOT1 is high too."
+  formal: "Input pin. BOOT1:BOOT0 = x0 main flash, 01 system memory, 11 SRAM; latched after reset and on exit from Standby."
   manual: "3.4"
 BOOT1:
   kind: chip
   tip: "Works together with BOOT0 to choose where the chip starts. It shares pin PB2."
+  formal: "Only matters when BOOT0 = 1: 0 selects system memory, 1 selects embedded SRAM."
   manual: "3.4"
 VDD:
   kind: chip
   tip: "The chip's 3.3 V supply."
+  formal: "Supply for the I/Os and the internal regulator, 2.0 to 3.6 V."
+  manual: "5.1"
 VSS:
   kind: chip
   tip: "Ground, or 0 V."
+  formal: "Ground return of the VDD domain. All VSS and VSSA pins must always be connected."
+  manual: "5.1"
 OSC_IN:
   kind: chip
   tip: "One of the two pins for the fast clock crystal."
+  formal: "HSE oscillator input, for a 4 to 16 MHz crystal or ceramic resonator. Also takes an external clock up to 25 MHz."
   manual: "7.2.1"
 OSC_OUT:
   kind: chip
   tip: "One of the two pins for the fast clock crystal."
+  formal: "HSE oscillator output, for a 4 to 16 MHz crystal or ceramic resonator. Left floating with an external clock."
   manual: "7.2.1"
 GPIOB:
   kind: chip
   tip: "Port B: the block that controls pins PB0 to PB15."
+  formal: "General-purpose I/O port B, 16 bits, on APB2, base address 0x40010C00."
+  manual: "9.1"
 GPIOE:
   kind: chip
   tip: "Port E: the block that controls pins PE0 to PE15. DS1 sits on PE5."
+  formal: "General-purpose I/O port E, 16 bits, on APB2, base address 0x40011800."
+  manual: "9.1"
 ODR:
   kind: chip
   tip: "Output data register: one bit per pin, 1 for high and 0 for low."
+  formal: "GPIOx_ODR: 32-bit register, offset 0x0C, reset value 0x00000000. Bits [15:0] are rw, word access only."
   manual: "9.2.4"
 IDR:
   kind: chip
   tip: "Input data register: what each pin reads right now."
+  formal: "GPIOx_IDR: 32-bit register, offset 0x08, reset value 0x0000XXXX. Bits [15:0] are read only, word access only."
   manual: "9.2.3"
 BSRR:
   kind: chip
   tip: "Bit set/reset register: sets or clears single pins without touching the others."
+  formal: "GPIOx_BSRR: offset 0x10, write only, reset value 0x00000000. [15:0] sets, [31:16] resets; set wins if both are 1."
   manual: "9.2.5"
 CRL:
   kind: chip
   tip: "The settings for pins 0 to 7 of a port, four bits each."
+  formal: "GPIOx_CRL: offset 0x00, rw, reset value 0x44444444. Each pin has MODE[1:0] and CNF[1:0]; reset is floating input."
   manual: "9.2.1"
 CRH:
   kind: chip
   tip: "The settings for pins 8 to 15 of a port, four bits each."
+  formal: "GPIOx_CRH: offset 0x04, rw, reset value 0x44444444. Same MODE[1:0] and CNF[1:0] layout as CRL."
   manual: "9.2.2"
 RCC:
   kind: chip
   tip: "Reset and clock control: the part that hands out clocks."
+  formal: "Registers at 0x40021000. Selects HSI, HSE or PLL for SYSCLK, sets the bus prescalers and gates peripheral clocks."
   manual: "7.2"
 RCC_APB2ENR:
   kind: chip
   tip: "The clock switches for everything on the APB2 bus, including the GPIO ports."
+  formal: "RCC_APB2ENR: offset 0x18, address 0x40021018, reset value 0x00000000. A 1 enables the clock; word, half-word or byte access."
   manual: "7.3.7"
 APB:
   kind: chip
   tip: "The buses APB1 and APB2, where most parts of the chip are connected."
+  formal: "Advanced Peripheral Bus. Two of them, reached from the AHB through bridges: APB1 up to 36 MHz, APB2 up to 72 MHz."
   manual: "3.1"
 APB2:
   kind: chip
   tip: "The fast bus inside the chip that the GPIO ports are connected to."
+  formal: "APB2 runs at up to 72 MHz. It carries AFIO, EXTI, the GPIO ports, ADCs, TIM1, TIM8, SPI1 and USART1."
   manual: "3.1"
 AHB:
   kind: chip
   tip: "The main bus for peripherals inside the chip. RCC and the DMA are on it, and APB1 and APB2 branch off it."
+  formal: "Advanced High-performance Bus, clocked by HCLK, up to 72 MHz. A multilayer matrix links the core and DMA to the slaves."
   manual: "3.1"
 ADC:
   kind: chip
   tip: "Analog to digital converter: turns a voltage into a number."
+  formal: "12-bit successive approximation, up to 18 multiplexed channels per ADC; ADC clock at most 14 MHz. Our chip has three ADCs."
   manual: "11.1"
 DAC:
   kind: chip
   tip: "Digital to analog converter: turns a number into a voltage."
+  formal: "12-bit voltage output DAC with two channels, 8 or 12-bit mode, at 0x40007400 on APB1."
   manual: "12.1"
 I2C:
   kind: idea
@@ -266,46 +330,63 @@ R14:
 APB1:
   kind: chip
   tip: "The slower bus inside the chip. TIM3 and TIM4 are connected to it."
+  formal: "APB1 is limited to 36 MHz. It carries TIM2 to TIM7, USART2, USART3, I2C, SPI2, SPI3 and DAC, among others."
   manual: "3.1"
 LCKR:
   kind: chip
   tip: "Lock register: freezes the settings of a port until the next reset."
+  formal: "GPIOx_LCKR: offset 0x18, reset value 0x00000000. [15:0] picks the pins; LCKK, bit 16, needs a special write sequence."
   manual: "9.2.7"
 BRR:
   kind: chip
   tip: "Bit reset register: makes pins low, just like the upper half of BSRR."
+  formal: "GPIOx_BRR: offset 0x14, write only, reset value 0x00000000. A 1 in [15:0] resets that ODR bit, a 0 does nothing."
   manual: "9.2.6"
 GPIOB_BSRR:
   kind: chip
   tip: "The set/reset register of port B, at 0x40010C10."
+  formal: "32 bits, write only, word access, address 0x40010C10. [15:0] sets pins, [31:16] resets them; writing 0 does nothing."
   manual: "9.2.5"
 GPIOC_BSRR:
   kind: chip
   tip: "The set/reset register of port C, at 0x40011010."
+  formal: "32 bits, write only, word access, address 0x40011010. [15:0] sets pins, [31:16] resets them; writing 0 does nothing."
   manual: "9.2.5"
 GPIOE_ODR:
   kind: chip
   tip: "The output register of port E."
+  formal: "32 bits at 0x4001180C, reset value 0x00000000. Bits [15:0] are rw, [31:16] reserved."
   manual: "9.2.4"
 WHO_AM_I:
   kind: chip
   tip: "A register that says which chip you're talking to. The MPU6050 answers 0x68."
+  formal: "A register inside the MPU6050 sensor, not in the STM32. It is read over the bus like any other sensor register."
 NE3:
   kind: chip
   tip: "The FSMC's chip select for its third memory region. On your board, it's wired to the external SRAM."
+  formal: "FSMC_NE3, on PG10: chip select of bank 1 NOR/PSRAM 3, addresses 0x68000000 to 0x6BFFFFFF (HADDR[27:26] = 10)."
+  manual: "21.4.1"
 FSMC:
   kind: chip
   tip: "The part of the chip that connects extra memory or a screen."
+  formal: "Flexible static memory controller on the AHB: SRAM, NOR, PSRAM, NAND and PC Card, with 8 or 16-bit data buses."
+  manual: "21.1"
 DMA:
   kind: chip
   tip: "Direct memory access: moves data between memory and the parts of the chip without bothering the processor."
+  formal: "Two controllers, 12 channels in all: 7 on DMA1 and 5 on DMA2. DMA1 registers at 0x40020000, DMA2 at 0x40020400."
+  manual: "13.1"
 SDIO:
   kind: chip
   tip: "The part of the chip that talks to SD cards."
+  formal: "SD/SDIO/MMC card host interface on the AHB, 1, 4 or 8-bit data bus, registers at 0x40018000."
   manual: "22.1"
 STM32:
   kind: chip
   tip: "A large family of microcontrollers made by ST."
+  formal: "Family of 32-bit microcontrollers based on Arm cores; the part number encodes line, pin count, flash, package and temperature."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=135"
+  url_label: "ST datasheet STM32F103xE, page 135"
 CH340:
   kind: board
   tip: "It turns your computer's USB into the serial that the chip understands. It sits right behind USB2."
@@ -318,6 +399,9 @@ GND:
 STM32F103ZE:
   kind: chip
   tip: "Our chip without the last two characters, which say how it is packaged and how warm it may get."
+  formal: "Performance line, 144 pins, 512 Kbytes of flash. The next characters give package (T: LQFP) and temperature (6: -40 to 85 °C)."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=135"
+  url_label: "ST datasheet STM32F103xE, page 135"
 CAN:
   kind: idea
   tip: "A sturdy way for devices to talk over two wires, invented for cars."
@@ -329,24 +413,31 @@ SPI:
 PLL:
   kind: chip
   tip: "The part that multiplies a slow clock into a fast one."
+  formal: "Input: HSI / 2, HSE or HSE / 2. Multiplier x2 to x16, output 72 MHz at most. Set it up before enabling it."
   manual: "7.2.3"
 RCC_AHBENR:
   kind: chip
   tip: "The clock switches for the parts on the AHB bus, such as the DMA."
+  formal: "RCC_AHBENR: offset 0x14, address 0x40021014, reset value 0x00000014 (SRAM and flash interface clocks on)."
   manual: "7.3.6"
 STM32F103C8T6:
   kind: chip
   tip: "A smaller cousin of our chip, with 48 pins and 64 KB of flash. It's on many cheap boards."
+  formal: "C: 48 pins, 8: 64 Kbytes flash, T: LQFP, 6: -40 to 85 °C. Medium-density, same F103 line."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=104"
+  url_label: "ST datasheet STM32F103x8, page 104"
 GPS:
   kind: idea
   tip: "Finds your position with the help of satellites."
 SWD:
   kind: chip
   tip: "The two-wire way for a debugger to talk to the chip: one wire for data, one for the clock."
+  formal: "Serial Wire Debug Port (SW-DP), 2 pins: SWDIO and SWCLK. Part of the SWJ-DP; the JTAG port is the one active by default."
   manual: "31.3"
 JTAG:
   kind: chip
   tip: "The older way for a debugger to talk to the chip. It needs more wires than SWD."
+  formal: "JTAG Debug Port (JTAG-DP), 5 pins: JTMS, JTCK, JTDI, JTDO and NJTRST. Part of the SWJ-DP."
   manual: "31.3"
 peripheral:
   kind: idea
@@ -399,17 +490,23 @@ DTR:
 PA9:
   kind: chip
   tip: "Pin 9 of port A. The first serial port sends from here."
+  formal: "Port A bit 9, 5 V tolerant (FT). USART1_TX without remap; also TIM1_CH2."
+  manual: "9.3.8"
 PA10:
   kind: chip
   tip: "Pin 10 of port A. The first serial port listens here."
+  formal: "Port A bit 10, 5 V tolerant (FT). USART1_RX without remap; also TIM1_CH3."
+  manual: "9.3.8"
 SWDIO:
   kind: chip
   tip: "The data wire of a debugger. It uses pin PA13."
-  manual: "31.3"
+  formal: "Serial Wire Data, bidirectional, shared with JTMS."
+  manual: "31.4.1"
 SWCLK:
   kind: chip
   tip: "The clock wire of a debugger. It uses pin PA14."
-  manual: "31.3"
+  formal: "Serial Wire Clock, input to the chip, shared with JTCK."
+  manual: "31.4.1"
 C26:
   kind: board
   tip: "One of the two small capacitors that help the watch crystal swing."
@@ -431,9 +528,12 @@ HAL:
 PB0:
   kind: chip
   tip: "Pin 0 of port B."
+  formal: "Port B bit 0, not 5 V tolerant. TIM3_CH3 without remap."
+  manual: "9.3.7"
 SystemInit:
   kind: chip
   tip: "The function that sets up the clock. In ST's library it takes our chip from 8 to 72 MHz."
+  formal: "C function in system_stm32f10x.c, from ST's CMSIS device files. With SYSCLK_FREQ_72MHz defined, it ends up in SetSysClockTo72."
 heap:
   kind: idea
   tip: "The part of RAM a program can borrow from while it runs. It has to give back what it borrowed."
@@ -443,68 +543,102 @@ assembly:
 GPIOD:
   kind: chip
   tip: "Port D: the block that controls pins PD0 to PD15."
+  formal: "General-purpose I/O port D, 16 bits, on APB2, base address 0x40011400."
+  manual: "9.1"
 HSI:
   kind: chip
   tip: "The fast clock inside the chip, 8 MHz. The chip always starts with this one."
+  formal: "Internal RC oscillator, 8 MHz, factory calibrated to 1% at 25 °C. Feeds the PLL divided by 2."
   manual: "7.2.2"
 HSE:
   kind: chip
   tip: "The clock from the fast crystal on the board, Y1, 8 MHz."
+  formal: "High speed external clock: 4 to 16 MHz crystal or resonator, or an external signal up to 25 MHz (HSEBYP)."
   manual: "7.2.1"
 LSI:
   kind: chip
   tip: "The slow clock inside the chip, about 40 kHz."
+  formal: "Low speed internal RC, around 40 kHz (30 to 60 kHz). Clocks the IWDG and optionally the RTC."
   manual: "7.2.5"
 LSE:
   kind: chip
   tip: "The clock from the slow crystal on the board, Y2, 32.768 kHz."
+  formal: "Low speed external clock, 32.768 kHz crystal, turned on by LSEON in RCC_BDCR; LSERDY says it is stable."
   manual: "7.2.4"
 SYSCLK:
   kind: chip
   tip: "The system clock. Nearly everything in the chip gets its clock from here."
+  formal: "Selected from HSI, HSE or PLL, 72 MHz at most. HSI is the choice after a system reset."
   manual: "7.2.6"
 HCLK:
   kind: chip
   tip: "The clock of the AHB bus, and of the processor itself."
+  formal: "SYSCLK divided by the AHB prescaler HPRE in RCC_CFGR, 72 MHz at most."
+  manual: "7.2"
 PCLK1:
   kind: chip
   tip: "The clock of APB1, the slow bus. 36 MHz at most."
+  formal: "HCLK divided by PPRE1 in RCC_CFGR. If that divider is not 1, TIM2 to TIM7 get twice this clock."
+  manual: "7.2"
 PCLK2:
   kind: chip
   tip: "The clock of APB2, the fast bus. 72 MHz at most."
+  formal: "HCLK divided by PPRE2 in RCC_CFGR. If that divider is not 1, TIM1 and TIM8 get twice this clock."
+  manual: "7.2"
 MCO:
   kind: chip
   tip: "Lets the chip send one of its clocks out through pin PA8."
+  formal: "Microcontroller clock output, chosen by MCO[2:0] in RCC_CFGR: SYSCLK, HSI, HSE or PLL / 2. Pin in alternate function mode."
   manual: "7.2.10"
 RTC:
   kind: chip
   tip: "The real-time clock: a calendar that keeps going while the rest sleeps."
+  formal: "Independent timer with a 32-bit programmable counter, in the Backup domain, registers at 0x40002800."
   manual: "18.1"
 PA8:
   kind: chip
   tip: "Pin 8 of port A. The chip can send out one of its clocks here, or the PWM of TIM1. On the Z500, a filter leads from here to J9."
+  formal: "Port A bit 8, 5 V tolerant (FT). Alternate functions: MCO, TIM1_CH1 and USART1_CK."
+  manual: "9.3.7"
 USART2:
   kind: chip
   tip: "One of the chip's serial ports. It lives on APB1."
+  formal: "Universal synchronous asynchronous receiver transmitter at 0x40004400. TX is PA2 and RX is PA3 without remap."
+  manual: "27.1"
 APB2ENR:
   kind: chip
   tip: "The register with the clock switches for everything on the APB2 bus. It belongs to RCC."
+  formal: "RCC_APB2ENR: offset 0x18, address 0x40021018, reset value 0x00000000. A 1 enables the clock; word, half-word or byte access."
   manual: "7.3.7"
 SysTick:
   kind: chip
   tip: "A small, simple timer inside the processor itself. It counts down to zero and starts over."
+  formal: "24-bit system timer of the Cortex-M3 core, counts down and reloads. Registers from 0xE000E010; clock is AHB or AHB/8."
+  url: "https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf#page=150"
+  url_label: "ST PM0056, page 150"
 LOAD:
   kind: chip
   tip: "SysTick's starting number. It has room for 24 bits, so up to 16,777,215."
+  formal: "STK_LOAD: address 0xE000E014, rw, reset value 0x00000000. RELOAD is [23:0]; for a period of N clocks write N-1."
+  url: "https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf#page=152"
+  url_label: "ST PM0056, page 152"
 VAL:
   kind: chip
   tip: "The number SysTick is at right now."
+  formal: "STK_VAL: address 0xE000E018, reset value 0x00000000, CURRENT is [23:0]. Any write clears it and COUNTFLAG."
+  url: "https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf#page=153"
+  url_label: "ST PM0056, page 153"
 CTRL:
   kind: chip
   tip: "SysTick's switches: on or off, which clock, and a flag that says the time is up."
+  formal: "STK_CTRL: address 0xE000E010, reset 0x00000000. Bit 0 ENABLE, 1 TICKINT, 2 CLKSOURCE (0: AHB/8), 16 COUNTFLAG."
+  url: "https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf#page=151"
+  url_label: "ST PM0056, page 151"
 CALIB:
   kind: chip
   tip: "A SysTick register with a factory setting. We don't need it."
+  formal: "STK_CALIB: SysTick calibration value, 32 bits at 0xE000E01C, read-only. TENMS[23:0] is 9000: 1 ms with SysTick at 9 MHz."
+  manual: "10.1.1"
 Q2:
   kind: board
   tip: "The transistor next to the buzzer, an S8050. A small current from PB8 lets a big one flow through the buzzer."
@@ -520,6 +654,8 @@ transistor:
 PA5:
   kind: chip
   tip: "Pin 5 of port A."
+  formal: "PA5: also DAC_OUT2, ADC12_IN5 and SPI1_SCK. Not 5 V tolerant."
+  manual: "9.3.10"
 KEY_UP:
   kind: board
   tip: "One of the four yellow buttons. It connects PA0 to 3.3 V, so pressed means high."
@@ -535,158 +671,230 @@ KEY2:
 PE4:
   kind: chip
   tip: "Pin 4 of port E. On the Z500 it listens to the button KEY0."
+  formal: "PE4: 5 V tolerant (FT), also TRACED1 and FSMC_A20. Reaches EXTI line 4 through AFIO_EXTICR."
+  manual: "10.2.5"
 PE3:
   kind: chip
   tip: "Pin 3 of port E. On the Z500 it listens to the button KEY1."
+  formal: "PE3: 5 V tolerant (FT), also TRACED0 and FSMC_A19. Reaches EXTI line 3 through AFIO_EXTICR."
+  manual: "10.2.5"
 PE2:
   kind: chip
   tip: "Pin 2 of port E. On the Z500 it listens to the button KEY2."
+  formal: "PE2: 5 V tolerant (FT), also TRACECK and FSMC_A23. Reaches EXTI line 2 through AFIO_EXTICR."
+  manual: "10.2.5"
 NVIC:
   kind: chip
   tip: "The part of the processor that decides which interrupt gets its turn, and when."
+  formal: "Nested Vectored Interrupt Controller of the Cortex-M3: 60 maskable channels on the STM32F103xE, 16 programmable priority levels."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=16"
+  url_label: "ST datasheet STM32F103xE, page 16"
 ISER:
   kind: chip
   tip: "Interrupt set-enable registers. Each bit is one interrupt: a 1 means that the NVIC listens to it."
+  formal: "NVIC_ISER0 to ISER2: 32 bits each from 0xE000E100, reset 0x00000000. Writing 1 enables the interrupt, writing 0 has no effect."
+  url: "https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf#page=120"
+  url_label: "ST PM0056, page 120"
 ISPR:
   kind: chip
   tip: "Interrupt set-pending registers. Each bit is one interrupt: a 1 means that it has rung and is waiting for its turn."
+  formal: "NVIC_ISPR0 to ISPR2: 32 bits each from 0xE000E200, reset 0x00000000. Writing 1 sets the interrupt pending, writing 0 has no effect."
+  url: "https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf#page=122"
+  url_label: "ST PM0056, page 122"
 EXTI0:
   kind: chip
   tip: "The interrupt that belongs to all the pins with the number 0."
+  formal: "EXTI line 0 interrupt: IRQ 6, vector at 0x00000058, handler EXTI0_IRQHandler."
+  manual: "10.1.2"
 EXTI1:
   kind: chip
   tip: "The interrupt that belongs to all the pins with the number 1."
+  formal: "EXTI line 1 interrupt: IRQ 7, vector at 0x0000005C, handler EXTI1_IRQHandler."
+  manual: "10.1.2"
 AFIO_EXTICR:
   kind: chip
   tip: "AFIO's registers that say which port feeds each EXTI line."
+  formal: "AFIO_EXTICR1 to 4: offsets 0x08 to 0x14 from 0x40010000, reset 0x0000. Four bits per line: 0000 is port A, up to 0110 for port G."
   manual: "9.4.3"
 EXTI_IMR:
   kind: chip
   tip: "One bit per EXTI line: with a 1, that line may send an interrupt request."
+  formal: "Interrupt mask register: 32 bits at 0x40010400, rw, reset 0x00000000. Bits [18:0] on this chip: 0 masks the line, 1 unmasks it."
   manual: "10.3.1"
 EXTI_RTSR:
   kind: chip
   tip: "One bit per EXTI line: with a 1, a rising edge counts."
+  formal: "Rising trigger selection register: 32 bits at 0x40010408, rw, reset 0x00000000. Bits [18:0] on this chip: 0 disables, 1 enables the trigger."
   manual: "10.3.3"
 EXTI_FTSR:
   kind: chip
   tip: "One bit per EXTI line: with a 1, a falling edge counts."
+  formal: "Falling trigger selection register: 32 bits at 0x4001040C, rw, reset 0x00000000. Bits [18:0] on this chip: 0 disables, 1 enables the trigger."
   manual: "10.3.4"
 EXTI_PR:
   kind: chip
   tip: "One flag per EXTI line that has seen its edge. Writing a 1 clears it."
+  formal: "Pending register: 32 bits at 0x40010414, rc_w1, reset value undefined. Bits [18:0] on this chip; writing 0 has no effect."
   manual: "10.3.6"
 TIM4_DIER:
   kind: chip
   tip: "Says which events of TIM4 may send an interrupt request."
+  formal: "TIM4 DMA/interrupt enable register: 16 bits at 0x4000080C, rw, reset 0x0000. Bit 0 UIE, bits [4:1] CCxIE, bit 6 TIE."
   manual: "15.4.4"
 TIM4_CR1:
   kind: chip
   tip: "TIM4's first control register. Bit 0 starts the counter."
+  formal: "TIM4 control register 1: 16 bits at 0x40000800, rw, reset 0x0000. CEN is bit 0, DIR bit 4, ARPE bit 7."
   manual: "15.4.1"
 USART1_DR:
   kind: chip
   tip: "USART1's data register: you write the byte to send, and read the byte received."
+  formal: "USART_DR of USART1: at 0x40013804, reset value undefined. DR[8:0]; a write goes to TDR, a read comes from RDR."
   manual: "27.6.2"
 USART1_BRR:
   kind: chip
   tip: "The number that divides the clock of USART1 down to the baud rate."
+  formal: "USART1 baud rate register at 0x40013808, rw, reset 0x0000. USARTDIV: mantissa in [15:4], fraction in [3:0]."
   manual: "27.6.3"
 USART1_CR1:
   kind: chip
   tip: "USART1's first control register: on switch, receiver, transmitter and interrupts."
+  formal: "USART1 control register 1 at 0x4001380C, rw, reset 0x0000. UE bit 13, RXNEIE bit 5, TE bit 3, RE bit 2."
   manual: "27.6.4"
 EXTI:
   kind: chip
   tip: "The part of the chip that watches the pins and sends an interrupt request when one of them changes."
+  formal: "External interrupt/event controller, APB2, base 0x40010400: 19 edge detectors on this chip, each with its own mask and trigger."
+  manual: "10.2"
 EXTI9_5:
   kind: chip
   tip: "The interrupt that the pins with the numbers 5 to 9 share."
+  formal: "EXTI lines 9 to 5 in one interrupt: IRQ 23, vector at 0x0000009C. EXTI_PR tells which line asked."
+  manual: "10.1.2"
 EXTI15_10:
   kind: chip
   tip: "The interrupt that the pins with the numbers 10 to 15 share."
+  formal: "EXTI lines 15 to 10 in one interrupt: IRQ 40, vector at 0x000000E0. EXTI_PR tells which line asked."
+  manual: "10.1.2"
 PC0:
   kind: chip
   tip: "The first pin of port C."
+  formal: "PC0: analog input ADC123_IN10. Not 5 V tolerant."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=31"
+  url_label: "ST datasheet STM32F103xE, page 31"
 PC4:
   kind: chip
   tip: "Pin 4 of port C."
+  formal: "PC4: analog input ADC12_IN14. Not 5 V tolerant."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=32"
+  url_label: "ST datasheet STM32F103xE, page 32"
 PSC:
   kind: chip
   tip: "Prescaler: lets only every so-many-th clock pulse through to the counter. It always divides by one more than its number."
+  formal: "TIMx_PSC: 16 bits at offset 0x28, rw, reset 0x0000. Counter clock = fCK_PSC / (PSC[15:0] + 1), loaded at each update event."
   manual: "15.4.11"
 CNT:
   kind: chip
   tip: "The counter itself. It goes up by one with every tick."
+  formal: "TIMx_CNT: counter value, CNT[15:0] at offset 0x24, rw, reset 0x0000."
   manual: "15.4.10"
 TIM2:
   kind: chip
   tip: "A general-purpose timer with four channels, just like TIM3."
+  formal: "General-purpose timer on APB1, base 0x40000000: 16-bit counter, up, down or both, 16-bit prescaler, timer clock up to 72 MHz."
   manual: "15.1"
 TIM5:
   kind: chip
   tip: "A general-purpose timer with four channels, just like TIM3."
+  formal: "General-purpose timer on APB1, base 0x40000C00: 16-bit counter, up, down or both, 16-bit prescaler, timer clock up to 72 MHz."
   manual: "15.1"
 USART1:
   kind: chip
   tip: "The first serial port. On the Z500 it's connected to your computer, through the P4 jumpers and the USB cable."
+  formal: "Universal synchronous/asynchronous receiver transmitter on APB2, base 0x40013800, up to 4.5 Mbit/s."
   manual: "27.1"
 USART3:
   kind: chip
   tip: "One of the chip's serial ports. It lives on APB1."
+  formal: "USART on APB1, base 0x40004800, IRQ 39, up to 2.25 Mbit/s, with DMA, hardware flow control and synchronous mode."
+  manual: "27.5"
 UART4:
   kind: chip
   tip: "One of the two simpler serial ports. It lives on APB1."
+  formal: "UART on APB1, base 0x40004C00, vector at 0x00000110, up to 2.25 Mbit/s. It has DMA, but no synchronous mode and no RTS/CTS."
+  manual: "27.5"
 UART5:
   kind: chip
   tip: "One of the two simpler serial ports. It lives on APB1."
+  formal: "UART on APB1, base 0x40005000, vector at 0x00000114, up to 2.25 Mbit/s. No DMA, no synchronous mode and no RTS/CTS."
+  manual: "27.5"
 USART:
   kind: chip
   tip: "The part of the chip that sends and receives bits, one after another, over a serial wire."
+  formal: "Universal synchronous/asynchronous receiver transmitter: full-duplex, NRZ frames, fractional baud rate generator, optional DMA."
   manual: "27.1"
 UART:
   kind: chip
   tip: "A USART without the S: it can't use a wire for the clock. We never need that anyway."
+  formal: "Universal asynchronous receiver transmitter. On this chip, UART4 and UART5: no synchronous, smartcard or hardware flow control modes."
+  manual: "27.5"
 RXNE:
   kind: chip
   tip: "Receive register not empty: a letter has arrived and is waiting for you."
+  formal: "USART_SR bit 5, rc_w0, reset 0. 1: data ready in USART_DR. Cleared by reading USART_DR; interrupts if RXNEIE = 1."
+  manual: "27.6.1"
 TXE:
   kind: chip
   tip: "Transmit register empty: there's room for the next letter."
+  formal: "USART_SR bit 7, read-only, reset 1. 1: TDR has moved to the shift register. Cleared by writing USART_DR; interrupts if TXEIE = 1."
+  manual: "27.6.1"
 TC:
   kind: chip
   tip: "Transmission complete: even the last bit has left the wire."
+  formal: "USART_SR bit 6, rc_w0, reset 1. Set when the frame is done and TXE = 1. Cleared by reading SR then writing DR, or by writing 0."
+  manual: "27.6.1"
 RS232:
   kind: board
   tip: "The two old connectors with nine pins. They're serial ports with much higher voltages."
 CFGR:
   kind: chip
   tip: "The register with the clock settings: which clock we run on, and what gets multiplied or divided."
+  formal: "RCC_CFGR: 32 bits at 0x40021004, reset 0x00000000. Fields SW, SWS, HPRE, PPRE1, PPRE2, ADCPRE, PLL source and factor, MCO."
   manual: "7.3.2"
 IWDG:
   kind: chip
   tip: "The independent watchdog. It has its own slow clock, and resets the chip when nobody feeds it."
+  formal: "Independent watchdog, base 0x40003000: 12-bit downcounter clocked by the LSI, 40 kHz typical, 30 to 60 kHz. Runs in Stop and Standby."
   manual: "19.1"
 WWDG:
   kind: chip
   tip: "The window watchdog. It resets the chip when it is fed too late, and also when it is fed too early."
+  formal: "Window watchdog, APB1, base 0x40002C00: 7-bit downcounter clocked from PCLK1. It can raise an early wakeup interrupt."
   manual: "20.1"
 CCR1:
   kind: chip
   tip: "The capture and compare register of channel 1. Input capture writes the counter in here when the pin changes."
+  formal: "TIMx_CCR1: 16 bits at offset 0x34, reset 0x0000. Read-only when channel 1 is an input, the compare value when it is an output."
   manual: "15.4.13"
 CC1:
   kind: chip
   tip: "Capture and compare on channel 1. Its flag says there is a new capture."
+  formal: "Channel 1 flag CC1IF is TIMx_SR bit 1, rc_w0. In input mode it is also cleared by reading TIMx_CCR1."
+  manual: "15.4.5"
 CC2:
   kind: chip
   tip: "The flag that says channel 2 of a timer has captured a value."
+  formal: "CC2IF: TIMx_SR bit 2, rc_w0, reset 0. Set by a capture or a compare match on channel 2; its interrupt enable is CC2IE in DIER."
+  manual: "15.4.5"
 GPIOA:
   kind: chip
   tip: "Port A: the block that controls pins PA0 to PA15."
+  formal: "General-purpose I/O port A, APB2, base 0x40010800: 16 pins. Registers CRL, CRH, IDR, ODR, BSRR, BRR and LCKR."
+  manual: "9.2"
 SR:
   kind: chip
   tip: "Status register: one bit for each thing that has happened."
+  formal: "In the timers, TIMx_SR: 16 bits at offset 0x10, reset 0x0000. Flags are rc_w0: software clears one by writing 0 to it."
   manual: "15.4.5"
 J8:
   kind: board
@@ -703,19 +911,30 @@ RAD:
 PA1:
   kind: chip
   tip: "Pin 1 of port A. On the Z500 it goes to the two pins on J8 that are called ADC."
+  formal: "PA1: ADC123_IN1, TIM5_CH2, TIM2_CH2 and USART2_RTS. Not 5 V tolerant."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=32"
+  url_label: "ST datasheet STM32F103xE, page 32"
 PWR:
   kind: chip
   tip: "The part of the chip that looks after the power. It also sends the chip to sleep."
+  formal: "Power control, APB1, base 0x40007000. VDD from 2.0 to 3.6 V, internal 1.8 V regulator; Sleep, Stop and Standby modes."
   manual: "5.1"
 PB1:
   kind: chip
   tip: "Pin 1 of port B."
+  formal: "PB1: analog input ADC12_IN9, also TIM3_CH4 and TIM8_CH3N. Not 5 V tolerant."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=32"
+  url_label: "ST datasheet STM32F103xE, page 32"
 PC5:
   kind: chip
   tip: "Pin 5 of port C."
+  formal: "PC5: analog input ADC12_IN15. Not 5 V tolerant."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=32"
+  url_label: "ST datasheet STM32F103xE, page 32"
 TSVREFE:
   kind: chip
   tip: "The bit that wakes up channel 16 (the temperature sensor) and channel 17 (the reference voltage)."
+  formal: "ADC1_CR2 bit 23 (0x40012408), rw, reset 0. 1 enables the temperature sensor and VREFINT channels."
   manual: "11.12.3"
 LS1:
   kind: board
@@ -729,17 +948,24 @@ R27:
 PF8:
   kind: chip
   tip: "Pin 8 of port F. On the Z500 it's wired to the light sensor. For ADC3, it's channel 6."
+  formal: "PF8: ADC3_IN6, also FSMC_NIOWR. Not 5 V tolerant."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=31"
+  url_label: "ST datasheet STM32F103xE, page 31"
 ADC3:
   kind: chip
   tip: "The third ADC. It can reach pins of port F that the other two can't."
+  formal: "12-bit successive approximation ADC on APB2, base 0x40013C00. ADC clock at most 14 MHz."
   manual: "11.1"
 ADC1:
   kind: chip
   tip: "The first of the chip's three ADCs. It has 16 channels with a pin, and two inside the chip."
+  formal: "12-bit successive approximation ADC on APB2, base 0x40012400. Clock at most 14 MHz; 1 µs per conversion at 56 MHz system clock."
   manual: "11.1"
 PA4:
   kind: chip
   tip: "Pin 4 of port A. The first DAC speaks here, and ADC1 can listen on it as channel 4. On the Z500 it goes to the pin on J8 that is called DAC."
+  formal: "PA4: DAC_OUT1, ADC12_IN4, SPI1_NSS, USART2_CK. Not 5 V tolerant. Enabling the DAC channel connects the pin to it."
+  manual: "12.2"
 J9:
   kind: board
   tip: "Two pins to the left of J8. The upper one is the exit of the PWM filter. It's marked PDC on the back of the board."
@@ -761,21 +987,27 @@ C50:
 DMA1:
   kind: chip
   tip: "The first of the two DMA controllers. It has 7 channels."
+  formal: "Direct memory access controller on AHB, base 0x40020000: 7 channels, up to 65535 transfers per programmed block."
   manual: "13.3.7"
 DR:
   kind: chip
   tip: "Data register: the door through which data goes in and out of a peripheral."
+  formal: "Data register. In the USART it is USART_DR, offset 0x04: one address, with separate transmit and receive registers behind it."
+  manual: "27.6.2"
 M2M:
   kind: chip
   tip: "Memory to memory: the DMA copies as fast as it can, without waiting for a request."
+  formal: "MEM2MEM, DMA_CCRx bit 14: the channel starts as soon as EN = 1 and stops when DMA_CNDTRx is 0. Not usable with circular mode."
   manual: "13.3.3"
 BKP:
   kind: chip
   tip: "The backup registers: 42 small registers that the coin battery keeps alive."
+  formal: "Backup registers, base 0x40006C00: 42 registers of 16 bits (84 bytes) in the backup domain, powered by VBAT when VDD is off."
   manual: "6.1"
 MARKER:
   kind: chip
   tip: "The number that our program leaves in a backup register, to know next time that the clock is already running."
+  formal: "A constant in our own code, not a hardware register. In the clock program it is 0xA0A0, kept in BKP_DR1 and checked at start-up."
 EEPROM:
   kind: idea
   tip: "A small memory that keeps its bytes without power, and that you can write again and again."
@@ -794,6 +1026,8 @@ NACK:
 PB7:
   kind: chip
   tip: "Pin 7 of port B. On the Z500 it's the data line of I2C."
+  formal: "PB7: 5 V tolerant (FT). Alternate functions I2C1_SDA, TIM4_CH2, FSMC_NADV; USART1_RX by remap."
+  manual: "9.3.9"
 DS18B20:
   kind: board
   tip: "A thermometer with three legs that talks over a single wire. It isn't on the board, but there's a socket for it."
@@ -803,6 +1037,9 @@ J6:
 PG11:
   kind: chip
   tip: "Pin 11 of port G. On the Z500 it goes to the socket for the temperature sensor."
+  formal: "PG11: 5 V tolerant (FT). Only present on 144-pin packages; also FSMC_NCE4_2."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=36"
+  url_label: "ST datasheet STM32F103xE, page 36"
 R36:
   kind: board
   tip: "A resistor of 10K that pulls the wire of the temperature sensor up."
@@ -812,6 +1049,8 @@ DHT11:
 PB9:
   kind: chip
   tip: "Pin 9 of port B. On the Z500 it listens to the infrared receiver."
+  formal: "PB9: 5 V tolerant (FT). TIM4_CH4 and SDIO_D5, also I2C1_SDA and CAN_TX by remap. Can feed EXTI line 9."
+  manual: "10.2.5"
 NEC:
   kind: idea
   tip: "A very common alphabet for remote controls, invented by the company NEC."
@@ -833,6 +1072,9 @@ SP3485:
 PD7:
   kind: chip
   tip: "Pin 7 of port D. On the Z500 it decides whether RS485 talks or listens. It's also the reset of the network chip."
+  formal: "PD7: 5 V tolerant (FT). Alternate functions FSMC_NE1, FSMC_NCE2 and, by remap, USART2_CK."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=35"
+  url_label: "ST datasheet STM32F103xE, page 35"
 P6:
   kind: board
   tip: "The jumpers that connect the second serial port either to RS485 or to an RS232 connector."
@@ -863,9 +1105,13 @@ TJA1040:
 PA11:
   kind: chip
   tip: "Pin 11 of port A. CAN listens here, or USB1 uses it. The caps on P9 choose."
+  formal: "PA11: 5 V tolerant (FT). USBDM, CAN_RX, TIM1_CH4, USART1_CTS."
+  manual: "9.3.3"
 PA12:
   kind: chip
   tip: "Pin 12 of port A. CAN talks here, or USB1 uses it. The caps on P9 choose."
+  formal: "PA12: 5 V tolerant (FT). USBDP, CAN_TX, TIM1_ETR, USART1_RTS."
+  manual: "9.3.3"
 P9:
   kind: board
   tip: "The jumpers that give PA11 and PA12 either to CAN or to the USB1 socket."
@@ -884,10 +1130,12 @@ CANL:
 SJW:
   kind: chip
   tip: "How many slices a bit may be stretched or shortened, to stay in step with the others."
+  formal: "CAN_BTR[25:24], rw in initialization mode only. Jump width = tq x (SJW[1:0] + 1), from 1 to 4 time quanta."
   manual: "24.7.7"
 ABOM:
   kind: chip
   tip: "Lets CAN come back by itself after too many mistakes."
+  formal: "CAN_MCR bit 6, rw. 0: leaving Bus-Off needs a software request. 1: automatic, after 128 occurrences of 11 recessive bits."
   manual: "24.9.2"
 FIFO:
   kind: idea
@@ -934,15 +1182,27 @@ MISO:
 PB12:
   kind: chip
   tip: "Pin 12 of port B. On the Z500 it's the chip select of the flash chip."
+  formal: "PB12: 5 V tolerant (FT). SPI2_NSS, I2S2_WS, I2C2_SMBA, USART3_CK, TIM1_BKIN."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=33"
+  url_label: "ST datasheet STM32F103xE, page 33"
 PB13:
   kind: chip
   tip: "Pin 13 of port B, the clock of SPI2."
+  formal: "PB13: 5 V tolerant (FT). SPI2_SCK, I2S2_CK, USART3_CTS, TIM1_CH1N."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=33"
+  url_label: "ST datasheet STM32F103xE, page 33"
 PB14:
   kind: chip
   tip: "Pin 14 of port B, where SPI2 listens."
+  formal: "PB14: 5 V tolerant (FT). SPI2_MISO, USART3_RTS, TIM1_CH2N."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=34"
+  url_label: "ST datasheet STM32F103xE, page 34"
 PB15:
   kind: chip
   tip: "Pin 15 of port B, where SPI2 talks."
+  formal: "PB15: 5 V tolerant (FT). SPI2_MOSI, I2S2_SD, TIM1_CH3N."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=34"
+  url_label: "ST datasheet STM32F103xE, page 34"
 EN25Q128:
   kind: board
   tip: "A flash chip with 16 MB. Your board may have the same thing from a different company."
@@ -960,13 +1220,20 @@ CPHA:
 SPI2:
   kind: chip
   tip: "The second of the chip's three SPIs. On the Z500 it talks to the flash chip."
+  formal: "Serial peripheral interface, also I2S, on APB1, base 0x40003800. Full or half duplex, master or slave, up to 18 Mbit/s."
   manual: "25.1"
 PG12:
   kind: chip
   tip: "Pin 12 of port G. On the Z500 it's the chip select of the screen."
+  formal: "PG12: 5 V tolerant (FT). Only present on 144-pin packages; also FSMC_NE4."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=36"
+  url_label: "ST datasheet STM32F103xE, page 36"
 PG7:
   kind: chip
   tip: "Pin 7 of port G. On the Z500 it's the chip select of the radio socket."
+  formal: "PG7: 5 V tolerant (FT). Only present on 144-pin packages; also FSMC_INT3."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=34"
+  url_label: "ST datasheet STM32F103xE, page 34"
 XPT2046:
   kind: board
   tip: "The small chip on the back of many screens that finds out where you press."
@@ -991,10 +1258,12 @@ CMD:
 CCRCFAIL:
   kind: chip
   tip: "Says that the checksum of a card's answer was wrong, or that the answer came without one."
+  formal: "SDIO_STA bit 0 (0x40018034), read-only, reset 0: command response received, CRC check failed. Cleared through SDIO_ICR."
   manual: "22.9.11"
 RXOVERR:
   kind: chip
   tip: "Says that the FIFO of the SDIO was full, and data got lost."
+  formal: "SDIO_STA bit 5 (0x40018034), read-only, reset 0: received FIFO overrun error. Cleared through SDIO_ICR."
   manual: "22.9.11"
 FAT:
   kind: idea
@@ -1032,6 +1301,7 @@ CD:
 SPI1:
   kind: chip
   tip: "The first of the three SPIs in our chip. On the Z500, the music chip is connected to it."
+  formal: "Serial peripheral interface on APB2, base 0x40013000, no I2S. Full or half duplex, master or slave, up to 18 Mbit/s."
   manual: "25.1"
 XCS:
   kind: board
@@ -1048,18 +1318,32 @@ DREQ:
 PA6:
   kind: chip
   tip: "Pin 6 of port A. On the Z500, the music chip talks to us here."
+  formal: "PA6: SPI1_MISO, ADC12_IN6, TIM3_CH1, TIM8_BKIN. Not 5 V tolerant."
+  manual: "9.3.10"
 PC13:
   kind: chip
   tip: "Pin 13 of port C. On the Z500, the music chip asks here for more data (DREQ)."
+  formal: "PC13: TAMPER-RTC. Fed by the power switch: as output, 2 MHz and 30 pF at most, 3 mA shared with PC14 and PC15, never a source."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=31"
+  url_label: "ST datasheet STM32F103xE, page 31"
 PE6:
   kind: chip
   tip: "Pin 6 of port E. On the Z500, it wakes up the music chip."
+  formal: "PE6: 5 V tolerant (FT). Alternate functions TRACED3 and FSMC_A22."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=31"
+  url_label: "ST datasheet STM32F103xE, page 31"
 PF6:
   kind: chip
   tip: "Pin 6 of port F. On the Z500, it selects the music chip's data interface."
+  formal: "PF6: ADC3_IN4, also FSMC_NIORD. Not 5 V tolerant."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=31"
+  url_label: "ST datasheet STM32F103xE, page 31"
 PF7:
   kind: chip
   tip: "Pin 7 of port F. On the Z500, it selects the music chip's command interface."
+  formal: "PF7: ADC3_IN5, also FSMC_NREG. Not 5 V tolerant."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=31"
+  url_label: "ST datasheet STM32F103xE, page 31"
 PCM:
   kind: idea
   tip: "Pulse code modulation: a long name for writing down a sound as plain numbers, one after the other."
@@ -1084,6 +1368,9 @@ IAP:
 VTOR:
   kind: chip
   tip: "Vector table offset register. It says where the list of the interrupt functions begins."
+  formal: "SCB_VTOR: 32 bits at 0xE000ED08, rw, reset 0x00000000. TBLOFF in bits [29:9]; bit 29 picks code (0) or SRAM (1)."
+  url: "https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf#page=133"
+  url_label: "ST PM0056, page 133"
 CRC:
   kind: idea
   tip: "A checksum that notices almost every mistake. Our chip has a part that can work it out very quickly."
@@ -1121,28 +1408,43 @@ KEEPALIVE:
 STM32F103RCT6:
   kind: chip
   tip: "A relative of our chip, with 64 pins and 256 KB of flash."
+  formal: "High-density performance line: R = 64 pins, C = 256 Kbytes of flash, T = LQFP package, 6 = -40 to 85 °C."
+  url: "https://www.st.com/resource/en/datasheet/stm32f103ze.pdf#page=135"
+  url_label: "ST datasheet STM32F103xE, page 135"
 GPIOD_CRH:
   kind: chip
   tip: "The register that sets up pins 8 to 15 of port D."
+  formal: "Port configuration register high of port D: 32 bits at 0x40011404, rw, reset 0x44444444. CNF[1:0] and MODE[1:0] per pin."
   manual: "9.2.2"
 PC8:
   kind: chip
   tip: "Pin 8 of port C. Like every pin with an 8, it can only use EXTI line 8."
+  formal: "PC8: 5 V tolerant (FT). Also TIM8_CH3, SDIO_D0 and, by remap, TIM3_CH3."
+  manual: "10.2.5"
 PD8:
   kind: chip
   tip: "Pin 8 of port D. It has to share EXTI line 8 with all the other pins that have an 8."
+  formal: "PD8: 5 V tolerant (FT). Also FSMC_D13 and, by remap, USART3_TX."
+  manual: "10.2.5"
 PA2:
   kind: chip
   tip: "Pin 2 of port A. Like every pin with a 2, it can only use EXTI line 2."
+  formal: "PA2: USART2_TX, ADC123_IN2, TIM5_CH3, TIM2_CH3. Not 5 V tolerant."
+  manual: "9.3.8"
 PA3:
   kind: chip
   tip: "Pin 3 of port A. Like every pin with a 3, it can only use EXTI line 3."
+  formal: "PA3: USART2_RX, ADC123_IN3, TIM5_CH4, TIM2_CH4. Not 5 V tolerant."
+  manual: "9.3.8"
 FA_CREATE_ALWAYS:
   kind: idea
   tip: "Asks FatFs for a new, empty file. If there's one with that name already, it's thrown away."
 GBUF:
   kind: chip
   tip: "The music chip's output for the outer ring of the headphone socket. It sits at about 1.2 V and must never touch ground."
+  formal: "VS1053b pin 42, analog output: common buffer for headphones, about 1.23 V."
+  url: "https://www.vlsi.fi/fileadmin/datasheets/vs1053.pdf#page=11"
+  url_label: "VLSI datasheet VS1053b, page 11"
 SOURCES:
   kind: idea
   tip: "Our list in the Makefile of the .c files that go into the program."
@@ -1152,3 +1454,6 @@ PHONY:
 CYCCNT:
   kind: chip
   tip: "The processor's cycle counter: it goes up by one with every clock cycle."
+  formal: "DWT_CYCCNT: 32 bits at 0xE0001004, reset 0x00000000. Enable with TRCENA in DEMCR and CYCCNTENA, bit 0 of DWT_CTRL."
+  url: "https://documentation-service.arm.com/static/6036810d5319e554d4ba108e"
+  url_label: "Arm DDI 0337E, page 233"
