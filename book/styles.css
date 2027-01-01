@@ -472,6 +472,19 @@ bell-fight rect { fill: #d9cde4; }
 bell-fight rect.first { fill: var(--yellow); }
 bell-fight rect.second { fill: var(--purple-900); }
 bell-fight path { fill: none; stroke: var(--lab-compare); stroke-width: 3; }
+line-picker svg { max-width: 38rem; margin: 0 auto; }
+line-picker svg text { font-size: 13px; }
+line-picker .exti { fill: var(--page); stroke: var(--lab-line); stroke-width: 2; }
+line-picker svg .exti-name { font-size: 16px; font-weight: 700; }
+line-picker [data-port] { cursor: pointer; }
+line-picker [data-port] rect { fill: var(--lilac); }
+line-picker [data-port]:hover rect { fill: #ded0ea; }
+line-picker [data-port][aria-pressed='true'] rect { fill: var(--yellow); }
+line-picker [data-port][aria-pressed='true'] text { fill: var(--purple-900); font-weight: 700; }
+line-picker [data-wires] path { fill: none; stroke: var(--purple-900); stroke-width: 2.5; }
+line-picker [data-wires] circle { fill: var(--purple-900); }
+line-picker svg .taken { fill: var(--purple-900); font-weight: 700; }
+line-picker [data-explain] { margin: 1rem 0 0; }
 bell-wire svg { max-width: 38rem; margin: 1rem auto 0; }
 bell-wire .wave { fill: none; stroke: var(--purple-900); stroke-width: 3; }
 bell-wire circle { fill: var(--lab-compare); }

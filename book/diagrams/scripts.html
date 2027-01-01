@@ -1271,6 +1271,59 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
   customElements.define('bell-wire', BellWire);
 })();
 (() => {
+  const PORTS = 'ABCDEFG';
+  const ROWS = [[0, 6], [1, 58], [2, 110], [3, 162], [4, 214], [15, 290]];
+  const STEP = 46;
+  const WIDTH = 43;
+  const HEIGHT = 34;
+  const ELBOW = 328;
+  const INPUT = 340;
+  const BUTTONS = { 0: 'A', 2: 'E', 3: 'E', 4: 'E' };
+
+  class LinePicker extends HTMLElement {
+    connectedCallback() {
+      this.owner = { ...BUTTONS };
+      this.querySelector('[data-pins]').innerHTML = ROWS.map(([line, y]) => [...PORTS].map((port, i) => `
+        <g role="button" tabindex="0" data-port="${port}" data-line-number="${line}" aria-label="P${port}${line}">
+          <rect x="${2 + i * STEP}" y="${y}" width="${WIDTH}" height="${HEIGHT}" rx="5" />
+          <text x="${2 + i * STEP + WIDTH / 2}" y="${y + 22}" text-anchor="middle">P${port}${line}</text>
+        </g>`).join('')).join('');
+      this.addEventListener('click', (event) => this.choose(event.target.closest('[data-port]')));
+      this.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        this.choose(event.target.closest('[data-port]'));
+      });
+      this.draw();
+    }
+    choose(pin) {
+      if (!pin) return;
+      const { port, lineNumber: line } = pin.dataset;
+      const before = this.owner[line];
+      this.owner[line] = port;
+      this.querySelector('[data-explain]').textContent = this.story(port, line, before);
+      this.draw();
+    }
+    story(port, line, before) {
+      if (!before) return `Line ${line} was free. Now it listens to P${port}${line}.`;
+      if (before === port) return `P${port}${line} already has line ${line}.`;
+      return `Line ${line} now listens to P${port}${line}, and no longer to P${before}${line}.`;
+    }
+    draw() {
+      for (const pin of this.querySelectorAll('[data-port]')) {
+        pin.setAttribute('aria-pressed', String(this.owner[pin.dataset.lineNumber] === pin.dataset.port));
+      }
+      this.querySelector('[data-wires]').innerHTML = ROWS.map(([line, y]) => {
+        const port = this.owner[line];
+        const from = 2 + PORTS.indexOf(port) * STEP + WIDTH / 2;
+        const wire = port ? `<path d="M${from} ${y + HEIGHT}v8H${ELBOW}V${y + HEIGHT / 2}H${INPUT}" /><circle cx="${INPUT}" cy="${y + HEIGHT / 2}" r="4" />` : '';
+        return `${wire}<text class="${port ? 'taken' : 'free'}" x="${INPUT + 9}" y="${y + 22}">line ${line}</text>`;
+      }).join('');
+    }
+  }
+  customElements.define('line-picker', LinePicker);
+})();
+(() => {
   const TIMER_MHZ = 72;
   const LEFT = 80;
   const TOP = 30;

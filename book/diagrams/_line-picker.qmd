@@ -1,0 +1,11 @@
+```{=html}
+<line-picker class="lab">
+  <svg viewBox="0 0 430 330" role="group" aria-label="Seven ports side by side. In each row are the pins with the same number, and they share one line of the EXTI. Choose which pin gets the line.">
+    <rect class="exti" x="334" y="1" width="95" height="328" rx="10" />
+    <text class="exti-name" x="381" y="275" text-anchor="middle">EXTI</text>
+    <text x="162" y="274" text-anchor="middle">⋮</text>
+    <g data-wires></g><g data-pins></g>
+  </svg>
+  <p data-explain aria-live="polite">In yellow: the pins of our four buttons. Choose another pin in a row, and see what happens to its line.</p>
+</line-picker>
+```
