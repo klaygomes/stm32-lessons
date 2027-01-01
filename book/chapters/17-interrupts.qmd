@@ -171,18 +171,18 @@ static const void *const vectors[16 + 60] = {
 4. `EXTI0_IRQHandler,` The address of the handler. The 6 is the number behind `EXTI0_IRQn`.
 ::::
 
-When interrupt 6 arrives, the chip only does a sum: 16 places of the processor + 6 = place 22, counting from zero. At 4 bytes per place, that's byte 88, or `0x58`. It reads the address stored at `0x08000058` in the flash, and jumps to the handler. It doesn't search, and it doesn't know any names.
+When interrupt 6 arrives, the chip only does a sum: 16 places of the processor + 6 = place 22, counting from zero. At 4 bytes per place, that's byte 88, or `0x58`. It reads the address stored at `0x08000058` in the flash, and jumps to the handler.
 
-That's why the order matters so much. If one name is missing in the middle, every interrupt after it ends up in the wrong handler. That's 69 names, and nobody learns anything from typing them. So for once, please [take our finished file](../downloads/startup.c) and put it into your project. Have a look inside, though. You'll recognize every part of it.
+That's why the order matters so much. If one name is missing in the middle, every interrupt after it ends up in the wrong handler. The table has 69 names, and typing them one by one is a lot of work that teaches you nothing new. So this time, [download the finished `startup.c`](../downloads/startup.c) and put it into your project. Then open it and have a look: you already know every part of it.
 
-One more file has to go on the list in your `Makefile`. `NVIC_Init` and `NVIC_PriorityGroupConfig`, which we use today, are in a file that ST called `misc.c`, for *miscellaneous*, because they didn't fit anywhere else. If you forget this line, the linker complains that it can't find `NVIC_Init`:
+One more file has to go on the list in your `Makefile`: `misc.c`, from ST's library. It holds `NVIC_Init` and `NVIC_PriorityGroupConfig`, which we use today. The name is short for *miscellaneous*: it's the file for whatever didn't fit anywhere else. If you forget this line, the linker complains that it can't find `NVIC_Init`:
 
 ```{.makefile include="../../examples/17-interrupts/Makefile" start-line=7 end-line=7}
 ```
 
 ## Trigger one yourself
 
-Everything is ready: the struct is filled in, the handler is written, and the table is complete. Now somebody has to send the request. Usually that's a part of the chip, but the function `NVIC_SetPendingIRQ` can trigger an interrupt from your program, too, and that's perfect for a first try. Here's the plan: once per second, the loop calls `NVIC_SetPendingIRQ` to trigger EXTI0, and its handler, `EXTI0_IRQHandler`, changes DS1. (EXTI0 belongs to the pins with the number 0, but nobody is using it right now.)
+Everything is ready: the struct is filled in, the handler is written, and the table is complete. Now somebody has to send the request. Usually that's a part of the chip, but you can also trigger an interrupt from your program, by calling the function `NVIC_SetPendingIRQ`. That's perfect for a first try. Here's the plan: once per second, the loop calls `NVIC_SetPendingIRQ` to trigger EXTI0, and its handler, `EXTI0_IRQHandler`, changes DS1. (EXTI0 belongs to the pins with the number 0, but nobody is using it right now.)
 
 `main.c` started with `delay.h` and `led.h`, then came the handler and `exti0_init`, which you've already seen, and now `main`:
 
