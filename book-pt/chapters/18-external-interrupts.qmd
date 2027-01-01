@@ -12,7 +12,7 @@ O que vamos montar é exatamente igual ao que a gente fez no @sec-buttons: dois 
 
 Entre os pinos e o NVIC tem uma partezinha do chip que não faz nada além de vigiar. O nome dela é **EXTI**, de *external interrupt* (interrupção externa). Para ela, tanto faz se um pino está em nível alto ou baixo. Ela só acorda quando alguma coisa *muda*, e aí manda um pedido de interrupção para o NVIC.
 
-Ela tem 16 entradas para os pinos, que se chamam *linhas* (no código, *Line*) e são numeradas de 0 a 15. Mas peraí. A gente tem 112 pinos! Então vão ter que dividir, e a regra é simples: o número do pino é o número da linha. PA0, PB0, PC0 e todos os outros pinos zero só podem usar a linha 0. Os pinos um, só a linha 1. E cada linha se liga a um pino de cada vez.
+Ela tem 16 entradas para os pinos, que se chamam *linhas* (no código, *Line*) e são numeradas de 0 a 15. Como temos 112 pinos, não dá para ter uma linha para cada um. Por isso, a ST aproveitou a divisão em portas, que são grupos de 16 pinos: em cada porta, o número do pino é também o número da linha. Assim, PA0, PB0, PC0 e todos os outros pinos zero dividem a linha 0, os pinos um dividem a linha 1, e assim por diante. Mas cada linha só se liga a um pino de cada vez.
 
 Isso quer dizer que não dá para escutar o PA0 e o PB0 ao mesmo tempo. Bom saber antes de desenhar a própria placa! Com os nossos quatro botões a gente deu sorte: eles estão no 0, 2, 3 e 4, e cada um fica com uma linha só sua.
 

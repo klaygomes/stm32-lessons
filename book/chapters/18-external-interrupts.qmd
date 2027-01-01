@@ -12,7 +12,7 @@ What we build is exactly the same as in @sec-buttons: two buttons for DS1, two f
 
 Between the pins and the NVIC, there's a small part of the chip that does nothing but watch. It's called **EXTI**, for *external interrupt*. It doesn't care whether a pin is high or low. It only wakes up when something *changes*, and then it sends an interrupt request to the NVIC.
 
-It has 16 inputs for the pins, called *lines* and numbered 0 to 15. But wait. We have 112 pins! So they have to share, and the rule is simple: the number of the pin is the number of the line. PA0, PB0, PC0, and all the other pins with a zero can only use line 0. All the ones can only use line 1. And each line can be connected to one pin at a time.
+It has 16 inputs for the pins, called *lines* and numbered 0 to 15. With 112 pins, there can't be a line for each of them. So ST made use of the ports, which are groups of 16 pins: in every port, the number of the pin is also the number of the line. PA0, PB0, PC0, and every other pin with the number 0 share line 0, the pins with the number 1 share line 1, and so on. But each line connects to only one pin at a time.
 
 That means that you can't listen to PA0 and PB0 at the same time. It's a good thing to know before you design your own board! With our four buttons we're lucky: they're on 0, 2, 3, and 4, so each one gets a line of its own.
 
