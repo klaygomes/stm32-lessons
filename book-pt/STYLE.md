@@ -85,6 +85,7 @@ Use o que se fala em bancadas e cursos no Brasil. Se uma busca em português pel
 | pin | pino | |
 | register | registrador | registro, registo |
 | timer | timer | cronômetro (só na comparação) |
+| exception; fault | exceção (*exception*); falha (*fault*) | acidente |
 | interrupt, the bell | interrupção (a campainha só na apresentação) | |
 | clock | clock | relógio (só para data e hora, ou na comparação) |
 | duty cycle | duty cycle (ciclo de trabalho, na primeira vez) | |

@@ -99,7 +99,7 @@ Mas como o chip sabe que é para começar *aqui*? É surpreendentemente simples.
 
 Lá estão eles, logo no topo: `_stack_top` e `Reset_Handler`. A lista inteira se chama *tabela de vetores*. As outras entradas são para ocasiões especiais, quase todas para quando alguma coisa dá muito errado. Por enquanto, todas levam a uma função que simplesmente para.
 
-E por que `vectors[16]`? São os 16 lugares que a ARM definiu para o processador, iguais em todo Cortex-M3: o endereço da pilha, o reset, as falhas, o SysTick e assim por diante, com cinco deles vazios.
+E por que `vectors[16]`? São os 16 lugares que a ARM definiu para o processador, iguais em todo Cortex-M3: o endereço da pilha e as *exceções* (*exceptions*), como o reset, as falhas e o SysTick, com cinco deles vazios.
 
 ::: {.mascot .cauliflower}
 Aquela linha com `__attribute__` é feia de doer, eu sei. Ela só diz "guarde esta tabela numa *seção* (um pedaço do programa que tem nome) chamada `.vectors`, e não jogue fora". Dá para passar a vida inteira sem escrever uma.

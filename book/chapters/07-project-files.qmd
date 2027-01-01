@@ -99,7 +99,7 @@ But how does the chip know that it should start *here*? It's surprisingly simple
 
 There they are, right at the top: `_stack_top` and `Reset_Handler`. The whole list is called the *vector table*. The other entries are for special occasions, mostly for when something goes badly wrong. For now, they all lead to a function that simply stops.
 
-And why `vectors[16]`? These are the 16 places ARM defined for the processor, the same in every Cortex-M3: the stack address, the reset, the faults, SysTick and so on, with five of them empty.
+And why `vectors[16]`? These are the 16 places ARM defined for the processor, the same in every Cortex-M3: the stack address and the *exceptions*, such as the reset, the faults, and SysTick, with five of them empty.
 
 ::: {.mascot .cauliflower}
 That line with `__attribute__` looks nasty, I know. All it says is "put this table in a *section* (a named part of the program) called `.vectors`, and don't throw it away". You can go through life without ever writing one yourself.

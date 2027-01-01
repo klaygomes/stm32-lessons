@@ -16,11 +16,11 @@ O programa está rodando, no meio de alguma coisa, qualquer coisa. Aí chega um 
 
 Lembra da tabela de vetores do @sec-project-files, aquela lista de endereços bem no comecinho da flash? É a lista dos handlers. Naquela época preenchemos só os primeiros lugares. Tem um lugar para cada interrupção do chip, e o processador só consulta o endereço e pula para lá.
 
-Quem cuida disso tudo é o **NVIC**, o *nested vectored interrupt controller* (controlador de interrupções vetorizadas e aninhadas, se você fizer questão). Ele fica dentro do processador, coladinho no SysTick, ou seja, vem da ARM. Dá conta de 240 interrupções diferentes. A ST não precisava de tantas e ligou 60 no nosso chip. A tabela tem ainda 16 lugares para o próprio processador, para resets e acidentes. (A lista completa está [no manual]{manual="10.1.2"}, se você quiser ver quem pode interromper.)
+Quem cuida disso tudo é o **NVIC**, o *nested vectored interrupt controller* (controlador de interrupções vetorizadas e aninhadas, se você fizer questão). Ele fica dentro do processador, coladinho no SysTick, ou seja, vem da ARM. Dá conta de 240 interrupções diferentes. A ST não precisava de tantas e ligou 60 no nosso chip. A tabela tem ainda 16 lugares para o próprio processador, para as *exceções* (*exceptions*) dele: o reset, as falhas (*faults*), o SysTick e mais algumas. Para a ARM, interrupção também é um tipo de exceção, só que pedida por um periférico. (A lista completa está [no manual]{manual="10.1.2"}, se você quiser ver quem pode interromper.)
 
 ## Duas interrupções ao mesmo tempo
 
-Agora é que fica bom. Imagine que você está na porta com a encomenda, e o telefone toca. O que você faz? Depende de quem está ligando! Por isso toda interrupção ganha uma *prioridade*, e aqui vem a parte que confunde: o número **menor** é o mais importante. Zero é o chefe. (Acima dele só o reset e os dois piores acidentes, *NMI* e *HardFault*, e isso você não muda.)
+Agora é que fica bom. Imagine que você está na porta com a encomenda, e o telefone toca. O que você faz? Depende de quem está ligando! Por isso toda interrupção ganha uma *prioridade*, e aqui vem a parte que confunde: o número **menor** é o mais importante. Zero é o chefe. (Acima dele só três exceções, o reset, a *NMI* e a *HardFault*, e isso você não muda.)
 
 E existem dois tipos de prioridade, a **prioridade de preempção** e a **subprioridade** (tem quem chame de prioridade de *resposta*). As duas não se entendem muito bem sobre quem manda mais:
 
@@ -118,7 +118,7 @@ Você não chama essa função em lugar nenhum. Quem chama é o chip! Só que is
 
 ## Abrindo espaço na tabela
 
-E quem avisa o chip sobre a nossa função? Nós mesmos, no `startup.c`. Lembra que no @sec-project-files a tabela era `vectors[16]`? Esses 16 lugares são os do processador. Quem definiu foi a ARM, e eles são iguais em qualquer chip com um Cortex-M3: o endereço da pilha, o reset, os acidentes, o SysTick e mais alguns, com cinco lugares vazios no meio.
+E quem avisa o chip sobre a nossa função? Nós mesmos, no `startup.c`. Lembra que no @sec-project-files a tabela era `vectors[16]`? Esses 16 lugares são os do processador. Quem definiu foi a ARM, e eles são iguais em qualquer chip com um Cortex-M3: o endereço da pilha e as exceções do processador, com cinco lugares vazios no meio.
 
 Logo depois deles vêm as interrupções que o fabricante do chip ligou. No nosso, a ST ligou 60: pinos, timers, portas seriais e por aí vai. Até hoje a gente não usava nenhuma, então 16 lugares bastavam. Agora a tabela precisa dos 16 da ARM mais os 60 da ST.
 

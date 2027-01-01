@@ -16,11 +16,11 @@ Your program is running, in the middle of something, anything. Then an interrupt
 
 Remember the vector table from @sec-project-files, that list of addresses at the very beginning of the flash? That's the list of handlers. We only filled in the first few places back then. There's a place for each interrupt in the chip, and the processor simply looks up the address and jumps there.
 
-The one who takes care of all this is called the **NVIC**, the *nested vectored interrupt controller*. It sits inside the processor, right next to SysTick, so it comes from ARM. It could handle 240 different interrupts. ST didn't need that many, and wired up 60 of them on our chip. There are 16 more places in the table for the processor itself, for resets and accidents. (The full list is [in the manual]{manual="10.1.2"}, if you'd like to see who can interrupt.)
+The one who takes care of all this is called the **NVIC**, the *nested vectored interrupt controller*. It sits inside the processor, right next to SysTick, so it comes from ARM. It could handle 240 different interrupts. ST didn't need that many, and wired up 60 of them on our chip. There are 16 more places in the table for the processor itself, for its *exceptions*: the reset, the faults, SysTick, and a few more. To ARM, an interrupt is an exception too, just one that a peripheral asks for. (The full list is [in the manual]{manual="10.1.2"}, if you'd like to see who can interrupt.)
 
 ## Two interrupts at once
 
-Now it gets interesting. Imagine you're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the confusing part: the **smaller** number is the more important one. Zero is the boss. (Only a reset and the two worst accidents, *NMI* and *HardFault*, stand above it, and you can't change that.)
+Now it gets interesting. Imagine you're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the confusing part: the **smaller** number is the more important one. Zero is the boss. (Only three exceptions stand above it, the reset, *NMI*, and *HardFault*, and you can't change that.)
 
 And there are two kinds of priority, the **preemption priority** and the **sub-priority** (some people call it the *response* priority). They don't quite agree on who's more important:
 
@@ -118,7 +118,7 @@ You don't call this function anywhere. The chip does! But that also means that t
 
 ## Making room in the table
 
-So who tells the chip about our function? We do, in `startup.c`. Remember that the table was `vectors[16]` in @sec-project-files? Those 16 places belong to the processor. ARM decided what goes there, and they're the same in every chip with a Cortex-M3: the address of the stack, the reset, the accidents, SysTick, and a few more, with five empty places in between.
+So who tells the chip about our function? We do, in `startup.c`. Remember that the table was `vectors[16]` in @sec-project-files? Those 16 places belong to the processor. ARM decided what goes there, and they're the same in every chip with a Cortex-M3: the address of the stack and the processor's exceptions, with five empty places in between.
 
 Right behind them come the interrupts that the maker of the chip has wired up. On ours, ST wired up 60: pins, timers, serial ports, and so on. We haven't used any of them until today, so 16 places were enough. Now the table needs ARM's 16 plus ST's 60.
 
