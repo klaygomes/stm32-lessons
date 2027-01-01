@@ -167,11 +167,11 @@ static const void *const vectors[16 + 60] = {
 
 1. `HANDLER(EXTI0_IRQHandler)` The macro makes the declaration.
 2. `section(".vectors")` Puts the table at the start of the flash, as in @sec-project-files. `used` keeps anybody from throwing it away.
-3. `vectors[16 + 60]` ARM's 16 places plus ST's 60. Each one holds an address, 4 bytes long.
+3. `vectors[16 + 60]` ARM's 16 places plus ST's 60. Each one holds a 4-byte address.
 4. `EXTI0_IRQHandler,` The address of the handler. The 6 is the number behind `EXTI0_IRQn`.
 ::::
 
-So where does the chip look when interrupt 6 arrives? It skips the 16 places of the processor and then counts on to 6, and that's place 22 (counting from zero, like arrays in C). At 4 bytes each, this is byte 88, or `0x58`. So it reads the address at `0x08000058` in the flash, and jumps there. It doesn't search, and it doesn't know any names. It only counts.
+When interrupt 6 arrives, the chip only does a sum: 16 places of the processor + 6 = place 22, counting from zero. At 4 bytes per place, that's byte 88, or `0x58`. It reads the address stored at `0x08000058` in the flash, and jumps to the handler. It doesn't search, and it doesn't know any names.
 
 That's why the order matters so much. If one name is missing in the middle, every interrupt after it ends up in the wrong handler. That's 69 names, and nobody learns anything from typing them. So for once, please [take our finished file](../downloads/startup.c) and put it into your project. Have a look inside, though. You'll recognize every part of it.
 

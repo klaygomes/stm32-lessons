@@ -38,7 +38,7 @@ Escreva um número na RAM, e um número na memória muda. Não acontece mais nad
 
 Aí vem a resposta. No bloco dos periféricos, os endereços não guardam dados comuns. Atrás de cada um tem um pedaço de hardware. Escreva um número em `0x40010C10`, por exemplo, e dá para fazer um pino mudar de tensão.
 
-Um lugar desses se chama **registrador**: um pedaço de memória, de quatro bytes, ligado por fios ao hardware.
+Um lugar desses se chama **registrador**: um pedaço de memória de quatro bytes, ligado por fios ao hardware.
 
 Mas quem é que quer decorar `0x40010C10`? Então a gente dá um nome, GPIOB_BSRR. Dar nome a esses endereços tem um título pomposo, *mapeamento de registradores*, mas é só isso mesmo.
 
