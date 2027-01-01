@@ -14,7 +14,7 @@ Faça uma cópia do `library-project` do @sec-library-project e chame de `librar
 
 Daria para escrever tudo no `main.c`, igual da última vez. Mas pense nos projetos que vêm por aí. Quase todos vão querer um LED piscando em algum canto, e ninguém quer escrever as mesmas linhas toda hora. Então os LEDs ganham dois arquivos só para eles, `led.h` e `led.c`. Na próxima vez, é copiar os dois, e acabou.
 
-É a mesma ideia da biblioteca: o `.h` é o cardápio, e o `.c` é a cozinha. Este é o cardápio:
+É a mesma divisão da biblioteca: o arquivo `.h` diz o que dá para chamar, e o `.c` faz o serviço. Este é o `led.h`:
 
 ```{.c include="../../examples/11-library-led/led.h"}
 ```
@@ -23,7 +23,7 @@ Qual porta, qual pino, qual clock: está tudo nessas poucas linhas. A sua placa 
 
 (Aliás, o DS0 é o LED0 e o DS1 é o LED1. São os nomes dos fios no esquemático.)
 
-## Direto para a cozinha
+## Escrevendo o `led.c`
 
 Agora crie um arquivo chamado `led.c`. Ele tem uma função só, que deixa os dois LEDs prontos:
 
@@ -58,29 +58,35 @@ Parece estranho, mas tem um bom motivo. Depois de um reset, todos os bits do ODR
 
 E terceiro, a gente avisa os pinos do que eles vão ser:
 
+:::: {.code-notes}
 ```{.c include="../../examples/11-library-led/led.c" snippet="form" dedent=4}
 ```
 
-Aí está ela, a fichinha do @sec-library. `GPIO_InitTypeDef` é a ficha em branco, e `pin` é a nossa cópia. A gente preenche as linhas, e a `GPIO_Init` pega a ficha e desloca e zera tudo o que precisa por nós. O `&` na frente de `pin` quer dizer "a ficha está ali": a função recebe o endereço e vai lá olhar. (`GPIOB` também é um endereço. Ele leva à struct com todos os registradores da porta B, aquela do @sec-registers.)
+1. `GPIO_InitTypeDef pin` A struct do @sec-library, por enquanto só na RAM.
+2. `GPIO_Mode_Out_PP` Saída push-pull, como a gente escolheu para os LEDs no @sec-first-led.
+3. `GPIO_Speed_50MHz` A mais rápida das três velocidades de saída, também como no @sec-first-led.
+4. `pin.GPIO_Pin = LED0_PIN` Qual pino: `GPIO_Pin_5`, um 1 no bit 5.
+5. `GPIO_Init(LED0_PORT, &pin)` Só agora o chip muda: os quatro bits do PB5 são escritos no `CRL`.
+::::
 
-E viu que o modo e a velocidade só foram preenchidos uma vez? O segundo LED quer os mesmos, então a gente só troca o pino e entrega a ficha de novo.
+A `GPIO_Init` desloca e zera tudo o que precisa por nós. Ela quer o endereço da struct, e `GPIOB` também é um endereço: leva à struct com todos os registradores da porta B, aquela do @sec-registers. O segundo LED quer o mesmo modo e a mesma velocidade, então a gente só troca o pino e chama a função de novo.
 
-Agora preencha uma ficha e veja o que sai do outro lado:
+Agora preencha uma struct e veja o que sai do outro lado:
 
 ::: {#fig-pin-form}
 {{< include ../diagrams/_pin-form.qmd >}}
 
-A ficha em cima, e os ajustes dos 16 pinos da porta B embaixo. Todos começam em 0100, uma entrada flutuante.
+A struct em cima, e os ajustes dos 16 pinos da porta B embaixo. Todos começam em 0100, uma entrada flutuante.
 :::
 
 São os quatro bits por pino que você calculou na mão no @sec-first-led, e a função ainda escolhe entre CRL e CRH para você. Experimente uma entrada: a velocidade some, porque só saída tem. Já pull-up e pull-down ficam igualzinhos lá embaixo. A diferença está no ODR, e disso a `GPIO_Init` também cuida.
 
 ::: {.questions}
 Dá para ajustar os dois LEDs com uma `GPIO_Init` só?
-:   Esses dois, não. Uma ficha pode citar vários pinos, juntos com `|`, mas é entregue numa porta de cada vez, e os nossos estão na porta B e na porta E. Se fossem PB5 e PB6, uma vez bastava.
+:   Esses dois, não. Uma struct pode citar vários pinos, juntos com `|`, mas cada chamada da `GPIO_Init` recebe uma porta só, e os nossos estão na porta B e na porta E. Se fossem PB5 e PB6, uma chamada bastava.
 
 E se dois pinos da mesma porta quiserem modos diferentes?
-:   Aí são duas entregas. Cada ficha leva um modo e uma velocidade para todos os pinos que ela cita.
+:   Aí são duas chamadas da `GPIO_Init`. Cada chamada dá o mesmo modo e a mesma velocidade a todos os pinos citados.
 :::
 
 ## E a main? Três linhas
@@ -129,7 +135,7 @@ Três milhões, em vez dos 400.000 da outra vez? É o clock mais rápido do @sec
 Apareceu "undefined reference to `LED_Init`"? Então o make ainda não sabe do `led.c`. E se tudo compila, mas o LED continua apagado, veja se `LED_Init()` é mesmo a primeira linha da `main`.
 :::
 
-## O que mais tem no cardápio?
+## Que outras funções de GPIO existem?
 
 `GPIO_SetBits` e `GPIO_ResetBits` são as duas que você vai usar o tempo todo. Tem mais algumas, e dá para adivinhar quase todas pelo nome:
 
@@ -149,7 +155,7 @@ Apareceu "undefined reference to `LED_Init`"? Então o make ainda não sabe do `
 ::: {.recap}
 - Os LEDs moram no `led.h` e no `led.c`, e o próximo projeto é só copiar.
 - Porta, pino e clock têm nome num lugar só, então placa nova é mudar poucas linhas.
-- Primeiro o clock, depois preencher a ficha, depois entregar para a `GPIO_Init`.
+- Primeiro o clock, depois preencher a struct, depois passar para a `GPIO_Init`.
 - Um LED que já está "apagado" no ODR não dá piscadinha quando o pino vira saída.
 :::
 
@@ -194,7 +200,7 @@ void LED_Init(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Olhe a última linha: a ficha do DS1 foi entregue no guichê errado. Está escrito `LED0_PORT`, então a porta B é ajustada duas vezes, e a porta E nem fica sabendo. É no que dá copiar uma linha e mudar só metade. Quem nunca?
+Olhe a última linha: a `GPIO_Init` do DS1 recebeu a porta errada. Está escrito `LED0_PORT`, então a porta B é ajustada duas vezes, e a porta E nem fica sabendo. É no que dá copiar uma linha e mudar só metade. Quem nunca?
 :::
 
 ## Agora é com você {#your-turn}

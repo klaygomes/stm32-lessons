@@ -10,7 +10,7 @@ Dá para comprar uma peça a mais. Ou usar uma coisa que você já tem, e de mon
 
 No capítulo passado, a gente disse que o PWM só finge. Liga tudo, desliga tudo, bem depressa, e o seu olho vê a média. Alto-falante e ADC não caem nessa tão fácil. Então falta alguém que faça o que o olho faz: alisar.
 
-## Um balde que não dá conta
+## Um capacitor que não dá conta
 
 A peça você conhece, é a nossa velha amiga do @sec-touch-key: um balde que enche por um canudo. Na língua da eletricidade, um capacitor atrás de um resistor.
 
@@ -34,7 +34,7 @@ Na sua placa tem dois em fila, entre o PA8 e um pino do J9. O segundo alisa o qu
                     GND             GND
 ```
 
-Por que esses valores? Atrás de cada resistor, o baldinho leva cerca de 5 milionésimos de segundo para ficar quase cheio. (nF são nanofarads, como no C32, lá do circuito de reset.) Isso é um pouco mais que uma volta do PWM, de 3,6 milionésimos, então os pulos rápidos são alisados, e o filtro continua rápido o bastante para o som. O segundo resistor é dez vezes maior, para que o segundo balde quase não esvazie o primeiro.
+Por que esses valores? Atrás do seu resistor, cada capacitor leva cerca de 5 milionésimos de segundo para ficar quase cheio. (nF são nanofarads, como no C32, lá do circuito de reset.) Isso é um pouco mais que uma volta do PWM, de 3,6 milionésimos, então os pulos rápidos são alisados, e o filtro continua rápido o bastante para o som. O segundo resistor é dez vezes maior, para que o segundo capacitor quase não descarregue o primeiro.
 
 ::: {#fig-filter-lab}
 {{< include ../diagrams/_filter-lab.qmd >}}
@@ -44,7 +44,7 @@ Primeiro escute direto no PA8, depois de um filtro, depois dos dois. O que acont
 
 ## Rápido ou preciso, escolha um
 
-Testou o PWM mais lento? O balde tem mais tempo para acompanhar, e a tensão começa a dançar. Então, para um DAC dos bons, o PWM tem que ser *rápido*.
+Testou o PWM mais lento? O capacitor tem mais tempo para acompanhar, e a tensão começa a dançar. Então, para um DAC dos bons, o PWM tem que ser *rápido*.
 
 Só que ele também deveria ter muitos degraus, porque cada degrau é uma tensão que dá para escolher. E aí está o problema. O timer conta a 72 MHz, e mais que isso não vai. Com 256 degraus por volta, dá 72.000.000 / 256 = 281.250 voltas por segundo. Com 4.096 degraus, como no DAC de verdade, você cairia para 17.578. É 16 vezes mais lento, e o filtro não daria mais conta de esconder.
 
@@ -55,10 +55,10 @@ Então agora fica perfeitamente lisinho?
 :   Não totalmente. Pelas nossas contas, a tensão ainda balança cerca de 0,06 V quando o PWM está meio a meio. Isso é mais que um degrau.
 
 Então por que não pôr um capacitor bem maior e acabar logo com isso?
-:   O balanço ia sossegar, sim. Só que o balde também ia demorar para seguir você. E este filtro foi feito para som, então a música precisa passar.
+:   O balanço ia sossegar, sim. Só que o capacitor também ia demorar para seguir você. E este filtro foi feito para som, então a música precisa passar.
 :::
 
-## Um timer avançado, com uma chave a mais
+## Um timer avançado e o bit MOE
 
 O PA8 é do canal 1 do TIM1, um dos dois timers grandões. Então copie o seu projeto `dac`, chame de `pwm-dac`, e jogue fora o `dac.c` e o `dac.h`. Os arquivos novos são o `pwm_dac.h`:
 
@@ -72,12 +72,12 @@ E o `pwm_dac.c`, que inclui o `pwm_dac.h`. Quase tudo ali vai parecer bem famili
 ```
 
 1. `RCC_APB2Periph_TIM1` O TIM1 recebe o clock do APB2. E desta vez não tem `AFIO`, porque o PA8 é o pino normal dele.
-2. `TIM_Prescaler` O timer não é freado nem um pouco.
+2. `TIM_Prescaler` 0: o timer conta nos 72 MHz cheios.
 3. `TIM_OCPolarity_High` No LED, tudo era de ponta-cabeça. Aqui, mais tem que querer dizer mais mesmo.
-4. `TIM_CtrlPWMOutputs` Lembra de um bit chamado `MOE`, sobre o qual a gente avisou? Olha ele aqui.
+4. `TIM_CtrlPWMOutputs` Liga o `MOE`, *main output enable*, o bit sobre o qual a gente avisou no @sec-pwm.
 ::::
 
-E por que alguém precisaria de uma chave a mais? Os timers grandes foram feitos para motores, e com motor você quer uma chave geral que desligue tudo de uma vez. A gente testou o que acontece sem ela: o timer roda, tudo parece certo, e o PA8 fica em 0. Nem um pulsinho!
+E por que um timer precisaria de um bit a mais para isso? Os timers grandes foram feitos para motores, e com motor você quer uma chave geral que desligue tudo de uma vez. A gente testou o que acontece sem ela: o timer roda, tudo parece certo, e o PA8 fica em 0. Nem um pulsinho!
 
 Escolher uma tensão volta a ser uma linha só:
 
@@ -134,7 +134,7 @@ Você quer mais degraus, então muda o `PWM_DAC_STEPS` para 65536. É mesmo o m�
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Agora uma volta leva 65.536 ticks, e cabem só cerca de 1.100 voltas por segundo. Para o seu olho, ainda é rápido. Para os nossos baldinhos, é uma eternidade. Eles enchem até a boca e esvaziam até o fundo toda vez, então o filtro não filtra mais nada.
+Agora uma volta leva 65.536 ticks, e cabem só cerca de 1.100 voltas por segundo. Para o seu olho, ainda é rápido. Para os nossos capacitores, é uma eternidade. Eles carregam e descarregam por completo toda vez, então o filtro não filtra mais nada.
 :::
 
 ## Agora é com você {#your-turn}

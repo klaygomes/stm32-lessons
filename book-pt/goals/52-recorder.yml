@@ -4,7 +4,7 @@
     - goal: "Explicar as amostras PCM de 8 kHz, 16 bits, mono"
       where: "Números, 8.000 vezes por segundo"
     - goal: "Escrever o cabeçalho WAV de uma gravação"
-      where: "Uma etiqueta na caixa"
+      where: "Primeiro o cabeçalho, depois o som"
     - goal: "Entrar no modo de gravação, com controle de ganho e o patch do chip"
       where: "Um chip com um errinho"
     - goal: "Coletar as amostras do decodificador"

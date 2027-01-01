@@ -33,7 +33,7 @@ Monte a sua tensão. Consegue fazer 2 V?
 
 Ele também tem doze bits, então dá para escolher entre 4.096 tensões diferentes. (Existe ainda um modo de oito bits, para quando se quer economizar memória.)
 
-O chip tem dois desses, cada um com o seu pino. O primeiro fala no **PA4** e o segundo no PA5. Eles podem trabalhar cada um na sua ou juntos, um para o ouvido esquerdo e outro para o direito, por exemplo.
+O chip tem dois desses, cada um com o seu pino. O primeiro sai no **PA4** e o segundo no PA5. Eles podem trabalhar cada um na sua ou juntos, um para o ouvido esquerdo e outro para o direito, por exemplo.
 
 ## Prepare o terreno
 
@@ -51,18 +51,18 @@ E no `dac.c`, que inclui o `dac.h`, a gente escreve a `DAC1_Init`. Ela começa p
 
 Tem coisa esquisita aí, não tem? A gente quer que uma tensão *saia*, e configura o pino como *entrada* analógica. É assim mesmo que se faz. Assim que você liga o DAC, ele toma conta do pino, não importa o que foi dito antes. O `AIN` só garante que todo o resto fique fora do caminho, sem gastar energia à toa.
 
-Depois vem a ficha, com a chave geral no final:
+Depois vem a struct, com o `ENABLE` no final:
 
 ```{.c include="../../examples/31-dac/dac.c" snippet="form" dedent=4}
 ```
 
 - O `Trigger` deixaria um timer, ou um pino, decidir quando sai a próxima tensão. Com `None`, ela sai assim que a gente escreve um número.
 - O `WaveGeneration` faz o DAC desenhar uma coisa sozinho. A gente já chega lá. Com `None`, a linha de baixo não importa.
-- O `OutputBuffer` é o ajudante na saída, e a gente manda ele para casa. Por quê? Essa merece uma história à parte.
+- O `OutputBuffer` é um amplificador na saída, o *buffer de saída*, e a gente o desliga. Por quê? Essa merece uma história à parte.
 
-## O ajudante que não alcança o chão
+## O buffer de saída que não chega a zero
 
-O nosso DAC é meio fraquinho: basta alguma coisa puxar corrente dele que a tensão arreia. Por isso a ST pôs um ajudante na saída, o *buffer* de saída. O autor do guia original não vai com a cara dele, e diz que ele não consegue descer até 0. Vamos perguntar ao próprio ajudante.
+O nosso DAC é meio fraquinho: basta alguma coisa puxar corrente dele que a tensão arreia. Por isso a ST pôs o buffer de saída. O autor do guia original não vai com a cara dele, e diz que ele não consegue descer até 0. Vamos perguntar ao próprio buffer.
 
 ::: {.talk}
 **DAC:** Sem você, eu não dou conta de alimentar quase nada.
@@ -75,12 +75,12 @@ O nosso DAC é meio fraquinho: basta alguma coisa puxar corrente dele que a tens
 
 **DAC:** Quase?
 
-**Buffer:** É que eu não alcanço bem o chão. Nem o teto.
+**Buffer:** É que eu não consigo descer bem até 0 V. Nem subir até 3,3 V.
 :::
 
-E esse "quase" é quanto? A gente tem um ADC, então vamos descobrir! Neste chip, o primeiro ADC consegue escutar no PA4 enquanto o DAC está falando ali. Não precisa nem de fio. Foi isto que medimos:
+E esse "quase" é quanto? A gente tem um ADC, então vamos descobrir! Neste chip, o primeiro ADC consegue medir o PA4 enquanto o DAC está acionando o pino. Não precisa nem de fio. Foi isto que medimos:
 
-| Pedimos | Sem o ajudante | Com o ajudante |
+| Pedimos | Buffer desligado | Buffer ligado |
 |---|---|---|
 | 0 | 1 | 40 |
 | 400 | 401 | 369 |
@@ -88,7 +88,7 @@ E esse "quase" é quanto? A gente tem um ADC, então vamos descobrir! Neste chip
 | 4000 | 3997 | 4039 |
 | 4095 | 4092 | 4075 |
 
-É verdade! Com o ajudante, ele empaca nas duas pontas. Não alcança o chão e não alcança o teto. Sem ele, o DAC nunca erra mais que 3 degraus em 4.096. Isso é muito bom! Então, enquanto a ideia for só medir a tensão, deixe o ajudante em casa. Se for ligar alguma coisa que precisa de corrente, você vai querer ele de volta. (Ligue o ajudante na @fig-dac-lab e veja o que acontece com 0 V.)
+É verdade! Com o buffer de saída ligado, a tensão empaca nas duas pontas, sem chegar a 0 V nem a 3,3 V. Com ele desligado, o DAC nunca erra mais que 3 degraus em 4.096. Isso é muito bom! Então, enquanto a ideia for só medir a tensão, deixe o buffer desligado. Se for ligar alguma coisa que precisa de corrente, você vai querer ele ligado. (Ligue o buffer na @fig-dac-lab e veja o que acontece com 0 V.)
 
 ## Diga um número
 
@@ -117,7 +117,7 @@ DAC 1200, about 0.97 V, ADC 1199
 DAC 1600, about 1.29 V, ADC 1599
 ```
 
-Que beleza, né? Uma metade do chip fala, e a outra concorda. E o DS0 muda a cada aperto também.
+Que beleza, né? O DAC põe uma tensão, e o ADC lê a mesma. E o DS0 muda a cada aperto também.
 
 ::: {.think}
 Os dois concordam, com diferença de poucos degraus. Isso prova que tem mesmo 1,29 V no pino?
@@ -127,10 +127,10 @@ Os dois concordam, com diferença de poucos degraus. Isso prova que tem mesmo 1,
 
 Se você tiver um multímetro, encoste a ponta vermelha no pino do J8 chamado `DAC`, e a preta no `GND`. Aquele é o PA4. Apareceu a mesma tensão da janela serial?
 
-Quase, mas talvez um pouco menor. Lembra que os nossos 3,3 V na verdade eram 3,16? O DAC usa a mesma alimentação como régua. Então 2000 não dá 1,61 V, e sim 1,54. E o ADC nem percebe, porque mede com a mesma régua! Dois amigos podem concordar e estar errados juntos.
+Quase, mas talvez um pouco menor. Lembra que os nossos 3,3 V na verdade eram 3,16? O DAC usa a mesma alimentação como referência. Então 2000 não dá 1,61 V, e sim 1,54. E o ADC nem percebe, porque mede com a mesma referência! Dois amigos podem concordar e estar errados juntos.
 
 ::: {.mascot .cauliflower}
-O DAC também sabe desenhar sem ninguém mandar número por número. Ele conhece um triângulo, que sobe e desce, e conhece ruído, uma mistura maluca de tensões, que nem rádio fora de estação. Cada vez que um timer dá um empurrão, ele avança um passo. A gente testou o triângulo, e ele foi de 0 a 4095 e voltou sem ajuda nenhuma.
+O DAC também sabe desenhar sem ninguém mandar número por número. Ele conhece um triângulo, que sobe e desce, e conhece ruído, uma mistura maluca de tensões, que nem rádio fora de estação. Cada vez que um timer o dispara, ele avança um passo. A gente testou o triângulo, e ele foi de 0 a 4095 e voltou sem ajuda nenhuma.
 :::
 
 ::: {.recap}
@@ -151,7 +151,7 @@ O DAC também sabe desenhar sem ninguém mandar número por número. Ele conhece
 ::: {.callout-tip collapse="true" icon="false"}
 ## Dá para fazer o DS0 respirar com o DAC?
 
-Não, por dois motivos. O DS0 está no PB5, e o DAC só alcança o PA4 e o PA5. E sem o ajudante, ele nem teria força. Ou seja, o PWM não era má ideia.
+Não, por dois motivos. O DS0 está no PB5, e o DAC só alcança o PA4 e o PA5. E com o buffer de saída desligado, ele nem teria força. Ou seja, o PWM não era má ideia.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

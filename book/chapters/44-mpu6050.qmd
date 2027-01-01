@@ -8,13 +8,13 @@ Turn your phone on its side, and the picture turns with it. Lift it up, and it w
 
 How does it know? There's a chip inside that feels movement. And there's one on your board as well, at the bottom, next to the temperature socket. It's an **MPU6050**. The same kind of sensor keeps drones in the air, and little robots on two wheels from falling over.
 
-Do you remember that somebody else was in the room when we talked to the memory chip over I2C? It was this one!
+Do you remember that somebody else answered when we talked to the memory chip over I2C? It was this one!
 
 ## Two senses in one chip
 
 In fact, there are two sensors in there, and each of them feels something different.
 
-**The first one feels a pull.** It's called an *accelerometer*. Imagine a tiny weight on springs. When you tilt the chip, the weight hangs to one side, and that's what it measures. The earth pulls all the time, so this sensor always knows where *down* is. A pull as strong as gravity is called **1 g**.
+**The first one feels a pull.** It's called an *accelerometer*. Imagine a tiny weight on springs. When you tilt the chip, the weight hangs to one side, and that's what it measures, as an *acceleration*. The earth pulls all the time, so this sensor always knows where *down* is. A pull as strong as gravity is called **1 g**.
 
 **The second one feels turning.** That's a *gyroscope*. It can't tell you where you are, only how fast you're turning at the moment, in degrees per second.
 
@@ -30,7 +30,7 @@ The motion sensor.
 And there are three words for tilting, and pilots use the same ones: *pitch* (nose up or down), *roll* (one wing down) and *yaw* (turning flat). (For us, the right edge of the board is the nose of the plane.)
 
 ::: {.think}
-Your board lies flat on the table, and you spin it round like a record. Does the pull on it change? Decide first, then go and drag *yaw*.
+Your board lies flat on the table, and you spin it round like a record. Does the acceleration change? Decide first, then go and drag *yaw*.
 :::
 
 Now try all three:
@@ -38,24 +38,24 @@ Now try all three:
 ::: {#fig-tilt-lab}
 {{< include ../diagrams/_tilt-lab.qmd >}}
 
-Tilt the board, and look at the pull. (The button is for later, when your program is running.)
+Tilt the board, and look at the acceleration. (The button is for later, when your program is running.)
 :::
 
-Did you notice something? *Pitch* and *roll* change the pull. But *yaw* doesn't! If the board lies flat on the table and you just turn it around, gravity still pulls straight down. So the first sensor can't feel that at all. We'll need the second one.
+Did you notice something? *Pitch* and *roll* change the acceleration. But *yaw* doesn't! If the board lies flat on the table and you just turn it around, gravity still pulls straight down. So the accelerometer can't feel that at all. We'll need the gyroscope.
 
 ## Wake it up
 
-The sensor is on the same two wires as the memory, and its address is `0x68`. So copy your project from @sec-printf, call it `motion`, and bring `i2c.c` and `i2c.h` from @sec-i2c-eeprom. This is `motion.h`:
+The sensor is on the same two wires as the memory, and its address is `0x68`. So copy your project from @sec-printf, call it `motion`, and bring `i2c.c` and `i2c.h` from @sec-i2c-eeprom. This is `motion.h`. In the code, `accel` is the accelerometer and `gyro` the gyroscope:
 
 ```{.c include="../../examples/44-mpu6050/motion.h"}
 ```
 
-`motion.c` asks for `delay.h`, `i2c.h`, and `motion.h`. Inside the sensor, there are more than a hundred little drawers with numbers. We only need seven of them:
+`motion.c` includes `delay.h`, `i2c.h`, and `motion.h`. Inside the sensor, there are more than a hundred registers. We only need seven of them. (`0xD0` is the address `0x68`, shifted left by one to make room for the read bit.)
 
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="names"}
 ```
 
-Writing into a drawer and reading from it works just like with the memory chip. You say hello, then which drawer, and then the bytes:
+Writing into a register and reading from it works just like with the memory chip. You send the sensor's address, then the register number, and then the bytes:
 
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="talk"}
 ```
@@ -67,26 +67,30 @@ After it gets power, the sensor sleeps. So we reset it, wait, and wake it up:
 
 And what are the other numbers?
 
-- `POWER` gets a 1, and that also chooses a better clock, one that comes from the gyroscope itself.
-- `TURN_RANGE` says how quick a turn may be before the number is too big. We take 500 degrees per second. That's more than one full turn every second, quite enough for a hand.
-- `PULL_RANGE` stays at 2 g, the finest one.
+- `POWER` gets `0x80`, the reset, and then 1: awake, with a better clock, one that comes from the gyroscope itself.
+- `GYRO_RANGE` says how quick a turn may be before the number is too big. We take 500 degrees per second, quite enough for a hand. It's `1 << 3` because the choice sits in bits 3 and 4.
+- `ACCEL_RANGE` stays at 2 g, the finest one.
 - `SMOOTHING` takes out the quick trembling, everything above about 42 times per second.
-- `SPEED` gives us fresh numbers 200 times per second.
+- `SPEED` divides 1000 measurements per second by 1 + 4, so we get fresh numbers 200 times per second.
 
-At the end, we ask for its name. It should be `0x68`, the same as its address.
+At the end, we read the register `WHO_ARE_YOU` (the datasheet says `WHO_AM_I`). It should be `0x68`, the same as the address.
 
-Now we can fetch the results. They're in 14 drawers, one behind the other, so we take them all at once:
+Now we can fetch the results. They're in 14 registers, one behind the other, so we take them all at once:
 
+:::: {.code-notes}
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="read"}
 ```
 
-Each number has two bytes, the big half first. With our ranges, 16,384 means 1 g, and 65.5 means one degree per second. And in the middle, there's a thermometer, too! It tells you how warm the sensor is.
+1. `number(&b[0]) / 16384` Each number has two bytes, the big half first. With our range, 16,384 means 1 g.
+2. `/ 340 + 36.53f` In the middle, there's the sensor's own thermometer. This formula from the datasheet turns its number into °C.
+3. `/ 65.5f` With 500 degrees per second as the range, 65.5 means one degree per second.
+::::
 
 ## Each of them is wrong in its own way
 
-So we've got a sensor that knows where down is. Isn't that enough? Let's see what it says when you *shake* the board. Every little push is a pull, too, and the sensor can't tell your hand from the earth. The angle jumps around like mad.
+So we've got a sensor that knows where down is. Isn't that enough? Let's see what it says when you *shake* the board. Every little push is an acceleration, too, and the accelerometer can't tell your hand from the earth. The angle jumps around like mad.
 
-Then let's take the other one! It feels how fast you turn. If you turn with 10 degrees per second for 3 seconds, you've turned by 30 degrees. You just have to add it all up. And shaking doesn't bother it much.
+Then let's take the gyroscope! It feels how fast you turn. If you turn with 10 degrees per second for 3 seconds, you've turned by 30 degrees. You just have to add it all up. And shaking doesn't bother it much.
 
 But we put our board on the table, didn't touch it, and the sensor said that it was turning, by **2.3 degrees per second**. That's only a tiny mistake, isn't it?
 
@@ -102,43 +106,43 @@ After a minute, nearly 140 degrees. After an hour, 8,280 degrees, which is 23 fu
 So which one do we trust? Let's ask them.
 
 ::: {.talk}
-**Pull:** Me. I always know where down is.
+**Accelerometer:** Me. I always know where down is.
 
-**Turn:** Until somebody shakes the board. Then you think the shaking is the floor.
+**Gyroscope:** Until somebody shakes the board. Then you think the shaking is the floor.
 
-**Pull:** Says the one who did 23 turns on a quiet table.
+**Accelerometer:** Says the one who did 23 turns on a quiet table.
 
-**Turn:** Give me the next tenth of a second, and nobody's better than me.
+**Gyroscope:** Give me the next tenth of a second, and nobody's better than me.
 
-**Pull:** And give me the next hour.
+**Accelerometer:** And give me the next hour.
 :::
 
-So we mix them! We believe the turning for 98 percent, because it's good at quick things. And with the other 2 percent, the pull gently draws us back to the truth, again and again. That's all there is to it:
+So we mix them! We believe the gyroscope for 98 percent, because it's good at quick things. And with the other 2 percent, the accelerometer gently draws us back to the truth, again and again. That's all there is to it:
 
 :::: {.code-notes}
 ```{.c include="../../examples/44-mpu6050/angles.c" snippet="update"}
 ```
 
-1. `remainderf(from_pull` This keeps 179 and -179 degrees neighbors, and not worlds apart.
-2. `(1 - TRUST_TURN)` The gentle 2 percent. Only this little bit of the disagreement gets corrected each time.
-3. `atan2f(-m->pull.x` `atan2f` turns two sides of a triangle into an angle. `DEGREES` is 57.3, because C counts angles in *radians*, and one radian is 180 divided by π degrees.
-4. `a->yaw` Do you see a `mix` here? No. There's nobody to mix it with.
+1. `remainderf(from_accel` This keeps 179 and -179 degrees neighbors, and not worlds apart.
+2. `(1 - TRUST_GYRO)` The gentle 2 percent: only this bit of the disagreement gets corrected each time.
+3. `atan2f(-m->accel.x` `atan2f` turns two sides of a triangle into an angle in *radians*. `DEGREES` is 180 / π, about 57.3.
+4. `a->yaw` No `mix` here. There's nobody to mix it with.
 ::::
 
 The whole trick is called a *complementary filter*.
 
-Is it any good? On a computer, we invented a board that tilts back and forth while somebody shakes it, and tried it on that. With the pull alone, the angle was up to 26 degrees wrong. With the mix, it was less than 5.
+Is it any good? On a computer, we invented a board that tilts back and forth while somebody shakes it, and tried it on that. With the accelerometer alone, the angle was up to 26 degrees wrong. With the mix, it was less than 5.
 
-So for the yaw, we add up the turning, and hope for the best.
+So for the yaw, we add up the gyroscope, and hope for the best.
 
-Put this into `angles.c`. It needs `math.h` and `angles.h`, and two numbers: `#define DEGREES 57.29578f` and `#define TRUST_TURN 0.98f`. And this is `angles.h`:
+Put this into `angles.c`. It needs `math.h` and `angles.h`, and two numbers: `#define DEGREES 57.29578f` and `#define TRUST_GYRO 0.98f`. And this is `angles.h`:
 
 ```{.c include="../../examples/44-mpu6050/angles.h"}
 ```
 
 ## A stopwatch, and a moment of silence
 
-To add up the turning, we need to know how much time has passed. For that, we use TIM4 as a stopwatch, just like for the remote control. We've put it into two little files, [`stopwatch.c`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.c) and [`stopwatch.h`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.h). There's nothing new in them, so just take ours. `Stopwatch_Lap` tells you how many seconds have passed since the last time you asked.
+To add up the rotation, we need to know how much time has passed. For that, we use TIM4 as a stopwatch, just like for the remote control. We've put it into two little files, [`stopwatch.c`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.c) and [`stopwatch.h`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.h). There's nothing new in them, so just take ours. `Stopwatch_Lap` tells you how many seconds have passed since the last time you asked.
 
 And what about these 2.3 degrees that aren't there? That mistake stays nearly the same. So at the beginning, we ask you to leave the board alone for a second, measure how much it "turns" while it's lying still, and take that away from now on:
 
@@ -187,16 +191,16 @@ The sensor has a little processor of its own that can do the mixing for you, the
 :::
 
 ::: {.recap}
-- One sensor feels the pull, so it knows where down is. But every shake fools it.
-- The other one feels how fast you turn. It's quick and calm, but its tiny mistake piles up.
-- Mix them, 98 parts turning and 2 parts pull, and each covers for the other.
-- Measure the turning while the board rests, and take it away from then on.
+- The accelerometer feels gravity, so it knows where down is. But every shake fools it.
+- The gyroscope feels how fast you turn. It's quick and calm, but its tiny mistake piles up.
+- Mix them, 98 parts gyroscope and 2 parts accelerometer, and each covers for the other.
+- Measure the gyroscope while the board rests, and take that away from then on.
 :::
 
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You throw your board into the air. What does the pull say while it's flying? (Please only do this in your head!)
+## You throw your board into the air. What does the accelerometer say while it's flying? (Please only do this in your head!)
 
 Nothing. 0 g in all directions. While something's falling, the little weight falls with it, and doesn't hang on its springs. That's how a laptop notices that it has been dropped.
 :::
@@ -209,10 +213,10 @@ They've got a third sensor, a compass. It does for the yaw what gravity does for
 
 ## Can you spot the bug?
 
-The board is flat on the table, so along x, there should be no pull at all. But the number jumps between 0 and 4 g. What happened?
+The board is flat on the table, so along x, there should be no acceleration at all. But the number jumps between 0 and 4 g. What happened?
 
 ```c
-m->pull.x = (b[0] << 8 | b[1]) / 16384.0f;
+m->accel.x = (b[0] << 8 | b[1]) / 16384.0f;
 ```
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -226,7 +230,7 @@ You have to say that it's a number with 16 bits and a sign: `(int16_t)(b[0] << 8
 ## Your turn
 
 1. Build a spirit level: DS0 comes on when the board is level, and DS1 when it isn't.
-2. Count how often somebody shakes the board. How strong does a pull have to be?
+2. Count how often somebody shakes the board. How big does an acceleration have to be?
 3. Let the buzzer get louder when you turn the board to the left, and softer when you turn it to the right. (You know how to do that with PWM. But the buzzer needs TIM4, and that's our stopwatch now. So give the stopwatch a different timer first.)
 
 ## What we changed from the original {.unnumbered}
@@ -236,4 +240,4 @@ This chapter follows chapter 44 of the original guide (PDF pages 622 to 646), wi
 - It loads a closed program into the sensor that calculates the angles. We do it ourselves, in a few lines that you can read.
 - It shows the board in a Windows program from a different company. Ours is on this page.
 - It explains many more registers of the sensor, one by one.
-- We measure the turning at rest first, and take it away.
+- We measure the gyroscope at rest first, and take that away.

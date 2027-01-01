@@ -11,16 +11,16 @@
 // start snippet rest
 #define SAMPLES 200
 
-static three turn_at_rest(void)
+static three gyro_at_rest(void)
 {
     three sum = {0, 0, 0};
     motion m;
 
     for (int i = 0; i < SAMPLES; i++) {
         Motion_Read(&m);
-        sum.x += m.turn.x / SAMPLES;
-        sum.y += m.turn.y / SAMPLES;
-        sum.z += m.turn.z / SAMPLES;
+        sum.x += m.gyro.x / SAMPLES;
+        sum.y += m.gyro.y / SAMPLES;
+        sum.z += m.gyro.z / SAMPLES;
         delay_ms(5);
     }
     return sum;
@@ -44,7 +44,7 @@ int main(void)
         delay_ms(500);
     }
     LED0 = 0;
-    three rest = turn_at_rest();
+    three rest = gyro_at_rest();
     LED0 = 1;
     Stopwatch_Init();
 
@@ -54,9 +54,9 @@ int main(void)
         }
 
         Motion_Read(&m);
-        m.turn.x -= rest.x;
-        m.turn.y -= rest.y;
-        m.turn.z -= rest.z;
+        m.gyro.x -= rest.x;
+        m.gyro.y -= rest.y;
+        m.gyro.z -= rest.z;
         Angles_Update(&a, &m, Stopwatch_Lap());
 
         printf("%.1f %.1f %.1f\r\n", a.pitch, a.roll, a.yaw);

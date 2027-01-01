@@ -6,11 +6,11 @@
     <label><span>You feed it every <output data-shown="feed"></output></span><input type="range" data-choice="feed" min="100" max="3000" value="900" step="100"></label>
     <label><span>Its clock really runs at <output data-shown="clock"></output></span><input type="range" data-choice="clock" min="30" max="60" value="40"></label>
   </form>
-  <svg viewBox="0 0 600 190" role="img" aria-label="How much patience the watchdog has left over five seconds. It fills up with each feeding, and at zero the dog bites.">
+  <svg viewBox="0 0 600 190" role="img" aria-label="How much time the watchdog has left over five seconds. Each feeding reloads it, and at zero it resets the chip.">
     <path class="axis" d="M20 15V150H590" /><path class="patience" data-patience /><g data-marks></g>
-    <text x="590" y="178" text-anchor="end">5 seconds →</text><text x="20" y="178">patience</text>
+    <text x="590" y="178" text-anchor="end">5 seconds →</text><text x="20" y="178">time left</text>
   </svg>
   <div class="code stacked"><figure><figcaption>In the program</figcaption><pre tabindex="0"><code><span class="line">IWDG_SetPrescaler(<i class="compare" data-shown="prescaler"></i>);</span><span class="line">IWDG_SetReload(<i class="compare" data-shown="reload-code"></i>);</span></code></pre></figure></div>
-  <dl class="line-states"><div><dt>Its patience</dt><dd data-shown="patience"></dd></div><div><dt>Bites in 5 seconds</dt><dd data-shown="bites"></dd></div></dl>
+  <dl class="line-states"><div><dt>Its timeout</dt><dd data-shown="patience"></dd></div><div><dt>Resets in 5 seconds</dt><dd data-shown="bites"></dd></div></dl>
 </dog-lab>
 ```

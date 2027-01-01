@@ -16,9 +16,9 @@ That's really all PWM is. The full name, *pulse width modulation*, makes it soun
 
 It's well worth learning, because PWM turns up everywhere: dimming lights, controlling motors, power supplies, even some audio amplifiers.
 
-## Let the timer do the flicking
+## Let the timer do the switching
 
-Of course, we don't want our program to spend its whole life flicking a pin. Luckily, the timers can do it for us. Every timer that has channels can do it, so that's all of them except TIM6 and TIM7. TIM3 can drive four outputs at once, and the advanced ones manage up to seven.
+Of course, we don't want our program to spend its whole life switching a pin. Luckily, the timers can do it for us. Every timer that has channels can do it, so that's all of them except TIM6 and TIM7. TIM3 can drive four outputs at once, and the advanced ones manage up to seven.
 
 The counting part you already know. What's new is the compare register, `CCR2`. The timer keeps checking its counter against that number: below it, the LED is on; from there up, it's off. So if we want a brighter LED, we just use a bigger number. In short, `ARR` decides how long each cycle is, and `CCR2` decides how much of it the LED spends on. Counting up and then jumping back to 0, like we do here, is called *edge-aligned* mode, in case you meet the name somewhere.
 
@@ -61,7 +61,7 @@ Partial remap is the one we want, since it brings channel 2 out on PB5.
 
 ## Writing the program
 
-This time we go back to the bare registers. It's a bit more work, but you'll see every single switch that makes the LED breathe. (The library gets its turn at the end.)
+This time we go back to the bare registers. It's a bit more work, but you'll see every single bit that makes the LED breathe. (The library gets its turn at the end.)
 
 Make a copy of `first-led` from @sec-first-led and call it `breathe`. We need a few more addresses than last time, so replace everything in `registers.h` with this:
 
@@ -73,7 +73,7 @@ Then empty `main.c`, and start it with these lines:
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="top"}
 ```
 
-Actually, most of what comes now is the timer setup you've already done, only without the form. We only need to add the remap, choose a PWM mode, and then keep changing `CCR2`. Let's take it one piece at a time.
+Actually, most of what comes now is the timer setup you've already done, only without the struct. We only need to add the remap, choose a PWM mode, and then keep changing `CCR2`. Let's take it one piece at a time.
 
 First, the numbers. There's no `SystemInit` in this project, so the chip runs at its lazy 8 MHz, and so does TIM3. Divide that by 8, and one tick is a microsecond, so 500 ticks give us a 500 microsecond cycle, and that's our 2000 times per second.
 
@@ -99,6 +99,8 @@ Then comes the PWM itself. It looks like a lot, but don't worry, you've already 
 1. `TIM3_PSC` These first three lines are the numbers from @fig-pwm.
 2. `TIM3_CCMR1` Picks **PWM mode 1**: "be active while the counter is below `CCR2`". (Mode 2 does exactly the opposite.)
 3. `TIM3_CCER` But what does *active* mean? That's up to us. For our LED, it means low, so a bigger `CCR2` gives a brighter light.
+4. `TIM3_EGR` Makes an update by hand, so that the timer takes `PSC` and `ARR` right now.
+5. `TIM3_CR1` Bit 0 starts the counter.
 ::::
 
 You might be wondering about the bits marked "buffer" and "between cycles". They make the timer finish its current cycle before it uses a new value, so we never get a half-finished pulse. The one for `CCR2` is the one to remember, because we keep changing that number. The one for `ARR` is optional here, since ours never changes.
@@ -134,7 +136,7 @@ It would, and that's what we tried first. When we ran it on a real board, it har
 The same LED, faded in two different ways.
 :::
 
-Press Play in @fig-breath and switch between the two. Then try changing the time for one breath, and you'll see that only `delay` changes. It's easy to mix up the two speeds here, so just remember: `delay` sets how fast the LED *breathes*, and the timer sets how fast it *flicks*.
+Press Play in @fig-breath and switch between the two. Then try changing the time for one breath, and you'll see that only `delay` changes. It's easy to mix up the two speeds here, so just remember: `delay` sets how fast the LED *breathes*, and the timer sets how fast it *switches*.
 
 ## Try it on the board
 
@@ -150,25 +152,35 @@ Still dark, or just stuck on? Go back to the part where we connected the timer t
 
 ## The same with the library
 
-Now that you've seen every switch, here's the shortcut. In a copy of your project from @sec-timers, almost everything looks familiar: the clocks, the form for the pin (with `GPIO_Mode_AF_PP`, because the timer drives it), and the form for the timer. There's one line for the remap:
+Now that you've seen every bit, here's the shortcut. In a copy of your project from @sec-timers, almost everything looks familiar: the clocks, the struct for the pin (with `GPIO_Mode_AF_PP`, because the timer drives it), and the struct for the timer. There's one line for the remap:
 
 ```c
 GPIO_PinRemapConfig(GPIO_PartialRemap_TIM3, ENABLE);
 ```
 
-And there's one new form, for the channel:
+And there's one new struct, for the channel. Can you find all the pieces again?
 
+:::: {.code-notes}
 ```{.c include="../../examples/20-pwm-library/pwm.c" snippet="channel" dedent=4}
 ```
 
-Can you find all the pieces again? `TIM_OCMode_PWM1` is our PWM mode 1, `TIM_OCPolarity_Low` says that active means low, and `TIM_Pulse` is where `CCR2` starts. (`TIM_OCStructInit` fills in all the lines that we don't care about, so there's no garbage in them.) The two lines with `Preload` are the buffers.
+1. `TIM_OCInitTypeDef channel` The settings for one channel. OC means *output compare*.
+2. `TIM_OCStructInit` Puts default values in every field, so those we don't touch hold no garbage.
+3. `TIM_OCMode_PWM1` Our PWM mode 1.
+4. `TIM_OCPolarity_Low` Active means low, because that's what lights DS0.
+5. `TIM_OutputState_Enable` Switches the channel's output on.
+6. `TIM_Pulse` Where `CCR2` starts: LED dark.
+7. `TIM_OC2Init` Writes it all into TIM3. The 2 is the channel.
+8. `TIM_OC2PreloadConfig` The buffer for `CCR2`.
+9. `TIM_ARRPreloadConfig` The buffer for `ARR`.
+::::
 
 In the loop, `TIM_SetCompare2` sets the brightness, and `delay_ms` does the waiting. This chip runs at 72 MHz, so you divide by 72 to get the same microsecond ticks. The [whole program](https://github.com/klaygomes/stm32-lessons/tree/main/examples/20-pwm-library) is with our examples. We ran both of them on the board, and you can't tell them apart.
 
 One more thing before we move on. If you ever do this with TIM1 or TIM8, the advanced timers, they need one extra bit called `MOE` before any PWM comes out. It's easy to miss, and you can lose an afternoon to it. Apart from that, once you can do PWM on one timer channel, you can do it on all of them. When you're curious about the rest, ST's reference manual (RM0008) has every detail: [this chapter]{manual="15.1"} covers the general-purpose timers, and [these tables]{manual="9.3.7"} list every remap.
 
 ::: {.recap}
-- PWM is flicking so fast that your eyes only see how much of the time the light is on.
+- PWM is switching on and off so fast that your eyes only see how much of the time the light is on.
 - `ARR` sets how long a cycle is, and `CCR2` sets how much of it is lit.
 - A timer channel can be moved to another pin. That's how channel 2 reaches our LED.
 - The timer makes the pulses by itself. Your loop only changes `CCR2`.
@@ -179,13 +191,13 @@ One more thing before we move on. If you ever do this with TIM1 or TIM8, the adv
 ::: {.callout-tip collapse="true" icon="false"}
 ## What if `PERIOD_TICKS` were 50 instead of 500?
 
-The LED would flick ten times faster, 20,000 times per second, and you wouldn't notice that at all. What you might notice is the dim part getting a bit jumpy, because we'd only have 50 levels of brightness to work with.
+The LED would switch on and off ten times faster, 20,000 times per second, and you wouldn't notice that at all. What you might notice is the dim part getting a bit jumpy, because we'd only have 50 levels of brightness to work with.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## And if `TIMER_PRESCALER` were 8000?
 
-Now each tick takes a whole millisecond, so one cycle lasts half a second and you can see every flick. The LED blinks about twice a second, with each blink a little longer or shorter than the last, because the breathing is still going on underneath.
+Now each tick takes a whole millisecond, so one cycle lasts half a second and you can see every pulse. The LED blinks about twice a second, with each blink a little longer or shorter than the last, because the breathing is still going on underneath.
 :::
 
 ## Can you spot the bug?

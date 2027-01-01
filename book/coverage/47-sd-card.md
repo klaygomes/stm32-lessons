@@ -11,26 +11,26 @@ Every point in the original, and where it went.
 | 672 | Features: MMC 4.2 with 1, 4 or 8 bits (backward compatible), SD memory 2.0, SD I/O 2.0 with 1 or 4 bits, CE-ATA 1.1, up to 48 MHz in 8-bit mode, output enables for external drivers | dropped | Our driver only knows SD cards |
 | 672 | Where the specifications are published: the MMCA, SD Association and CE-ATA web sites | dropped | Our driver only knows SD cards |
 | 672 | One SD, SDIO or MMC 4.2 card at a time, but several MMC 4.1 or older cards | dropped | Our driver only knows SD cards |
-| 672-673 | The bus works by command and response; some operations carry data tokens; SD data moves in blocks, MMC in blocks or streams, CE-ATA in blocks | kept | A card is a computer, too and Ask a question |
+| 672-673 | The bus works by command and response; some operations carry data tokens; SD data moves in blocks, MMC in blocks or streams, CE-ATA in blocks | kept | A card is a computer, too and Sending a command |
 | 673 | Figure: "no response" and "no data" operations on the CMD line | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 673 | Figure: multiple block read: command, response, data blocks each with CRC, stop command | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 673 | Figure: multiple block write, with busy periods after blocks and a stop command | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 673 | While the card signals busy (D0 held low) SDIO sends no data; every block operation starts with a command and a response | dropped | We tell what you need for a conversation, not the inside of the SDIO |
-| 674 | Application commands (ACMD) and general commands (GEN_CMD) | kept | Ask a question, the special questions |
-| 674 | CMD55 makes the next command application specific; same numbering as normal commands; if no such ACMD exists it is read as the normal command (examples ACMD13 and CMD7) | kept | Ask a question, the special questions |
+| 674 | Application commands (ACMD) and general commands (GEN_CMD) | kept | Sending a command, the special questions |
+| 674 | CMD55 makes the next command application specific; same numbering as normal commands; if no such ACMD exists it is read as the normal command (examples ACMD13 and CMD7) | kept | Sending a command, the special questions |
 | 674 | A command starts an operation: sent to one card (addressed) or all (broadcast), serial on CMD, always 48 bits, half duplex | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 674 | Figure (table): command frame: start 0, transmission 1, 6-bit index, 32-bit argument, CRC7, end 1 | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 674 | A response answers a command on the CMD line: 48-bit short or 136-bit long, both CRC checked | dropped | We tell what you need for a conversation, not the inside of the SDIO |
-| 674-675 | Note: for responses without CRC (CMD1) the driver must ignore the CRC fail status | kept | Ask a question, CCRCFAIL |
+| 674-675 | Note: for responses without CRC (CMD1) the driver must ignore the CRC fail status | kept | Sending a command, CCRCFAIL |
 | 675 | Figure (tables): short response (48-bit) and long response (136-bit, CID or CSD) layouts | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 675 | The command register holds the 6-bit index and type, deciding whether a response comes and its length | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 675 | Figure (table): command path flags CMDREND, CCRCFAIL, CMDSENT, CTIMEOUT, CMDACT | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 675 | Four command types: broadcast (bc), broadcast with response (bcr), addressed without data (ac), addressed with data (adtc) | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 676 | SDIO is two parts, AHB interface and SDIO adapter; figure with CK, CMD, D[7:0], HCLK/2, SDIOCLK, interrupt and DMA requests | dropped | We tell what you need for a conversation, not the inside of the SDIO |
 | 676 | The adapter does the card functions (clock, command, data); the AHB interface accesses its registers and raises interrupt and DMA requests | dropped | We tell what you need for a conversation, not the inside of the SDIO |
-| 676 | D0 is used by default; the host may widen the bus after initialization; MMC 1, 4 or 8 lines (3.31 and older only 1), SD 1 or 4; data lines are push-pull | kept | The ceremony, the four wires at the end |
+| 676 | D0 is used by default; the host may widen the bus after initialization; MMC 1, 4 or 8 lines (3.31 and older only 1), SD 1 or 4; data lines are push-pull | kept | Initialising the card, the four wires at the end |
 | 676 | CMD modes: open drain for initialization of MMC 3.31 and older, push-pull for command transfer | dropped | Our driver only knows SD cards |
-| 676 | SDIO_CK carries one bit per clock on CMD and data; limits: MMC 3.31 0-20 MHz, MMC 4.x 0-48 MHz, SD 0-25 MHz | kept | Ask a question and The ceremony, the slow and the fast beat |
+| 676 | SDIO_CK carries one bit per clock on CMD and data; limits: MMC 3.31 0-20 MHz, MMC 4.x 0-48 MHz, SD 0-25 MHz | kept | Sending a command and Initialising the card, the slow and the fast beat |
 | 676-677 | Two clocks: adapter SDIOCLK 48 MHz and APB2 PCLK2 ("usually 90 MHz") | dropped | Numbers of a different chip; ours has 72 MHz for both |
 | 677 | Condition: PCLK2 frequency at least 3/8 of SDIO_CK | dropped | Numbers of a different chip; ours has 72 MHz for both |
 | 677 | The adapter is the bus master with five units: register block, control unit, command path, data path, data FIFO; figure with the PCLK2 and SDIOCLK domains | dropped | We tell what you need for a conversation, not the inside of the SDIO |
@@ -50,48 +50,48 @@ Every point in the original, and where it went.
 | 681 | Library: three structs (SDIO_Init, command, data) in stm32f10x_sdio.c and .h, which must be added to the project | kept | Is anybody in the slot? |
 | 681-682 | Code: SDIO_InitTypeDef: clock edge, bypass, power save, bus width, hardware flow control, divider | dropped | The library fills in the settings that we do not name |
 | 682 | SDIO_Init members: NEGEDGE, BYPASS (normally off), PWRSAV, WIDBUS (4-bit for SD transfers), HWFC_EN against underrun and overrun, CLKDIV | dropped | The library fills in the settings that we do not name |
-| 682 | Formula: CK = SDIOCLK / (CLKDIV + 2) | kept | Ask a question |
-| 682-683 | Code: SDIO_CmdInitTypeDef: argument, index, response, wait, CPSM | kept | Ask a question |
-| 683 | Command struct members: ARG, CMDINDEX, short or long response (RESP1 to RESP4, short uses RESP1), no wait or wait for interrupt or end of transfer, CPSMEN | kept | Ask a question |
+| 682 | Formula: CK = SDIOCLK / (CLKDIV + 2) | kept | Sending a command |
+| 682-683 | Code: SDIO_CmdInitTypeDef: argument, index, response, wait, CPSM | kept | Sending a command |
+| 683 | Command struct members: ARG, CMDINDEX, short or long response (RESP1 to RESP4, short uses RESP1), no wait or wait for interrupt or end of transfer, CPSMEN | kept | Sending a command |
 | 683 | The data struct is named but never shown; registers are left to the reference manual | kept | Read and write |
 | 683 | Initialization is the key step; SDIO here follows SD 2.0: SDSC and SDHC only, no SDXC, so at most 32 GB | kept | Is anybody in the slot?, Broccoli |
 | 684 | Figure: SD initialization flowchart (CMD0, CMD8, ACMD41, CCS, CMD2, CMD3) | kept | A card is a computer, too, as a conversation |
 | 684 | Four card kinds: SDHC (up to 32 GB), SDSC 2.0 (up to 2 GB), SD 1.x, MMC | kept | A card is a computer, too |
-| 684 | Power up (SDIO_POWER = 11), CMD0 software reset, then CMD8: only 2.0 and later cards answer it | kept | A card is a computer, too and The ceremony |
+| 684 | Power up (SDIO_POWER = 11), CMD0 software reset, then CMD8: only 2.0 and later cards answer it | kept | A card is a computer, too and Initialising the card |
 | 684 | Figure (tables): CMD8 frame and the VHS voltage field | dropped | We tell what you need for a conversation, not the inside of the SDIO |
-| 685 | CMD8 argument 0x1AA: host supplies 2.7 to 3.6 V; a supporting card echoes it in R7, otherwise no response | kept | A card is a computer, too and The ceremony |
-| 685 | ACMD41 (after CMD55) checks voltage and carries HCS, the host's SDHC support; figure of its format | kept | A card is a computer, too and The ceremony |
-| 685 | ACMD41's R3 response holds the OCR; figure of the OCR bits | kept | A card is a computer, too and The ceremony |
-| 685 | HCS = 1 for cards that answered CMD8 (an SDHC card with HCS = 0 never becomes ready); HCS = 0 for cards that did not | kept | A card is a computer, too and The ceremony |
-| 685 | OCR: CCS tells SDHC from SDSC on 2.0 cards (ignored for 1.x); the last bit is 1 when power up is done | kept | A card is a computer, too and The ceremony |
+| 685 | CMD8 argument 0x1AA: host supplies 2.7 to 3.6 V; a supporting card echoes it in R7, otherwise no response | kept | A card is a computer, too and Initialising the card |
+| 685 | ACMD41 (after CMD55) checks voltage and carries HCS, the host's SDHC support; figure of its format | kept | A card is a computer, too and Initialising the card |
+| 685 | ACMD41's R3 response holds the OCR; figure of the OCR bits | kept | A card is a computer, too and Initialising the card |
+| 685 | HCS = 1 for cards that answered CMD8 (an SDHC card with HCS = 0 never becomes ready); HCS = 0 for cards that did not | kept | A card is a computer, too and Initialising the card |
+| 685 | OCR: CCS tells SDHC from SDSC on 2.0 cards (ignored for 1.x); the last bit is 1 when power up is done | kept | A card is a computer, too and Initialising the card |
 | 686 | MMC has no ACMD41 and ignores CMD55: after CMD0 send CMD1 and check its OCR | dropped | Our driver only knows SD cards |
-| 686 | CMD2 returns the CID in a 136-bit R2 (128 useful bits in RESP1 to RESP4); figure of the CID fields | kept | The ceremony |
-| 686 | CMD3: relative card address (RCA, non-zero): an SD card publishes it, the host sets it for MMC (upper 16 bits); it lets several cards share one bus | kept | The ceremony |
-| 686 | CMD9 with the RCA reads the CSD: capacity and sector size; see the SD 2.0 specification on the disc | kept | The ceremony |
-| 686-687 | CMD7 selects the card, then it can be read and written; SD cards are complex but using one needs only a few API functions | kept | The ceremony |
+| 686 | CMD2 returns the CID in a 136-bit R2 (128 useful bits in RESP1 to RESP4); figure of the CID fields | kept | Initialising the card |
+| 686 | CMD3: relative card address (RCA, non-zero): an SD card publishes it, the host sets it for MMC (upper 16 bits); it lets several cards share one bus | kept | Initialising the card |
+| 686 | CMD9 with the RCA reads the CSD: capacity and sector size; see the SD 2.0 specification on the disc | kept | Initialising the card |
+| 686-687 | CMD7 selects the card, then it can be read and written; SD cards are complex but using one needs only a few API functions | kept | Initialising the card |
 | 687 | Hardware used: DS0, serial port 1, TFTLCD, a TF card | kept | Is anybody in the slot? |
-| 687 | Figure: schematic TF1 socket: D0 to D3, CK, CMD; RP2 and R5 47K pull-ups to 3.3 V on D0 to D3 and CMD, none on the clock; C7 100 nF; card detect pin unconnected | kept | Ask a question |
-| 687 | Figure: chip pins: D0-D3 on PC8-PC11, CK on PC12, CMD on PD2 | kept | Ask a question |
+| 687 | Figure: schematic TF1 socket: D0 to D3, CK, CMD; RP2 and R5 47K pull-ups to 3.3 V on D0 to D3 and CMD, none on the clock; C7 100 nF; card detect pin unconnected | kept | Sending a command |
+| 687 | Figure: chip pins: D0-D3 on PC8-PC11, CK on PC12, CMD on PD2 | kept | Sending a command |
 | 687 | The board has one TF socket; bring your own card | kept | The introduction |
-| 688 | Program outline: init card, block read and write, main | kept | Ask a question and Is anybody in the slot? |
-| 688 | Project 39 adds sd_sdio.c in APP and stm32f10x_sdio.c in the library group, plus the include path | kept | Ask a question and Is anybody in the slot? |
-| 688-689 | Code: SD_Init: clocks for ports C and D, SDIO and DMA2; PC8-PC12 and PD2 as alternate push-pull at 50 MHz | kept | Ask a question |
+| 688 | Program outline: init card, block read and write, main | kept | Sending a command and Is anybody in the slot? |
+| 688 | Project 39 adds sd_sdio.c in APP and stm32f10x_sdio.c in the library group, plus the include path | kept | Sending a command and Is anybody in the slot? |
+| 688-689 | Code: SD_Init: clocks for ports C and D, SDIO and DMA2; PC8-PC12 and PD2 as alternate push-pull at 50 MHz | kept | Sending a command |
 | 689 | Code: SD_Init: PD7 as input with pull-up (never used or explained) | dropped | The pin does not lead to the card slot on this board |
-| 689 | Code: SD_Init: SDIO_DeInit, SDIO interrupt priority 0/0 | kept | Ask a question and The ceremony, without interrupts |
-| 689 | Code: SD_Init: power on, initialize cards, get card info, select by RCA, enable 4-bit bus (not on MMC) | kept | Ask a question and The ceremony, without interrupts |
-| 689-690 | Code: SD_Init: transfer clock: SDIO_TRANSFER_CLK_DIV+6 for SDSC (comment "6 MHz"), else SDIO_TRANSFER_CLK_DIV (comment "12 MHz") | kept | Ask a question and The ceremony, without interrupts |
-| 690 | Code: SD_Init: choose polling mode (DMA line commented out) | kept | Ask a question and The ceremony, without interrupts |
-| 690 | Explanation of SD_Init; SD_PowerON powers the card and finds its type, and is left to the project source | kept | The ceremony |
-| 690-691 | Code: SD_InitializeCards: check power state; CMD2 and save CID; CMD3 (SD reads the RCA, MMC sets it) | kept | The ceremony |
-| 691-692 | Code: SD_InitializeCards: CMD9 with RCA, save the CSD | kept | The ceremony |
-| 692 | Explanation: initialization is then complete; SD_Init goes on to card info, CMD7 selection, 4-bit width, clock and transfer mode | kept | The ceremony |
+| 689 | Code: SD_Init: SDIO_DeInit, SDIO interrupt priority 0/0 | kept | Sending a command and Initialising the card, without interrupts |
+| 689 | Code: SD_Init: power on, initialize cards, get card info, select by RCA, enable 4-bit bus (not on MMC) | kept | Sending a command and Initialising the card, without interrupts |
+| 689-690 | Code: SD_Init: transfer clock: SDIO_TRANSFER_CLK_DIV+6 for SDSC (comment "6 MHz"), else SDIO_TRANSFER_CLK_DIV (comment "12 MHz") | kept | Sending a command and Initialising the card, without interrupts |
+| 690 | Code: SD_Init: choose polling mode (DMA line commented out) | kept | Sending a command and Initialising the card, without interrupts |
+| 690 | Explanation of SD_Init; SD_PowerON powers the card and finds its type, and is left to the project source | kept | Initialising the card |
+| 690-691 | Code: SD_InitializeCards: check power state; CMD2 and save CID; CMD3 (SD reads the RCA, MMC sets it) | kept | Initialising the card |
+| 691-692 | Code: SD_InitializeCards: CMD9 with RCA, save the CSD | kept | Initialising the card |
+| 692 | Explanation: initialization is then complete; SD_Init goes on to card info, CMD7 selection, 4-bit width, clock and transfer mode | kept | Initialising the card |
 | 692-693 | Code: SD_ReadBlock: clear DCTRL; for SDHC force 512 bytes and convert the byte address to a block number; reset the data path; check card locked | kept | Read and write |
 | 693 | Code: SD_ReadBlock: check the block size is a power of two up to 2048, CMD16, configure the data path, CMD17 | kept | Read and write |
 | 693-694 | Code: SD_ReadBlock polling: interrupts off, read 8 words at each half-full FIFO with a timeout, check timeout, CRC, overrun and start bit errors, drain the FIFO, interrupts on, clear flags | kept | Read and write |
 | 694-695 | Code: SD_ReadBlock DMA branch: configure DMA, enable SDIO interrupts and DMA requests, wait for completion or timeout | dropped | We read without the DMA, and point to 33 |
 | 695 | Explanation: CMD16, data length as a power of two, CMD17, then read the FIFO by polling or DMA | kept | Read and write |
 | 695 | Note: addr is long long to support cards over 4 GB | kept | Can you spot the bug?, sectors instead of bytes |
-| 695 | Warning: in polling mode no interrupt may break the FIFO access, hence INTX_DISABLE and INTX_ENABLE | dropped | Our waiting room is big enough for short interrupts |
+| 695 | Warning: in polling mode no interrupt may break the FIFO access, hence INTX_DISABLE and INTX_ENABLE | dropped | Our FIFO is big enough for short interrupts |
 | 695-696 | Code: SD_ReadDisk: sector to byte address; unaligned buffers go sector by sector through SDIO_DATA_BUFFER; else single or multiple block read | kept | Read and write, one sector at a time |
 | 696 | Code: SD_WriteDisk: the same for writing | kept | Read and write, one sector at a time |
 | 696-697 | These two are the low-level functions for FATFS next chapter; they rest on the block read and write functions (write code not shown) | kept | Read and write, one sector at a time |

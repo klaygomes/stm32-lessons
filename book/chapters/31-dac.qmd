@@ -33,7 +33,7 @@ Put your voltage together. Can you make 2 V?
 
 It has twelve bits, too, so you can choose between 4096 different voltages. (There's also a mode with eight bits, for when you want to save memory.)
 
-The chip has two of these, and each one has its own pin. The first one speaks on **PA4** and the second one on PA5. They can work alone or together, for the left and the right ear, for example.
+The chip has two of these, and each one has its own pin. The first one comes out on **PA4** and the second one on PA5. They can work alone or together, for the left and the right ear, for example.
 
 ## Set it up
 
@@ -51,18 +51,18 @@ And in `dac.c`, which asks for `dac.h`, we write `DAC1_Init`. It begins with the
 
 Something's odd here, isn't it? We want a voltage to come *out*, and we make the pin an analog *input*. That's really how it's done. As soon as you switch on the DAC, it takes over the pin, whatever you've said before. `AIN` just makes sure that everything else stays out of the way and doesn't waste any power.
 
-And then the form, with the switch at the end:
+And then the struct, with the `ENABLE` at the end:
 
 ```{.c include="../../examples/31-dac/dac.c" snippet="form" dedent=4}
 ```
 
 - `Trigger` could let a timer decide when the next voltage comes out, or a pin. With `None`, it happens as soon as we write a number.
 - `WaveGeneration` makes the DAC draw something by itself. We'll come to that. With `None`, the line below it doesn't matter.
-- `OutputBuffer` is the helper at the exit, and we send it home. Why? That's a story of its own.
+- `OutputBuffer` is an amplifier at the exit, the *output buffer*, and we switch it off. Why? That's a story of its own.
 
-## The helper that can't reach the floor
+## The output buffer that can't reach zero
 
-Our DAC is a bit weak: as soon as something draws current from it, the voltage sags. That's why ST has built a helper into the exit, the *output buffer*. The author of the original guide doesn't like it, and says that it can't get down to 0. Let's ask the helper itself.
+Our DAC is a bit weak: as soon as something draws current from it, the voltage sags. That's why ST has built the output buffer into the exit. The author of the original guide doesn't like it, and says that it can't get down to 0. Let's ask the buffer itself.
 
 ::: {.talk}
 **DAC:** Without you, I can't drive much of anything.
@@ -75,12 +75,12 @@ Our DAC is a bit weak: as soon as something draws current from it, the voltage s
 
 **DAC:** Nearly?
 
-**Buffer:** I can't quite reach the floor. Or the ceiling.
+**Buffer:** I can't quite get down to 0 V. Or up to 3.3 V.
 :::
 
-How far off is "nearly"? We've got an ADC, so let's find out! On this chip, the first ADC can listen on PA4 while the DAC is speaking there. You don't even need a wire. This is what we measured:
+How far off is "nearly"? We've got an ADC, so let's find out! On this chip, the first ADC can measure PA4 while the DAC is driving it. You don't even need a wire. This is what we measured:
 
-| We asked for | Without the helper | With the helper |
+| We asked for | Buffer off | Buffer on |
 |---|---|---|
 | 0 | 1 | 40 |
 | 400 | 401 | 369 |
@@ -88,7 +88,7 @@ How far off is "nearly"? We've got an ADC, so let's find out! On this chip, the 
 | 4000 | 3997 | 4039 |
 | 4095 | 4092 | 4075 |
 
-It's true! With the helper, it gets stuck at both ends. It can't reach the floor, and it can't reach the ceiling. Without it, the DAC is never off by more than 3 steps out of 4096. That's really good! So as long as you only want to measure the voltage, leave the helper at home. If you connect something that needs a current, you'll want it back. (Switch it on in @fig-dac-lab and see what happens to 0 V.)
+It's true! With the output buffer on, the voltage gets stuck at both ends: it reaches neither 0 V nor 3.3 V. With it off, the DAC is never off by more than 3 steps out of 4096. That's really good! So as long as you only want to measure the voltage, leave the buffer off. If you connect something that needs a current, you'll want it on. (Switch it on in @fig-dac-lab and see what happens to 0 V.)
 
 ## Say a number
 
@@ -117,7 +117,7 @@ DAC 1200, about 0.97 V, ADC 1199
 DAC 1600, about 1.29 V, ADC 1599
 ```
 
-Isn't that nice? One half of the chip talks, and the other half agrees. DS0 changes with every press, too.
+Isn't that nice? The DAC sets a voltage, and the ADC reads the same. DS0 changes with every press, too.
 
 ::: {.think}
 The two agree to within a few steps. Does that prove that there's really 1.29 V on the pin?
@@ -127,10 +127,10 @@ The two agree to within a few steps. Does that prove that there's really 1.29 V 
 
 If you've got a multimeter, hold the red tip on the pin of J8 that's called `DAC`, and the black one on `GND`. That's PA4. Do you see the voltage from your serial window?
 
-Nearly, but perhaps it's a bit lower. Remember that our 3.3 V were really 3.16? The DAC uses the same supply as its ruler. So 2000 doesn't give you 1.61 V, but only 1.54. And the ADC doesn't notice, because it measures with the same ruler! When two friends agree, they can still both be wrong.
+Nearly, but perhaps it's a bit lower. Remember that our 3.3 V were really 3.16? The DAC uses the same supply as its reference. So 2000 doesn't give you 1.61 V, but only 1.54. And the ADC doesn't notice, because it measures with the same reference! When two friends agree, they can still both be wrong.
 
 ::: {.mascot .cauliflower}
-The DAC can draw on its own, too. It knows a triangle, up and down, and it knows noise, that's a wild mix of voltages, like a radio between two stations. Each time a timer gives it a push, it takes the next step. We tried the triangle, and it went from 0 to 4095 and back without any help.
+The DAC can draw on its own, too. It knows a triangle, up and down, and it knows noise, that's a wild mix of voltages, like a radio between two stations. Each time a timer triggers it, it takes the next step. We tried the triangle, and it went from 0 to 4095 and back without any help.
 :::
 
 ::: {.recap}
@@ -151,7 +151,7 @@ The DAC can draw on its own, too. It knows a triangle, up and down, and it knows
 ::: {.callout-tip collapse="true" icon="false"}
 ## Can you make DS0 breathe with the DAC?
 
-No, and for two reasons. DS0 is on PB5, and the DAC can only reach PA4 and PA5. And without the helper, it would be too weak anyway. So PWM wasn't a bad idea at all.
+No, and for two reasons. DS0 is on PB5, and the DAC can only reach PA4 and PA5. And with the output buffer off, it would be too weak anyway. So PWM wasn't a bad idea at all.
 :::
 
 ## Can you spot the bug?

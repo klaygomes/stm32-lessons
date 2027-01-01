@@ -12,52 +12,60 @@ It would be good to have somebody who presses that button for you, wouldn't it? 
 
 The idea is wonderfully simple. The watchdog has a certain amount of patience, and it's running out. If you feed it in time, it's full again, and everything is fine. If you don't, it bites: it resets the whole chip, and your program starts from the beginning.
 
-So you put the feeding into the main loop. As long as the loop goes round, the dog gets its food. And if your program is stuck somewhere, nobody comes to feed it, and *that's exactly the point*. After a moment it bites, and your greenhouse wakes up again.
+In real words, the patience is a counter, feeding is *reloading* it, and the bite is a reset.
 
-It doesn't ask what went wrong. It only knows one question, "am I hungry?", and it's surprising how much that helps.
+So you feed the watchdog in the main loop. As long as the loop goes round, the counter is reloaded. And if your program is stuck somewhere, nobody reloads it, and *that's exactly the point*. After a moment the chip resets, and your greenhouse wakes up again.
 
-The chip has two of them. The other one is a bit more complicated, so today we take the **independent watchdog**, or **IWDG**. Why independent? Because it has a clock of its own, LSI, the slow one inside the chip that you met in @sec-clocks. Even if the crystal breaks and everything else stands still, this dog keeps getting hungry.
+It doesn't ask what went wrong. It only knows one question, "was I fed in time?", and it's surprising how much that helps.
 
-## How patient is it?
+The chip has two of them. The other one is a bit more complicated, so today we take the **independent watchdog**, or **IWDG**. Why independent? Because it has a clock of its own, LSI, the slow one inside the chip that you met in @sec-clocks. Even if the crystal breaks and everything else stands still, this watchdog keeps counting.
 
-It's a counter once more, and it counts down. It gets every 64th beat of LSI, or every 4th, or every 256th, whatever you choose, and starts from the number you gave it. When it gets to 0, it bites. Feeding it means putting your number back in.
+## How long does it wait?
 
-LSI makes about 40,000 beats per second. If you divide by 64 and count from 799, that's 800 times 64 beats, or 1.28 seconds.
+It's a counter once more, and it counts down. It gets every 64th cycle of LSI, or every 4th, or every 256th, whatever you choose, and starts from the number you gave it. When it gets to 0, it resets the chip. Feeding it means putting your number back in.
+
+LSI makes about 40,000 cycles per second. If you divide by 64 and count from 799, that's 800 times 64 cycles, or 1.28 seconds.
 
 ::: {#fig-dog-lab}
 {{< include ../diagrams/_dog-lab.qmd >}}
 
-The line is the patience it has left. Every red dot is a bite.
+The line is the time it has left. Every red dot is a reset.
 :::
 
-Did you play with the last slider? That's the catch. LSI isn't a precise clock at all. It *should* be 40 kHz, but it can be anything between 30 and 60, and it's different on every chip. We measured ours: we asked for 1280 milliseconds, and it bit after about 1250. On another board, it could be 900.
+Did you play with the last slider? That's the catch. LSI isn't a precise clock at all. It *should* be 40 kHz, but it can be anything between 30 and 60, and it's different on every chip. We measured ours: we asked for 1280 milliseconds, and the reset came after about 1250. On another board, it could be 900.
 
 ::: {.pencil}
-You divide by 32 and count from 1249. On paper, how patient is that dog? And how patient is it on a chip where LSI runs at 30 kHz, or at 60?
+You divide by 32 and count from 1249. On paper, how long does that watchdog wait? And how long on a chip where LSI runs at 30 kHz, or at 60?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
-1250 times 32 beats is 40,000 beats, so on paper it's exactly one second. At 30 kHz it's 1.33 seconds, and at 60 kHz only 0.67. If you were feeding it every 900 milliseconds, that last chip would bite you.
+1250 times 32 cycles is 40,000 cycles, so on paper it's exactly one second. At 30 kHz it's 1.33 seconds, and at 60 kHz only 0.67. If you were feeding it every 900 milliseconds, that last chip would reset.
 ::::
 :::
 
-So be generous. If your loop takes a second, don't give the dog 1.1 seconds of patience. Give it three.
+So be generous. If your loop takes a second, don't give the watchdog 1.1 seconds. Give it three.
 
 The counter has 12 bits, so 4095 is the biggest number. With the biggest divider, 256, that makes 26 seconds, on paper. A slow LSI stretches it to 35, a fast one cuts it to 17.
 
 ## Five short lines
 
-Copy your project from @sec-printf, call it `watchdog`, and bring `key.c` and `key.h` over from @sec-buttons, because we'll feed it by hand. The dog gets its own two files. This is `watchdog.h`:
+Copy your project from @sec-printf, call it `watchdog`, and bring `key.c` and `key.h` over from @sec-buttons, because we'll feed it by hand. The watchdog gets its own two files. This is `watchdog.h`:
 
 ```{.c include="../../examples/23-watchdog/watchdog.h"}
 ```
 
 And in `watchdog.c`, after its `#include "watchdog.h"`, this is all there is:
 
+:::: {.code-notes}
 ```{.c include="../../examples/23-watchdog/watchdog.c" snippet="start"}
 ```
 
-The settings are locked, so a program that has gone wild can't change them by accident. The first line opens the lock. Then come the divider and the number to count from. (40 beats in each millisecond, divided by 64, and minus one, because the zero counts, too.) Then we fill its bowl for the first time, and let it go.
+1. `IWDG_WriteAccessCmd` The settings are write-protected, so a program gone wild can't change them. This unlocks them.
+2. `IWDG_SetPrescaler` Divides LSI by 64.
+3. `milliseconds * 40 / 64 - 1` LSI makes about 40 cycles per millisecond, 64 cycles are one step, and `- 1` because the 0 counts, too.
+4. `IWDG_ReloadCounter` Loads our number into the counter.
+5. `IWDG_Enable` Starts it.
+::::
 
 And that last line is final. You may want to ask about it.
 
@@ -66,7 +74,7 @@ How do I switch it off again?
 :   You don't. No function, no register, nothing. Only a reset gets rid of it.
 
 And after the reset?
-:   It's gone, until your program starts it again. So if you don't need a dog, don't start one.
+:   It's gone, until your program starts it again. So if you don't need a watchdog, don't start one.
 
 Isn't that a bit harsh?
 :   It has to be like that. What good is a watchdog that a broken program can switch off?
@@ -84,9 +92,9 @@ Three files go on the list in your `Makefile`: your own `watchdog.c` and `key.c`
 ```{.c include="../../examples/23-watchdog/main.c" snippet="main"}
 ```
 
-It feeds the dog only when you press KEY_UP. That's silly, of course. In a real program it would just stand in the loop. But this way, *you* get to be the program that hangs.
+It feeds the watchdog only when you press KEY_UP. That's silly, of course. In a real program it would just stand in the loop. But this way, *you* get to be the program that hangs.
 
-At the start, it asks a clever question. After a reset, the chip still knows why it happened. `RCC_FLAG_IWDGRST` is up if it was the dog. We print the answer, and then `RCC_ClearFlag` wipes the slate clean for the next time.
+At the start, it asks a clever question. After a reset, the chip still knows why it happened. The flag `RCC_FLAG_IWDGRST` is up if it was the watchdog. We print the answer, and then `RCC_ClearFlag` clears the flags for the next time.
 
 Now `make flash-usb`, open your serial window, and just wait. DS0 blinks as long as the loop goes round, and then:
 
@@ -108,31 +116,31 @@ Yum.
 As long as you keep going, it stays quiet, and DS1 stays on. Get distracted for a moment, and DS1 goes off, and it starts all over again.
 
 ::: {.mascot .romanesco}
-What if you stop your program with a debugger, to have a look around? The chip can put the dog to sleep for that time, and OpenOCD asks it to. Other tools may not, and then it bites in the middle of your looking around. So start it only when the rest of your program works.
+What if you stop your program with a debugger, to have a look around? The chip can freeze the watchdog for that time, and OpenOCD asks it to. Other tools may not, and then it resets the chip in the middle of your looking around. So start it only when the rest of your program works.
 :::
 
-## Where do you put the food?
+## Where do you feed it?
 
-There's one mistake that's very easy to make. Your program has a timer that rings all by itself, as regular as can be. Why not let *it* do the feeding? Listen to the two of them.
+There's one mistake that's very easy to make. Your program has a timer whose interrupt fires all by itself, as regular as can be. Why not let *it* do the feeding? Listen to the two of them.
 
 ::: {.talk}
-**Timer:** Give me the food. I ring every 100 milliseconds, on the dot. You'll never forget it again.
+**Timer:** Let me feed it. I fire every 100 milliseconds, on the dot. You'll never forget it again.
 
 **Main loop:** And if I get stuck?
 
 **Timer:** Stuck? I wouldn't notice. I interrupt you, do my bit, and off I go.
 
-**Main loop:** So what happens to the dog?
+**Main loop:** So what happens to the watchdog?
 
-**Timer:** Fat and happy. Never felt better!
+**Timer:** Fed right on time. Not a single reset!
 
 **Main loop:** While I go round in circles, and the tomatoes cook.
 :::
 
-So feed it in one place, in the main loop, after all the important work is done. The food has to be proof that your program is really alive.
+So feed it in one place, in the main loop, after all the important work is done. Every feeding has to be proof that your program is really alive.
 
 ::: {.recap}
-- The watchdog counts down, and at 0 it resets the chip. Feeding it puts your number back.
+- The watchdog counts down, and at 0 it resets the chip. Feeding it reloads your number.
 - It runs on LSI, which can be anything from 30 to 60 kHz. Be generous.
 - Once it's started, only a reset stops it.
 - Feed it in one place, in the main loop, after the real work.
@@ -141,20 +149,20 @@ So feed it in one place, in the main loop, after all the important work is done.
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You press KEY_UP and don't let go. Does the dog stay happy?
+## You press KEY_UP and don't let go. Does that hold off the reset?
 
-No. You get one "Yum.", and a moment later it bites anyway. `KEY_Scan(0)` reports a press only once, however long you hold it. After the restart, the program sees your finger as a new press, so you get another "Yum.", and then another bite.
+No. You get one "Yum.", and a moment later the chip resets anyway. `KEY_Scan(0)` reports a press only once, however long you hold it. After the restart, the program sees your finger as a new press, so you get another "Yum.", and then another reset.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Does it bite while the program stands in `delay_ms(2000)`?
+## Does it reset while the program stands in `delay_ms(2000)`?
 
-Yes, if its patience is shorter than that. The dog can't tell whether you're waiting on purpose. Either give it more patience, or cut the long wait into short ones and feed it in between.
+Yes, if its timeout is shorter than that. The watchdog can't tell whether you're waiting on purpose. Either give it more time, or cut the long wait into short ones and feed it in between.
 :::
 
 ## Can you spot the bug?
 
-Somebody wants a patient dog, 10 seconds. But it bites after 3.4! Why?
+Somebody wants a watchdog that waits 10 seconds. But the chip resets after 3.4! Why?
 
 ```c
 IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable);
@@ -172,9 +180,9 @@ IWDG_Enable();
 
 ## Your turn
 
-1. Give the dog three seconds of patience. Count along when it bites. How precise is the LSI in *your* chip?
+1. Give the watchdog three seconds. Count along until it resets. How precise is the LSI in *your* chip?
 2. Let the loop feed it in every round, like in a real program. Then build in a disaster: when you press KEY0, the program gets stuck in `while (1) { }`. Time it: how long after your press does the board start again? Is it the same every time?
-3. Count the bites. (A normal variable forgets everything at each reset, because `startup.c` cleans up. This one is a real puzzle! The chip has a few [backup registers]{manual="6.1"} that remember, but they're locked, and you'll have to find the key in the manual.)
+3. Count the resets. (A normal variable forgets everything at each reset, because `startup.c` cleans up. This one is a real puzzle! The chip has a few [backup registers]{manual="6.1"} that remember, but they're locked, and you'll have to find the key in the manual.)
 
 ## What we changed from the original {.unnumbered}
 
@@ -183,5 +191,5 @@ This chapter follows chapter 23 of the original guide (PDF pages 254 to 262), wi
 - It prints "system reset" at every start. We ask the chip whether it was really the watchdog.
 - It explains the registers one by one, with their secret numbers. The library takes care of those.
 - Its formula leaves out the last tick, so its 1280 milliseconds are really 1281.6.
-- We measured the patience on the board.
+- We measured the timeout on the board.
 - We added the warning about feeding it from a timer.

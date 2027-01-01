@@ -6,7 +6,7 @@ description: "Five little files, and not a single one of them is magic."
 
 Most tools keep this part to themselves. You click on "New project", twenty files appear out of nowhere, and nobody tells you what they're for. We'll do it the other way round: start with nothing, write every file ourselves, and know why it's there.
 
-It takes a little longer today, that's true. But you only do it once. This folder will be the start of everything you build from now on, and on the day something breaks, you'll know which drawer to open.
+It takes a little longer today, that's true. But you only do it once. This folder will be the start of everything you build from now on, and on the day something breaks, you'll know which file to open.
 
 ## What goes in there?
 
@@ -31,14 +31,14 @@ That's a complete program. It does nothing, but it does it with great dedication
 
 Why the endless loop? When a program on your computer reaches its end, it hands the computer back to Windows or macOS. Our chip has nobody to hand anything back to. There's just you. So a program for a microcontroller never ends: it gets things ready, and then it goes round and round until somebody pulls the plug.
 
-## registers.h, an empty notebook
+## registers.h, still empty
 
 In @sec-registers we gave names to addresses. They need a home, and this is it:
 
 ```{.c include="../../examples/07-empty-project/registers.h"}
 ```
 
-Not much to see yet. The three lines around the empty space are a kind of doorman: they stop the same names from coming in twice, when one file asks for another that has already been let in. You'll see them in nearly every `.h` file in the world.
+Not much to see yet. The three lines around the empty space are an *include guard*: if this file gets included twice, the names don't come in again. You'll see them in nearly every `.h` file in the world.
 
 ## startup.c, for the first few microseconds
 
@@ -68,10 +68,17 @@ That somebody is this file. It cleans up, so that `main` can walk in and find th
 What happens between the reset and main, in a program with two variables: lives, which starts at 3, and score.
 :::
 
-The file starts by introducing a few names. They belong to addresses that somebody else will fill in, and we'll meet that somebody in a minute:
+The file starts by introducing a few names. They belong to addresses that somebody else will fill in, and we'll meet that somebody in a minute. Only the addresses matter, which is why you'll see an `&` in front of them later:
 
+:::: {.code-notes}
 ```{.c include="../../examples/07-empty-project/startup.c" snippet="names"}
 ```
+
+1. `_data_start, _data_end, _data_load` Where the variables with a starting value belong in RAM, and where those values wait in flash.
+2. `_bss_start, _bss_end` The stretch of RAM for variables that start at zero.
+3. `_stack_top` The end of RAM, where the stack begins.
+4. `int main(void);` `main` lives in another file, so we declare it before calling it.
+::::
 
 And here's the function that does all the work, `Reset_Handler`. It's shorter than you'd expect:
 
@@ -92,25 +99,42 @@ But how does the chip know that it should start *here*? It's surprisingly simple
 
 There they are, right at the top: `_stack_top` and `Reset_Handler`. The whole list is called the *vector table*. The other entries are for special occasions, mostly for when something goes badly wrong. For now, they all lead to a function that simply stops.
 
+And why `vectors[16]`? These are the 16 places ARM defined for the processor, the same in every Cortex-M3: the stack address, the reset, the faults, SysTick and so on, with five of them empty.
+
 ::: {.mascot .cauliflower}
-That line with `__attribute__` looks nasty, I know. All it says is "put this table in a drawer called `.vectors`, and don't throw it away". You can go through life without ever writing one yourself.
+That line with `__attribute__` looks nasty, I know. All it says is "put this table in a *section* (a named part of the program) called `.vectors`, and don't throw it away". You can go through life without ever writing one yourself.
 :::
 
-## linker.ld, the seating plan
+## linker.ld, the linker script
 
-The compiler turns each of our `.c` files into a piece of a program. A second tool, the *linker*, puts the pieces together and decides which address each one gets. But it has no idea what our chip looks like, so we have to tell it:
+The compiler turns each of our `.c` files into a piece of a program. A second tool, the *linker*, puts the pieces together and decides which address each one gets. But it has no idea what our chip looks like, so we have to tell it, in a *linker script*. Think of it as a seating plan for the program:
 
+:::: {.code-notes}
 ```{.c include="../../examples/07-empty-project/linker.ld" start-line=1 end-line=7}
 ```
 
+1. `ENTRY(Reset_Handler)` Notes the starting point in `main.elf`, for the tools. The chip itself reads it from the vector table.
+2. `(rx)` Flash can be read and can run code.
+3. `(rwx)` RAM can be written too.
+::::
+
 You've seen these numbers before. They're the two addresses from the map in @sec-registers, and the sizes we met in @sec-the-chip.
 
-The rest of the file says who sits where:
+The rest of the file says what goes where:
 
+:::: {.code-notes}
 ```{.c include="../../examples/07-empty-project/linker.ld" start-line=9 end-line=36}
 ```
 
-Don't let the punctuation scare you. There are only three groups, and the names that start with `_` are the ones startup.c uses for its two loops:
+1. `_stack_top` The start of RAM plus its length, so `0x20010000`: where the stack begins.
+2. `KEEP(*(.vectors))` Puts our vector table first, and tells the linker never to throw it away.
+3. `_data_start = .;` The dot is the address reached so far, and this gives it a name for `startup.c`.
+4. `. = ALIGN(4);` Moves up to a multiple of 4, because our loops copy four bytes at a time.
+5. `> RAM AT > FLASH` The variables get addresses in RAM, but their values are stored in flash.
+6. `LOADADDR(.data)` The flash address of those values.
+::::
+
+Don't let the punctuation scare you. There are only three sections, and the names that start with `_` are the ones startup.c uses for its two loops:
 
 - `.text` is the code, and it goes to flash. The table with our two numbers comes first, just like the chip wants it.
 - `.data` is for variables with a starting value. They live in RAM, but their values wait in flash.
@@ -130,17 +154,29 @@ You've met `-mcpu` and `-mthumb`. The rest is us being fussy:
 - `-Og -g` keeps the program easy to follow with a debugger.
 - `-Wall -Wextra` means "complain about everything that looks suspicious". It's annoying, and it's usually right.
 - `-ffreestanding` says that there's no operating system around to help. The long one after it stops the compiler from being too clever: it would like to replace our two loops with ready-made functions, and we don't have those.
-- `-nostdlib` leaves out the usual libraries, and `-T linker.ld` hands over our seating plan.
+- `-nostdlib` leaves out the usual libraries, and `-T linker.ld` hands over our linker script.
 
 Then comes a part that finds out which system you're on. Windows calls its ports `COM3` and deletes files in its own way, and this takes care of it:
 
+:::: {.code-notes}
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=5 end-line=12}
 ```
 
+1. `?= COM3` `?=` sets a value only if you haven't given one, so `make flash-usb PORT=COM5` wins.
+2. `$(wildcard` On Mac and Linux, it looks for serial ports, and `firstword` takes the first.
+3. `del /Q` The delete command for `make clean`. Mac and Linux use `rm -f`.
+::::
+
 And then the heart of it, the *rules*. They make two files: `main.elf`, the finished program with extra notes for us humans, and `main.bin`, the bare numbers that go into the chip.
 
+:::: {.code-notes}
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=14 end-line=19}
 ```
+
+1. `objcopy -O binary` Strips `main.elf` down to the bare bytes for the chip.
+2. `-lgcc` Adds the compiler's own helper routines, which `-nostdlib` had left out.
+3. `arm-none-eabi-size` Prints how big the program is.
+::::
 
 A rule is like a line in a recipe book. Before the colon there's what you want to make, after it what you need for that, and below it how it's done. So when you ask for `main.bin`, make sees that it needs `main.elf` first, and for that one it needs our four files. And if none of those has changed since the last time, it doesn't do anything at all. (When you add a `.c` file of your own one day, put its name into that rule, in both lines.)
 
@@ -158,7 +194,7 @@ The last few are for sending the program to the board and for tidying up:
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=21 end-line=30}
 ```
 
-That's the long command from @sec-your-board, and you'll never have to type it again. `make flash-usb` is enough.
+That's the long command from @sec-your-board, and you'll never have to type it again. `make flash-usb` is enough. The last line of the file tells make that `flash-usb`, `flash` and `clean` are jobs to do, not files to look for.
 
 ::: {.mascot .broccoli}
 Careful with the spaces in this file. The lines below a rule must start with a real *tab*, not with spaces. If make says "missing separator", that's what happened, and the number tells you the line. It's a sneaky one, because you can't see the difference.
@@ -179,7 +215,7 @@ The compiler gets to work, and at the end you should see something like this:
     136       0       0     136      88 main.elf
 ```
 
-No errors, no warnings, and a whole program in 136 bytes. The text you're reading right now wouldn't even fit in there. The first three columns are our three groups: `text` and `data` take up flash, `data` and `bss` take up RAM. (The other two are just the sum, once in decimal and once in hex.)
+No errors, no warnings, and a whole program in 136 bytes. The text you're reading right now wouldn't even fit in there. The first three columns are our three sections: `text` and `data` take up flash, `data` and `bss` take up RAM. (The other two are just the sum, once in decimal and once in hex.)
 
 ## Try it on the board
 

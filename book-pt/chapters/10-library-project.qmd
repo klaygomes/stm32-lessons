@@ -1,5 +1,5 @@
 ---
-description: "Duas linhas novas de C, uma lista de compras mais comprida, e você ganha quatrocentas funções prontas para usar."
+description: "Duas linhas novas de C, um Makefile mais comprido, e você ganha quatrocentas funções prontas para usar."
 ---
 
 # Um projeto em volta da biblioteca {#sec-library-project}
@@ -15,14 +15,14 @@ Faça uma cópia do `empty-project` do @sec-project-files e chame de `library-pr
 Depois, duas mudancinhas nos arquivos:
 
 - Apague o `registers.h`. O arquivão da ST já conhece todos os registradores do chip. Ele só escreve um pouco diferente, tipo `GPIOB->BSRR`.
-- Copie para o projeto o `stm32f10x_conf.h`, a lista de compras do @sec-library. Ele está em `library/Project/STM32F10x_StdPeriph_Template`. É o único arquivo que precisa de uma cópia sua, porque quem mexe nessa lista é você.
+- Copie para o projeto o `stm32f10x_conf.h`, o arquivo de configuração da biblioteca que a gente viu no @sec-library. Ele está em `library/Project/STM32F10x_StdPeriph_Template`, e é o único que precisa de uma cópia sua, porque quem mexe nele é você.
 
-Agora o `main.c`. Ele continua sem fazer nada, só que agora não faz nada com uma biblioteca:
+Agora o `main.c`. Ele continua sem fazer nada, só que agora não faz nada com uma biblioteca. O `#include` traz os nomes que a ST deu ao chip inteiro:
 
 ```{.c include="../../examples/10-library-project/main.c"}
 ```
 
-## A lista de compras do make
+## Dizendo ao make o que compilar
 
 A biblioteca não é um trambolho único que a gente liga. É uma pilha de arquivos `.c`, e a gente conta para o compilador quais quer levar. Então abra o `Makefile` e coloque isto lá no topo:
 
@@ -52,16 +52,16 @@ E no `DEFINES` entram as tais palavras mágicas, aquelas de copiar sem perguntar
 Duas palavras, e o que acontece sem elas. (Encurtamos as mensagens. As de verdade são mais compridas, e vêm aos montes.)
 :::
 
-A primeira palavra responde uma pergunta. A mesma biblioteca serve para a família F1 inteira, dos pequenininhos aos gigantes, e ela quer saber qual é o seu. `HD` é o *high density* que você viu nos arquivos de startup. A segunda palavra é a que traz a lista de compras, e com ela tudo o que está na lista. Sem ela, vêm só os nomes dos registradores.
+A primeira palavra responde uma pergunta. A mesma biblioteca serve para a família F1 inteira, dos pequenininhos aos gigantes, e ela quer saber qual é o seu. `HD` é o *high density* que você viu nos arquivos de startup. A segunda palavra é a que traz o seu `stm32f10x_conf.h`, e com ele todos os arquivos `.h` que estão listados lá. Sem ela, vêm só os nomes dos registradores.
 
 Agora isso tudo precisa entrar na regra que compila o programa. Troque a antiga por esta:
 
 ```{.makefile include="../../examples/10-library-project/Makefile" start-line=29 end-line=31}
 ```
 
-A receita é a mesma de antes, só que agora os ingredientes têm uma lista própria. Daqui em diante, você só mexe na lista. (E `$(wildcard *.h)` quer dizer "todo arquivo `.h` desta pasta", assim o make também percebe quando você muda um deles.)
+A regra é a mesma de antes, só que agora os arquivos têm uma lista própria. Daqui em diante, você só mexe na lista. (E `$(wildcard *.h)` quer dizer "todo arquivo `.h` desta pasta", assim o make também percebe quando você muda um deles.)
 
-## Mais um convidado antes da main
+## Chamando a SystemInit antes da main
 
 Lembra da `SystemInit`? O arquivo de startup dos outros chama essa função a caminho da `main`, e o nosso nunca chamou. Agora que ela está em casa, vamos ser educados e chamar também. No `startup.c`, avise o compilador de que ela existe:
 
@@ -126,7 +126,7 @@ Se um dia quiser ler mais desse arquivo, aqui vai um minidicionário:
 |---|---|
 | `;` | Um comentário, como o `//` em C |
 | `Stack_Size EQU 0x400` | Dar um nome a um número, como o `#define` |
-| `AREA` | Começar uma gaveta nova, como as nossas `.text` e `.data` |
+| `AREA` | Começar uma seção nova, como as nossas `.text` e `.data` |
 | `SPACE 0x400` | Deixar esta quantidade de bytes livre |
 | `__initial_sp` | O topo da pilha. É o primeiro número da tabela |
 | `DCD Reset_Handler` | Colocar este número na memória, aqui um endereço |
@@ -142,7 +142,7 @@ Não precisa decorar nada disso. Dá para montar quase qualquer coisa com este c
 
 ## Dois vizinhos que dividem a RAM
 
-No alto do arquivo da ST tem dois tamanhos: 1 KB para a *pilha* (*stack*) e 512 bytes para o *heap*. A pilha você conhece, é o bloco de rascunho do programa. Toda vez que você chama uma função, ela pega um pedacinho para as variáveis dela, e quando termina, devolve.
+No alto do arquivo da ST tem dois tamanhos: 1 KB para a *pilha* (*stack*) e 512 bytes para o *heap*. A pilha você já conhece. Toda vez que você chama uma função, ela pega um pedacinho para as variáveis dela, e quando termina, devolve.
 
 O heap é para outra coisa. Os dois dividem a mesma RAM, e cada um cuida dela de um jeito bem diferente:
 
@@ -173,7 +173,7 @@ O perigo mora nesse silêncio da pilha. Quando ela cresce demais, não aparece m
 Num projeto que usa o arquivo da ST, a saída seria aumentar o `Stack_Size`. No nosso, não tem número para mudar. Como não temos heap, a pilha pode usar toda a RAM que as variáveis deixarem sobrando.
 
 ::: {.recap}
-- Uma cópia da biblioteca fica do lado dos projetos, e cada projeto leva só a própria lista de compras.
+- Uma cópia da biblioteca fica do lado dos projetos, e cada projeto leva só o próprio `stm32f10x_conf.h`.
 - Duas palavras com `-D` no Makefile dizem qual é o chip e ligam a biblioteca.
 - A `SystemInit` leva o chip de 8 MHz para 72 MHz antes de a `main` começar.
 - A pilha nunca avisa. Se o programa trava sem motivo, pense nela primeiro.
@@ -205,7 +205,7 @@ collect2: error: ld returned 1 exit status
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Falta o arquivo que tem a função. O compilador ficou satisfeito, porque `TIM_Cmd` está no cardápio (o arquivo `.h`). Mas o linker foi até a cozinha, e não tinha ninguém lá. Coloque o `stm32f10x_tim.c` na lista do `Makefile`.
+Falta o arquivo que tem a função. O compilador ficou satisfeito, porque a `TIM_Cmd` está declarada no arquivo `.h`. Mas o linker precisa da função em si, e ninguém a compilou. Coloque o `stm32f10x_tim.c` na lista do `Makefile`.
 :::
 
 ## Agora é com você {#your-turn}

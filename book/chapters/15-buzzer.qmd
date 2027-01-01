@@ -47,12 +47,12 @@ Say you ignored PB8, and hung five of these buzzers on five pins anyway. How muc
 ::::
 :::
 
-That somebody stronger is the driver you heard about in @sec-first-led, the one that does the heavy lifting. Ours is a **transistor**, and you can think of it as a water tap. Turning a tap is easy, you do it with two fingers. But a lot of water comes out. In the same way, a small current from the pin opens the transistor, and then the big one flows through the buzzer:
+That somebody stronger is the driver you heard about in @sec-first-led, the one that does the heavy lifting. Ours is a **transistor**, and you can think of it as a water tap. Turning a tap is easy, you do it with two fingers. But a lot of water comes out. In the same way, a small current from the pin switches the transistor on, and then the big one flows through the buzzer:
 
 ::: {#fig-beep-circuit}
 {{< include ../diagrams/_beep-circuit.qmd >}}
 
-PB8 only turns the tap. The buzzer gets its power from the board. Switch on the volts and milliamps under the drawing, and you get numbers like in a circuit simulator: [volts]{.volts-word} at a point, and [milliamps]{.amps-word} through a wire. (B, C, and E are the three legs of Q2. We'll get to them in a minute.)
+PB8 only switches the transistor. The buzzer gets its power from the board. Switch on the volts and milliamps under the drawing, and you get numbers like in a circuit simulator: [volts]{.volts-word} at a point, and [milliamps]{.amps-word} through a wire. (B, C, and E are the three legs of Q2. We'll get to them in a minute.)
 :::
 
 The transistor, Q2, lets the 30 mA through that the buzzer wants, straight from the board's 3.3 V. PB8 only gives a small push, and the chip hardly notices.
@@ -61,7 +61,7 @@ The transistor, Q2, lets the 30 mA through that the buzzer wants, straight from 
 
 Have another look at the way from PB8 to Q2. There's a resistor in it, R37. Couldn't we leave it out and just take a wire?
 
-Let's see what's waiting on the other side. A transistor has three legs. The **base** is the handle of the tap, and that's where PB8 arrives. The big current goes in at the **collector** and comes out at the **emitter**. And the base is stubborn. Once the tap is open, it stays at about 0.7 V, however hard you push.
+Let's see what's waiting on the other side. A transistor has three legs. The **base** is the leg that controls it, and that's where PB8 arrives. The big current goes in at the **collector** and comes out at the **emitter**. And the base is stubborn. Once the transistor is on, it stays at about 0.7 V, however hard you push.
 
 PB8 pushes with 3.3 V. So one of them says 3.3, the other one says 0.7, and with only a wire between them, something has to give. The current shoots up far beyond 25 mA, and the pin or the transistor gets hurt.
 
@@ -75,13 +75,13 @@ We could have picked another one, of course. Before you try it in @fig-beep-circ
 
 With 100 ohms, it's 26 mA, and PB8 is over its limit again. That's exactly what the transistor was supposed to prevent.
 
-With 10K, only about a quarter of a milliamp gets through R37, and R38 takes a bit of that. (We'll meet R38 in a moment.) So the push is less than 0.2 mA. Is that enough? A transistor like ours can let through about a hundred times what you put into its base. *About*, because no two of them are the same. A hundred times 0.2 is 20, and the buzzer wants 30. With a bit of luck, you've got a strong transistor and it still works. Without luck, the tap opens only partway. Then it keeps a part of the volts for itself, the buzzer gets what's left, and the beep is weak.
+With 10K, only about a quarter of a milliamp gets through R37, and R38 takes a bit of that. (We'll meet R38 in a moment.) So the push is less than 0.2 mA. Is that enough? A transistor like ours can let through about a hundred times what you put into its base. *About*, because no two of them are the same. A hundred times 0.2 is 20, and the buzzer wants 30. With a bit of luck, you've got a strong transistor and it still works. Without luck, the transistor switches on only partway. Then it keeps a part of the volts for itself, the buzzer gets what's left, and the beep is weak.
 
-And 1K? To feed the buzzer, the transistor needs a push of about 0.3 mA, and it gets more than eight times that. That's on purpose. This way the tap is wide open, even with a lazy transistor, and we're still far away from the 25 mA. 470 ohms or 2.2K would be fine, too. It doesn't have to be exact, it only has to be comfortably in the middle.
+And 1K? To feed the buzzer, the transistor needs a push of about 0.3 mA, and it gets more than eight times that. That's on purpose. This way it's fully on, even with a lazy transistor, and we're still far away from the 25 mA. 470 ohms or 2.2K would be fine, too. It doesn't have to be exact, it only has to be comfortably in the middle.
 
 ## Quiet, please
 
-Then what's R38 for? Right after a reset, PB8 hasn't been told what to do yet. It's neither high nor low, it just floats around. R38 pulls the base gently down to 0 V, so a bit of stray electricity can't open the tap and make the buzzer chirp while nobody's in charge. And it really is gentle: when PB8 pushes, R38 takes only 0.07 mA of it. (0.7 V divided by 10,000 ohms. You see, the rule works everywhere!)
+Then what's R38 for? Right after a reset, PB8 hasn't been told what to do yet. It's neither high nor low, it just floats around. R38 pulls the base gently down to 0 V, so a bit of stray electricity can't switch the transistor on and make the buzzer chirp while nobody's in charge. And it really is gentle: when PB8 pushes, R38 takes only 0.07 mA of it. (0.7 V divided by 10,000 ohms. You see, the rule works everywhere!)
 
 Did you notice that it's the other way round than with our LEDs? Here, **high** means on.
 
@@ -97,7 +97,7 @@ And this is `beep.c`:
 ```{.c include="../../examples/15-buzzer/beep.c"}
 ```
 
-It's the same recipe as for the LEDs: the clock, then the value we want to start with, then the form. This time we start with low, because we'd like to begin in silence.
+It follows `LED_Init` from @sec-library-led: the clock, then the value we want to start with, then the struct. This time we start with low, because we'd like to begin in silence.
 
 Imagine you build your own board one day, and there the buzzer is on PA5. Then you change four words in `beep.h`, `GPIOB` twice, `GPIO_Pin_8`, and `PBout(8)`, and you never have to touch `beep.c`. That's why we go to all this trouble with the names.
 
@@ -124,7 +124,7 @@ Not a sound? Look at DS0 first. If it blinks, your program is running, so check 
 ::: {.recap}
 - An active buzzer only needs power. A passive one needs a signal that keeps going up and down.
 - A pin can't feed our buzzer. It only switches a transistor, and the transistor does the heavy work.
-- The resistor in front of the base sets the push: gentle enough for the pin, strong enough to open the tap all the way.
+- The resistor in front of the base sets the push: gentle enough for the pin, strong enough to switch the transistor fully on.
 - PB8 high means beep. R38 gives the transistor a calm starting point.
 - Everything about the wiring lives in `beep.h`.
 :::

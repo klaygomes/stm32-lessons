@@ -8,7 +8,7 @@ Lá no @sec-internal-temperature, a gente perguntou ao chip se estava quente. El
 
 Para saber quanto está fazendo no seu *quarto*, o jeito é arranjar um termômetro de verdade. Tem um famoso, chamado **DS18B20**. Parece um transistor, uma coisinha preta de três pernas, e custa bem pouco. Ele mede desde 55 graus abaixo de zero até 125 acima, e entre -10 e 85 erra no máximo meio grau.
 
-E olha o que ele tem de especial. A memória I2C precisava de dois fios. Este aqui só quer *um*, para ir e para voltar, e sem clock nenhum marcando o ritmo. Como é que isso funciona?
+E olha o que ele tem de especial. A memória I2C precisava de dois fios. Este aqui só quer *um*, para ir e para voltar, e sem linha de clock nenhuma. O fabricante chama isso de *1-Wire*. Como é que funciona?
 
 ::: {.callout-note}
 ## Neste capítulo tem peça para comprar
@@ -36,7 +36,7 @@ Segure o sensor com o lado chato virado para você e as pernas para baixo. Da es
 
 Como não tem clock, os dois lados precisam combinar *tempos*. Tudo começa com um puxão comprido. A gente segura o fio embaixo por 500 microssegundos, e o mínimo é 480. Neste fio, isso é uma eternidade, e quer dizer: "Acorda, pessoal!"
 
-Aí a gente solta. Se tem um sensor, ele espera de 15 a 60 microssegundos e então puxa o fio para baixo, por conta própria, durante 60 a 240: "Tô aqui!" Por isso a gente olha depois de 70 microssegundos. Se o fio está em nível baixo, alguém respondeu. Depois disso, ainda damos a ele o resto dos 480 microssegundos para terminar.
+Aí a gente solta. Se tem um sensor, ele espera de 15 a 60 microssegundos e então puxa o fio para baixo, por conta própria, durante 60 a 240: "Tô aqui!" Por isso a gente olha depois de 70 microssegundos. Se o fio está em nível baixo, alguém respondeu. Depois disso, esperamos mais 430, e assim já são 500 desde que soltamos o fio, mais que os 480 de que ele precisa para terminar.
 
 ::: {.think}
 Um fio em nível baixo é prova suficiente? Imagine um fio que encostou no terra sem querer. O que o nosso teste ia dizer?
@@ -81,11 +81,19 @@ Olhe o fio em momentos diferentes. Quando a resposta sai certa, e quando sai err
 
 15 microssegundos, é só isso que o sensor promete. No nosso programa, a gente olha depois de cerca de 10:
 
+:::: {.code-notes}
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bits"}
 ```
 
+1. `delay_us(bit ? 5 : 60)` Quanto tempo dura o puxão: 5 µs para um 1, 60 µs para um 0.
+2. `delay_us(bit ? 60 : 5)` O resto do bit, para os dois durarem 65 µs.
+3. `delay_us(2)` O puxão curto que pede o próximo bit.
+4. `delay_us(8)` Agora a gente olha, 2 + 8 = 10 µs depois do começo, dentro dos 15 prometidos.
+5. `delay_us(55)` Espera até o bit do sensor ter acabado com certeza.
+::::
+
 ::: {.pencil}
-O `__disable_irq` fecha a porta para todas as interrupções, e o `__enable_irq` abre de novo. Por que tanta grosseria? Imagine a gente escrevendo um 1. Acabamos de puxar o fio para baixo, e uma interrupção nos segura por 50 microssegundos. O que o sensor vai ouvir?
+O `__disable_irq` desliga todas as interrupções, e o `__enable_irq` liga de novo. Por que tanta grosseria? Imagine a gente escrevendo um 1. Acabamos de puxar o fio para baixo, e uma interrupção nos segura por 50 microssegundos. O que o sensor vai ouvir?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
@@ -100,7 +108,7 @@ E oito bits formam um byte, como sempre. Só atenção: aqui o bit *menor* vem p
 
 ## Qual é a temperatura?
 
-E o que se diz a um sensor? Primeiro, com quem a gente está falando, e depois o que quer:
+E o que se diz a um sensor? Primeiro, com quem a gente está falando, e depois o que quer. `0xCC`, `0x44` e `0xBE` são números de comando do datasheet dele:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="start"}
 ```
@@ -118,7 +126,7 @@ Quando ele termina, a gente diz `TELL_ME` ("me conta"), e ele responde com nove 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
 ```
 
-O último dos nove bytes é o *checksum*, do tipo chamado CRC-8/MAXIM. O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. A conta parece meio mágica, e você não precisa entender:
+O último dos nove bytes é o *checksum*, do tipo chamado CRC-8/MAXIM. O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. A conta parece meio mágica, e você não precisa entender. (O `0x8C` é o número fixo da receita, o *polinômio*, escrito de trás para a frente.)
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="crc"}
 ```

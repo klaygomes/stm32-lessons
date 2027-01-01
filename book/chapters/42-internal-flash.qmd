@@ -8,18 +8,18 @@ You switch on the radio in your kitchen, and it plays the same station as yester
 
 We've got two chips on our board that could do it. But many boards have neither of them. And do you know what? They don't need to. There's memory inside the microcontroller itself that never forgets, and we've been using it since the very first program: the place where the *program* is.
 
-It's 512 KB of flash, and our programs have needed about 5 to 50 of them. The rest is empty paper.
+It's 512 KB of flash, and our programs have needed about 5 to 50 of them. The rest is empty.
 
-## Same paper, bigger sheets
+## The same flash, bigger pages
 
-It's the same kind of memory as in the last chapter, so you know the rules. Empty means that all the bits are 1. Writing turns them into 0. And if you want your ones back, you have to throw away a whole sheet.
+It's the same kind of memory as in @sec-spi-flash, so you know the rules. Empty means that all the bits are 1. Writing turns them into 0. And if you want your ones back, you have to erase a whole block.
 
 Two things are different:
 
-- A sheet is **2048 bytes** here, and it's called a *page*. There are 256 of them. (The smaller chips of the family have pages with 1024.)
+- The smallest block that you can erase is **2048 bytes** here, and it's called a *page*. There are 256 of them. (The smaller chips of the family have pages with 1024.)
 - You always write **two bytes** at a time. Not one, not three, and always at an even address.
 
-And reading? That's the best part. There's no command, no beat, no wire. The flash is simply there, from address `0x08000000` on, like any other memory. So you can read it with a pointer.
+And reading? That's the best part. There's no command, no clock, no wire. The flash is simply there, from address `0x08000000` on, like any other memory. So you can read it with a pointer.
 
 ## Don't saw off the branch you're sitting on
 
@@ -44,11 +44,11 @@ FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 510K
 
 From now on, it complains if the program doesn't fit.
 
-## Don't wear out the paper
+## Don't wear out the flash
 
 Let's build something that you can see without any window. DS0 blinks. When you press KEY_UP, it blinks twice as fast, and after a few times, it starts again from slow. And the board remembers it.
 
-The paper wears out here, too. A page can be erased about **10,000 times**. So how should we save a new number? Two ways of doing it don't see eye to eye:
+Flash wears out here, too. A page can be erased about **10,000 times**. So how should we save a new number? Two ways of doing it don't see eye to eye:
 
 ::: {.talk}
 **Eraser:** A new number? I wipe the page and write it, nice and tidy.
@@ -85,10 +85,17 @@ Copy your project from @sec-buttons and call it `internal-flash`. You don't need
 ```{.c include="../../examples/42-internal-flash/settings.h"}
 ```
 
-`settings.c` asks for `settings.h`, and then we say where our notebook is. `places` is a pointer, but you can use it just like an array with 1024 numbers:
+`settings.c` asks for `settings.h`, and then we say where our page is:
 
+:::: {.code-notes}
 ```{.c include="../../examples/42-internal-flash/settings.c" snippet="place"}
 ```
+
+1. `0x0807F800` The start of the last page, as you've just worked out.
+2. `1024` The 2048 bytes of a page, at two bytes for each number.
+3. `*const places` A pointer that never moves, so you can use it like an array: `places[3]` is the fourth number in the page.
+4. `volatile const uint16_t` We can't write there with `=`, but the flash functions change it, so the compiler has to read it again every time.
+::::
 
 To read, we look for the first empty place. The number that we want is the one before. And if there isn't any, we take whatever `main` has suggested:
 
@@ -101,10 +108,11 @@ And here's the writing:
 ```{.c include="../../examples/42-internal-flash/settings.c" snippet="write"}
 ```
 
-1. `first_free_place()` Where's the next empty line in our notebook?
+1. `first_free_place()` Where's the next empty place in the page?
 2. `FLASH_Unlock` The flash is locked after every start, so that a crazy program can't destroy itself. This sends two secret numbers, `0x45670123` and `0xCDEF89AB`. Nobody hits those by accident!
 3. `free == PLACES` Is the page full? Only then do we erase it, and start at the top again.
-4. `FLASH_Lock` And we lock up behind us.
+4. `FLASH_ProgramHalfWord` Writes 16 bits, at the address of the free place.
+5. `FLASH_Lock` And we lock up behind us.
 ::::
 
 Each of these functions waits until the work is done. Writing a number took our chip 57 microseconds, and that includes the search for the empty place. Erasing took 22 milliseconds.
@@ -117,6 +125,8 @@ While the chip is erasing or writing, it can't read its own program. So it just 
 
 ```{.c include="../../examples/42-internal-flash/main.c" snippet="main"}
 ```
+
+The pause starts at 500 milliseconds. Each press halves it (250, 125, 62, 31), and after that it goes back to 1000.
 
 (`KEY_Scan` already takes 10 milliseconds, so we just count how often we've been there.)
 
@@ -147,7 +157,7 @@ In hex, that's `0xFFFF`, and it looks exactly like an empty place. So the progra
 ::: {.callout-tip collapse="true" icon="false"}
 ## You press the button, and in that very moment, somebody pulls the plug. What happens?
 
-Usually, nothing bad. Either the new number is already there, or the old one still counts. That's another nice thing about the notebook! With "erase first, then write", you could lose both. (Only when the page is full, there's a short moment when it's empty.)
+Usually, nothing bad. Either the new number is already there, or the old one still counts. That's another nice thing about writing underneath! With "erase first, then write", you could lose both. (Only when the page is full, there's a short moment when it's empty.)
 :::
 
 ## Can you spot the bug?

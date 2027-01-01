@@ -12,14 +12,14 @@ Every point in the original, and where it went.
 | 287 | Touch keys compared with mechanical keys: better looking, durable, longer life; a light touch gives switching, level adjustment, even direction control | kept | Opening |
 | 287 | They are widely used in phones, DVD players, washing machines; this chapter shows a simple kind, the capacitive touch key | kept | Opening |
 | 287 | The board's touch key is just a small copper area, the touch sensing area | kept | Opening |
-| 287 | Figure: PCB layout view of the square copper pad labelled "touch key", next to R25 and KEY0 | kept | One cap to move, on the photo of the board |
-| 287 | The surrounding copper is usually tied to ground; the pad is finger sized and connected to an input capture channel | kept | You are a bucket |
-| 287 | Pad and surrounding copper form a capacitor; touch is detected from its charge and discharge time | kept | You are a bucket |
-| 287 | Figure: two circuits and a graph. A: resistor R, discharge switch, stray capacitance Cs, TOUCH pad. B: a finger adds Cx. Graph of Vc over time: curve A reaches threshold Vth after Tcs, curve B later, after Tcs + Tcx | kept | You are a bucket, interactive picture |
-| 287 | R is the external charging resistor; Cs the stray capacitance with no touch; Cx the capacitance between finger and pad; the switch is really an STM32 IO pin | kept | You are a bucket, interactive picture |
-| 287 | Discharge Cs (or Cs+Cx), open the switch, let R charge it: untouched follows curve A (finishes on 288) | kept | You are a bucket, interactive picture |
-| 288 | Touched: Cx adds to Cs, charging takes longer, curve B | kept | You are a bucket, interactive picture |
-| 288 | The times to reach Vth are Tcs and Tcs + Tcx | kept | You are a bucket, interactive picture |
+| 287 | Figure: PCB layout view of the square copper pad labelled "touch key", next to R25 and KEY0 | kept | One jumper to move, on the photo of the board |
+| 287 | The surrounding copper is usually tied to ground; the pad is finger sized and connected to an input capture channel | kept | You are part of the capacitor |
+| 287 | Pad and surrounding copper form a capacitor; touch is detected from its charge and discharge time | kept | You are part of the capacitor |
+| 287 | Figure: two circuits and a graph. A: resistor R, discharge switch, stray capacitance Cs, TOUCH pad. B: a finger adds Cx. Graph of Vc over time: curve A reaches threshold Vth after Tcs, curve B later, after Tcs + Tcx | kept | You are part of the capacitor, interactive picture |
+| 287 | R is the external charging resistor; Cs the stray capacitance with no touch; Cx the capacitance between finger and pad; the switch is really an STM32 IO pin | kept | You are part of the capacitor, interactive picture |
+| 287 | Discharge Cs (or Cs+Cx), open the switch, let R charge it: untouched follows curve A (finishes on 288) | kept | You are part of the capacitor, interactive picture |
+| 288 | Touched: Cx adds to Cs, charging takes longer, curve B | kept | You are part of the capacitor, interactive picture |
+| 288 | The times to reach Vth are Tcs and Tcs + Tcx | kept | You are part of the capacitor, interactive picture |
 | 288 | Formula Vc = V0 x (1 - e^(-t/RC)), with the meaning of Vc, V0, R, C, e, t | dropped | The picture draws the formula; nobody needs to calculate with it |
 | 288 | From the formula Cs and Cx can be calculated, so the board could be used as a simple capacitance meter | dropped | The picture draws the formula; nobody needs to calculate with it |
 | 288 | We only need to tell Tcs from Tcs + Tcx: near Tcs means no touch, longer than Tcs + Tx (Tx the detection threshold) means touched | kept | Is that a finger? |
@@ -29,11 +29,11 @@ Every point in the original, and where it went.
 | 288 | Capture configuration was explained in the last chapter | kept | What does "nobody there" look like? |
 | 288 | Hardware used: DS0 and DS1 LEDs, TIM5 channel 2, serial port 1, capacitive touch key | dropped | Nothing new on the board |
 | 288 | LEDs and serial circuits were covered earlier; TIM5 CH2 is inside the chip (finishes on 289) | dropped | Nothing new on the board |
-| 289 | Figure (schematic "Touch_Key"): VCC3.3 through R25 1M to the net P_TOUCH and the port TOUCH | kept | You are a bucket, R25 |
+| 289 | Figure (schematic "Touch_Key"): VCC3.3 through R25 1M to the net P_TOUCH and the port TOUCH | kept | You are part of the capacitor, R25 |
 | 289 | Figure (schematic "ADC"): potentiometer AD1 (103) between VCC3.3 and GND with wiper R_ADC; header J8 (CON1*5): R_ADC, STM_ADC, STM_ADC, P_TOUCH, STM_DAC; STM_ADC and P_TOUCH boxed | moved | 28: the blue knob |
-| 289 | Figure (schematic strip): net STM_ADC is PA1, pin 35: PA1/USART2_RTS/ADC123_IN1/TIM5_CH2/TIM2_CH2 | kept | One cap to move |
-| 289 | Fit a jumper on J8 joining P_TOUCH (silkscreen P_T) to STM_ADC (silkscreen ADC) | kept | One cap to move |
-| 289 | J8 combinations give other functions: R_ADC with STM_ADC for the potentiometer ADC experiment, STM_ADC with STM_DAC to test ADC and DAC against each other, more later | kept | One cap to move and Your turn, only what we need here |
+| 289 | Figure (schematic strip): net STM_ADC is PA1, pin 35: PA1/USART2_RTS/ADC123_IN1/TIM5_CH2/TIM2_CH2 | kept | One jumper to move |
+| 289 | Fit a jumper on J8 joining P_TOUCH (silkscreen P_T) to STM_ADC (silkscreen ADC) | kept | One jumper to move |
+| 289 | J8 combinations give other functions: R_ADC with STM_ADC for the potentiometer ADC experiment, STM_ADC with STM_DAC to test ADC and DAC against each other, more later | kept | One jumper to move and Your turn, only what we need here |
 | 289 | DS0 shows the system runs, DS1 shows touches, and the captured value can be printed over serial port 1 | kept | Try it out |
 | 289 | Behaviour wanted: capture on TIM5 CH2 (PA1), switch DS1 by the time, blink DS0 | kept | Try it out |
 | 289 | Program outline: init PA1 as TIM5 CH2 capture on rising edge; read one capture; init the touch key; detect a touch; write main | kept | Empty it, let go, and wait and What does "nobody there" look like? and Is that a finger? |
@@ -66,6 +66,6 @@ Every point in the original, and where it went.
 | 297 | Result: DS0 blinks; each touch toggles DS1 and prints the captured value | kept | Try it out, with a friendly message instead of the number |
 | 297 | To see it, open the serial terminal tool shipped with the board files | moved | 21: Your board says hello |
 | 297 | Precondition: USB cable to the USB-to-serial port and the P4 jumper fitted | moved | 21: Your board says hello |
-| 297 | Figure: board layout with the J8 jumper position (P_T to ADC) boxed and arrowed | kept | One cap to move |
+| 297 | Figure: board layout with the J8 jumper position (P_T to ADC) boxed and arrowed | kept | One jumper to move |
 | 297 | Figure: serial screenshot: touch_default_val=542, then touched values 965, 1312, 1285, 1398, 1412, 1415, 975 | kept | Is that a finger?, our own numbers |
 | 297 | Homework: control the buzzer with the touch key, adjusting loudness and pitch (hint: PWM on the buzzer pin, adjust duty cycle and so on by touch) | kept | Your turn, only on and off, without loudness and pitch |

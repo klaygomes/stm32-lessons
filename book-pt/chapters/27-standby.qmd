@@ -4,7 +4,7 @@ description: "Boa noite, chipinho. Como gastar quase nada de energia e ainda aco
 
 # Standby, ou como ensinar um chip a dormir {#sec-standby}
 
-Quase tudo o que a gente montou até agora é um desperdício danado. Pense no LED que pisca duas vezes por segundo. O processador conta milhões de batidas só para mudar um pino. É como deixar o carro ligado a noite toda porque de manhã você vai trabalhar.
+Quase tudo o que a gente montou até agora é um desperdício danado. Pense no LED que pisca duas vezes por segundo. O processador conta milhões de ciclos de clock só para mudar um pino. É como deixar o carro ligado a noite toda porque de manhã você vai trabalhar.
 
 Enquanto a placa está pendurada num cabo, e daí? Mas um dia você vai montar alguma coisa a pilha. Um sensor no jardim, um controle remoto, uma lampadinha para a barraca. E aí só uma pergunta importa: quanto tempo dura?
 
@@ -19,17 +19,17 @@ E aí há três jeitos de dormir. Quanto mais fundo o sono, menos energia gasta,
 ::: {#fig-sleep-lab}
 {{< include ../diagrams/_sleep-lab.qmd >}}
 
-Onde a luz continua acesa. Quanto mais fundo o sono, mais escura a casa.
+O que continua funcionando. Quanto mais fundo o sono, menos coisa sobra.
 :::
 
 No **modo sleep**, só o processador tira uma soneca. O resto continua trabalhando, e qualquer interrupção o acorda. Não economiza tanto assim, mas também não custa nada.
 
 No **modo stop**, todos os clocks rápidos param, e com eles quase tudo no chip. Mas a RAM continua alimentada, então nada é esquecido. Quando alguém o acorda, o programa continua de onde estava. (Só o cristal e o PLL precisam ser ligados de novo, por isso, logo que volta, está rodando a 8 MHz.)
 
-E no **standby** as luzes apagam de verdade. Até a energia da RAM é cortada. Quando acorda, ele não lembra de nada e começa do começo, como depois de um reset. Só um cantinho fica ligado: o calendário, o watchdog independente e um pino de orelha em pé.
+E no **standby** quase tudo é desligado. Até a energia da RAM é cortada. Quando acorda, ele não lembra de nada e começa do começo, como depois de um reset. Só poucas coisas continuam alimentadas: o calendário, o watchdog independente e um pino de orelha em pé.
 
 ::: {.mascot .romanesco}
-O watchdog independente não dorme nunca. Se você ligou o bicho, a fome continua aumentando no standby, e ele vai acordar o chip com uma mordida.
+O watchdog independente não dorme nunca. Se você ligou, ele continua contando no standby, e o reset dele vai acordar o chip.
 :::
 
 E quanto dá isso? Estes números da ST saíram do datasheet do STM32F103C8, um chip menor da mesma família. O nosso gasta mais, até 50% a mais nas duas primeiras linhas, mas a história é a mesma:
@@ -47,22 +47,22 @@ Não é erro de digitação. Entre a primeira linha e a última, a diferença é
 
 Hoje a gente vai no mais fundo de todos, o standby.
 
-## A caminho da cama
+## Entrando em standby
 
 Copie o projeto do @sec-printf e chame de `standby`. De novo, são dois arquivos novos. Este é o `standby.h`:
 
 ```{.c include="../../examples/27-standby/standby.h"}
 ```
 
-E no `standby.c`, depois do `#include "standby.h"`, vem o caminho da cama. É bem curtinho:
+E no `standby.c`, depois do `#include "standby.h"`, vem a função que põe o chip para dormir. É bem curtinha:
 
 :::: {.code-notes}
 ```{.c include="../../examples/27-standby/standby.c" snippet="enter"}
 ```
 
 1. `RCC_APB1PeriphClockCmd` A parte do chip que cuida da energia se chama **PWR**, e como todo mundo, primeiro precisa de clock.
-2. `PWR_WakeUpPinCmd` Quem pode acordar a gente? O PA0 passa a noite esperando uma borda de subida (do nível baixo para o alto). O KEY_UP é o único botão ligado nos 3,3 V, lembra? A gente disse que um dia explicava o motivo. É o botão de acordar!
-3. `PWR_ClearFlag` Risca o recado antigo de quem acordou o chip. Se ele tivesse sobrado da última vez, o chip acordava na mesma hora.
+2. `PWR_WakeUpPinCmd` No standby, o PA0 espera uma borda de subida. É por isso que o KEY_UP vai nos 3,3 V, como a gente prometeu explicar: é o botão de acordar!
+3. `PWR_ClearFlag` Abaixa a flag antiga de despertar. Se ela continuasse levantada, o chip acordava na mesma hora.
 4. `PWR_EnterSTANDBYMode` E agora, boa noite. Desta linha a gente não volta.
 ::::
 
@@ -74,12 +74,12 @@ Quando o chip acorda, esqueceu tudo. Ele começa no `Reset_Handler`, como sempre
 Todas as variáveis se foram. Então como o programa vai saber que estava dormindo, e não que acabou de ser ligado?
 :::
 
-O PWR mora no cantinho onde a luz fica acesa. Ele guarda dois recados para nós. `PWR_FLAG_SB` diz "você estava em standby", e `PWR_FLAG_WU` diz "quem acordou você foi o pino". Esta função também vai no `standby.c`:
+O PWR continua alimentado no standby, e guarda duas flags para nós. `PWR_FLAG_SB` diz "você estava em standby", e `PWR_FLAG_WU` diz "quem acordou você foi o pino". Esta função também vai no `standby.c`:
 
 ```{.c include="../../examples/27-standby/standby.c" snippet="what"}
 ```
 
-Ela lê os dois, risca para a próxima vez e junta tudo numa resposta só.
+Ela lê as duas, abaixa para a próxima vez e junta tudo numa resposta só.
 
 ## Canção de ninar
 
@@ -118,10 +118,10 @@ A reset! What a way to wake me up.
 5...
 ```
 
-Essa é a placa reclamando: "Um reset! Isso é jeito de me acordar?" Experimente os outros botões amarelos também. Eles tocam a campainha, mas ninguém escuta.
+Essa é a placa reclamando: "Um reset! Isso é jeito de me acordar?" Experimente os outros botões amarelos também. Não acontece nada: no standby, os pinos deles não estão escutando.
 
 ::: {.mascot .broccoli}
-O debugger não acha mais a placa? Calma, não quebrou. Ela só está no décimo sono e não atende a porta. Ou você usa `make flash-usb`, que reseta o chip antes. Ou aperta o botão branco e digita `make flash` antes de os cinco segundos acabarem.
+O debugger não acha mais a placa? Calma, não quebrou. Ela só está no décimo sono e não responde. Ou você usa `make flash-usb`, que reseta o chip antes. Ou aperta o botão branco e digita `make flash` antes de os cinco segundos acabarem.
 :::
 
 ## Durma bem, mas não fundo demais
@@ -143,7 +143,7 @@ E por que alguém escolheria um dos outros dois? O stop tem uma resposta.
 
 **Standby:** O meu pino, o calendário, um reset ou o watchdog.
 
-**Stop:** Eu sou mais fácil. Qualquer pino que saiba tocar uma interrupção serve.
+**Stop:** Eu sou mais fácil. Qualquer pino que saiba disparar uma interrupção serve.
 :::
 
 E se você só tem um instantinho sobrando entre duas interrupções, há uma instrução para isso, a `__WFI();`. O nome vem de *wait for interrupt*, espere uma interrupção, e é o sono leve. Dá para escrever dentro de qualquer loop vazio.
@@ -160,7 +160,7 @@ E se você só tem um instantinho sobrando entre duas interrupções, há uma in
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você fica segurando o KEY_UP enquanto a placa pega no sono. Ela acorda na mesma hora?
 
-Era para continuar dormindo. O pino espera uma borda de subida, do nível baixo para o *alto*, e se já está alto, não há borda. Tem que soltar e apertar de novo. (O manual avisa que ligar o pino de despertar quando ele já está alto também conta como borda. Mas a gente risca esse recado logo depois, e a função da ST risca mais uma vez.)
+Era para continuar dormindo. O pino espera uma borda de subida, do nível baixo para o *alto*, e se já está alto, não há borda. Tem que soltar e apertar de novo. (O manual avisa que ligar o pino de despertar quando ele já está alto também conta como borda. Mas a gente abaixa essa flag logo depois, e a função da ST abaixa mais uma vez.)
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -185,7 +185,7 @@ Standby_Enter();
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Ligaram o watchdog na hora de ir para a cama. Só que o cachorro não dorme! Depois de mais ou menos um segundo e um quarto ele está com fome, ninguém dá comida, e ele morde. É um reset, e tudo começa do começo.
+Ligaram o watchdog na hora de dormir. Só que o watchdog não dorme! Ninguém o alimenta, e depois de mais ou menos um segundo e um quarto ele chega a 0. É um reset, e tudo começa do começo.
 :::
 
 ## Agora é com você {#your-turn}

@@ -8,7 +8,7 @@ Até aqui, a gente decidia tudo sobre a memória antes de o programa começar. "
 
 Mas e quando não dá para saber antes? Digamos que você vá carregar uma imagem e não saiba o tamanho dela. Agora é uma pequena, daqui a um minuto é uma enorme. Daria para reservar, para cada coisa, o tamanho da maior, e deixar reservado o tempo todo. É como reservar um hotel inteiro, vai que todos os seus parentes resolvem aparecer juntos.
 
-Bem mais esperto é pedir quando precisar e devolver quando terminar. O C tem duas funções para isso, que talvez você já tenha visto: `malloc` e `free`. Elas vêm com o compilador, mas não fazem ideia de que existe uma despensa do lado da nossa cozinha. Então vamos fazer as nossas! Não é tão difícil, e finalmente você vai ver o que acontece lá dentro.
+Bem mais esperto é pedir quando precisar e devolver quando terminar. O C tem duas funções para isso, que talvez você já tenha visto: `malloc` e `free`. Elas vêm com o compilador, mas não fazem ideia de que a nossa placa tem uma SRAM externa. Então vamos fazer as nossas! Não é tão difícil, e finalmente você vai ver o que acontece lá dentro.
 
 ## Gerente de um hotelzinho
 
@@ -20,36 +20,38 @@ Por que um 3, e não só um X? Você vai precisar dele na hora da saída! O grup
 
 E se não houver três quartos livres em fila? Aí você pede desculpas.
 
+Agora os nomes de verdade. Um quarto é um *bloco*: um número fixo de bytes. O hotel inteiro é um *pool de memória*, e a lista da recepção é isso mesmo, uma lista com um número por bloco. Pegar é *alocar*, e devolver é *liberar*.
+
 ::: {#fig-rooms-lab}
 {{< include ../diagrams/_rooms-lab.qmd >}}
 
-Deixe uns grupos entrarem. Clique num grupo e ele vai embora. Consegue ficar com seis quartos livres e nenhum lugar para um grupo de seis?
+Aloque uns blocos. Clique numa alocação e ela é liberada. Consegue ficar com seis blocos livres e nenhum lugar para seis?
 :::
 
-Conseguiu? Esse é o grande problema de todo hotel desse tipo. Quarto tem de sobra, mas está tudo espalhado. O nome disso é *fragmentação*, e é por causa dela que programas que ficam meses rodando tentam pegar e devolver o mínimo possível.
+Conseguiu? Esse é o grande problema de todo pool desse tipo. Bloco livre tem de sobra, mas está tudo espalhado. O nome disso é *fragmentação*, e é por causa dela que programas que ficam meses rodando tentam alocar e liberar o mínimo possível.
 
-## A recepção
+## O pool e seus blocos
 
-Na nossa memória, o quarto se chama *bloco*, e tem um número fixo de bytes. Se você precisa de um byte só, leva um bloco inteiro. E se precisa de um byte a mais que um bloco, leva dois.
+Se você precisa de um byte só, leva um bloco inteiro. E se precisa de um byte a mais que um bloco, leva dois.
 
-Faça uma cópia do seu projeto do @sec-external-sram, chame de `memory-management` e traga o `key.c` e o `key.h` do @sec-buttons. Este é o `pool.h`. *Pool* é o nome que a gente dá a um hotel:
+Faça uma cópia do seu projeto do @sec-external-sram, chame de `memory-management` e traga o `key.c` e o `key.h` do @sec-buttons. Este é o `pool.h`:
 
 ```{.c include="../../examples/46-memory-management/pool.h"}
 ```
 
-No `pool.c`, inclua o `stddef.h` e o `pool.h`. De manhã, antes do primeiro hóspede, a lista tem que estar em branco:
+No `pool.c`, inclua o `stddef.h` e o `pool.h`. Antes da primeira alocação, a lista tem que estar toda em zero:
 
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="clear"}
 ```
 
-Agora alguém quer um quarto. Antes de ler o código, cuide da recepção por um minuto.
+Agora alguém quer memória. Antes de ler o código, faça a alocação na mão por um minuto.
 
 ::: {.pencil}
-A sua lista está assim, `. # . . # . . .`, e um grupo quer três quartos em fila. Vá da esquerda para a direita e, depois de cada quarto, diga quantos livres em fila você tem. Quem fica com quais quartos?
+A sua lista está assim, `. # . . # . . .`, e você precisa de três blocos em fila. Vá da esquerda para a direita e, depois de cada bloco, diga quantos livres em fila você tem. Com quais blocos você fica?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-1, 0, 1, 2, 0, 1, 2, 3. O grupo leva os três últimos. Você tinha seis quartos livres e foi achar três juntos só no finzinho!
+1, 0, 1, 2, 0, 1, 2, 3. Você leva os três últimos blocos. Tinha seis livres e foi achar três juntos só no finzinho!
 ::::
 :::
 
@@ -60,41 +62,50 @@ A sua lista está assim, `. # . . # . . .`, e um grupo quer três quartos em fil
 ```
 
 1. `bytes + p->block_size` Isto arredonda para cima. 257 bytes com blocos de 256 dão 2 blocos.
-2. `free_in_a_row + 1` A sua contagem de agorinha. Apareceu um quarto ocupado, volta para 0.
-3. `p->list[i] = needed` Todo quarto do grupo recebe o mesmo número, o tamanho do grupo.
+2. `free_in_a_row + 1` A sua contagem de agorinha. Apareceu um bloco ocupado, volta para 0.
+3. `p->list[i] = needed` Todo bloco da alocação recebe o mesmo número, o tamanho dela.
 ::::
 
 Quando não dá certo, a resposta é `NULL`, que quer dizer "nada". Quem pede memória tem que conferir isso!
 
-Quando um grupo vai embora, a gente descobre o número do primeiro quarto pelo endereço, olha na lista e risca quantas linhas ela mandar:
+Liberar faz o caminho contrário:
 
+:::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="give"}
 ```
 
-E é bom saber quanto do hotel está ocupado:
+1. `(uint8_t *)memory - p->memory` A distância em bytes desde o começo do pool. Dividida pelo tamanho do bloco, dá o número do primeiro bloco.
+2. `count = p->list[first]` É por isso que a gente anota o tamanho na lista: o ponteiro sozinho não diz.
+::::
+
+E é bom saber quanto do pool está ocupado:
 
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="used"}
 ```
 
-Acabou? Acabou! A gente também ficou meio desconfiado. Então deixamos dois milhões de hóspedes entrarem e saírem num computador grande, conferindo a cada vez se ninguém tinha ido parar no quarto dos outros.
+Acabou? Acabou! A gente também ficou meio desconfiado. Então fizemos dois milhões de alocações e liberações num computador grande, conferindo a cada vez se nenhum bloco tinha sido entregue duas vezes.
 
-## Dois hotéis
+## Dois pools
 
-Temos dois tipos de memória, então abrimos dois. O de dentro é pequeno e rápido, com quartinhos. O de fora tem quartos de 16 KB cada:
+Temos dois tipos de memória, então fazemos dois pools. O da RAM interna é rápido, com blocos pequenos. O da SRAM externa é grande:
 
+:::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/main.c" snippet="pools"}
 ```
 
+1. `INTERNAL_BLOCKS * 256` 64 blocos de 256 bytes, 16 KB dos 64 KB de dentro.
+2. `aligned(4)` O primeiro bloco começa num endereço que dá para dividir por 4. Número de 32 bits gosta disso.
+3. `EXTERNAL_BLOCKS * 16384` 64 blocos de 16 KB, o megabyte externo inteiro.
+::::
+
 Os dois usam as mesmas funções. É só dizer de qual você está falando.
 
-(O `aligned(4)` garante que o primeiro quarto comece num endereço que dá para dividir por 4. Número de 32 bits gosta disso.)
-
-Para ver o que está acontecendo, mostramos a lista de cada um, com um `#` para cada quarto ocupado:
+Para ver o que está acontecendo, mostramos a lista de cada um, com um `#` para cada bloco ocupado:
 
 ```{.c include="../../examples/46-memory-management/main.c" snippet="show"}
 ```
 
-E agora o hotel é seu. O KEY_UP pega cinco quartos, o KEY1 devolve os últimos, e o KEY0 troca entre a cozinha e a despensa:
+E agora é com você, nos botões. O KEY_UP aloca cinco blocos, o KEY1 libera a última alocação, e o KEY0 troca entre os dois pools:
 
 ```{.c include="../../examples/46-memory-management/main.c" snippet="main"}
 ```
@@ -106,31 +117,31 @@ kitchen ##########...................................................... 15%
 pantry  #####........................................................... 7%
 ```
 
-(*Kitchen* é a nossa cozinha, e *pantry*, a despensa. E se aparecer `Sorry, there's no room for that.`, é a recepção avisando que não tem lugar.)
+(Na saída, `kitchen` é o pool interno e `pantry`, o externo, por causa da cozinha e da despensa do @sec-external-sram. E se aparecer `Sorry, there's no room for that.`, é o programa avisando que o pool não tem lugar.)
 
-## Os hóspedes que nunca vão embora
+## A memória que nunca volta
 
-Olhe o nosso programa de novo. Ele guarda todo pedaço que pegou, no vetor `pieces`. Para que tanto trabalho?
+Olhe o nosso programa de novo. Ele guarda todo pedaço que alocou, no vetor `pieces`. Para que tanto trabalho?
 
 ::: {.think}
-Imagine que a gente tivesse um ponteiro só, `p`. Você aperta o KEY_UP, e o `p` ganha cinco quartos. Aperta de novo, e o `p` ganha cinco quartos *novos*. Agora você quer devolver os cinco primeiros. O que você entrega para a `pool_give_back`?
+Imagine que a gente tivesse um ponteiro só, `p`. Você aperta o KEY_UP, e o `p` ganha cinco blocos. Aperta de novo, e o `p` ganha cinco blocos *novos*. Agora você quer devolver os cinco primeiros. O que você entrega para a `pool_give_back`?
 :::
 
-Não tem o que entregar. Ninguém mais tem o endereço deles, então ninguém consegue devolver. Ficam ocupados para sempre.
+Não tem o que entregar. Ninguém mais tem o endereço deles, então ninguém consegue liberar. Ficam ocupados para sempre.
 
-O nome disso é *vazamento de memória* (*memory leak*). É um dos erros mais famosos do mundo, e é cruel porque no começo não acontece nada. O programa roda uma hora, um dia, uma semana. E de repente não sobra lugar, e ninguém sabe por quê. Já ouviu alguém dizer para "reiniciar uma vez por semana"? Muitas vezes, é isso que está por trás.
+O nome disso é *vazamento de memória* (*memory leak*). É um dos erros mais famosos do mundo, e é cruel porque no começo não acontece nada. O programa roda uma hora, um dia, uma semana. E de repente não sobra memória, e ninguém sabe por quê. Já ouviu alguém dizer para "reiniciar uma vez por semana"? Muitas vezes, é isso que está por trás.
 
-A regra é simples: **quem pega também tem que devolver.** Decida quem é antes de escrever a primeira linha.
+A regra é simples: **quem aloca também tem que liberar.** Decida quem é antes de escrever a primeira linha.
 
 ::: {.mascot .cauliflower}
-Muito programa para chip pequeno não faz nada disso. Num avião ou num marca-passo, muitas vezes é até proibido! (O *MISRA C*, um famoso conjunto de regras que nasceu na indústria de carros, proíbe isso.) Lá tudo ganha um lugar fixo no começo, e ninguém nunca precisa pedir desculpas. Se você puder viver sem, vai dormir em paz.
+Muito programa para chip pequeno não faz nada disso. Num avião ou num marca-passo, muitas vezes é até proibido! (O *MISRA C*, um famoso conjunto de regras que nasceu na indústria de carros, proíbe isso.) Lá tudo ganha um lugar fixo no começo, e nenhuma alocação pode falhar. Se você puder viver sem, vai dormir em paz.
 :::
 
 ::: {.recap}
-- A memória sai em blocos de um tamanho só, e uma lista diz quem está onde e quantos blocos cada grupo levou.
+- Um pool entrega blocos de um tamanho só, e uma lista diz quais estão ocupados e quantos cada alocação levou.
 - Os blocos livres precisam estar *um do lado do outro*. Se não estiverem, você recebe `NULL`, então confira sempre.
 - Os buracos espalhados por todo canto se chamam fragmentação.
-- Quem pega tem que devolver.
+- Quem aloca tem que liberar.
 - Dois pools, um dentro e um fora, usam as mesmas funções.
 :::
 
@@ -143,9 +154,9 @@ Muito programa para chip pequeno não faz nada disso. Num avião ou num marca-pa
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Por que não juntar os hóspedes e acabar com os buracos?
+## Por que não juntar as alocações e acabar com os buracos?
 
-Porque cada um tem na mão uma chave com o número do quarto. Em algum lugar do programa, existe um ponteiro para o lugar antigo, e a gente não sabe onde. Se a gente mudasse o pessoal de quarto, todos esses ponteiros passariam a apontar para outra pessoa.
+Porque em algum lugar do programa existe um ponteiro para cada lugar antigo, e a gente não sabe onde. Se a gente mudasse os blocos de lugar, todos esses ponteiros passariam a apontar para a coisa errada.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -153,11 +164,11 @@ Porque cada um tem na mão uma chave com o número do quarto. Em algum lugar do 
 Este programa carrega uma imagem, anota uma coisinha e mostra a imagem. Só que sempre aparece uma faixa preta no alto dela. O que está errado?
 
 ```c
-uint16_t *picture = pool_take(&pantry, size);
+uint16_t *picture = pool_take(&external, size);
 load(picture, size);
-pool_give_back(&pantry, picture);
+pool_give_back(&external, picture);
 
-char *notes = pool_take(&pantry, 16000);
+char *notes = pool_take(&external, 16000);
 memset(notes, 0, 16000);
 
 draw_picture(0, 0, 320, 480, picture);
@@ -166,21 +177,21 @@ draw_picture(0, 0, 320, 480, picture);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-O hóspede já devolveu a chave e depois voltou para o quarto. Nesse meio-tempo, outra pessoa se mudou para lá: `notes` ganhou exatamente o mesmo quarto, o primeiro livre, e apagou o começo da imagem.
+O programa libera a imagem e continua usando o ponteiro. Nesse meio-tempo, `notes` ganhou exatamente o mesmo bloco, o primeiro livre, e apagou o começo da imagem.
 
-Primeiro desenhe, depois devolva. E um bom hábito é escrever `picture = NULL;` logo em seguida, para ninguém usar a chave velha sem querer.
+Primeiro desenhe, depois libere. E um bom hábito é escrever `picture = NULL;` logo em seguida, para ninguém usar o ponteiro velho sem querer.
 :::
 
 ## Agora é com você {#your-turn}
 
-1. Faça o KEY2 devolver o *primeiro* pedaço, em vez do último. Agora dá para abrir buracos?
-2. Procure lugar para os pedaços grandes a partir da outra ponta do corredor, e para os pequenos a partir desta. Ajuda contra os buracos?
-3. O que acontece se alguém devolve a mesma chave duas vezes seguidas? E se outra pessoa se mudou para lá no meio-tempo? Faça a `pool_give_back` perceber o que der, e descubra qual dos dois casos ela não consegue perceber.
+1. Faça o KEY2 liberar o *primeiro* pedaço, em vez do último. Agora dá para abrir buracos?
+2. Procure lugar para os pedaços grandes a partir do fim da lista, e para os pequenos a partir do começo. Ajuda contra os buracos?
+3. O que acontece se alguém libera o mesmo ponteiro duas vezes seguidas? E se aqueles blocos foram alocados de novo no meio-tempo? Faça a `pool_give_back` perceber o que der, e descubra qual dos dois casos ela não consegue perceber.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
 Este capítulo segue o capítulo 46 do guia original (páginas 660 a 670 do PDF), com algumas diferenças:
 
-- Lá, os quartos são percorridos de trás para a frente. A gente começa pela frente.
+- Lá, os blocos são percorridos de trás para a frente. A gente começa pela frente.
 - Lá tem um ponteiro só, e o vazamento aparece quando você aperta o botão duas vezes. A gente conta como é o vazamento, mas o nosso programa não tem.
 - Lá, a porcentagem aparece na tela. A gente mostra a lista inteira, e você não precisa de tela.

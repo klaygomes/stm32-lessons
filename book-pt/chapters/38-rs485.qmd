@@ -31,7 +31,7 @@ Continua sendo 1. Agora o A está em 5,5 volts e o B em 3,5, uns números bem es
 ::::
 :::
 
-O RS485 não dá palpite nenhum sobre o que você manda. Podem ser os bytes de sempre, saindo da porta serial de sempre. A gente só troca os fios, e para isso a sua placa tem um tradutorzinho (um *transceiver*), o **MAX3485**. (Na sua pode estar escrito SP3485. É o irmão gêmeo dele.)
+O RS485 não dá palpite nenhum sobre o que você manda. Podem ser os bytes de sempre, saindo da porta serial de sempre. A gente só troca os fios, e o tradutorzinho que faz isso se chama *transceiver*. O da sua placa é o **MAX3485**. (Na sua pode estar escrito SP3485. É o irmão gêmeo dele.)
 
 ## Que nem walkie-talkie
 
@@ -39,12 +39,12 @@ Só que a gente gastou os dois fios com um sentido só. E o outro lado, responde
 
 Pelos mesmos dois fios, mas não ao mesmo tempo. É como no walkie-talkie: aperta o botão para falar, solta para ouvir. Se os dois apertam juntos, ninguém entende nada. (O nome disso é *half duplex*. Quando os dois podem falar ao mesmo tempo, como no telefone, é *full duplex*.)
 
-O nosso botão é o pino **PD7**. Com o PD7 em nível alto, o tradutor fala. Em nível baixo, ele escuta. E é em nível baixo que ele deve ficar quase o tempo todo, porque enquanto a gente segura o botão, ninguém mais consegue dar um pio.
+O nosso botão é o pino **PD7**, que escolhe o sentido do transceiver. Com o PD7 em nível alto, o transceiver transmite. Em nível baixo, ele escuta. E é em nível baixo que o PD7 deve ficar quase o tempo todo, porque enquanto ele está em nível alto, ninguém mais consegue dar um pio.
 
-E não precisa parar em dois, viu? O tradutorzinho tem força para uma linha com 32. Aí, em geral, um faz as perguntas e os outros só respondem quando chega a vez.
+E não precisa parar em dois, viu? O transceiver tem força para uma linha com 32. Aí, em geral, um faz as perguntas e os outros só respondem quando chega a vez.
 
 ::: {.think}
-Imagine 32 placas penduradas nos mesmos dois fios, e uma delas com um bug: ela nunca solta o botão. O que acontece com as outras 31?
+Imagine 32 placas penduradas nos mesmos dois fios, e uma delas com um bug: ela nunca mais põe o PD7 em nível baixo. O que acontece com as outras 31?
 :::
 
 ## O que você vai precisar desta vez
@@ -67,7 +67,7 @@ E falta um detalhe. A segunda porta serial, a USART2, é dividida entre o RS485 
 
 ::: {.callout-note}
 ## Não deu para testar tudo
-Aqui a gente não tem uma segunda placa, nem adaptador. Então ligamos a porta serial nela mesma, por dentro do chip, e tudo o que mandamos voltou, letra por letra. O programa faz o serviço dele. Mas o tradutor, os jumpers e os dois fios ainda estão esperando alguém testar. Que tal ser você?
+Aqui a gente não tem uma segunda placa, nem adaptador. Então ligamos a porta serial nela mesma, por dentro do chip, e tudo o que mandamos voltou, letra por letra. O programa faz o serviço dele. Mas o transceiver, os jumpers e os dois fios ainda estão esperando alguém testar. Que tal ser você?
 :::
 
 ## Falar e escutar
@@ -77,7 +77,7 @@ Faça uma cópia do seu projeto do @sec-printf e chame de `rs485`. Este é o `rs
 ```{.c include="../../examples/38-rs485/rs485.h"}
 ```
 
-O `rs485.c` começa incluindo o `bits.h` e o `rs485.h`, e dá um nome para o botão (`TALK` é "falar" em inglês):
+O `rs485.c` começa incluindo o `bits.h` e o `rs485.h`, e dá um nome para o PD7 (`TALK` é "falar" em inglês):
 
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="talk"}
 ```
@@ -87,34 +87,34 @@ Logo abaixo, crie as duas variáveis, do jeitinho que você fez com a `line` lá
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="pins" dedent=4}
 ```
 
-A USART2 mora no APB1, e não no APB2 como a irmã mais velha. E repare que a gente solta o botão antes de fazer qualquer outra coisa.
+A USART2 mora no APB1, e não no APB2 como a irmã mais velha. O PA2 transmite, configurado como o PA9 no @sec-usart. O PA3 recebe, desta vez com pull-up, para não ficar no ar enquanto o transceiver transmite e não põe nada nesse fio. E o PD7 é uma saída comum. O `TALK = 0` vem primeiro, para o PD7 já estar em nível baixo quando virar saída.
 
-O resto da `RS485_Init` é cópia da `USART1_Init`. Onde estiver `USART1`, escreva `USART2`, e use `USART2_IRQn` para a campainha. (Se quiser comparar, o arquivo inteiro está [junto com os nossos exemplos](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
+O resto da `RS485_Init` é cópia da `USART1_Init`. Onde estiver `USART1`, escreva `USART2`, e use `USART2_IRQn` para a interrupção. (Se quiser comparar, o arquivo inteiro está [junto com os nossos exemplos](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
 
-Agora vem o mais importante: apertar o botão, falar a frase e soltar.
+Agora vem o mais importante: passar para transmissão, mandar a frase e voltar.
 
 :::: {.code-notes}
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="send"}
 ```
 
-1. `TALK = 1` Aperte o botão. Daqui em diante, os fios são nossos.
-2. `USART_FLAG_TXE` Antes de cada letra, a gente consulta esta flag.
-3. `USART_FLAG_TC` E bem no final, consulta esta outra. Ué, por que não a mesma?
-4. `TALK = 0` Solte, rápido! Pode ter alguém querendo responder.
+1. `TALK = 1` O PD7 vai para nível alto. Daqui em diante, os fios são nossos.
+2. `USART_FLAG_TXE` Antes de cada letra, a gente espera esta flag.
+3. `USART_FLAG_TC` E bem no final, espera esta outra. Ué, por que não a mesma?
+4. `TALK = 0` Volte a escutar, rápido! Pode ter alguém querendo responder.
 ::::
 
 Duas flags que parecem fazer o mesmo serviço. Vamos ver o que elas acham disso:
 
 ::: {.talk}
-**TXE:** Manda a próxima! Minha sala de espera tá vazia.
+**TXE:** Manda a próxima! O registrador de dados tá vazio.
 
-**TC:** A sua sala, sim. Só que a letra que acabou de sair dela ainda tá indo pra porta, um bit de cada vez.
+**TC:** O registrador, sim. Só que a letra que acabou de sair dele ainda tá saindo pelo pino, um bit de cada vez.
 
 **TXE:** E daí? Eu já posso ir pegando a próxima. É por isso que aqui o negócio anda.
 
 **TC:** E quando não tiver próxima?
 
-**TXE:** Aí não sobra ninguém na minha sala e eu fico à toa. Não dá pra soltar o botão logo?
+**TXE:** Aí o meu registrador fica vazio e eu fico à toa. Não dá pra baixar o PD7 logo?
 
 **TC:** E cortar a última letra no meio? Nem pensar. Quem diz que acabou sou *eu*, e só depois que o último bit for embora.
 :::
@@ -128,7 +128,7 @@ Para escutar, é igualzinho ao que a gente fez no @sec-usart, agora com o 2:
 
 ## Alguém na escuta?
 
-O nosso programa é um walkie-talkie de verdade. O que você digita no computador sai pelo fio comprido. E o que chega por ele aparece na sua tela:
+O nosso programa faz half duplex de verdade. O que você digita no computador sai pelo fio comprido. E o que chega por ele aparece na sua tela:
 
 ```{.c include="../../examples/38-rs485/main.c" snippet="main"}
 ```
@@ -151,24 +151,24 @@ O PD7 faz um bico por fora: ele também está ligado no reset do chip de rede. O
 
 Quem grita na montanha ouve a própria voz voltando. No fim de um fio comprido, um sinal faz a mesma coisa! Ele bate na ponta, volta correndo e atrapalha os próximos bits.
 
-Um resistor de 120 ohms em cada ponta engole o eco. Por que 120? Quando o sinal muda depressa, um cabo feito para esse tipo de ligação, com os dois fios trançados um no outro, se comporta como um resistor de cerca de 120 ohms. Aí um resistor de verdade, do mesmo tamanho, na ponta, bebe tudo, e nada volta. A sua placa já vem com um, o R35. Então, numa linha comprida com muita gente, só as duas placas das pontas deveriam ficar com o resistor. (Na nossa placa ele é soldado. Se um dia você montar uma fila enorme de Z500, as do meio vão ter que perder o delas.) E tem que ser uma fila mesmo, não uma estrela, porque cada ponta solta inventa o próprio eco.
+Um resistor de 120 ohms em cada ponta engole o eco (o nome de verdade é *reflexão*). Por que 120? Quando o sinal muda depressa, um cabo feito para esse tipo de ligação, com os dois fios trançados um no outro, se comporta como um resistor de cerca de 120 ohms. Aí um resistor de verdade, do mesmo tamanho, na ponta, bebe tudo, e nada volta. A sua placa já vem com um, o R35. Então, numa linha comprida com muita gente, só as duas placas das pontas deveriam ficar com o resistor. (Na nossa placa ele é soldado. Se um dia você montar uma fila enorme de Z500, as do meio vão ter que perder o delas.) E tem que ser uma fila mesmo, não uma estrela, porque cada ponta solta cria a própria reflexão.
 
-Tem mais dois resistores, o R30 e o R34. O tempo todo, eles puxam o A um pouquinho para cima e o B um pouquinho para baixo. Quem está com o botão apertado puxa com muito mais força que eles. Mas quando ninguém está apertando, eles não deixam a linha solta no ar. Senão, todo mundo ia ouvir fantasma.
+Tem mais dois resistores, o R30 e o R34. O tempo todo, eles puxam o A um pouquinho para cima e o B um pouquinho para baixo. Quem está transmitindo puxa com muito mais força que eles. Mas quando ninguém está, eles não deixam a linha solta no ar. Senão, todo mundo ia ouvir fantasma.
 
 ::: {.questions}
 Serve qualquer par de fios que eu achar na gaveta?
 :   Para um ou dois metros em cima da mesa, serve. Para ir longe, pegue um cabo de par trançado. Um cabo de rede velho é perfeito, porque já vem com quatro pares.
 
 Dois fios bastam mesmo?
-:   Na sua mesa, com os dois lados pendurados no mesmo computador, sim. O receptor aguenta um empurrão de alguns volts, cerca de sete, mas não qualquer empurrão. Entre dois prédios, o "0 volt" de um lado pode não ser o "0 volt" do outro. Aí o pessoal passa um terceiro fio ligando os dois terras, ou compra um tradutor que mantém os dois lados separados, um *transceiver isolado*.
+:   Na sua mesa, com os dois lados pendurados no mesmo computador, sim. O receptor aguenta um empurrão de alguns volts, cerca de sete, mas não qualquer empurrão. Entre dois prédios, o "0 volt" de um lado pode não ser o "0 volt" do outro. Aí o pessoal passa um terceiro fio ligando os dois terras, ou compra um *transceiver isolado*, que mantém os dois lados separados.
 
 Se é tão bom, por que não usar em tudo?
-:   Porque na sua mesa quase não tem ruído, e aí o tradutor e o botão dele só dão trabalho à toa. Uma porta serial comum dá conta.
+:   Porque na sua mesa quase não tem ruído, e aí o transceiver e o vaivém do PD7 só dão trabalho à toa. Uma porta serial comum dá conta.
 :::
 
 ::: {.recap}
 - Dois fios trançados levam o mesmo sinal, um deles invertido. Se o A está mais alto, é 1. Se é o B, é 0. E ruído que acerta os dois não muda isso.
-- Os dois sentidos dividem os mesmos fios. Aperte o botão para falar (PD7 em nível alto) e solte para escutar (PD7 em nível baixo).
+- Os dois sentidos dividem os mesmos fios. PD7 em nível alto para transmitir, em nível baixo para escutar.
 - O RS485 só cuida dos fios. O que dizer, e de quem é a vez, quem resolve é o seu programa.
 - Um resistor de 120 ohms em cada ponta da linha, e nenhum no meio.
 :::
@@ -207,7 +207,7 @@ void send(const char *text)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Soltaram o botão cedo demais. Depois do último `USART_SendData`, uma letra ainda está saindo e outra está sentada na sala de espera. Faltavam cerca de 2 milissegundos, e para um processador isso é uma eternidade. Com o botão solto, nenhuma das duas chega do outro lado.
+O PD7 baixou cedo demais. Depois do último `USART_SendData`, uma letra ainda está saindo e outra está esperando no registrador de dados. Faltavam cerca de 2 milissegundos, e para um processador isso é uma eternidade. Com o PD7 em nível baixo, nenhuma das duas chega do outro lado.
 
 É por isso que a gente espera o `TC`. É um erro fácil de cometer, porque numa porta serial comum ninguém ia nem perceber.
 :::
@@ -216,13 +216,13 @@ Soltaram o botão cedo demais. Depois do último `USART_SendData`, uma letra ain
 
 1. Deixe o outro lado comandar o seu DS1: "liga" acende, "desliga" apaga. (Uma dica de amigo: a `strcmp`, da `string.h`, compara dois textos e devolve 0 quando eles são iguais.)
 2. Dê um número para cada placa, e faça com que ela só responda se a mensagem começar com esse número.
-3. Ainda sem ninguém do outro lado? Então faça as contas: quanto tempo a sua placa segura o botão para uma mensagem de 100 letras a 9600? E a 115200?
+3. Ainda sem ninguém do outro lado? Então faça as contas: quanto tempo a sua placa deixa o PD7 em nível alto para uma mensagem de 100 letras a 9600? E a 115200?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
 Este capítulo segue o capítulo 38 do guia original (páginas 448 a 459 do PDF), com algumas diferenças:
 
-- Lá, a placa devolve o que recebeu quando você aperta o KEY_UP, e só aceita mensagens com exatamente cinco letras. A gente fez um walkie-talkie.
+- Lá, a placa devolve o que recebeu quando você aperta o KEY_UP, e só aceita mensagens com exatamente cinco letras. O nosso passa adiante cada linha que você digita.
 - Lá, uma pausa de 10 ms marca o fim da mensagem. Aqui, a gente espera o Enter.
 - O guia diz que, numa linha parada, a diferença entre A e B é sempre maior que 2 V. Com os resistores desta placa, fica em torno de meio volt, e isso basta.
 - O adaptador de lá é para uma porta RS232 antiga. O seu provavelmente é USB.

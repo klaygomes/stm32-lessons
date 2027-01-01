@@ -2,7 +2,7 @@
   subject: "Guardar dados na flash interna do chip"
   goals:
     - goal: "Explicar as páginas da flash interna e por que é preciso apagar antes"
-      where: "O mesmo papel, em folhas maiores"
+      where: "A mesma flash, em páginas maiores"
     - goal: "Escolher uma página segura, fora do próprio programa"
       where: "Não serre o galho em que você está sentado"
     - goal: "Destrancar, apagar e gravar a flash, e ler de volta"

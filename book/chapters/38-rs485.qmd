@@ -31,7 +31,7 @@ Still a 1. Now A is at 5.5 volts and B at 3.5, and those are strange numbers. Bu
 ::::
 :::
 
-RS485 says nothing about what you send. It could be the same bytes as always, from the same serial port. We only change the wires, and there's a little translator for that on your board, the **MAX3485**. (On yours, it may say SP3485. That's its twin.)
+RS485 says nothing about what you send. It could be the same bytes as always, from the same serial port. We only change the wires, and the little translator for that is called a *transceiver*. The one on your board is the **MAX3485**. (On yours, it may say SP3485. That's its twin.)
 
 ## Like a walkie-talkie
 
@@ -39,12 +39,12 @@ But we've used up both wires for one direction. So how does the other one answer
 
 Over the same two wires, just not at the same time. It's like with a walkie-talkie: you press the button to talk, and you let it go to listen. If two people press at once, nobody understands anything. (That's called *half duplex*. When both can talk at once, like on the phone, it's *full duplex*.)
 
-Our button is the pin **PD7**. If it's high, our translator talks. If it's low, it listens. Low is where it should be nearly all of the time, because as long as we hold the button, nobody else can say a word.
+Our button is the pin **PD7**, which sets the direction of the transceiver. If it's high, the transceiver sends. If it's low, it listens. PD7 should be low nearly all of the time, because as long as it's high, nobody else can say a word.
 
-You can connect more than two, by the way. The little translator is strong enough for 32. Then one of them usually asks the questions, and the others only answer when it's their turn.
+You can connect more than two, by the way. The transceiver is strong enough for 32. Then one of them usually asks the questions, and the others only answer when it's their turn.
 
 ::: {.think}
-Imagine 32 boards on the same two wires, and one of them has a bug: it never lets go of its button. What happens to the other 31?
+Imagine 32 boards on the same two wires, and one of them has a bug: it never sets PD7 low again. What happens to the other 31?
 :::
 
 ## What you need for this one
@@ -67,7 +67,7 @@ And there's one more thing to do. The second serial port, USART2, is shared betw
 
 ::: {.callout-note}
 ## We couldn't try all of this
-We've got neither a second board nor an adapter here. So we connected the serial port to itself, inside the chip, and everything that we sent came back, letter by letter. The program does its job. But the translator, the caps and the two wires still have to be tried by somebody. Is that you?
+We've got neither a second board nor an adapter here. So we connected the serial port to itself, inside the chip, and everything that we sent came back, letter by letter. The program does its job. But the transceiver, the caps and the two wires still have to be tried by somebody. Is that you?
 :::
 
 ## Talk and listen
@@ -77,7 +77,7 @@ Copy your project from @sec-printf and call it `rs485`. This is `rs485.h`:
 ```{.c include="../../examples/38-rs485/rs485.h"}
 ```
 
-`rs485.c` asks for `bits.h` and `rs485.h`, and gives the button a name:
+`rs485.c` asks for `bits.h` and `rs485.h`, and gives PD7 a name:
 
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="talk"}
 ```
@@ -87,34 +87,34 @@ Below it, make the two variables, just like you did for `line` in @sec-usart. Th
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="pins" dedent=4}
 ```
 
-USART2 lives on APB1, not on APB2 like its big brother. And we let go of the button before we do anything else.
+USART2 lives on APB1, not on APB2 like its big brother. PA2 sends, set up like PA9 in @sec-usart. PA3 receives, this time with a pull-up, so that it doesn't float while the transceiver is sending and drives nothing on that line. PD7 is an ordinary output. `TALK = 0` comes first, so that PD7 is already low when it becomes an output.
 
-The rest of `RS485_Init` is a copy of `USART1_Init`. Wherever it says `USART1`, write `USART2`, and `USART2_IRQn` for the bell. (If you'd like to compare, the whole file is [with our examples](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
+The rest of `RS485_Init` is a copy of `USART1_Init`. Wherever it says `USART1`, write `USART2`, and `USART2_IRQn` for the interrupt. (If you'd like to compare, the whole file is [with our examples](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
 
-Now for the most important part. Press the button, say your sentence, let go:
+Now for the most important part. Switch to sending, send your sentence, switch back:
 
 :::: {.code-notes}
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="send"}
 ```
 
-1. `TALK = 1` Press the button. From now on, the wires are ours.
-2. `USART_FLAG_TXE` Before every letter, we ask this flag.
-3. `USART_FLAG_TC` And at the very end, we ask that one. Why not the same?
-4. `TALK = 0` Let go, quickly! Somebody may want to answer.
+1. `TALK = 1` PD7 goes high. From now on, the wires are ours.
+2. `USART_FLAG_TXE` Before every letter, we wait for this flag.
+3. `USART_FLAG_TC` And at the very end, for that one. Why not the same?
+4. `TALK = 0` Back to listening, quickly! Somebody may want to answer.
 ::::
 
 Two flags, and they sound like they do the same job. Let's hear what they have to say about that:
 
 ::: {.talk}
-**TXE:** Next letter, please! My waiting room is empty.
+**TXE:** Next letter, please! The data register is empty.
 
-**TC:** Your waiting room, yes. But the letter that just left it is still walking to the door, bit by bit.
+**TC:** The register, yes. But the letter that just left it is still going out on the pin, bit by bit.
 
 **TXE:** So what? I can already take the next one. That's why everything goes so fast here.
 
 **TC:** And when there is no next one?
 
-**TXE:** Then nobody's waiting in my room anymore, and I'm bored. Can't we let go of the button?
+**TXE:** Then my register stays empty, and I'm bored. Can't we set PD7 low?
 
 **TC:** And cut off the last letter in the middle? No. *I* say when we're done, and that's when the last bit has left the building.
 :::
@@ -128,7 +128,7 @@ Listening is the same as in @sec-usart, only with the 2:
 
 ## Is anybody out there?
 
-Our program is a real walkie-talkie. What you type on your computer goes out over the long wire. And what comes in from there appears on your screen:
+Our program does half duplex for real. What you type on your computer goes out over the long wire. And what comes in from there appears on your screen:
 
 ```{.c include="../../examples/38-rs485/main.c" snippet="main"}
 ```
@@ -149,24 +149,24 @@ PD7 has a second job. It's also connected to the reset pin of the network chip. 
 
 If you shout in the mountains, your voice comes back. A signal does the same thing at the end of a long wire! It bounces, runs back, and disturbs the next bits.
 
-A resistor of 120 ohms at each end swallows the echo. Why 120? To a quick change, a cable made for this, with its two wires twisted around each other, behaves like a resistor of about 120 ohms, so a real one of the same size at the end soaks it all up, and nothing turns back. There's one on your board already, that's R35. So in a long line of many, only the first one and the last one should have it. (On our board it's soldered on. If you ever build a long line of Z500s, the ones in the middle have to lose theirs.) And it really should be a line, not a star, because every loose end makes its own echo.
+A resistor of 120 ohms at each end swallows the echo (the real name is *reflection*). Why 120? To a quick change, a cable made for this, with its two wires twisted around each other, behaves like a resistor of about 120 ohms, so a real one of the same size at the end soaks it all up, and nothing turns back. There's one on your board already, that's R35. So in a long line of many, only the first one and the last one should have it. (On our board it's soldered on. If you ever build a long line of Z500s, the ones in the middle have to lose theirs.) And it really should be a line, not a star, because every loose end makes its own reflection.
 
-There are two more resistors, R30 and R34. They pull A up and B down a little, all the time. Whoever presses the button is much stronger than that. But when nobody does, they keep the line from hanging in the air. Otherwise, everybody would hear ghosts.
+There are two more resistors, R30 and R34. They pull A up and B down a little, all the time. Whoever is sending is much stronger than that. But when nobody is, they keep the line from hanging in the air. Otherwise, everybody would hear ghosts.
 
 ::: {.questions}
 Can I use any two wires that I find in the drawer?
 :   For a meter or two on your table, yes. For a long way, take a cable with twisted pairs. An old network cable is perfect, it has four of them.
 
 Are two wires really enough?
-:   On your table, yes, when both sides hang on the same computer. The receiver can live with a push of a few volts, about seven, but not with any push. Between two buildings, "0 volts" may not mean the same thing on both sides. Then people add a third wire that connects the two grounds, or they buy a translator that keeps both sides apart, an *isolated transceiver*.
+:   On your table, yes, when both sides hang on the same computer. The receiver can live with a push of a few volts, about seven, but not with any push. Between two buildings, "0 volts" may not mean the same thing on both sides. Then people add a third wire that connects the two grounds, or they buy an *isolated transceiver*, which keeps both sides apart.
 
 If it's so good, why don't we use it for everything?
-:   Because on your table, there's hardly any noise, and then the translator and its button are only extra work. A plain serial port is fine there.
+:   Because on your table, there's hardly any noise, and then the transceiver and the switching of PD7 are only extra work. A plain serial port is fine there.
 :::
 
 ::: {.recap}
 - Two twisted wires carry the same signal, one of them upside down. A higher is a 1, B higher is a 0, and noise that hits both doesn't change that.
-- Both directions share the same wires. Press the button to talk (PD7 high), and let go to listen (PD7 low).
+- Both directions share the same wires. PD7 high to send, PD7 low to listen.
 - RS485 only describes the wires. What you say, and whose turn it is, is up to your program.
 - One resistor of 120 ohms at each end of the line, and none in between.
 :::
@@ -205,7 +205,7 @@ void send(const char *text)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-Somebody let go of the button too early. After the last `USART_SendData`, one letter is still on its way out, and another one is sitting in the waiting room. That's 2 milliseconds, and for a processor, that's forever. With the button released, nobody hears them.
+PD7 went low too early. After the last `USART_SendData`, one letter is still on its way out, and another one is sitting in the data register. Together they need 2 milliseconds, and for a processor, that's forever. With PD7 low, nobody hears them.
 
 That's why we wait for `TC`. It's an easy mistake to make, because with a normal serial port, nobody would ever notice.
 :::
@@ -214,13 +214,13 @@ That's why we wait for `TC`. It's an easy mistake to make, because with a normal
 
 1. Let the other side switch your DS1: "on" makes it light up, "off" makes it dark. (Friendly tip: `strcmp` from `string.h` compares two texts, and gives you 0 when they're the same.)
 2. Give each board a number, and let it answer only if the message starts with that number.
-3. Nobody on the other side yet? Then calculate: how long does your board hold the button for a message of 100 letters at 9600? And at 115200?
+3. Nobody on the other side yet? Then calculate: how long does your board keep PD7 high for a message of 100 letters at 9600? And at 115200?
 
 ## What we changed from the original {.unnumbered}
 
 This chapter follows chapter 38 of the original guide (PDF pages 448 to 459), with a few differences:
 
-- It sends back what it has received when you press KEY_UP, and only messages with exactly five letters. We made a walkie-talkie.
+- It sends back what it has received when you press KEY_UP, and only messages with exactly five letters. Ours passes on every line that you type.
 - It recognizes the end of a message by a break of 10 ms. We wait for the Enter key.
 - It says that the difference between A and B is always more than 2 V on a quiet line. With the resistors on this board, it's about half a volt, and that's enough.
 - Its adapter is for an old RS232 port. Yours will probably have USB.

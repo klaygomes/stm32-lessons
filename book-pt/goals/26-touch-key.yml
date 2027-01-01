@@ -2,7 +2,7 @@
   subject: "Um botão de toque capacitivo lido com captura de entrada"
   goals:
     - goal: "Explicar como um dedo muda o tempo de carga da área de toque"
-      where: "Você é um balde"
+      where: "Você faz parte do capacitor"
     - goal: "Descarregar a área de toque e cronometrar a carga com uma captura"
       where: "Esvaziar, soltar e esperar"
     - goal: "Guardar o valor sem toque e decidir quando é um toque"

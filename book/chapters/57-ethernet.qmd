@@ -19,7 +19,7 @@ The network socket, and the chip that belongs to it.
 
 ::: {.callout-note}
 ## Our board has only visited itself
-We don't have a network cable here. But the network chip has a mirror! You can tell it to send everything straight back to itself. So we let the board be both: the web page, and the visitor. It opened its own page 34 times, called itself, and sent itself a postcard with 1400 bytes. 218 packets went out, and all 218 came back. How it gets an address from a router, we tried with a router made of software. What nobody has done yet is look at the page from another computer, or call the board with `nc`. Will you be the first?
+We don't have a network cable here. But the network chip has a mirror, called *loopback*! You can tell it to send everything straight back to itself. So we let the board be both: the web page, and the visitor. It opened its own page 34 times, connected to itself, and sent itself 1400 bytes in one go. 218 packets went out, and all 218 came back. How it gets an address from a router, we tried with a router made of software. What nobody has done yet is look at the page from another computer, or connect to the board with `nc`. Will you be the first?
 :::
 
 ## Envelopes in envelopes
@@ -31,10 +31,10 @@ The trick is to use envelopes, one inside the other. Everybody on the way opens 
 ::: {#fig-envelope-lab}
 {{< include ../diagrams/_envelope-lab.qmd >}}
 
-Write something, and click on the envelopes. The bytes are real, even the checksums.
+Write something, and click on the layers. The bytes are real, even the checksums.
 :::
 
-The outer one is **Ethernet**. It's only for this one cable. Every network card in the world has a number with six bytes, the **MAC** address, and here it says who should pick it up.
+The outer one is **Ethernet**, and with everything inside it's called a *frame*. It's only for this one cable. Every network card in the world has a number with six bytes, the **MAC** address, and here it says who should pick it up.
 
 Then comes **IP**, the *internet protocol*. That's the envelope for the whole world. `192.168.1.77` is an address like that. The four numbers tell every router on the way where to send it. (Addresses with `192.168` in front are only for inside your house, though. When something goes out into the world, your router puts its own address on it.)
 
@@ -54,7 +54,7 @@ And the inner one? There, you can choose between two, and they don't think much 
 **TCP:** Somewhere, maybe.
 :::
 
-Both also have a number for the *door*. A house has one address, but there may be many people inside. Door 80 is usually the one for web pages.
+Both also carry a **port** number. A house has one address but many doors inside, and the port says which program should get the data. Port 80 is usually the one for web pages.
 
 ## Someone who knows all the rules
 
@@ -122,7 +122,7 @@ To write a register, we first say which one, and then what:
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="registers"}
 ```
 
-The next part goes into `static void bus_init(void)`. It's the FSMC again, with the pins and the second one of its four doors:
+The next part goes into `static void bus_init(void)`. It's the FSMC again, with the pins, and the second of its four blocks:
 
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="pins"}
 ```
@@ -132,8 +132,15 @@ The next part goes into `static void bus_init(void)`. It's the FSMC again, with 
 
 And then we wake it up. We ask for its name, switch on the part with the cable, and tell it our MAC address:
 
+:::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="setup"}
 ```
+
+1. `write(CONTROL, RESTART)` Resets the network chip, and the 0 afterwards lets it start.
+2. `INTERRUPTS, WRAP` Makes the chip jump back to the start by itself at the end of its receive memory.
+3. `GET_GOOD` `0x31`: receive, and throw away packets that are broken or too long.
+4. `name != CHIP_NAME` The chip's ID. If it isn't `0x90000A46`, there's no DM9000 answering.
+::::
 
 It throws away everything that isn't for us, and that's good. But there are also packets for *everybody*. "Hello, who here has the address 192.168.1.77?" So we tell it to keep those as well.
 
@@ -145,8 +152,15 @@ The reset of this chip is on `PD7`, and that's also the pin that switches RS485 
 
 Sending is easy. We put the packet into its memory, two bytes at a time, say how long it is, and off it goes:
 
+:::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="send"}
 ```
+
+1. `& SENDING` Wait until the last packet has gone.
+2. `NUMBER = PUT` "Here comes data." Each `VALUE` after it lands two bytes further in the chip's memory.
+3. `write(SEND_SIZE, count)` The length, in two halves.
+4. `write(SEND_CONTROL, SENDING)` Now it goes out.
+::::
 
 For receiving, there are four bytes in front of each packet: a mark that says "here's one", whether it's fine, and how long it is.
 
@@ -177,18 +191,24 @@ When lwIP wants to send something, it calls this one. A packet can be in several
 
 And in the other direction, we fetch everything that's there, and hand it over:
 
-```{.c include="../../examples/57-ethernet/network.c" snippet="in"}
+```{.c include="../../examples/57-ethernet/network.c" snippet="receive"}
 ```
 
-Now we describe our port:
+Now we describe our network interface:
 
 ```{.c include="../../examples/57-ethernet/network.c" snippet="port"}
 ```
 
 Where does our MAC address come from? Normally, a maker buys them. But addresses that begin with `02` are free for everybody. It only has to be different from all the others in your house. So we make one out of the serial number that ST has put into every chip.
 
+:::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/network.c" snippet="init"}
 ```
+
+1. `TIM4_Init(72, 1000)` 72 MHz, divided by 72 and then by 1000: one interrupt per millisecond.
+2. `netif_add_noaddr` Hands our interface to lwIP, still without an address. lwIP calls `prepare_port`, and later gives incoming packets to `netif_input`.
+3. `srand` Starts the random numbers differently on each board.
+::::
 
 `dhcp_start` is the friendly question: "Hello, I'm new here. Does anybody have an address for me?" In your house, it's the router that answers.
 
@@ -203,7 +223,7 @@ It fetches the packets, lets lwIP look at its clock, and checks whether the cabl
 
 ## Your very own web page
 
-A web page is only text! Your browser calls door 80 and says `GET /`, and it gets some lines back. First comes "200 OK", then an empty line, and then the page.
+A web page is only text! Your browser connects to port 80 and says `GET /`, and it gets some lines back. First comes "200 OK", then an empty line, and then the page.
 
 This is `web.c`, with `stdio.h`, `string.h`, `led.h`, `temperature.h`, `web.h`, `lwip/sys.h`, and `lwip/tcp.h`:
 
@@ -220,37 +240,44 @@ lwIP calls us whenever something happens. Somebody has come. Somebody has said s
 ```{.c include="../../examples/57-ethernet/web.c" snippet="visit"}
 ```
 
+:::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/web.c" snippet="start"}
 ```
 
-After the answer, we hang up. That's how it was in the early days of the web, and every browser still understands it. Why `on_silence`? Browsers love to call in advance, just in case you'll click on something. They'd block all of our eight lines.
+1. `tcp_new` A `tcp_pcb` is everything that lwIP knows about one TCP connection.
+2. `tcp_bind` Claims port 80, on whatever address we have.
+3. `tcp_listen` Starts waiting for connections. It returns a smaller `tcp_pcb`, so we keep the new pointer.
+4. `tcp_accept` The function that lwIP calls when somebody connects.
+::::
+
+After the answer, we close the connection. That's how it was in the early days of the web, and every browser still understands it. Why `on_silence`? Browsers love to connect in advance, just in case you'll click on something. They'd block all of our eight connections.
 
 `web.h` only has `int Web_Start(void);` in it.
 
-## A phone and a mailbox
+## Chatting over TCP and UDP
 
-A page is nice, but sometimes, you want to talk. So here's a little chat, in `chat.c`, with `stdio.h`, `string.h`, `chat.h`, `lwip/tcp.h`, and `lwip/udp.h`. There's room for one friend at a time:
+A page is nice, but sometimes, you want to talk. So here's a little chat, in `chat.c`, with `stdio.h`, `string.h`, `chat.h`, `lwip/tcp.h`, and `lwip/udp.h`. There's room for one partner at a time:
 
-```{.c include="../../examples/57-ethernet/chat.c" snippet="friend"}
+```{.c include="../../examples/57-ethernet/chat.c" snippet="peer"}
 ```
 
 What if your friend's laptop simply goes to sleep in the middle of a talk? Nobody says goodbye then, and we'd wait forever. That's what `KEEPALIVE` is for. When it's been quiet for a while, we ask "are you still there?", and if nobody answers, we ask again.
 
 ::: {.pencil}
-Look at the three `keep_` numbers in `become_friends`. The first two are in milliseconds. About how long after the last word do we give up on a sleeping laptop?
+Look at the three `keep_` numbers in `take_peer`. The first two are in milliseconds. About how long after the last word do we give up on a sleeping laptop?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
-About 25 seconds. We ask for the first time after 10 quiet seconds, and then every 5. When three questions have had 5 seconds each without an answer, we hang up: 10 plus 3 times 5.
+About 25 seconds. We ask for the first time after 10 quiet seconds, and then every 5. When three questions have had 5 seconds each without an answer, we give up: 10 plus 3 times 5.
 ::::
 :::
 
-When somebody calls us on door 8088, we say hello:
+When somebody connects to port 8088, we say hello:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="server"}
 ```
 
-We can also call *them*. Then somebody has to be waiting at door 8087:
+We can also connect to *them*. Then somebody has to be waiting on port 8087:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="client"}
 ```
@@ -258,14 +285,14 @@ We can also call *them*. Then somebody has to be waiting at door 8087:
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="say"}
 ```
 
-`tcp_write` only puts the text on a pile, and `tcp_output` says "now, please". And with `MORE`, we tell it that the sentence isn't finished yet.
+`tcp_write` only puts the text into the send buffer, and `tcp_output` says "now, please". And with `MORE`, we tell it that the sentence isn't finished yet.
 
-Postcards are much easier. There's no hello, and nobody hangs up. Whatever comes to door 8089, we show the first 99 letters of it, and send it back:
+UDP is much easier. There's no hello, and nothing to close. Whatever comes to port 8089, we show the first 99 letters of it, and send it back:
 
-```{.c include="../../examples/57-ethernet/chat.c" snippet="postcard"}
+```{.c include="../../examples/57-ethernet/chat.c" snippet="datagram"}
 ```
 
-And we open both doors:
+And we open both ports:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="start"}
 ```
@@ -296,35 +323,35 @@ My address is 192.168.1.77
 
 Yours will be a different one. Type it into your browser, with `http://` in front. And? *Hello from the board!* Take your phone, and try it from the kitchen.
 
-To chat, you need a program that can call a door. It's called `nc`, and it's already on your Mac or Linux:
+To chat, you need a program that can connect to a port. It's called `nc`, and it's already on your Mac or Linux:
 
 ::: {.panel-tabset}
 ## Mac and Linux
 ```bash
 nc 192.168.1.77 8088
 ```
-And for the postcards:
+And for UDP:
 ```bash
 nc -u 192.168.1.77 8089
 ```
-If you want the board to call you, wait for it with `nc -l 8087`.
+If you want the board to connect to you, wait for it with `nc -l 8087`.
 
 ## Windows
 ```powershell
 scoop install nmap
 ncat 192.168.1.77 8088
 ```
-And for the postcards:
+And for UDP:
 ```powershell
 ncat -u 192.168.1.77 8089
 ```
-If you want the board to call you, wait for it with `ncat -l 8087`. Windows will ask whether that's allowed.
+If you want the board to connect to you, wait for it with `ncat -l 8087`. Windows will ask whether that's allowed.
 :::
 
-What you type there appears in the serial window, and the other way around. To call your computer, type an `@` and its address into the serial window, like `@192.168.1.20`.
+What you type there appears in the serial window, and the other way around. To connect to your computer, type an `@` and its address into the serial window, like `@192.168.1.20`.
 
 ::: {.danger}
-**Keep the board inside your house.** Anybody who knows its address can switch your LEDs, because we never ask who they are. At home, that's fun. But never open a door for it in your router, so that the whole world can call. With an LED, nothing happens. With a heater, it's a different story.
+**Keep the board inside your house.** Anybody who knows its address can switch your LEDs, because we never ask who they are. At home, that's fun. But never open a port for it in your router, so that the whole world can connect. With an LED, nothing happens. With a heater, it's a different story.
 :::
 
 ::: {.mascot .broccoli}
@@ -336,10 +363,10 @@ lwIP can do much more. It can look up names, tell the time, and join groups. In 
 :::
 
 ::: {.recap}
-- A message travels in envelopes: Ethernet for this cable, IP for the world, then UDP or TCP.
+- A message travels in layers: an Ethernet frame for this cable, an IP packet for the world, then UDP or TCP.
 - The DM9000 handles the cable, and lwIP knows the rules of networks.
 - DHCP asks the router for an address, and without one, the board picks its own.
-- A web page is only text that we send back to whoever calls door 80.
+- A web page is only text that we send back to whoever connects to port 80.
 :::
 
 ## Before you go on, take a guess
@@ -347,7 +374,7 @@ lwIP can do much more. It can look up names, tell the time, and join groups. In 
 ::: {.callout-tip collapse="true" icon="false"}
 ## You send one letter over TCP. How many bytes go through the cable?
 
-64! There are 14 for the cable, 20 for the world, 20 for the phone call, and one letter. That's 55. But an Ethernet packet must have at least 60, and then there are 4 for a checksum. So it's filled up with zeros. If you have a lot to say, collect it first.
+64! There are 14 for Ethernet, 20 for IP, 20 for TCP, and one letter. That's 55. But an Ethernet packet must have at least 60, and then there are 4 for a checksum. So it's filled up with zeros. If you have a lot to say, collect it first.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

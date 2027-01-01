@@ -8,13 +8,13 @@ Todo micro-ondas tem um relógio, e depois de cada queda de energia ele fica pis
 
 É que lá dentro tem um reloginho que nunca para. O seu chip também tem um! Ele se chama **RTC**, de *real-time clock*, o relógio de tempo real. E, ao lado dele na placa, está tudo o que ele precisa para atravessar uma noite bem comprida.
 
-## Uma ilhazinha com bateria própria
+## O domínio de backup tem bateria própria
 
-Imagine uma ilhazinha dentro do chip. Quando você puxa o cabo USB, todo o resto apaga: o processador, a memória, todos os timers. Mas a ilha tem energia própria, que vem da **bateria de moeda** da placa.
+Imagine uma ilhazinha dentro do chip. Quando você puxa o cabo USB, todo o resto apaga: o processador, a memória, todos os timers. Mas a ilha tem energia própria, que vem da **bateria de moeda** da placa. O nome de verdade dela é *domínio de backup*.
 
-Não tem muita coisa nessa ilha. O RTC mora lá, junto com 42 caixinhas para recados, os *registradores de backup*. (É ali que dá para contar as vítimas do watchdog, se você lembra do quebra-cabeça no @sec-watchdog.) Enquanto vier energia de um lado ou do outro, nada na ilha se perde.
+Não tem muita coisa no domínio de backup: o RTC e 42 pequenos *registradores de backup*. (É ali que dá para contar os resets do watchdog, se você lembra do quebra-cabeça no @sec-watchdog.) Enquanto vier energia de um lado ou do outro, nada no domínio de backup se perde.
 
-Ela também tem um cristal só dela, de **32.768** batidas por segundo. Que número estranho! Mas divida por dois, e de novo, e de novo, quinze vezes, e você cai em 1 cravado. É por isso que o mesmo cristal está em quase todo relógio de pulso.
+O domínio de backup também tem um cristal só dele, de **32.768** ciclos por segundo. Que número estranho! Mas divida por dois, e de novo, e de novo, quinze vezes, e você cai em 1 cravado. É por isso que o mesmo cristal está em quase todo relógio de pulso.
 
 Daria para usar o clock lento que já vem dentro do chip, ou um pedaço do cristal rápido. Só que o primeiro não é muito exato, e os dois param quando o cabo sai.
 
@@ -36,14 +36,14 @@ Dia 2 de janeiro de 1970, à uma da manhã. Um dia inteiro tem 86.400 segundos, 
 ::: {#fig-calendar-lab}
 {{< include ../diagrams/_calendar-lab.qmd >}}
 
-Gire a roda grande para os dias, e a pequena para a hora do dia. Consegue achar o seu aniversário?
+O primeiro controle escolhe o dia, e o segundo, a hora. Consegue achar o seu aniversário?
 :::
 
 E até quando isso vai? Com 32 bits dá para 136 anos, ou seja, até 2106. Deve bastar.
 
 ::: {.questions}
 Por que não guardar ano, mês e dia em variáveis e ir somando?
-:   Alguém teria que fazer a contagem. Puxe o cabo, e o seu programa para, com variáveis e tudo. O contador da ilha continua contando sozinho.
+:   Alguém teria que fazer a contagem. Puxe o cabo, e o seu programa para, com variáveis e tudo. O contador do RTC continua contando sozinho.
 :::
 
 ## De segundos a uma data
@@ -74,7 +74,7 @@ O caminho contrário é mais fácil ainda. É só somar tudo:
 
 Data é cheia de armadilha, então não confiamos no nosso taco. Comparamos os nossos resultados com os de um computador grande, dia por dia, de 1970 a 2106. Todos os 49.710 bateram.
 
-## Acorde a ilha
+## Ligue o relógio
 
 Agora o relógio em si. O `rtc.h` traz três respostas possíveis na hora da partida, uma flag para "passou um segundo" e um jeito de acertar a hora:
 
@@ -87,15 +87,15 @@ Quando o seu programa começa, o relógio pode já estar andando, há semanas! Z
 Como o seu programa descobriria se é a primeira partida de todas ou a centésima? Lembre do que sobrevive dentro do chip.
 :::
 
-No `rtc.c`, inclua o `delay.h` e o `rtc.h`. Logo abaixo, a gente precisa de duas coisas: a flag e um número para o recado.
+No `rtc.c`, inclua o `delay.h` e o `rtc.h`. Logo abaixo, a gente precisa de duas coisas: a flag e um número que marca que o relógio já foi configurado.
 
 ```c
-#define NOTE 0xA0A0
+#define MARKER 0xA0A0
 
 volatile int second_has_passed;
 ```
 
-Na primeira vez, a gente deixa esse recado na ilha. Quando o programa começa de novo e encontra o recado lá, não mexe em nada.
+Na primeira vez, a gente grava esse número, o `MARKER`, num registrador de backup. Quando o programa começa de novo e encontra o número lá, não mexe em nada.
 
 O cristal é lerdo para começar a oscilar. Pode levar um segundo ou mais, então a gente dá até cinco:
 
@@ -104,24 +104,28 @@ O cristal é lerdo para começar a oscilar. Pode levar um segundo ou mais, entã
 
 E esta é a partida inteira:
 
+:::: {.code-notes}
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="start"}
 ```
 
-Dá para ler como uma historinha:
+1. `RCC_APB1Periph_PWR` Clocks do controle de energia e dos registradores de backup. Os dois são necessários para entrar no domínio de backup.
+2. `PWR_BackupAccessCmd` Depois de todo reset, o domínio de backup fica protegido contra escrita, para um programa maluco não estragar nada. Isto destranca.
+3. `!= MARKER` Se o nosso número está lá, o relógio continua andando, e a configuração é pulada.
+4. `BKP_DeInit()` Se não está, a gente reseta o domínio de backup inteiro e depois liga o cristal.
+5. `RCC_RTCCLKSource_LSE` O RTC conta com esse cristal, o *LSE* (*low-speed external*, o externo lento).
+6. `32768 - 1` O *prescaler* divide os 32.768 ciclos até virar um por segundo. A gente escreve um a menos, como sempre.
+7. `BKP_WriteBackupRegister` Grava o nosso número, para a próxima vez.
+8. `RTC_IT_SEC` Pede uma interrupção a cada segundo. As linhas do NVIC, logo abaixo, são as do @sec-interrupts.
+::::
 
-- A ilha fica trancada, para um programa maluco não estragar nada lá. A gente precisa de um clock para a porta (`PWR` e `BKP`), e então destranca.
-- O nosso recado está lá? Então o relógio continua andando, e a gente não configura de novo.
-- Se não está, a gente faz a faxina, liga o cristal e conecta ele no RTC. O *prescaler* divide as 32.768 batidas até virar uma. (A gente escreve um a menos, como sempre.) Depois deixa o recado.
-- No final, pede uma interrupção a cada segundo.
+E por que tanta linha com `WaitFor`? O RTC anda num clock próprio, lento. Se o processador, que é rápido, grita alguma coisa para o outro lado, precisa esperar chegar lá. O `WaitForLastTask` quer dizer "entendeu o que eu falei?". E o `WaitForSynchro` espera até dar para confiar no que a gente lê, depois de cada reset.
 
-E por que tanta linha com `WaitFor`? A ilha tem um ritmo próprio, lento. Se o processador, que é rápido, grita alguma coisa para o outro lado, precisa esperar chegar lá. O `WaitForLastTask` quer dizer "entendeu o que eu falei?". E o `WaitForSynchro` espera até dar para confiar no que a gente lê, depois de cada reset.
-
-Acertar a hora é curtinho, e a interrupção também:
+Acertar a hora é curtinho, e o handler da interrupção também. Como no @sec-interrupts, ele confere o que aconteceu, limpa esse bit e só levanta a nossa flag:
 
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="set"}
 ```
 
-```{.c include="../../examples/34-rtc/rtc.c" snippet="bell"}
+```{.c include="../../examples/34-rtc/rtc.c" snippet="interrupt"}
 ```
 
 ## Conte para ele que horas são
@@ -169,10 +173,10 @@ Bateria de moeda dura anos, mas não para sempre. Se a sua placa passou muito te
 :::
 
 ::: {.recap}
-- O RTC fica numa ilhazinha que roda com a bateria de moeda quando o cabo sai.
+- O RTC fica no domínio de backup, que roda com a bateria de moeda quando o cabo sai.
 - Ele só conta segundos. Datas e dias da semana são contas do seu programa, a partir de 1970.
-- Um recado num registrador de backup diz que o relógio já está configurado.
-- A ilha é trancada e lenta, então destranque primeiro e espere depois de escrever.
+- Um número num registrador de backup diz que o relógio já está configurado.
+- O domínio de backup é trancado e lento, então destranque primeiro e espere depois de escrever.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
@@ -180,11 +184,11 @@ Bateria de moeda dura anos, mas não para sempre. Se a sua placa passou muito te
 ::: {.callout-tip collapse="true" icon="false"}
 ## Por que a interrupção só levanta uma flag, em vez de imprimir a hora?
 
-Porque imprimir uma linha leva cerca de dois milissegundos, e interrupção tem que ser rápida. A interrupção só toca a campainha, e a `main` faz o serviço assim que der.
+Porque imprimir uma linha leva cerca de dois milissegundos, e interrupção tem que ser rápida. O handler só levanta a flag, e a `main` faz o serviço assim que der.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Um cristal erra 20 batidas em um milhão. Quanto isso dá num mês?
+## Um cristal erra 20 ciclos em um milhão. Quanto isso dá num mês?
 
 Cerca de 52 segundos. Um mês tem 2,6 milhões de segundos, e 20 milionésimos disso são 52. É bem normal para um cristal. (Se o seu adiantar, o chip consegue até frear um pouquinho. O nome disso é *calibração do RTC*.)
 :::

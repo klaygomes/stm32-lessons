@@ -3,6 +3,6 @@
 
 #include "stm32f10x.h"
 
-void Button_Bells_Init(void);
+void Button_Interrupts_Init(void);
 
 #endif

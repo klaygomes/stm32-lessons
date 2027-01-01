@@ -9,15 +9,15 @@ Every point in the original, and where it went.
 | 333 | Goal: sample the light sensor on ADC3 channel 6, turn the value into a light level 0 to 100 (0 darkest, 100 brightest), print it on serial port 1, and blink DS0 | kept | The title, the introduction and Turn it around |
 | 333 | Reading: the earlier ADC chapter, or the STM32F10x Reference Manual (Chinese), chapter 11 (ADC), section 11.10, above all the register descriptions | kept | Linked from the tips of the terms |
 | 333 | Chapter map: 30.1 introduction, 30.2 hardware design, 30.3 software design, 30.4 results | dropped | Our page has its own contents list |
-| 334 | Light sensors are among the most common sensors, with many kinds: phototube, photomultiplier, photoresistor, phototransistor, solar cell, infrared sensor, ultraviolet sensor, fibre optic sensor, colour sensor, CCD and CMOS image sensors and others | kept | Find the eye, with the ones that readers know |
+| 334 | Light sensors are among the most common sensors, with many kinds: phototube, photomultiplier, photoresistor, phototransistor, solar cell, infrared sensor, ultraviolet sensor, fibre optic sensor, colour sensor, CCD and CMOS image sensors and others | kept | Find the light sensor, with the ones that readers know |
 | 334 | They are among the most produced and widely used sensors, important in automatic control and in electrical measurement of non-electrical quantities | kept | The introduction, with street lamps and phones |
-| 334 | A light sensor uses a light sensitive element to turn light into an electrical signal; it responds around visible wavelengths, including infrared and ultraviolet | kept | Find the eye |
-| 334 | Light sensors can also be the detecting part of other sensors: any quantity that can be turned into a change of light can be measured | kept | Find the eye |
-| 334 | The board carries a photodiode ("photoresistor" in brackets) as the light sensor, very sensitive to changes in light | kept | Find the eye, corrected: the photo shows a photoresistor |
-| 334 | A photodiode (also called a photoelectric diode) is built like a normal semiconductor diode: its core is a light sensitive PN junction that conducts one way, so it is used with a reverse voltage | kept | Find the eye, in plain words |
-| 334 | With no light there is only a tiny reverse saturation leakage current (dark current) and the diode is cut off | kept | Find the eye, in plain words |
-| 334 | With light the reverse current rises greatly, forming a photocurrent that changes with the light intensity | kept | Find the eye, in plain words |
-| 334 | Physics: light on the PN junction creates electron and hole pairs, raising the minority carrier density; they drift under the reverse voltage and raise the reverse current, so light changes the current in the circuit | kept | Find the eye, in plain words |
+| 334 | A light sensor uses a light sensitive element to turn light into an electrical signal; it responds around visible wavelengths, including infrared and ultraviolet | kept | Find the light sensor |
+| 334 | Light sensors can also be the detecting part of other sensors: any quantity that can be turned into a change of light can be measured | kept | Find the light sensor |
+| 334 | The board carries a photodiode ("photoresistor" in brackets) as the light sensor, very sensitive to changes in light | kept | Find the light sensor, corrected: the photo shows a photoresistor |
+| 334 | A photodiode (also called a photoelectric diode) is built like a normal semiconductor diode: its core is a light sensitive PN junction that conducts one way, so it is used with a reverse voltage | kept | Find the light sensor, in plain words |
+| 334 | With no light there is only a tiny reverse saturation leakage current (dark current) and the diode is cut off | kept | Find the light sensor, in plain words |
+| 334 | With light the reverse current rises greatly, forming a photocurrent that changes with the light intensity | kept | Find the light sensor, in plain words |
+| 334 | Physics: light on the PN junction creates electron and hole pairs, raising the minority carrier density; they drift under the reverse voltage and raise the reverse current, so light changes the current in the circuit | kept | Find the light sensor, in plain words |
 | 334 | A series resistor turns the current change into a voltage change, which the ADC reads to judge how strong the light is | kept | A button that light can press |
 | 334 | This chapter reads the photodiode voltage with ADC3 channel 6 (PF8) and prints the light level on serial port 1; the ADC was already explained and is not repeated | kept | Why we need another ADC |
 | 334 | Hardware used: DS0 LED, serial port 1 | kept | Turn it around and Why we need another ADC |
@@ -53,5 +53,5 @@ Every point in the original, and where it went.
 | 339 | Warning: USB cable from the computer to the USB download port of the USB to serial module, with the P4 jumper caps fitted on the "USB to TTL and power" module | moved | 21: Your board says hello |
 | 340 | Figure: serial terminal screenshot (115200 baud) showing light levels 34, 34, 34, 32, 28, 23, 16, 32, 32 | kept | Turn it around, two of the numbers |
 | 340 | Tip: shine a torch on the sensor to see the level change | kept | Turn it around |
-| 340 | Figure: board photo showing the sensor position: footprint LS1 under the "Light" label, between the CAMERA/OLED header P5 and the TFTLCD header, with R27 and R26 below it | kept | Find the eye, on our board photo |
+| 340 | Figure: board photo showing the sensor position: footprint LS1 under the "Light" label, between the CAMERA/OLED header P5 and the TFTLCD header, with R27 and R26 below it | kept | Find the light sensor, on our board photo |
 | 340 | Homework: heading only, no task given | kept | Your turn, with our own tasks |

@@ -16,18 +16,18 @@ Every point in the original, and where it went.
 | 249 | Code listing: int fputc(int ch, FILE *p) sends (u8)ch with USART_SendData on USART1, waits while the USART_FLAG_TXE flag is RESET, then returns ch | kept | A screen that isn't there, with _write, which our compiler uses instead of fputc |
 | 249 | Code comment: the function is a default one, called automatically when printf is used | kept | A screen that isn't there, with _write, which our compiler uses instead of fputc |
 | 249 | To use printf on another serial port, just change the port number | kept | A screen that isn't there |
-| 249 | Call format: printf("<format string>", <argument list>); | kept | Filling in the blanks |
-| 249 | The format string has two parts: ordinary characters, printed as they are, and format specifiers, which start with % followed by one or more characters and decide how the output looks | kept | Filling in the blanks |
-| 249 | The argument list holds the values to print. There must be as many as the format string calls for, separated by commas, in matching order, or unexpected errors appear | kept | Filling in the blanks |
-| 249 | Specifier %d: print as a decimal integer | kept | Filling in the blanks, diagram |
-| 249 | Specifier %6d: decimal integer, at least 6 characters wide | kept | Filling in the blanks, diagram |
-| 249 | Specifier %f: print as a floating point number | kept | Filling in the blanks, diagram |
-| 249 | Specifier %6f: floating point, at least 6 characters wide | kept | Filling in the blanks, %6d explains the width |
-| 250 | Specifier %.2f: floating point with 2 digits after the point | kept | Filling in the blanks, diagram |
-| 250 | Specifier %6.2f: floating point, at least 6 characters wide, 2 digits after the point | kept | Filling in the blanks, the pencil exercise, and %8.2f in the diagram |
-| 250 | Specifier %x: print in hexadecimal | kept | Filling in the blanks, diagram |
-| 250 | Specifier %c: print a character | kept | Filling in the blanks, diagram |
-| 250 | Specifier %s: print a string | kept | Filling in the blanks, diagram |
+| 249 | Call format: printf("<format string>", <argument list>); | kept | Format specifiers, or filling in the blanks |
+| 249 | The format string has two parts: ordinary characters, printed as they are, and format specifiers, which start with % followed by one or more characters and decide how the output looks | kept | Format specifiers, or filling in the blanks |
+| 249 | The argument list holds the values to print. There must be as many as the format string calls for, separated by commas, in matching order, or unexpected errors appear | kept | Format specifiers, or filling in the blanks |
+| 249 | Specifier %d: print as a decimal integer | kept | Format specifiers, or filling in the blanks, diagram |
+| 249 | Specifier %6d: decimal integer, at least 6 characters wide | kept | Format specifiers, or filling in the blanks, diagram |
+| 249 | Specifier %f: print as a floating point number | kept | Format specifiers, or filling in the blanks, diagram |
+| 249 | Specifier %6f: floating point, at least 6 characters wide | kept | Format specifiers, or filling in the blanks, %6d explains the width |
+| 250 | Specifier %.2f: floating point with 2 digits after the point | kept | Format specifiers, or filling in the blanks, diagram |
+| 250 | Specifier %6.2f: floating point, at least 6 characters wide, 2 digits after the point | kept | Format specifiers, or filling in the blanks, the pencil exercise, and %8.2f in the diagram |
+| 250 | Specifier %x: print in hexadecimal | kept | Format specifiers, or filling in the blanks, diagram |
+| 250 | Specifier %c: print a character | kept | Format specifiers, or filling in the blanks, diagram |
+| 250 | Specifier %s: print a string | kept | Format specifiers, or filling in the blanks, diagram |
 | 250 | Example: int data=1234; then printf the label "output integer data=%d\r\n" with data | kept | Try it out |
 | 250 | Warning: to use printf in Keil you must tick the MicroLIB option, otherwise nothing is output | kept | The library we left out, as a line in the Makefile |
 | 250 | Figure: Keil's Options for Target window, Target tab, with Use MicroLIB ticked (the window shows an STM32F407ZG) | dropped | A Keil setting |

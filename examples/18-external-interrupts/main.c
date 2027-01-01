@@ -11,7 +11,7 @@ int main(void)
     LED_Init();
     BEEP_Init();
     KEY_Init();
-    Button_Bells_Init();
+    Button_Interrupts_Init();
 
     while (1) {
         LED0 = !LED0;

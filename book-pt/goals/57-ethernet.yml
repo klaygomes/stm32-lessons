@@ -10,4 +10,4 @@
     - goal: "Servir uma página da web que controla a placa e mostra leituras"
       where: "A sua própria página na web"
     - goal: "Trocar mensagens como servidor TCP, cliente TCP e por UDP"
-      where: "Um telefone e uma caixa de correio"
+      where: "Bate-papo por TCP e UDP"

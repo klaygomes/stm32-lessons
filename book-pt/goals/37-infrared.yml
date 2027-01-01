@@ -6,6 +6,6 @@
     - goal: "Ler o aviso inicial, os bits e o código de repetição do NEC"
       where: "Pausa curta, pausa comprida"
     - goal: "Cronometrar os pulsos com uma interrupção externa"
-      where: "Uma campainha e um cronômetro"
+      where: "Uma interrupção e um timer"
     - goal: "Imprimir o código de cada tecla apertada"
       where: "Zap!"

@@ -4,7 +4,7 @@
     - goal: "Explicar como uma tela de toque resistiva mede a posição"
       where: "Um sanduíche que dá para apertar"
     - goal: "Ler e filtrar os valores crus do controlador de toque"
-      where: "Pergunte ao vidro"
+      where: "Lendo o chip de toque"
     - goal: "Calibrar os valores crus para coordenadas da tela"
       where: "Toque na cruz, por favor"
     - goal: "Desenhar na tela com o dedo"

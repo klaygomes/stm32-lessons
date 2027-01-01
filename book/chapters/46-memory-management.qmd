@@ -8,7 +8,7 @@ Up to now, we've decided about our memory before the program even started. "This
 
 But what if you don't know in advance? Maybe there's a picture to load, and you don't know how big it is. Maybe it's a small one now, and in a minute a huge one. You could reserve enough for the biggest one, for everything, all the time. That's like booking a whole hotel, just in case all of your relatives come at once.
 
-It's much smarter to ask when you need something, and to give it back when you're done. C has two functions for that, and you may have seen them before: `malloc` and `free`. They come with the compiler, but they've got no idea that there's a pantry next to our kitchen. So let's build our own! It's not that hard, and you'll finally see what's going on in there.
+It's much smarter to ask when you need something, and to give it back when you're done. C has two functions for that, and you may have seen them before: `malloc` and `free`. They come with the compiler, but they've got no idea that our board has external SRAM. So let's build our own! It's not that hard, and you'll finally see what's going on in there.
 
 ## Running a small hotel
 
@@ -20,36 +20,38 @@ Why a 3, and not just an X? You'll need it when they leave! They only bring back
 
 And if there aren't three free rooms in a row? Then you have to say sorry.
 
+Now the real names. A room is a *block*: a fixed number of bytes. The whole hotel is a *memory pool*, and the reception's list is just that, a list with one number per block. Taking is *allocating*, and giving back is *freeing*.
+
 ::: {#fig-rooms-lab}
 {{< include ../diagrams/_rooms-lab.qmd >}}
 
-Let some groups in. Click on a group, and it leaves. Can you manage to have six free rooms, but no place for a group of six?
+Allocate some blocks. Click on an allocation, and it's freed. Can you manage to have six free blocks, but no place for six?
 :::
 
-Did you make it? That's the big trouble with every hotel of this kind. There are enough rooms, but they're scattered everywhere. It's called *fragmentation*, and that's why programs that run for months try to take and give back as little as possible.
+Did you make it? That's the big trouble with every pool of this kind. There are enough free blocks, but they're scattered everywhere. It's called *fragmentation*, and that's why programs that run for months try to allocate and free as little as possible.
 
-## The reception
+## The pool and its blocks
 
-In our memory, a room is called a *block*, and it's a fixed number of bytes. If you need just one byte, you still get a whole block. And if you need one byte more than a block, you get two.
+If you need just one byte, you still get a whole block. And if you need one byte more than a block, you get two.
 
-Copy your project from @sec-external-sram, call it `memory-management`, and bring `key.c` and `key.h` from @sec-buttons. This is `pool.h`. A *pool* is our word for one hotel:
+Copy your project from @sec-external-sram, call it `memory-management`, and bring `key.c` and `key.h` from @sec-buttons. This is `pool.h`:
 
 ```{.c include="../../examples/46-memory-management/pool.h"}
 ```
 
-In `pool.c`, ask for `stddef.h` and `pool.h`. In the morning, before the first guest comes, the list has to be empty:
+In `pool.c`, include `stddef.h` and `pool.h`. Before the first allocation, the list has to be all zeros:
 
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="clear"}
 ```
 
-Now somebody wants a room. Be the manager for a minute, before you read the code.
+Now somebody wants memory. Do the allocation by hand for a minute, before you read the code.
 
 ::: {.pencil}
-Your list reads `. # . . # . . .`, and a group wants three rooms in a row. Go from the left, and after each room, say how many free ones in a row you've got. Who gets which rooms?
+Your list reads `. # . . # . . .`, and you need three blocks in a row. Go from the left, and after each block, say how many free ones in a row you've got. Which blocks do you get?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
-1, 0, 1, 2, 0, 1, 2, 3. The group gets the last three rooms. You had six free ones, and only just found three together!
+1, 0, 1, 2, 0, 1, 2, 3. You get the last three blocks. You had six free ones, and only just found three together!
 ::::
 :::
 
@@ -60,41 +62,50 @@ That's exactly what the program does:
 ```
 
 1. `bytes + p->block_size` This rounds up. 257 bytes with blocks of 256 make 2 blocks.
-2. `free_in_a_row + 1` Your counting from just now. One taken room, and it drops back to 0.
-3. `p->list[i] = needed` Every room of the group gets the same number, the size of the group.
+2. `free_in_a_row + 1` Your counting from just now. One used block, and it drops back to 0.
+3. `p->list[i] = needed` Every block of the allocation gets the same number, the size of it.
 ::::
 
 If it doesn't work out, the answer is `NULL`, and that means "nothing". Whoever asks for memory has to check for that!
 
-When a group leaves, we work out the number of the first room from its address, look at the list, and cross out as many lines as it says:
+Freeing goes the other way round:
 
+:::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="give"}
 ```
+
+1. `(uint8_t *)memory - p->memory` The distance in bytes from the start of the pool. Divided by the block size, it's the number of the first block.
+2. `count = p->list[first]` That's why we wrote the size into the list: the pointer alone doesn't say it.
+::::
 
 And it's nice to know how full we are:
 
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="used"}
 ```
 
-Is that all? Yes! We were a bit suspicious ourselves. So we let two million guests come and go on a big computer, and checked every time that nobody had been put into somebody else's room.
+Is that all? Yes! We were a bit suspicious ourselves. So we ran two million allocations and frees on a big computer, and checked every time that no block had been handed out twice.
 
-## Two hotels
+## Two pools
 
-We've got two kinds of memory, so we open two of them. The one inside is small and quick, with small rooms. The one outside has rooms with 16 KB each:
+We've got two kinds of memory, so we make two pools. The one in internal RAM is quick, with small blocks. The one in external SRAM is big:
 
+:::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/main.c" snippet="pools"}
 ```
 
+1. `INTERNAL_BLOCKS * 256` 64 blocks of 256 bytes, 16 KB of the 64 KB inside.
+2. `aligned(4)` The first block starts at an address that can be divided by 4. Numbers with 32 bits like that.
+3. `EXTERNAL_BLOCKS * 16384` 64 blocks of 16 KB, the whole external megabyte.
+::::
+
 Both of them use the same functions. You only say which one you mean.
 
-(`aligned(4)` makes sure that the first room starts at an address that can be divided by 4. Numbers with 32 bits like that.)
-
-To see what's happening, we print the list of each one, with a `#` for every room that's taken:
+To see what's happening, we print the list of each one, with a `#` for every used block:
 
 ```{.c include="../../examples/46-memory-management/main.c" snippet="show"}
 ```
 
-And now you run the place. KEY_UP takes five rooms, KEY1 gives back the last ones, and KEY0 changes between the kitchen and the pantry:
+And now it's your turn at the keys. KEY_UP allocates five blocks, KEY1 frees the last allocation, and KEY0 changes between the two pools:
 
 ```{.c include="../../examples/46-memory-management/main.c" snippet="main"}
 ```
@@ -106,29 +117,31 @@ kitchen ##########...................................................... 15%
 pantry  #####........................................................... 7%
 ```
 
-## The guests who never leave
+In the output, `kitchen` is the internal pool and `pantry` the external one, after the kitchen and the pantry of @sec-external-sram.
 
-Look at our program again. It keeps every piece that it has taken, in the array `pieces`. Why do we go to so much trouble?
+## The memory that never comes back
+
+Look at our program again. It keeps every piece that it has allocated, in the array `pieces`. Why do we go to so much trouble?
 
 ::: {.think}
-Suppose we had only one pointer, `p`. You press KEY_UP, and `p` gets five rooms. You press it again, and `p` gets five *new* ones. Now you'd like to give back the first five. What do you hand to `pool_give_back`?
+Suppose we had only one pointer, `p`. You press KEY_UP, and `p` gets five blocks. You press it again, and `p` gets five *new* ones. Now you'd like to give back the first five. What do you hand to `pool_give_back`?
 :::
 
-You've got nothing to hand over. Nobody has their address anymore, so nobody can give them back. They're taken, forever.
+You've got nothing to hand over. Nobody has their address anymore, so nobody can free them. They're used, forever.
 
-That's called a *memory leak*. It's one of the most famous mistakes in the world, and it's so mean because nothing happens at first. The program runs for an hour, for a day, for a week. And then, all of a sudden, there's no room left, and nobody knows why. Have you ever heard that you should "just restart it once a week"? Quite often, that's what's behind it.
+That's called a *memory leak*. It's one of the most famous mistakes in the world, and it's so mean because nothing happens at first. The program runs for an hour, for a day, for a week. And then, all of a sudden, there's no memory left, and nobody knows why. Have you ever heard that you should "just restart it once a week"? Quite often, that's what's behind it.
 
-So here's the rule, and it's a simple one: **whoever takes something also has to give it back.** Decide who that is before you write the first line.
+So here's the rule, and it's a simple one: **whoever allocates something also has to free it.** Decide who that is before you write the first line.
 
 ::: {.mascot .cauliflower}
-Many programs for small chips don't do any of this. In an airplane or a pacemaker, it's often even forbidden! (*MISRA C*, a famous set of rules born in the car industry, bans it.) There, everything gets its fixed place at the beginning, and nobody ever has to say sorry. If you can do without it, you'll sleep better.
+Many programs for small chips don't do any of this. In an airplane or a pacemaker, it's often even forbidden! (*MISRA C*, a famous set of rules born in the car industry, bans it.) There, everything gets its fixed place at the beginning, and no allocation can ever fail. If you can do without it, you'll sleep better.
 :::
 
 ::: {.recap}
-- Memory comes in blocks of one size, and a list says who's where and how many blocks each group took.
+- A pool hands out blocks of one size, and a list says which ones are used and how many each allocation took.
 - You need free blocks *next to each other*. Without them you get `NULL`, so always check for it.
 - Holes scattered all over are called fragmentation.
-- Whoever takes something has to give it back.
+- Whoever allocates something has to free it.
 - Two pools, one inside and one outside, share the same functions.
 :::
 
@@ -141,9 +154,9 @@ Many programs for small chips don't do any of this. In an airplane or a pacemake
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Why can't we just move the guests together, to get rid of the gaps?
+## Why can't we just move the allocations together, to get rid of the gaps?
 
-Because they've all got a key with their room number on it. Somewhere in the program, there's a pointer to the old place, and we don't know where. If we moved them, all these pointers would suddenly point to somebody else.
+Because somewhere in the program, there's a pointer to each old place, and we don't know where. If we moved them, all these pointers would suddenly point to somebody else.
 :::
 
 ## Can you spot the bug?
@@ -151,11 +164,11 @@ Because they've all got a key with their room number on it. Somewhere in the pro
 This one loads a picture, jots something down, and shows the picture. But there's always a black stripe across the top of it. What's wrong?
 
 ```c
-uint16_t *picture = pool_take(&pantry, size);
+uint16_t *picture = pool_take(&external, size);
 load(picture, size);
-pool_give_back(&pantry, picture);
+pool_give_back(&external, picture);
 
-char *notes = pool_take(&pantry, 16000);
+char *notes = pool_take(&external, 16000);
 memset(notes, 0, 16000);
 
 draw_picture(0, 0, 320, 480, picture);
@@ -164,21 +177,21 @@ draw_picture(0, 0, 320, 480, picture);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-The guest has already given back the key, and then goes back into the room. Meanwhile, somebody else has moved in: `notes` got the very same room, the first free one, and wiped the beginning of the picture.
+The program frees the picture and then keeps using the pointer. Meanwhile, `notes` got the very same block, the first free one, and wiped the beginning of the picture.
 
-First draw, then give back. And a good habit is to write `picture = NULL;` right after that, so that nobody can use the old key by accident.
+First draw, then free. And a good habit is to write `picture = NULL;` right after that, so that nobody can use the old pointer by accident.
 :::
 
 ## Your turn
 
-1. Let KEY2 give back the *first* piece instead of the last one. Can you make holes now?
-2. Search from the other end of the corridor for big pieces, and from this one for small ones. Does it help against the holes?
-3. What happens if somebody gives back the same key twice, right away? And what if somebody else has moved in between? Make `pool_give_back` notice what it can, and find out which of the two it can't.
+1. Let KEY2 free the *first* piece instead of the last one. Can you make holes now?
+2. Search from the end of the list for big pieces, and from the start for small ones. Does it help against the holes?
+3. What happens if somebody frees the same pointer twice, right away? And what if those blocks were allocated again in between? Make `pool_give_back` notice what it can, and find out which of the two it can't.
 
 ## What we changed from the original {.unnumbered}
 
 This chapter follows chapter 46 of the original guide (PDF pages 660 to 670), with a few differences:
 
-- It walks through the rooms from the back to the front. We start at the front.
+- It walks through the blocks from the back to the front. We start at the front.
 - It has one pointer, and shows the leak by pressing the button twice. We tell about the leak, but our program doesn't have it.
 - It shows the percentage on the screen. We print the whole list, and you don't need a screen.

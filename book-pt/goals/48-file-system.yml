@@ -6,6 +6,6 @@
     - goal: "Baixar o FatFs e configurar"
       where: "Baixe e arrume"
     - goal: "Escrever as cinco funções de disco que ligam o FatFs ao armazenamento"
-      where: "Cinco respostas"
+      where: "As cinco funções de disco"
     - goal: "Montar os discos, formatar no primeiro uso e escrever e ler um arquivo"
       where: "Querido diário, mais uma vez"

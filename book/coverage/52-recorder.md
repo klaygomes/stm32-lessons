@@ -8,22 +8,22 @@ Every point in the original, and where it went.
 | 785 | What the program does: check the SD card, VS1053 RAM and sine tests, record and play; show file name, time and AGC | kept | The recorder, in the serial window; the tests of the chip are in the chapter before |
 | 785 | Keys: KEY_UP and KEY1 AGC, KEY2 save, KEY0 pause or start, touch key plays the latest recording; DS0 program status, DS1 recording status | kept | The recorder; KEY2 plays instead of the touch key |
 | 785 | Chapter map 52.1 to 52.4: WAV, hardware, software, result | dropped | Our page has its own contents list |
-| 786 | WAV (WAVE): Microsoft's waveform format for Windows, extension .wav, follows RIFF, widely supported | kept | The introduction and A label for the box |
+| 786 | WAV (WAVE): Microsoft's waveform format for Windows, extension .wav, follows RIFF, widely supported | kept | The introduction and First the header, then the sound |
 | 786 | Supports compression such as MSADPCM and CCITT A-law, several bit depths, rates and channels; at 44.1 kHz 16-bit it matches CD quality | kept | Numbers, 8000 times per second, and the diagram |
 | 786 | The VS1053 records WAV as PCM (raw samples, no compression) or IMA ADPCM (4:1 compression) | kept | Numbers, 8000 times per second and the sleepy cauliflower |
 | 786 | This chapter records PCM: 16-bit, 8 kHz, mono | kept | Numbers, 8000 times per second |
-| 786 | A WAVE file is chunks: RIFF WAVE, format, optional fact, data | kept | A label for the box; the fact part is named at the end |
-| 786 | Figure: each chunk is a 4-byte ASCII identifier, a 4-byte size, then data | kept | A label for the box, in the diagram |
-| 786 | The size excludes the 8 bytes of identifier and size, so the real chunk is size plus 8 | kept | A label for the box, in the diagram |
-| 786-787 | RIFF chunk and code: "RIFF" (0x46464952), size = file size - 8, format "WAVE" (0x45564157) | kept | A label for the box, in the diagram |
-| 787 | Format chunk identifier "fmt " (note the space); usually 16 bytes, some programs write 18 with 2 extra bytes | kept | A label for the box, in the diagram and the struct |
-| 787 | Code: ChunkFMT: id 0x20746D66, size, audio format, channels, sample rate (0x1F40 = 8000), byte rate, block align, bits per sample (4 for ADPCM) | kept | A label for the box, in the diagram and the struct |
+| 786 | A WAVE file is chunks: RIFF WAVE, format, optional fact, data | kept | First the header, then the sound; the fact part is named at the end |
+| 786 | Figure: each chunk is a 4-byte ASCII identifier, a 4-byte size, then data | kept | First the header, then the sound, in the diagram |
+| 786 | The size excludes the 8 bytes of identifier and size, so the real chunk is size plus 8 | kept | First the header, then the sound, in the diagram |
+| 786-787 | RIFF chunk and code: "RIFF" (0x46464952), size = file size - 8, format "WAVE" (0x45564157) | kept | First the header, then the sound, in the diagram |
+| 787 | Format chunk identifier "fmt " (note the space); usually 16 bytes, some programs write 18 with 2 extra bytes | kept | First the header, then the sound, in the diagram and the struct |
+| 787 | Code: ChunkFMT: id 0x20746D66, size, audio format, channels, sample rate (0x1F40 = 8000), byte rate, block align, bits per sample (4 for ADPCM) | kept | First the header, then the sound, in the diagram and the struct |
 | 787 | Fact chunk: optional, identifier "fact", usually follows the format chunk in non-PCM files | dropped | Only for squeezed files; named at the end |
 | 787 | Code: ChunkFACT: id 0x74636166, size 4, size of the data once converted to PCM; not used here | dropped | Only for squeezed files; named at the end |
-| 787 | Data chunk: identifier "data", size, then the samples; the bit layout depends on channels and depth | kept | A label for the box |
-| 788 | Figure: sample layout for 8 and 16 bit, mono and stereo (left then right, low byte then high) | kept | A label for the box, the diagram has one or two ears |
+| 787 | Data chunk: identifier "data", size, then the samples; the bit layout depends on channels and depth | kept | First the header, then the sound |
+| 788 | Figure: sample layout for 8 and 16 bit, mono and stereo (left then right, low byte then high) | kept | First the header, then the sound, the diagram has one or two channels |
 | 788 | Here 16-bit mono: 2 bytes per sample, low byte first | kept | Fetching the numbers |
-| 788 | Code: ChunkDATA: id 0x61746164 and size (comment says file size - 60) | kept | A label for the box (see errata.md) |
+| 788 | Code: ChunkDATA: id 0x61746164 and size (comment says file size - 60) | kept | First the header, then the sound (see errata.md) |
 | 788 | Figure: registers for PCM recording: MODE bits 2, 12, 14; AICTRL0 rate 8000 to 48000 Hz; AICTRL1 gain (1024 = 1x, 0 = automatic) | kept | "Listen!" |
 | 788 | Figure (cont.): AICTRL2 maximum automatic gain (65535 = 64x); AICTRL3 bits 1:0 channel (joint, dual, left, right), bit 2 ADPCM or linear PCM, rest zero | kept | "Listen!" |
 | 788 | AICTRL0 = 8000 for 8 kHz | kept | "Listen!" |
@@ -35,7 +35,7 @@ Every point in the original, and where it went.
 | 789 | Read loop: when HDAT1 is non-zero, read that many words from HDAT0, repeat | kept | Fetching the numbers |
 | 789 | Step 1: set the PCM parameters (linear, 8 kHz, 16-bit, mono, microphone, AGC); they define the file | kept | "Listen!" |
 | 789 | Step 2: activate PCM mode and load the patch | kept | "Listen!" and A chip with a small mistake |
-| 789 | Step 3: create the WAV file and write the header first | kept | A label for the box and The recorder |
+| 789 | Step 3: create the WAV file and write the header first | kept | First the header, then the sound and The recorder |
 | 789 | Step 4: keep reading HDAT0 into the file, counting the size | kept | The recorder |
 | 789-790 | Step 5: compute the sizes, rewrite the header, close the file | kept | The recorder, stop |
 | 790 | A file is only really recorded in the file system after f_close | kept | The recorder, stop |
@@ -46,8 +46,8 @@ Every point in the original, and where it went.
 | 791 | Code: recoder_enter_rec_mode: BASS 0, AICTRL0 8000, AICTRL1 agc, AICTRL2 0, AICTRL3 6 (left channel, mic mono) | kept | "Listen!" |
 | 791 | Code: CLOCKF 0x2000 (2x, no add, 12.288 MHz), MODE 0x5804 (commented "mic, recording on"), wait 5 ms (at least 1.35), load wav_plugin (40 words) | kept | "Listen!", with the microphone (see errata.md) |
 | 791 | Explanation: 8 kHz 16-bit mono linear PCM with AGC from the parameter; the patch fixes the recording bug | kept | A chip with a small mistake |
-| 792 | Code: recoder_wav_init: RIFF and fmt fields, size 16, PCM format 1, 1 channel, 8000 Hz, byte rate 16000, align 2, 16 bits, data id; both sizes 0 for now | kept | A label for the box |
-| 792 | Code: __WaveHeader is the packed RIFF, fmt and data chunks, with no fact chunk for linear PCM | kept | A label for the box |
+| 792 | Code: recoder_wav_init: RIFF and fmt fields, size 16, PCM format 1, 1 channel, 8000 Hz, byte rate 16000, align 2, 16 bits, data id; both sizes 0 for now | kept | First the header, then the sound |
+| 792 | Code: __WaveHeader is the packed RIFF, fmt and data chunks, with no fact chunk for linear PCM | kept | First the header, then the sound |
 | 792 | Code: recoder_play: files go in the SD RECORDER folder | kept | The recorder, our arrays have a fixed size |
 | 793 | Code: recoder_play variables: state byte (bit 7 recording, bit 0 paused), elapsed seconds, default AGC 4 | kept | The recorder, our arrays have a fixed size |
 | 793 | Code: open 0:/RECORDER, creating it if missing; allocate FIL, header, 512-byte buffer and 30-byte path name | kept | The recorder, our arrays have a fixed size |

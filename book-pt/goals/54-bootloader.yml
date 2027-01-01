@@ -6,7 +6,7 @@
     - goal: "Compilar uma aplicação que roda a partir de outro endereço inicial"
       where: "Um programa que mora em outro lugar"
     - goal: "Mudar a tabela de vetores para a da aplicação"
-      where: "Leve a sua agenda telefônica"
+      where: "Leve a sua tabela de vetores"
     - goal: "Pular para a aplicação depois de conferi-la"
       where: "O pulo"
     - goal: "Receber um programa novo pela porta serial, guardar e rodar"

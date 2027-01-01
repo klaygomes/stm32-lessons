@@ -2,10 +2,10 @@
   subject: "Mover dados com o DMA enquanto o processador faz outra coisa"
   goals:
     - goal: "Explicar o que uma transferência de DMA precisa saber"
-      where: "O bilhete de entrega"
+      where: "O que o DMA precisa saber"
     - goal: "Escolher o canal de DMA que atende um periférico"
-      where: "Quem chama o entregador?"
+      where: "Quem chama o DMA?"
     - goal: "Configurar uma transferência da memória para a USART1"
-      where: "Escreva o bilhete"
+      where: "Configure a transferência"
     - goal: "Começar uma transferência com um botão e continuar piscando até terminar"
       where: "Enquanto isso, faça outra coisa"

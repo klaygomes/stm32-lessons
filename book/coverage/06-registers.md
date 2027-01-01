@@ -8,34 +8,34 @@ Every point in the original, and where it went.
 | 55 | Where to read more: the chip datasheet (STM32F103ZET6.pdf) and the "memory and bus architecture" section of the STM32F1xx reference manual | kept | Links to ST's manual in the text and tips |
 | 55 | Why it matters: seeing how C wraps the low level registers prepares the reader for programming with the library functions later | kept | One struct for all the ports |
 | 55 | Chapter map: 6.1 memory mapping, 6.2 what registers and register mapping are, 6.3 how to access STM32 register contents | dropped | The sidebar shows the sections |
-| 56 | Program memory, data memory, registers and I/O ports all sit in one linear 4 GB address space | kept | One long street |
+| 56 | Program memory, data memory, registers and I/O ports all sit in one linear 4 GB address space | kept | Everything has an address |
 | 56 | These are the parts on the slave (driven) side of the buses from the earlier chapter, and they are what our programs operate on | dropped | The bus diagram belongs to the chip chapter |
-| 56 | Memory has no address of its own: the chip maker or the user assigns it, and assigning addresses is called memory mapping | kept | One long street |
-| 56 | Giving memory a second address is called remapping | kept | One long street |
+| 56 | Memory has no address of its own: the chip maker or the user assigns it, and assigning addresses is called memory mapping | kept | Everything has an address |
+| 56 | Giving memory a second address is called remapping | kept | Everything has an address |
 | 56 | Figure: datasheet Figure 9, memory map. The 4 GB as eight 512 MB blocks, expanded into Code (alias area, Flash, system memory, option bytes, reserved), SRAM (64 KB, bit-band aliased), every peripheral's address range, and the FSMC banks and registers | kept | Figure fig-memory-map |
 | 56 | Tip: a clearer copy of the memory map is in the chip datasheet, page 38 | dropped | The interactive map replaces it |
-| 57 | ARM splits the 4 GB evenly into 8 blocks of 512 MB each, and each block has its own purpose | kept | One long street |
-| 57 | A block is very large and chip makers put their own peripherals inside it. More memory and peripherals cost more, so the STM32 uses only part of each block | kept | One long street |
+| 57 | ARM splits the 4 GB evenly into 8 blocks of 512 MB each, and each block has its own purpose | kept | Everything has an address |
+| 57 | A block is very large and chip makers put their own peripherals inside it. More memory and peripherals cost more, so the STM32 uses only part of each block | kept | Everything has an address |
 | 57 | Figure (table): Block 0 "SRAM (FLASH)" 0x0000 0000 to 0x1FFF FFFF; Block 1 SRAM 0x2000 0000 to 0x3FFF FFFF; Block 2 on-chip peripherals 0x4000 0000 to 0x5FFF FFFF | kept | Figure fig-memory-map, with the limits corrected |
 | 57 | Same table: Block 3 FSMC bank1 and bank2 0x6000 0000 to 0x7FFF FFFF; Block 4 FSMC bank3 and bank4 0x8000 0000 to 0x9FFF FFFF | kept | Figure fig-memory-map, with the limits corrected |
 | 57 | Same table: Block 5 FSMC registers 0xA000 0000 to "0xCFFF FFFF"; Block 6 not used "0xD000 0000" to 0xDFFF FFFF; Block 7 Cortex-M3 internal peripherals 0xE000 0000 to 0xFFFF FFFF (the Block 5 and 6 limits are wrong, see the memory map figure) | kept | Figure fig-memory-map, with the limits corrected |
-| 57 | Blocks 0, 1 and 2 matter most to us: they hold the internal Flash, the RAM and the on-chip peripherals | kept | One long street |
-| 57 | Block 0 is mainly for on-chip Flash | kept | One long street |
-| 57 | STM32F103 Flash is at most 512 KB (wrong for XL-density parts, up to 1 MB); our STM32F103ZET6 has 512 KB | kept | One long street, corrected in What we changed |
-| 57 | Bigger on-chip Flash or SRAM raises the chip cost, so it is usually not very large; 512 KB is enough for common applications | kept | One long street |
+| 57 | Blocks 0, 1 and 2 matter most to us: they hold the internal Flash, the RAM and the on-chip peripherals | kept | Everything has an address |
+| 57 | Block 0 is mainly for on-chip Flash | kept | Everything has an address |
+| 57 | STM32F103 Flash is at most 512 KB (wrong for XL-density parts, up to 1 MB); our STM32F103ZET6 has 512 KB | kept | Everything has an address, corrected in What we changed |
+| 57 | Bigger on-chip Flash or SRAM raises the chip cost, so it is usually not very large; 512 KB is enough for common applications | kept | Everything has an address |
 | 57 | 0x0000 0000 to 0x0007 FFFF: alias of Flash, system memory or SRAM, depending on the BOOT pins | kept | Figure fig-memory-map, corrected in What we changed: RAM has no mirror |
 | 57 | 0x0008 0000 to 0x07FF FFFF: reserved | kept | Figure fig-memory-map says Reserved |
 | 57 | 0x0800 0000 to 0x0807 FFFF: on-chip Flash (512 KB), where the programs we write are stored | kept | Figure fig-memory-map |
 | 57 | 0x0808 0000 to 0x1FFF EFFF: reserved | kept | Figure fig-memory-map says Reserved |
-| 58 | 0x1FFF F000 to 0x1FFF F7FF: system memory, holding the ISP bootloader ST programmed at the factory; the user cannot change it | kept | One long street |
-| 58 | The system memory bootloader is what serial port downloading uses | kept | One long street |
+| 58 | 0x1FFF F000 to 0x1FFF F7FF: system memory, holding the ISP bootloader ST programmed at the factory; the user cannot change it | kept | Everything has an address |
+| 58 | The system memory bootloader is what serial port downloading uses | kept | Everything has an address |
 | 58 | 0x1FFF F800 to 0x1FFF F80F: option bytes, which set read and write protection, BOR level (the F103 has none), software or hardware watchdog, and reset on standby or stop mode | kept | Figure fig-memory-map, without the option this chip does not have |
 | 58 | Tip: if the chip gets locked by accident, boot from RAM to change the matching option bits | dropped | We could not confirm it in ST's manual |
 | 58 | 0x1FFF F810 to 0x1FFF FFFF: reserved | kept | Figure fig-memory-map says Reserved |
-| 58 | Block 1 is for on-chip SRAM; the STM32F103ZET6 has 64 KB | kept | One long street |
-| 58 | 0x2000 0000 to 0x2000 FFFF: SRAM, 64 KB | kept | One long street |
+| 58 | Block 1 is for on-chip SRAM; the STM32F103ZET6 has 64 KB | kept | Everything has an address |
+| 58 | 0x2000 0000 to 0x2000 FFFF: SRAM, 64 KB | kept | Everything has an address |
 | 58 | 0x2001 0000 to 0x3FFF FFFF: reserved | kept | Figure fig-memory-map says Reserved |
-| 58 | Block 2 is for on-chip peripherals, split by bus speed into AHB and APB, with APB split again into APB1 and APB2 | kept | One long street |
+| 58 | Block 2 is for on-chip peripherals, split by bus speed into AHB and APB, with APB split again into APB1 and APB2 | kept | Everything has an address |
 | 58 | 0x4000 0000 to 0x4000 77FF: APB1 peripherals; 0x4000 7800 to 0x4000 FFFF: reserved | kept | Figure fig-memory-map |
 | 58 | 0x4001 0000 to 0x4001 3FFF: APB2 peripherals; 0x4001 4000 to 0x4001 7FFF: reserved | kept | Figure fig-memory-map |
 | 58 | 0x4001 8000 to 0x4002 33FF: AHB peripherals | kept | Figure fig-memory-map |
@@ -51,14 +51,14 @@ Every point in the original, and where it went.
 | 59 | Example: the unit at 0x4001 0C10 is the GPIOB bit set/reset function, so we name it GPIOB_BSRR; how to find that out is explained later | kept | So, what is a register? |
 | 59 | Registers are memory units with specific functions, so accessing them means operating on memory, which C pointers can do | kept | So, what is a register? |
 | 59 | Running question: how do we make GPIOB pin 5 output a low level in C? | kept | Talking to it in C |
-| 59 | On-chip peripherals are said to be on "four" buses (only three are listed): APB1 carries the low speed peripherals, APB2 and AHB the high speed ones | kept | One long street, as three buses |
+| 59 | On-chip peripherals are said to be on "four" buses (only three are listed): APB1 carries the low speed peripherals, APB2 and AHB the high speed ones | kept | Everything has an address, as three buses |
 | 59 | A bus base address is the lowest address of the bus, and is also the address of the first peripheral on it | kept | Finding the address |
 | 59 | APB1 has the lowest address, so on-chip peripherals start there; it is also called the peripheral base address | kept | Finding the address |
 | 60 | In the memory map, Block 2 has "4" large parts (the table shows 3), each with a start address called its base address; the distance from a base address is the offset | kept | Finding the address |
 | 60 | Figure (table): bus base address and offset from the peripheral base: APB1 0x4000 0000, 0x0; APB2 0x4001 0000, 0x0001 0000; AHB 0x4001 8000, 0x0001 8000 | kept | Finding the address and fig-memory-map, with the AHB base corrected |
 | 60 | APB1's offset is 0, so its base is also the base of peripheral Block 2 | kept | Figure fig-address and Figure fig-memory-map |
 | 60 | Each peripheral on a bus has its own address range; the first (lowest) address is its base address, also called its boundary address | kept | Figure fig-address and Figure fig-memory-map |
-| 60 | Where to look: peripheral boundary addresses are on page 28 of the Chinese reference manual. GPIO is the example and other peripherals work the same way | kept | Manual link in One long street |
+| 60 | Where to look: peripheral boundary addresses are on page 28 of the Chinese reference manual. GPIO is the example and other peripherals work the same way | kept | Manual link in Everything has an address |
 | 60 | Figure (table): GPIOA to GPIOG base addresses 0x4001 0800, 0C00, 1000, 1400, 1800, 1C00, 2000, with offsets from APB2 of 0x0800 to 0x2000 in steps of 0x400 | kept | Figure fig-address |
 | 60 | All GPIO ports are on APB2 and are high speed peripherals; APB2 base is 0x4001 0000, so GPIOA's offset is "800" (means 0x800) | kept | Figure fig-address |
 | 60 | A peripheral's registers lie inside that peripheral's address range | kept | Figure fig-address |

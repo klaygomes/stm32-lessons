@@ -8,16 +8,16 @@
 #include "usart.h"
 
 // start snippet pools
-#define KITCHEN_BLOCKS  64
-#define PANTRY_BLOCKS   64
+#define INTERNAL_BLOCKS  64
+#define EXTERNAL_BLOCKS  64
 
-static uint8_t kitchen_memory[KITCHEN_BLOCKS * 256] __attribute__((aligned(4)));
-static uint16_t kitchen_list[KITCHEN_BLOCKS];
-static IN_EXTRA_MEMORY uint8_t pantry_memory[PANTRY_BLOCKS * 16384];
-static uint16_t pantry_list[PANTRY_BLOCKS];
+static uint8_t internal_memory[INTERNAL_BLOCKS * 256] __attribute__((aligned(4)));
+static uint16_t internal_list[INTERNAL_BLOCKS];
+static IN_EXTRA_MEMORY uint8_t external_memory[EXTERNAL_BLOCKS * 16384];
+static uint16_t external_list[EXTERNAL_BLOCKS];
 
-static const pool kitchen = {kitchen_memory, kitchen_list, 256, KITCHEN_BLOCKS};
-static const pool pantry  = {pantry_memory, pantry_list, 16384, PANTRY_BLOCKS};
+static const pool internal = {internal_memory, internal_list, 256, INTERNAL_BLOCKS};
+static const pool external  = {external_memory, external_list, 16384, EXTERNAL_BLOCKS};
 // end snippet pools
 
 // start snippet show
@@ -36,7 +36,7 @@ static void show(const char *name, const pool *p)
 
 int main(void)
 {
-    const pool *current = &kitchen;
+    const pool *current = &internal;
     const pool *taken_from[MOST_PIECES];
     void *pieces[MOST_PIECES];
     int count = 0;
@@ -46,8 +46,8 @@ int main(void)
     KEY_Init();
     USART1_Init(115200);
     Extra_Init();
-    pool_clear(&kitchen);
-    pool_clear(&pantry);
+    pool_clear(&internal);
+    pool_clear(&external);
 
     while (1) {
         int key = KEY_Scan(0);
@@ -67,12 +67,12 @@ int main(void)
             pool_give_back(taken_from[count], pieces[count]);
         }
         if (key == KEY0_PRESSED) {
-            current = current == &kitchen ? &pantry : &kitchen;
+            current = current == &internal ? &external : &internal;
         }
         if (key != NO_KEY) {
             LED0 = !LED0;
-            show("kitchen", &kitchen);
-            show("pantry", &pantry);
+            show("kitchen", &internal);
+            show("pantry", &external);
         }
     }
 }

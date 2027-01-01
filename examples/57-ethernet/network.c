@@ -38,7 +38,7 @@ static err_t give_to_chip(struct netif *netif, struct pbuf *packet)
 }
 // end snippet out
 
-// start snippet in
+// start snippet receive
 static void take_from_chip(void)
 {
     int count;
@@ -54,7 +54,7 @@ static void take_from_chip(void)
         }
     }
 }
-// end snippet in
+// end snippet receive
 
 // start snippet port
 #define SERIAL_NUMBER ((const uint8_t *)0x1FFFF7E8)

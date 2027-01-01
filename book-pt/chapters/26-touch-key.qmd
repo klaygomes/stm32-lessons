@@ -6,23 +6,23 @@ description: "Um botão sem nenhuma peça que se mexe. Na verdade, é um botão 
 
 Olhe o canto de baixo da placa, à direita, do lado dos botões amarelos. Tem um quadradinho azul com quatro caracteres chineses, 触摸按键. Quer dizer só *botão de toque*. Aperte. Nada se mexe, nada faz clique. É só um pedaço de cobre achatado debaixo de uma camada de tinta.
 
-E mesmo assim é um botão. Você tem dezenas deles em casa, no fogão, na máquina de lavar, e a frente inteira do celular é um deles. Eles não gastam nunca, porque não têm nada dentro para quebrar. Mas como é que um pedaço de metal sabe que você está ali? A resposta passa pelo cronômetro do @sec-input-capture.
+E mesmo assim é um botão. Você tem dezenas deles em casa, no fogão, na máquina de lavar, e a frente inteira do celular é um deles. Eles não gastam nunca, porque não têm nada dentro para quebrar. Mas como é que um pedaço de metal sabe que você está ali? A resposta passa pela captura de entrada do @sec-input-capture.
 
-## Você é um balde
+## Você faz parte do capacitor
 
-Lembra do capacitor do @sec-minimal-system, aquele baldinho de eletricidade? O engraçado é que nem precisa comprar um. Dois pedaços de metal pertinho um do outro já formam, sozinhos, um capacitor bem pequeno. A área de toque (o *pad*, como se diz na bancada) e o metal em volta dela são um par desses. É um balde minúsculo, mas está lá.
+Lembra do capacitor do @sec-minimal-system, que armazena eletricidade? O engraçado é que nem precisa comprar um. Dois pedaços de metal pertinho um do outro já formam, sozinhos, um capacitor bem pequeno. A área de toque (o *pad*, como se diz na bancada) e o metal em volta dela são um par desses. É um capacitor minúsculo, mas está lá.
 
-E aí chega o seu dedo. Você é, em boa parte, água salgada, que conduz eletricidade muito bem. Então, quando você põe o dedo na área de toque, passa a fazer parte do balde. E você é grande!
+E aí chega o seu dedo. Você é, em boa parte, água salgada, que conduz eletricidade muito bem. Então, quando você põe o dedo na área de toque, passa a fazer parte do capacitor. E você é grande!
 
-O truque inteiro é esse. Não dá para ver o balde, mas dá para medir quanto tempo ele leva para encher. E com o seu dedo em cima, leva mais.
+O truque inteiro é esse. Não dá para ver esse capacitor, mas dá para medir quanto tempo ele leva para carregar. E com o seu dedo em cima, leva mais.
 
 ::: {#fig-touch-lab}
 {{< include ../diagrams/_touch-lab.qmd >}}
 
-A tensão na área de toque enquanto ela enche. A linha clarinha é sem dedo.
+A tensão na área de toque enquanto ela carrega. A linha clarinha é sem dedo.
 :::
 
-Entre a área de toque e os 3,3 V, a placa tem um resistor, o R25, de um milhão de ohms. É bastante, então o balde enche por um canudo muito fino, devagar o suficiente para a gente assistir. Quer dizer, *devagar*. Sem dedo, são cerca de 20 milionésimos de segundo. Só que o seu chip tem um cronômetro que conta 72 ticks em cada um deles. Então não tem problema nenhum!
+Entre a área de toque e os 3,3 V, a placa tem um resistor, o R25, de um milhão de ohms. É bastante, então só passa um fiozinho de corrente, e a área de toque carrega devagar o suficiente para a gente assistir. Quer dizer, *devagar*. Sem dedo, são cerca de 20 milionésimos de segundo. Só que o seu chip tem um timer que conta 72 ticks em cada um deles. Então não tem problema nenhum!
 
 ## Um jumper para mudar de lugar
 
@@ -45,12 +45,12 @@ Copie o projeto do @sec-input-capture e chame de `touch-key`. Os arquivos da cap
 ```
 
 ::: {.think}
-Você tem um balde que não dá para ver, e quer saber quanto tempo ele leva para encher. Por onde você começaria?
+Você tem um capacitor que não dá para ver, e quer saber quanto tempo ele leva para carregar. Por onde você começaria?
 :::
 
-Por um balde vazio! O pino vira saída e vai para nível baixo, e tudo escorre. Aí você solta. O pino vira entrada flutuante, ou seja, só escuta, e agora o resistor enche o balde, sozinho. E o timer anota quando o pino passa do nível baixo para o alto.
+Por um capacitor descarregado! O pino vira saída e vai para nível baixo, e a área de toque descarrega. Aí você solta. O pino vira entrada flutuante, ou seja, só escuta, e agora o resistor carrega a área, sozinho. E o timer captura o momento em que o pino passa do nível baixo para o alto.
 
-O pino troca de função o tempo todo, então isso ganha uma funçãozinha. O `touch.c` começa assim:
+O pino troca de modo o tempo todo, então isso ganha uma funçãozinha. O `touch.c` começa assim:
 
 ```c
 #include "touch.h"
@@ -64,10 +64,18 @@ uint32_t touch_untouched;
 
 E aqui está a medição em si. Dá para ler como uma receita:
 
+:::: {.code-notes}
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="measure"}
 ```
 
-Não precisa de interrupção. É tão rápido que dá para ficar ali parado esperando a anotação. Mas e se o pino *nunca* subir, porque o jumper está fora do lugar? A gente ficaria ali para sempre. Então, se o contador deu a volta inteira, a gente desiste e devolve o maior número que existe.
+1. `GPIO_ResetBits` O nível baixo já fica pronto antes de o pino virar saída.
+2. `delay_ms(1)` Tempo de sobra para descarregar a área de toque.
+3. `TIM_ClearFlag` Flags antigas têm que sair: `CC2` avisa que houve captura, `Update` que o contador deu a volta.
+4. `GPIO_Mode_IN_FLOATING` Solta. Daqui em diante, o R25 carrega a área de toque.
+5. `return 65535` Uma volta inteira sem captura: a gente desiste, com o maior número que existe.
+::::
+
+Não precisa de interrupção. É tão rápido que dá para ficar ali parado esperando. E sem esse `return`, um jumper fora do lugar deixaria a gente esperando para sempre.
 
 ## Como é o "não tem ninguém"?
 
@@ -76,7 +84,7 @@ A função `Touch_Init` começa com coisas que você já sabe de cor. Os clocks,
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="timer" dedent=4}
 ```
 
-Depois o canal. É a mesma ficha do capítulo passado, só que com um 2:
+Depois o canal. É a mesma struct do @sec-input-capture, só que com um 2:
 
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="channel" dedent=4}
 ```
@@ -146,8 +154,8 @@ Apareceu "Untouched: 65535 ticks", ou um número bem pequeno? Então a área de 
 :::
 
 ::: {.recap}
-- A área de toque e o metal em volta fazem um baldinho, e o seu dedo aumenta o balde. Aí ele enche mais devagar.
-- O R25 enche o balde através de um milhão de ohms, devagar o bastante para o TIM5 cronometrar a 72 MHz.
+- A área de toque e o metal em volta formam um capacitor minúsculo, e o seu dedo o aumenta. Aí ele carrega mais devagar.
+- O R25 carrega esse capacitor através de um milhão de ohms, devagar o bastante para o TIM5 cronometrar a 72 MHz.
 - A área de toque só chega ao PA1 com o jumper do J8 entre `P_T` e `ADC`.
 - A placa aprende o tempo sem toque quando liga. Um quarto a mais quer dizer dedo.
 :::
@@ -157,13 +165,13 @@ Apareceu "Untouched: 65535 ticks", ou um número bem pequeno? Então a área de 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Funcionaria com um resistor de 1K no lugar do de um milhão de ohms?
 
-Não. O balde ia encher mil vezes mais rápido, em cerca de 20 *bilionésimos* de segundo. Isso dá um ou dois ticks, com ou sem dedo. Tem que ser um canudo fino, senão não há o que medir.
+Não. A área de toque ia carregar mil vezes mais rápido, em cerca de 20 *bilionésimos* de segundo. Isso dá um ou dois ticks, com ou sem dedo. A resistência tem que ser grande, senão não há o que medir.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Um lápis de plástico e uma colher de metal na sua mão: qual dos dois a área de toque deveria sentir?
 
-A colher. Metal conduz, então através dela a área ainda sente você. Plástico não conduz, e o balde continua pequeno. (Deite a colher na área. Se só a pontinha encostar, pode ser pouco.)
+A colher. Metal conduz, então através dela a área ainda sente você. Plástico não conduz, e o capacitor continua pequeno. (Deite a colher na área. Se só a pontinha encostar, pode ser pouco.)
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -183,9 +191,9 @@ set_pin(GPIO_Mode_IN_FLOATING);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Riscaram só um dos dois recados. O contador dá a volta inteira a cada 0,91 milissegundo, e está rodando desde a `Touch_Init`. Então o recado `TIM_FLAG_Update`, "dei a volta", já está lá.
+Abaixaram só uma das duas flags. O contador dá a volta inteira a cada 0,91 milissegundo, e está rodando desde a `Touch_Init`. Então a flag `TIM_FLAG_Update`, "dei a volta", já está levantada.
 
-O loop dá a primeira espiada na mesma hora. Captura ainda não tem, porque o balde precisa de cerca de 20 milionésimos de segundo. Mas tem aquele recado velho, aí a função acha que já esperou uma volta inteira e desiste. Todas as vezes.
+O loop dá a primeira espiada na mesma hora. Captura ainda não tem, porque a carga leva cerca de 20 milionésimos de segundo. Mas tem aquela flag velha, aí a função acha que já esperou uma volta inteira e desiste. Todas as vezes.
 :::
 
 ## Agora é com você {#your-turn}

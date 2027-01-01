@@ -4,11 +4,11 @@ Every point in the original, and where it went.
 
 | PDF page | Point in the original | Status | Where, or why |
 |---|---|---|---|
-| 849 | Chapter 56 "USB (slave) card reader experiment": follows the virtual serial port chapter and makes the STM32 USB into a card reader | kept | The introduction and Two disks behind one door |
-| 849 | What the program does: detect the SD card and SPI flash, get and show their capacity (or an error), then configure USB so the PC shows two removable disks | kept | The introduction and Two disks behind one door |
+| 849 | Chapter 56 "USB (slave) card reader experiment": follows the virtual serial port chapter and makes the STM32 USB into a card reader | kept | The introduction and Two disks on one cable |
+| 849 | What the program does: detect the SD card and SPI flash, get and show their capacity (or an error), then configure USB so the PC shows two removable disks | kept | The introduction and Two disks on one cable |
 | 849 | DS1 shows USB is reading or writing the SD card, also shown on the LCD; DS0 shows the system runs | kept | Work, work, work |
 | 849 | Chapter map 56.1 to 56.4: card reader, hardware, software, result | dropped | Our page has its own contents list |
-| 850 | The board has an SD card slot and a 16M byte SPI flash; through USB both can be read and written | kept | The introduction and Two disks behind one door |
+| 850 | The board has an SD card slot and a 16M byte SPI flash; through USB both can be read and written | kept | The introduction and Two disks on one cable |
 | 850 | Done by porting the official Mass_Storage example, found under the Keil install (ARM\Examples\ST\STM32F10xUSBLib\Demos\Mass_Storage) | dropped | It belongs to ST's library. We have written our own |
 | 850 | The Mass Storage class has two transports: Bulk-Only (BOT) and Control/Bulk/Interrupt (CBI) | kept | Order, bytes, done; the older way is named at the end |
 | 850 | Two class requests every device must support: Get_Max_LUN and Mass Storage Reset | kept | "I'm a disk, I swear" |
@@ -18,21 +18,21 @@ Every point in the original, and where it went.
 | 850 | bInterfaceProtocol 0x00, 0x01, 0x50: the first two use interrupt transfers, 0x50 is bulk only | kept | "I'm a disk, I swear" |
 | 850 | BOT needs at least three endpoints: control endpoint 0, Bulk-In (device to host, endpoint 1 here) and Bulk-Out (host to device, endpoint 2 here) | kept | "I'm a disk, I swear" |
 | 850 | ST's example reads an SD card (SDIO) and NAND flash as two logical units | dropped | It belongs to ST's library. We have written our own |
-| 851 | Changes needed: the SD driver part (text says changed to SPI) and NAND operations replaced by SPI flash operations | kept | Two disks behind one door (see errata.md) |
-| 851 | All low-level disk access is in mass_mal.c: change MAL_Init, MAL_Write, MAL_Read and MAL_GetStatus | kept | Two disks behind one door, with our own functions |
+| 851 | Changes needed: the SD driver part (text says changed to SPI) and NAND operations replaced by SPI flash operations | kept | Two disks on one cable (see errata.md) |
+| 851 | All low-level disk access is in mass_mal.c: change MAL_Init, MAL_Write, MAL_Read and MAL_GetStatus | kept | Two disks on one cable, with our own functions |
 | 851 | Hardware used: DS0 and DS1, serial port 1, TFTLCD, USB slave connector, SD card, SPI flash; circuits covered earlier (no pins listed) | kept | Work, work, work |
 | 851 | Software section repeats the behaviour and LED roles | kept | Work, work, work |
 | 851 | Project is modified from the SDIO SD card experiment; create a USB folder and copy the STM32_USB-FS-Device_Driver library folder | dropped | It belongs to ST's library. We have written our own |
 | 852 | Create USB\CONFIG and copy the src and inc files of the Mass_Storage example; some code is modified, see the source | dropped | It belongs to ST's library. We have written our own |
 | 852 | Step: add groups USB_CORE and USB_CONFIG and add the driver inc and CONFIG folders to the include paths | dropped | It belongs to ST's library. We have written our own |
 | 852 | Code step: main.c includes (memory, key, SDIO SD, flash, mass_mal, USB library, usb_bot and others) | dropped | It belongs to ST's library. We have written our own |
-| 852 | Code step: extern Max_Lun (0 means one disk, 1 means two); variables offline_cnt, tct, USB_STA, Divece_STA | kept | Two disks behind one door |
+| 852 | Code step: extern Max_Lun (0 means one disk, 1 means two); variables offline_cnt, tct, USB_STA, Divece_STA | kept | Two disks on one cable |
 | 852 | Code step: init SysTick 72, priority group 2, LED, USART1 at 115200 | kept | Work, work, work |
 | 853 | Code step: init LCD, SPI flash (EN25QXX) and the internal memory pool; show PRECHIN-STM32F1, USB Card Reader TEST, www.prechin.net | dropped | We need no screen |
-| 853 | Code step: if SD_Init fails set Max_Lun=0 (one disk only) and show "SD Card Error!" | kept | Two disks behind one door |
-| 853 | Code step: SD is logical unit 1: size from SDCardInfo.CardCapacity, block 512 bytes, block count, show the size in MB (comment: cards over 4G need two u32 values) | kept | Two disks behind one door and Who are you, and how big? |
+| 853 | Code step: if SD_Init fails set Max_Lun=0 (one disk only) and show "SD Card Error!" | kept | Two disks on one cable |
+| 853 | Code step: SD is logical unit 1: size from SDCardInfo.CardCapacity, block 512 bytes, block count, show the size in MB (comment: cards over 4G need two u32 values) | kept | Two disks on one cable and Who are you, and how big? |
 | 853 | Code step: if the flash ID is not EN25Q128 show "EN25QXX Error!" | dropped | We ask for the size only; the chapter about the flash chip checks its name |
-| 853 | Code step: SPI flash is logical unit 0: only the first 12M bytes, block 512, show "EN25QXX FLASH Size:12MB" | kept | Two disks behind one door |
+| 853 | Code step: SPI flash is logical unit 0: only the first 12M bytes, block 512, show "EN25QXX FLASH Size:12MB" | kept | Two disks on one cable |
 | 853 | Code step: wait 1800 ms, disconnect USB, wait 700 ms | kept | Work, work, work; pulling the plug is in the chapter before |
 | 854 | Code step: reconnect USB, show "USB Connecting..." | kept | Work, work, work; pulling the plug is in the chapter before |
 | 854 | Code step: allocate Data_Buffer (BULK_MAX_PACKET_SIZE x 2 x 4) and Bulk_Data_Buff (one packet) from internal memory | dropped | Our arrays have a fixed size |

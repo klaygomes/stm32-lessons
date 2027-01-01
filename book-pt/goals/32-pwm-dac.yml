@@ -2,10 +2,10 @@
   subject: "Fazer uma tensão analógica com PWM e um filtro passa-baixa"
   goals:
     - goal: "Explicar como um filtro transforma um duty cycle em tensão"
-      where: "Um balde que não dá conta"
+      where: "Um capacitor que não dá conta"
     - goal: "Equilibrar a resolução do PWM com a frequência e a ondulação"
       where: "Rápido ou preciso, escolha um"
     - goal: "Gerar PWM no TIM1 com a saída principal habilitada"
-      where: "Um timer avançado, com uma chave a mais"
+      where: "Um timer avançado e o bit MOE"
     - goal: "Mudar a tensão com os botões e comparar com uma medição do ADC"
       where: "Ponha o jumper deitado"

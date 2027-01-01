@@ -6,8 +6,8 @@ typedef struct {
 } three;
 
 typedef struct {
-    three pull;
-    three turn;
+    three accel;
+    three gyro;
     float degrees;
 } motion;
 

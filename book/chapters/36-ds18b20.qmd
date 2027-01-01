@@ -8,7 +8,7 @@ In @sec-internal-temperature, we asked the chip how warm it is. It answered nice
 
 If you'd like to know how warm your *room* is, you need a real thermometer. There's a famous one, it's called **DS18B20**. It looks like a transistor: a small black thing with three legs. It costs very little. It can feel anything from 55 degrees below zero to 125 above, and between -10 and 85 it's right to half a degree.
 
-And here's what makes it special. The I2C memory needed two wires. This one needs only *one*, for both directions, and without any beat. How is that supposed to work?
+And here's what makes it special. The I2C memory needed two wires. This one needs only *one*, for both directions, and without any clock line. Its maker calls this *1-Wire*. How is that supposed to work?
 
 ::: {.callout-note}
 ## You need an extra part for this chapter
@@ -34,9 +34,9 @@ Hold the sensor with the flat side facing you and the legs pointing down. From l
 
 ## Is anybody there?
 
-There's no beat, so both sides have to agree on *times*. Everything begins with a long pull. We hold the line down for 500 microseconds, and it has to be at least 480. That's an eternity on this wire, and it means: "Wake up, everybody!"
+There's no clock, so both sides have to agree on *times*. Everything begins with a long pull. We hold the line down for 500 microseconds, and it has to be at least 480. That's an eternity on this wire, and it means: "Wake up, everybody!"
 
-Then we let go. If there's a sensor, it waits 15 to 60 microseconds, and then it pulls the line down itself, for 60 to 240: "I'm here!" So we look after 70 microseconds. If the line is low, somebody has answered. After that, we give it the rest of the 480 microseconds to finish.
+Then we let go. If there's a sensor, it waits 15 to 60 microseconds, and then it pulls the line down itself, for 60 to 240: "I'm here!" So we look after 70 microseconds. If the line is low, somebody has answered. After that, we wait another 430, which makes 500 since we let go, more than the 480 that it needs to finish.
 
 ::: {.think}
 Is a low line really proof enough? Picture a wire that touches ground by accident. What would our test say then?
@@ -81,11 +81,19 @@ Look at the wire at different times. When is the answer right, and when is it wr
 
 15 microseconds, that's all the sensor promises. In our program, we look after about 10:
 
+:::: {.code-notes}
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bits"}
 ```
 
+1. `delay_us(bit ? 5 : 60)` How long we pull: 5 µs for a 1, 60 µs for a 0.
+2. `delay_us(bit ? 60 : 5)` The rest of the bit, so that both take 65 µs.
+3. `delay_us(2)` The short pull that asks for the next bit.
+4. `delay_us(8)` Now we look, 2 + 8 = 10 µs after the start, inside the promised 15.
+5. `delay_us(55)` Waits until the sensor's bit is surely over.
+::::
+
 ::: {.pencil}
-`__disable_irq` closes the door for all interrupts, and `__enable_irq` opens it again. Why so rude? Picture us writing a 1. We've just pulled the line down, and an interrupt keeps us busy for 50 microseconds. What does the sensor hear?
+`__disable_irq` switches all interrupts off, and `__enable_irq` switches them on again. Why so rude? Picture us writing a 1. We've just pulled the line down, and an interrupt keeps us busy for 50 microseconds. What does the sensor hear?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
@@ -100,7 +108,7 @@ And eight bits are a byte again. Watch out, this time the *smallest* bit comes f
 
 ## Ask for the temperature
 
-What do we say to the sensor? First who we're talking to, and then what we want:
+What do we say to the sensor? First who we're talking to, and then what we want. `0xCC`, `0x44` and `0xBE` are command numbers from its datasheet:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="start"}
 ```
@@ -118,7 +126,7 @@ When it's done, we say `TELL_ME`, and it answers with nine bytes. The first two 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
 ```
 
-The last of the nine bytes is a *checksum*, of the kind called CRC-8/MAXIM. The sensor calculates it from the other eight, and we do the same. If we don't get the same result, something went wrong on the way, and we throw everything away. The calculation looks a bit like magic, and you don't have to understand it:
+The last of the nine bytes is a *checksum*, of the kind called CRC-8/MAXIM. The sensor calculates it from the other eight, and we do the same. If we don't get the same result, something went wrong on the way, and we throw everything away. The calculation looks a bit like magic, and you don't have to understand it. (`0x8C` is the recipe's fixed number, its *polynomial*, written backwards.)
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="crc"}
 ```
@@ -135,7 +143,7 @@ In `main.c`, ask for `ds18b20.h`, and in the `Makefile`, add `ds18b20.c`. `make 
 :::
 
 ::: {.recap}
-- One wire does both directions, without a beat. So it all comes down to how long somebody holds it down.
+- One wire does both directions, without a clock. So it all comes down to how long somebody holds it down.
 - A long pull says "wake up". Short and long pulls are the bits, the smallest one first.
 - To read, we pull briefly, let go, and look before 15 microseconds are over.
 - Ask it to measure, wait, and then ask for nine bytes. The last one checks the others.

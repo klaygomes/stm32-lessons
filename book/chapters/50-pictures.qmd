@@ -17,10 +17,17 @@ We still have no screen and no card. So we put a photo on the little disk in the
 
 ## BMP, the honest one
 
-The simplest kind of picture file is called **BMP**. It hides nothing. At the front, there's a small table: how wide, how high, how many bits for each dot. Then come the dots, one after the other, three bytes for each. Blue, green, red.
+The simplest kind of picture file is called **BMP**. It hides nothing. At the front, there's a **header**, a small table: how wide, how high, how many bits for each dot. Then come the dots, one after the other, three bytes for each. Blue, green, red.
 
+:::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="header"}
 ```
+
+1. `char letters[2]` Every BMP file begins with the letters B and M.
+2. `uint32_t dots_start` Where the first dot is, counted in bytes from the start. We jump there instead of guessing.
+3. `uint16_t layers, bits` `bits` is the number of bits per dot. We accept only 24.
+4. `uint32_t squeezed` 0 means that the dots aren't compressed, the only kind we read.
+::::
 
 You remember `packed` from the fonts, don't you? The file has no gaps, so our `struct` mustn't have any, either.
 
@@ -104,15 +111,21 @@ For `picture.c`, you need `stdint.h`, `stdlib.h`, `string.h`, `strings.h`, `fatf
 
 `strcasecmp` doesn't care about big and small letters. Cameras love to write `.JPG`. And why do we look at the first letter? A Mac likes to leave a tiny hidden file next to each photo, with a name like `._beach.jpg`. There's no beach in there.
 
-Most pictures are bigger than our screen. So we only take every second dot, or every third, until it fits:
+Most pictures are bigger than our screen. So we only take every second dot, or every third, until it fits. `divide_up` rounds up: a picture 650 dots wide needs a step of 3 to fit our 320, not 2.
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="fit"}
 ```
 
-And here's how we show a BMP. We read the table, check that it's a kind that we understand, and then go through it line by line. (Write `#define WIDEST 2048` above it. That's the widest picture that we accept.)
+And here's how we show a BMP. We read the header, check that it's a kind that we understand, and then go through it line by line. (Write `#define WIDEST 2048` above it. That's the widest picture that we accept.)
 
+:::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="bmp"}
 ```
+
+1. `static uint8_t line[WIDEST * 3]` One line of the file, 6144 bytes. `static` keeps such a big array off the stack.
+2. `divide_up(header.width * 3, 4) * 4` Rounds the line up to a multiple of 4 bytes, just like the file.
+3. `f_lseek(file` Jumps straight to the line we want, so the skipped ones are never read.
+::::
 
 ## Give and take
 
@@ -124,14 +137,21 @@ So how can it unpack a photo from your card onto your screen? What would it have
 
 It's the same idea as back then. We give it two functions. With one of them, it *asks us for bytes*. With the other one, it *hands us a tile* that's ready:
 
+:::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="jpeg"}
 ```
 
-It can also make a picture 2, 4 or 8 times smaller while it's unpacking. At 8 times, that even saves a lot of time. It only needs the very first pattern of each tile, the one that's "all the same". So we check how often we have to halve the picture until it fits. A photo from a good phone is still too big after that, so there, we leave out dots again.
+1. `bytes == NULL` TJpgDec wants to skip `count` bytes, so we only move on in the file.
+2. `jd_prepare` Reads the start of the JPEG, so we know its size. `&job` comes back to our two functions as `decoder->device`.
+3. `halvings < 3` Three halvings, to 1/8, is as far as TJpgDec goes. Each `>>` step halves a size.
+4. `jd_decomp` Now it unpacks, and calls `take_tile` for every tile.
+::::
+
+Why halve inside TJpgDec at all? At 8 times smaller, it saves a lot of time, because it only needs the very first pattern of each tile, the one that's "all the same". A photo from a good phone is still too big after that, so there, we leave out dots again.
 
 That's why `take_tile` divides so much. It works out which dots of the tile are left, and where they go. Sometimes it's none at all.
 
-Now both kinds go through the same door:
+Now both kinds go through one function:
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="show"}
 ```
@@ -214,6 +234,6 @@ In a BMP file, blue comes first. So red and blue have changed places. Faces are 
 This chapter follows chapter 50 of the original guide (PDF pages 751 to 768), with a few differences:
 
 - It can also show GIFs, and older kinds of BMPs with fewer colors.
-- It describes every field in the BMP table. We use the ones that we need.
+- It describes every field in the BMP header. We use the ones that we need.
 - To jump to a picture, it changes FatFs. We go through the folder again, so FatFs stays as it is.
 - It also needs the fonts in the flash chip to write the names. We print them into the serial window.

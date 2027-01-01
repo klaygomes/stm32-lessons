@@ -46,10 +46,15 @@ Ainda falta um tantinho. A biblioteca acha que está rodando num computador de v
 
 A única interessante é sobre memória. O `printf` precisa de um espaço para montar as frases, e pede esse espaço com o `malloc`. No @sec-library-project a gente disse que os nossos projetos não têm heap. Bom, agora têm:
 
+:::: {.code-notes}
 ```{.c include="../../examples/22-printf/printf.c" snippet="memory"}
 ```
 
-No fundo, é só um ponteiro. O heap começa onde as variáveis terminam, e cada vez que alguém pede mais, o ponteiro sobe um pouco. A gente para 4.096 bytes antes do fim da RAM, para sempre sobrar lugar para a pilha, que vem descendo pelo outro lado. E aquele `(void *)-1` é o jeito que a biblioteca entende um "foi mal, acabou".
+1. `_bss_end, _stack_top` Dois endereços que vêm do linker script: onde as variáveis terminam e onde a RAM acaba.
+2. `end_of_heap` O primeiro byte livre. Cada pedido empurra ele para cima.
+3. `&_stack_top - ROOM_FOR_THE_STACK` A gente para 4.096 bytes antes do fim da RAM, porque é por esse lado que vem a pilha.
+4. `(void *)-1` O jeito que a biblioteca entende um "foi mal, acabou".
+::::
 
 As outras perguntas ficam até engraçadas numa placa como a nossa. "Isto é uma tela?" É, por que não. "Dá para ler alguma coisa dela?" Não. "Qual é o número deste programa?" Ah... um?
 
@@ -62,9 +67,9 @@ A primeira vale a pena guardar. Como a gente responde que sim para a `_isatty` (
 Nessas linhas você não precisa mexer nunca mais. Copie o `printf.c` para qualquer projeto que queira conversar, e pode esquecer que ele existe.
 :::
 
-## Preenchendo as lacunas
+## Especificadores de formato, ou preenchendo as lacunas
 
-E como se diz para o `printf` o que escrever? Você monta a frase e deixa uma lacuna onde for entrar um valor. A lacuna começa com `%`, e a letra que vem depois diz que tipo de coisa vai ali. Depois vêm os valores, um para cada lacuna, na mesma ordem.
+E como se diz para o `printf` o que escrever? Você monta a frase e deixa uma lacuna onde for entrar um valor. Em C, essa lacuna se chama *especificador de formato*. Ele começa com `%`, e a letra que vem depois diz que tipo de coisa vai ali. Depois vêm os valores, um para cada especificador, na mesma ordem.
 
 ::: {.pencil}
 `%d` é para número inteiro, `%f` é para número com casas decimais, e `.2` quer dizer duas casas depois do ponto. Mas e o 6, faz o quê? Antes de brincar com a figura, anote o que vai aparecer, com os espaços e tudo.
@@ -89,7 +94,7 @@ Você vai usar `%d` para número inteiro o tempo todo, e `%.2f` para coisas como
 
 ## Testando
 
-No `main.c`, inclua o `<stdio.h>` lá em cima. É o cardápio onde o `printf` está. (Os sinais de menor e maior querem dizer que o arquivo é do compilador, não seu.) Embaixo dos outros includes, jogue fora a `main` velha e escreva esta:
+No `main.c`, inclua o `<stdio.h>` lá em cima. É o arquivo `.h` que declara o `printf`. (Os sinais de menor e maior querem dizer que o arquivo é do compilador, não seu.) Embaixo dos outros includes, jogue fora a `main` velha e escreva esta:
 
 ```{.c include="../../examples/22-printf/main.c" snippet="main"}
 ```
@@ -129,8 +134,8 @@ O texto não aparece, ou só aparece muito depois? Está faltando o `\n` no fina
 ::: {.recap}
 - O `printf` monta a frase. Quem entrega as letras é a `_write`, e essa parte é sua.
 - Ele mora na biblioteca, então o `Makefile` tem que pedir por ela, com `-u _printf_float` para as casas decimais.
-- Cada lacuna com `%` pega o próximo valor da lista.
-- Termine a linha com `\n`, senão ela fica na sala de espera.
+- Cada especificador com `%` pega o próximo valor da lista.
+- Termine a linha com `\n`, senão ela fica no buffer.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
@@ -138,7 +143,7 @@ O texto não aparece, ou só aparece muito depois? Está faltando o `\n` no fina
 ::: {.callout-tip collapse="true" icon="false"}
 ## O que o `printf("%d%%\r\n", 42)` escreve?
 
-`42%`. Um `%` sozinho abre uma lacuna, então para sair um sinal de porcentagem de verdade tem que escrever dois.
+`42%`. Um `%` sozinho abre um especificador, então para sair um sinal de porcentagem de verdade tem que escrever dois.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -159,7 +164,7 @@ printf("voltage = %d\r\n", voltage);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-O `%d` é lacuna de número inteiro, e `voltage` não é um. O `printf` não enxerga o que você entrega para ele. Ele acredita no que a frase diz, vai olhar no lugar onde estaria um número inteiro, e a tensão não está lá. Na nossa placa saiu 0, mas podia ter saído qualquer coisa.
+O `%d` é o especificador de número inteiro, e `voltage` não é um. O `printf` não enxerga o que você entrega para ele. Ele acredita no que a frase diz, vai olhar no lugar onde estaria um número inteiro, e a tensão não está lá. Na nossa placa saiu 0, mas podia ter saído qualquer coisa.
 
 Neste caso o compilador avisa. É para isso que serve o `-Wall` no `Makefile`.
 :::

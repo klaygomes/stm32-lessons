@@ -13,7 +13,7 @@
 #define SMALL           512
 #define PER_BIG         (SECTOR_SIZE / SMALL)
 #define FLASH_SECTORS   (12 * 1024 * 2)
-#define NO_SHEET        0xFFFFFFFF
+#define NO_SECTOR        0xFFFFFFFF
 // end snippet names
 
 // start snippet start
@@ -37,15 +37,15 @@ DSTATUS disk_status(BYTE drive)
 // end snippet start
 
 // start snippet flash
-static uint8_t sheet[SECTOR_SIZE];
-static uint32_t sheet_start = NO_SHEET;
+static uint8_t sector_buffer[SECTOR_SIZE];
+static uint32_t buffer_start = NO_SECTOR;
 static int is_changed;
 
-static void put_sheet_back(void)
+static void write_buffer_back(void)
 {
     if (is_changed) {
-        Storage_Erase(sheet_start);
-        Storage_Write(sheet_start, sheet, SECTOR_SIZE);
+        Storage_Erase(buffer_start);
+        Storage_Write(buffer_start, sector_buffer, SECTOR_SIZE);
         is_changed = 0;
     }
 }
@@ -53,12 +53,12 @@ static void put_sheet_back(void)
 static void write_flash(uint32_t sector, const uint8_t *data)
 {
     uint32_t start = sector / PER_BIG * SECTOR_SIZE;
-    uint8_t *place = sheet + sector % PER_BIG * SMALL;
+    uint8_t *place = sector_buffer + sector % PER_BIG * SMALL;
 
-    if (start != sheet_start) {
-        put_sheet_back();
-        Storage_Read(start, sheet, SECTOR_SIZE);
-        sheet_start = start;
+    if (start != buffer_start) {
+        write_buffer_back();
+        Storage_Read(start, sector_buffer, SECTOR_SIZE);
+        buffer_start = start;
     }
     if (memcmp(place, data, SMALL) != 0) {
         memcpy(place, data, SMALL);
@@ -71,7 +71,7 @@ static void write_flash(uint32_t sector, const uint8_t *data)
 DRESULT disk_read(BYTE drive, BYTE *data, LBA_t sector, UINT count)
 {
     if (drive == FLASH) {
-        put_sheet_back();
+        write_buffer_back();
         Storage_Read(sector * SMALL, data, count * SMALL);
         return RES_OK;
     }
@@ -107,7 +107,7 @@ DRESULT disk_ioctl(BYTE drive, BYTE question, void *answer)
     switch (question) {
     case CTRL_SYNC:
         if (drive == FLASH) {
-            put_sheet_back();
+            write_buffer_back();
         }
         return RES_OK;
     case GET_SECTOR_COUNT:

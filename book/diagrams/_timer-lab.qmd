@@ -5,12 +5,12 @@
     <label><span>Count this many ticks</span><select data-choice="ticks"><option>10</option><option>100</option><option>1000</option><option selected>5000</option><option>10000</option><option>65536</option></select></label>
     <label><span>Which way?</span><select data-choice="way"><option value="up">up</option><option value="down">down</option><option value="both">up and down again</option></select></label>
   </form>
-  <svg viewBox="0 0 600 210" role="img" aria-label="The counter over time, with a mark each time the timer rings">
+  <svg viewBox="0 0 600 210" role="img" aria-label="The counter over time, with a mark each time the timer interrupts">
     <path class="axis" d="M80 15V165H590" /><text x="72" y="37" text-anchor="end" data-top></text><text x="72" y="170" text-anchor="end">0</text>
     <path class="count" data-count /><g data-rings></g>
     <text x="335" y="200" text-anchor="middle" data-each></text>
   </svg>
   <div class="code"><figure><figcaption>In our program (which always counts up)</figcaption><pre tabindex="0"><code><span class="line active" data-call></span></code></pre></figure></div>
-  <dl class="line-states"><div><dt>PSC</dt><dd data-psc></dd></div><div><dt>ARR</dt><dd data-arr></dd></div><div><dt>It rings every</dt><dd data-time></dd></div></dl>
+  <dl class="line-states"><div><dt>PSC</dt><dd data-psc></dd></div><div><dt>ARR</dt><dd data-arr></dd></div><div><dt>It interrupts every</dt><dd data-time></dd></div></dl>
 </timer-lab>
 ```

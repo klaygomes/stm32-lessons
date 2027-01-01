@@ -1,8 +1,8 @@
 ```{=html}
 <calendar-lab class="lab">
   <form class="controls form-fields" onsubmit="return false">
-    <label><span>Turn the big wheel <output data-shown="counter"></output></span><input type="range" data-choice="day" min="0" max="49709" value="20817"></label>
-    <label><span>And the small one <output data-shown="rest"></output></span><input type="range" data-choice="second" min="0" max="86399" value="64800"></label>
+    <label><span>The day <output data-shown="counter"></output></span><input type="range" data-choice="day" min="0" max="49709" value="20817"></label>
+    <label><span>The time of day <output data-shown="rest"></output></span><input type="range" data-choice="second" min="0" max="86399" value="64800"></label>
   </form>
   <dl class="line-states calendar-steps"><div><dt>Whole days since 1970</dt><dd data-shown="days"></dd></div><div><dt>Whole years</dt><dd data-shown="years"></dd></div><div><dt>Whole months</dt><dd data-shown="months"></dd></div><div><dt>So the date is</dt><dd data-shown="date"></dd></div></dl>
 </calendar-lab>

@@ -6,7 +6,7 @@ description: "Cinco arquivinhos, e nenhum deles faz mágica."
 
 Quase toda ferramenta guarda essa parte para si. Você clica em "New project", vinte arquivos aparecem do nada, e ninguém conta para que servem. A gente vai fazer o contrário: começar sem nada, escrever cada arquivo na mão e saber por que ele está ali.
 
-Hoje demora um pouco mais, é verdade. Mas é uma vez só. Essa pasta vai ser o começo de tudo o que você construir daqui em diante, e, no dia em que alguma coisa quebrar, você vai saber qual gaveta abrir.
+Hoje demora um pouco mais, é verdade. Mas é uma vez só. Essa pasta vai ser o começo de tudo o que você construir daqui em diante, e, no dia em que alguma coisa quebrar, você vai saber qual arquivo abrir.
 
 ## O que vai lá dentro?
 
@@ -31,14 +31,14 @@ Isso é um programa completo. Ele não faz nada, mas faz isso com uma dedicaçã
 
 Por que o loop sem fim? Quando um programa no computador chega ao final, ele devolve a máquina para o Windows ou o macOS. O nosso chip não tem para quem devolver nada. Só tem você. Por isso um programa de microcontrolador nunca termina: ele arruma as coisas e depois fica dando voltas até alguém puxar o fio da tomada.
 
-## registers.h, um caderno em branco
+## registers.h, ainda vazio
 
 No @sec-registers, a gente deu nomes a endereços. Eles precisam de uma casa, e é esta:
 
 ```{.c include="../../examples/07-empty-project/registers.h"}
 ```
 
-Por enquanto não há muito o que ver. As três linhas em volta do espaço vazio são uma espécie de porteiro: não deixam os mesmos nomes entrarem duas vezes, quando um arquivo inclui outro que já tinha passado pela porta. Você vai encontrar essas linhas em quase todo arquivo `.h` do mundo.
+Por enquanto não há muito o que ver. As três linhas em volta do espaço vazio são um *include guard*: se este arquivo for incluído duas vezes, os nomes não entram de novo. Você vai encontrar essas linhas em quase todo arquivo `.h` do mundo.
 
 ## startup.c, para os primeiros microssegundos
 
@@ -68,10 +68,17 @@ Esse alguém é este arquivo. Ele arruma a casa, para a `main` poder entrar e en
 O que acontece entre o reset e a main, num programa com duas variáveis: lives, que começa em 3, e score, a pontuação.
 :::
 
-O arquivo começa apresentando uns nomes. São nomes de endereços que outra pessoa vai preencher, e essa pessoa a gente vai conhecer daqui a pouco:
+O arquivo começa apresentando uns nomes. São nomes de endereços que outra pessoa vai preencher, e essa pessoa a gente vai conhecer daqui a pouco. O que interessa neles é só o endereço, por isso mais adiante aparece um `&` na frente:
 
+:::: {.code-notes}
 ```{.c include="../../examples/07-empty-project/startup.c" snippet="names"}
 ```
+
+1. `_data_start, _data_end, _data_load` Onde ficam na RAM as variáveis com valor inicial, e onde esses valores esperam na flash.
+2. `_bss_start, _bss_end` O trecho da RAM das variáveis que começam em zero.
+3. `_stack_top` O fim da RAM, onde a pilha começa.
+4. `int main(void);` A `main` está em outro arquivo, então a gente declara antes de chamar.
+::::
 
 E aqui está a função que faz todo o trabalho, a `Reset_Handler`. É mais curta do que se imagina:
 
@@ -92,25 +99,42 @@ Mas como o chip sabe que é para começar *aqui*? É surpreendentemente simples.
 
 Lá estão eles, logo no topo: `_stack_top` e `Reset_Handler`. A lista inteira se chama *tabela de vetores*. As outras entradas são para ocasiões especiais, quase todas para quando alguma coisa dá muito errado. Por enquanto, todas levam a uma função que simplesmente para.
 
+E por que `vectors[16]`? São os 16 lugares que a ARM definiu para o processador, iguais em todo Cortex-M3: o endereço da pilha, o reset, as falhas, o SysTick e assim por diante, com cinco deles vazios.
+
 ::: {.mascot .cauliflower}
-Aquela linha com `__attribute__` é feia de doer, eu sei. Ela só diz "guarde esta tabela numa gaveta chamada `.vectors`, e não jogue fora". Dá para passar a vida inteira sem escrever uma.
+Aquela linha com `__attribute__` é feia de doer, eu sei. Ela só diz "guarde esta tabela numa *seção* (um pedaço do programa que tem nome) chamada `.vectors`, e não jogue fora". Dá para passar a vida inteira sem escrever uma.
 :::
 
-## linker.ld, o mapa dos lugares
+## linker.ld, o linker script
 
-O compilador transforma cada arquivo `.c` num pedaço de programa. Uma segunda ferramenta, o *linker*, junta os pedaços e decide o endereço de cada um. Só que ele não faz ideia de como é o nosso chip, então a gente precisa contar:
+O compilador transforma cada arquivo `.c` num pedaço de programa. Uma segunda ferramenta, o *linker*, junta os pedaços e decide o endereço de cada um. Só que ele não faz ideia de como é o nosso chip, então a gente precisa contar, num *linker script*. Pense num mapa de quem senta onde no programa:
 
+:::: {.code-notes}
 ```{.c include="../../examples/07-empty-project/linker.ld" start-line=1 end-line=7}
 ```
 
+1. `ENTRY(Reset_Handler)` Anota no `main.elf` onde o programa começa, para as ferramentas. O chip mesmo lê isso na tabela de vetores.
+2. `(rx)` A flash pode ser lida e pode rodar código.
+3. `(rwx)` A RAM também pode ser escrita.
+::::
+
 Esses números você já viu. São os dois endereços do mapa do @sec-registers e os tamanhos que apareceram no @sec-the-chip.
 
-O resto do arquivo diz quem senta onde:
+O resto do arquivo diz o que vai em cada lugar:
 
+:::: {.code-notes}
 ```{.c include="../../examples/07-empty-project/linker.ld" start-line=9 end-line=36}
 ```
 
-Não se assuste com tanta pontuação. São só três grupos, e os nomes que começam com `_` são os que o startup.c usa nos dois loops:
+1. `_stack_top` O começo da RAM mais o tamanho dela, ou seja, `0x20010000`: é onde a pilha começa.
+2. `KEEP(*(.vectors))` Põe a nossa tabela de vetores na frente e avisa o linker para nunca jogar fora.
+3. `_data_start = .;` O ponto é o endereço em que o linker chegou, e aqui ele ganha um nome que o `startup.c` usa.
+4. `. = ALIGN(4);` Avança até um múltiplo de 4, porque os nossos loops copiam quatro bytes de cada vez.
+5. `> RAM AT > FLASH` As variáveis ganham endereço na RAM, mas os valores ficam guardados na flash.
+6. `LOADADDR(.data)` O endereço desses valores na flash.
+::::
+
+Não se assuste com tanta pontuação. São só três seções, e os nomes que começam com `_` são os que o startup.c usa nos dois loops:
 
 - `.text` é o código, e vai para a flash. A tabela com os nossos dois números vem primeiro, do jeito que o chip quer.
 - `.data` são as variáveis com valor inicial. Elas moram na RAM, mas os valores ficam esperando na flash.
@@ -130,17 +154,29 @@ Lembra do comando do compilador no @sec-tools? O de verdade é mais comprido ain
 - `-Og -g` deixa o programa fácil de acompanhar com um debugger.
 - `-Wall -Wextra` quer dizer "reclame de tudo o que parecer suspeito". É irritante, e quase sempre tem razão.
 - `-ffreestanding` avisa que não tem sistema operacional por perto para ajudar. A opção comprida depois dele impede o compilador de dar uma de esperto: ele adoraria trocar os nossos dois loops por funções prontas, e a gente não tem essas funções.
-- `-nostdlib` deixa de fora as bibliotecas de sempre, e `-T linker.ld` entrega o nosso mapa dos lugares.
+- `-nostdlib` deixa de fora as bibliotecas de sempre, e `-T linker.ld` entrega o nosso linker script.
 
 Depois vem um trecho que descobre em qual sistema você está. O Windows chama as portas de `COM3` e apaga arquivos do jeito dele, e isto resolve:
 
+:::: {.code-notes}
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=5 end-line=12}
 ```
 
+1. `?= COM3` O `?=` só define o valor se você não tiver dado um, então `make flash-usb PORT=COM5` ganha.
+2. `$(wildcard` No Mac e no Linux, procura as portas seriais, e o `firstword` pega a primeira.
+3. `del /Q` O comando de apagar do `make clean`. Mac e Linux usam `rm -f`.
+::::
+
 E aí vem o coração do arquivo, as *regras*. Elas produzem dois arquivos: o `main.elf`, o programa pronto com umas anotações extras para nós, humanos, e o `main.bin`, só os números crus que vão para dentro do chip.
 
+:::: {.code-notes}
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=14 end-line=19}
 ```
+
+1. `objcopy -O binary` Reduz o `main.elf` aos bytes crus que vão para o chip.
+2. `-lgcc` Junta as rotinas auxiliares do próprio compilador, que o `-nostdlib` tinha deixado de fora.
+3. `arm-none-eabi-size` Mostra o tamanho do programa.
+::::
 
 Uma regra é como uma receita de livro de cozinha. Antes dos dois-pontos está o que você quer fazer, depois deles os ingredientes, e embaixo o modo de preparo. Então, quando você pede o `main.bin`, o make vê que primeiro precisa do `main.elf`, e para esse precisa dos nossos quatro arquivos. E, se nenhum deles mudou desde a última vez, ele não faz absolutamente nada. (Quando um dia você acrescentar um arquivo `.c` seu, ponha o nome dele nessa regra, nas duas linhas.)
 
@@ -149,7 +185,7 @@ Você compilou o projeto. Depois abre o `Makefile`, troca `-Og` por `-Os`, salva
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Nada! O make diz que o `main.bin` está atualizado (em inglês, "up to date"). O próprio `Makefile` não está na lista de ingredientes do `main.elf`, então o make nem liga para a sua mudança. Digite `make clean`, depois `make`, e aí a mudança vale.
+Nada! O make diz que o `main.bin` está atualizado (em inglês, "up to date"). O próprio `Makefile` não está na lista de arquivos de que o `main.elf` precisa, então o make nem liga para a sua mudança. Digite `make clean`, depois `make`, e aí a mudança vale.
 ::::
 :::
 
@@ -158,7 +194,7 @@ As últimas regras servem para mandar o programa para a placa e para fazer faxin
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=21 end-line=30}
 ```
 
-Ali está o comando comprido do @sec-your-board, e você nunca mais vai ter que digitar aquilo. Basta `make flash-usb`.
+Ali está o comando comprido do @sec-your-board, e você nunca mais vai ter que digitar aquilo. Basta `make flash-usb`. A última linha do arquivo avisa o make que `flash-usb`, `flash` e `clean` são tarefas, e não arquivos para procurar.
 
 ::: {.mascot .broccoli}
 Cuidado com os espaços neste arquivo. As linhas embaixo de uma regra precisam começar com um *tab* de verdade, não com espaços. Se o make disser "missing separator" (falta um separador), foi isso, e o número mostra a linha. É um erro traiçoeiro, porque não dá para ver a diferença.
@@ -179,7 +215,7 @@ O compilador põe a mão na massa, e no final deve aparecer algo assim:
     136       0       0     136      88 main.elf
 ```
 
-Nenhum erro, nenhum aviso, e um programa inteiro em 136 bytes. O texto que você está lendo agora não caberia ali. As três primeiras colunas são os nossos três grupos: `text` e `data` ocupam flash, `data` e `bss` ocupam RAM. (As outras duas são só a soma, uma vez em decimal e outra em hexadecimal.)
+Nenhum erro, nenhum aviso, e um programa inteiro em 136 bytes. O texto que você está lendo agora não caberia ali. As três primeiras colunas são as nossas três seções: `text` e `data` ocupam flash, `data` e `bss` ocupam RAM. (As outras duas são só a soma, uma vez em decimal e outra em hexadecimal.)
 
 ## Agora na placa
 

@@ -6,6 +6,6 @@
     - goal: "Configurar o canal 1 do DAC sem gatilho nem geração de onda"
       where: "Prepare o terreno"
     - goal: "Explicar o que o buffer de saída muda"
-      where: "O ajudante que não alcança o chão"
+      where: "O buffer de saída que não chega a zero"
     - goal: "Mudar a tensão com os botões, imprimir e medir com o ADC"
       where: "Diga um número"

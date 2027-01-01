@@ -4,7 +4,7 @@ Every point in the original, and where it went.
 
 | PDF page | Point in the original | Status | Where, or why |
 |---|---|---|---|
-| 857 | Chapter 57 "LwIP Ethernet experiment": use the board's network port and LwIP for a TCP server, TCP client, UDP and a web server | kept | The introduction, Your very own web page and A phone and a mailbox |
+| 857 | Chapter 57 "LwIP Ethernet experiment": use the board's network port and LwIP for a TCP server, TCP client, UDP and a web server | kept | The introduction, Your very own web page and Chatting over TCP and UDP |
 | 857 | Chapter map 57.1 to 57.5: TCP/IP and LwIP, DM9000, hardware, software, result | dropped | Our page has its own contents list |
 | 858 | TCP/IP (Transmission Control Protocol / Internet Protocol) is the basic Internet protocol, built from IP at the network layer and TCP at the transport layer; it sets how devices join and how data moves | kept | Envelopes in envelopes |
 | 858 | Four-level structure, each using the one below; TCP detects problems and asks for resending until data arrives correctly; IP gives each device an address | kept | Envelopes in envelopes |
@@ -47,10 +47,10 @@ Every point in the original, and where it went.
 | 864 | Hardware used: DS0, DS1, serial port 1, TFTLCD, KEY_UP, KEY0, KEY1, KEY2, DM9000; bring your own network cable | kept | Plug it in |
 | 865 | Start-up: init LwIP (DM9000, memory, DHCP, add and open the interface), wait for DHCP, show the address | kept | Bring the two together |
 | 865 | If DHCP fails use static IP 192.168.1.122; start the web server and wait for keys | kept | Bring the two together, with an address that it finds by itself |
-| 865 | KEY0 TCP server test, KEY1 TCP client test, KEY2 UDP test | kept | A phone and a mailbox, all at the same time |
-| 865 | TCP server: board address (DHCP or static), port 8088; PC tool in TCP client mode connects; the screen shows the client IP; KEY0 sends, received data shows on the LCD, KEY_UP quits | kept | A phone and a mailbox |
-| 865 | TCP client: set the remote IP with KEY0/KEY2, confirm with KEY_UP, port 8087; board keeps trying to connect; PC tool in TCP server mode; then as the server test | kept | A phone and a mailbox |
-| 865 | UDP: set the PC's IP with KEY0/KEY2, port 8089, confirm with KEY_UP; PC tool in UDP mode; press KEY0 on the board first so data can then flow both ways; KEY_UP quits | kept | A phone and a mailbox |
+| 865 | KEY0 TCP server test, KEY1 TCP client test, KEY2 UDP test | kept | Chatting over TCP and UDP, all at the same time |
+| 865 | TCP server: board address (DHCP or static), port 8088; PC tool in TCP client mode connects; the screen shows the client IP; KEY0 sends, received data shows on the LCD, KEY_UP quits | kept | Chatting over TCP and UDP |
+| 865 | TCP client: set the remote IP with KEY0/KEY2, confirm with KEY_UP, port 8087; board keeps trying to connect; PC tool in TCP server mode; then as the server test | kept | Chatting over TCP and UDP |
+| 865 | UDP: set the PC's IP with KEY0/KEY2, port 8089, confirm with KEY_UP; PC tool in UDP mode; press KEY0 on the board first so data can then flow both ways; KEY_UP quits | kept | Chatting over TCP and UDP |
 | 865 | Web server: type the board's IP into a browser to control the LEDs and view ADC1 channel 5 and more | kept | Your very own web page, with the temperature (see errata.md) |
 | 866 | DS0 shows the program runs | dropped | The LEDs belong to the web page |
 | 866 | The chapter combines the UDP, TCP client, TCP server and web server experiments; code is in LWIP\lwip_app | dropped | Our own files, all shown in the chapter |
@@ -82,18 +82,18 @@ Every point in the original, and where it went.
 | 872 | Three pages; home page (default) describes the STM32F4 series; LED Control: tick boxes and press Send | kept | Your very own web page (see errata.md) |
 | 873 | Figure: LED control page (LED1, LED2, OFF, Send) and ADC page showing a converted value in mV from ADC1 channel 5, refreshed every second | kept | Your very own web page (see errata.md) |
 | 873 | ADC page: turning the potentiometer changes the shown voltage | kept | Your turn 2, with other sensors |
-| 873 | TCP server test: KEY0; LCD shows server IP and fixed port 8088 (photo) | kept | A phone and a mailbox and Plug it in, with nc |
-| 874 | PC tool: the network debugging assistant on the vendor disc (NetAssist) | kept | A phone and a mailbox and Plug it in, with nc |
-| 874 | Step: protocol TCP Client, server 192.168.1.122, port 8088, connect; LCD shows Client IP 192.168.1.106; tool shows connected (figure with "Hello World!" and board messages) | kept | A phone and a mailbox and Plug it in, with nc |
-| 874 | KEY0 sends to the PC, the PC can send to the board; after disconnecting, KEY_UP returns to the menu | kept | A phone and a mailbox and Plug it in, with nc |
-| 874 | TCP client test: KEY1, first set the server IP with KEY0/KEY2 to the PC's 192.168.1.106 | kept | A phone and a mailbox and Plug it in, with @ and the address |
-| 875 | Figure: LCD TCP client screen (local, remote IP, port 8087, STATUS Connected) | kept | A phone and a mailbox and Plug it in, with @ and the address |
-| 875 | KEY_UP confirms; the screen first shows Disconnected; PC tool: TCP Server, local 192.168.1.106, port 8087, open (figure) | kept | A phone and a mailbox and Plug it in, with @ and the address |
-| 875 | After a moment the LCD shows Connected | kept | A phone and a mailbox and Plug it in, with @ and the address |
-| 876 | Figure: LCD showing Connected and received "Hello World!" | kept | A phone and a mailbox and Plug it in, with @ and the address |
-| 876 | Data goes both ways, KEY0 sends from the board, KEY_UP returns to the menu | kept | A phone and a mailbox and Plug it in, with @ and the address |
-| 876 | UDP test: KEY2, set the remote IP as for the client; figure of the UDP screen (also lists KEY1:Connect) | kept | A phone and a mailbox |
-| 876 | Port 8089; UDP has no connection so the screen shows Connected at once | kept | A phone and a mailbox |
-| 877 | Step and figure: PC tool in UDP mode, local 192.168.1.106, port 8089, open; target 192.168.1.122:8089, ports must match | kept | Plug it in, ours answers every postcard |
-| 877 | Press KEY0 once on the board so the tool learns its address, then send both ways; KEY_UP returns to the menu | kept | Plug it in, ours answers every postcard |
+| 873 | TCP server test: KEY0; LCD shows server IP and fixed port 8088 (photo) | kept | Chatting over TCP and UDP and Plug it in, with nc |
+| 874 | PC tool: the network debugging assistant on the vendor disc (NetAssist) | kept | Chatting over TCP and UDP and Plug it in, with nc |
+| 874 | Step: protocol TCP Client, server 192.168.1.122, port 8088, connect; LCD shows Client IP 192.168.1.106; tool shows connected (figure with "Hello World!" and board messages) | kept | Chatting over TCP and UDP and Plug it in, with nc |
+| 874 | KEY0 sends to the PC, the PC can send to the board; after disconnecting, KEY_UP returns to the menu | kept | Chatting over TCP and UDP and Plug it in, with nc |
+| 874 | TCP client test: KEY1, first set the server IP with KEY0/KEY2 to the PC's 192.168.1.106 | kept | Chatting over TCP and UDP and Plug it in, with @ and the address |
+| 875 | Figure: LCD TCP client screen (local, remote IP, port 8087, STATUS Connected) | kept | Chatting over TCP and UDP and Plug it in, with @ and the address |
+| 875 | KEY_UP confirms; the screen first shows Disconnected; PC tool: TCP Server, local 192.168.1.106, port 8087, open (figure) | kept | Chatting over TCP and UDP and Plug it in, with @ and the address |
+| 875 | After a moment the LCD shows Connected | kept | Chatting over TCP and UDP and Plug it in, with @ and the address |
+| 876 | Figure: LCD showing Connected and received "Hello World!" | kept | Chatting over TCP and UDP and Plug it in, with @ and the address |
+| 876 | Data goes both ways, KEY0 sends from the board, KEY_UP returns to the menu | kept | Chatting over TCP and UDP and Plug it in, with @ and the address |
+| 876 | UDP test: KEY2, set the remote IP as for the client; figure of the UDP screen (also lists KEY1:Connect) | kept | Chatting over TCP and UDP |
+| 876 | Port 8089; UDP has no connection so the screen shows Connected at once | kept | Chatting over TCP and UDP |
+| 877 | Step and figure: PC tool in UDP mode, local 192.168.1.106, port 8089, open; target 192.168.1.122:8089, ports must match | kept | Plug it in, ours answers every datagram |
+| 877 | Press KEY0 once on the board so the tool learns its address, then send both ways; KEY_UP returns to the menu | kept | Plug it in, ours answers every datagram |
 | 877 | Homework heading is present but no task is given; this is the last page of the PDF, no appendix follows | dropped | Nothing to keep; we wrote our own tasks |

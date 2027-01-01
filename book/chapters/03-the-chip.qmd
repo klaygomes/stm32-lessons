@@ -96,28 +96,28 @@ That's a lot of letters, I know. Don't learn them by heart. Each one gets its ow
 
 And how do you find out which pin does what? That's in the datasheet, in a table called "pin definitions". It has one row for each pin, with its name, what it does when the chip starts, and what else it can do.
 
-## The roads inside
+## The buses inside
 
 All these parts have to talk to each other. They do it over *buses*, which are something like roads for data. In the middle there's a big junction, the **bus matrix**, which makes sure that nobody crashes into anybody else.
 
 ::: {#fig-chip-roads}
 {{< include ../diagrams/_chip-roads.qmd >}}
 
-The roads inside our chip. Choose what it should do and follow the way.
+The buses inside our chip. Choose what it should do and follow the data.
 :::
 
 ::: {.think}
-The processor wants something from RAM. At the very same moment, the DMA wants something from RAM too. If you were in charge of the junction, what would you do?
+The processor wants something from RAM. At the very same moment, the DMA wants something from RAM too. If you were in charge of the bus matrix, what would you do?
 :::
 
-Try the different trips in @fig-chip-roads, and you'll notice a few things:
+Try the different choices in @fig-chip-roads, and you'll notice a few things:
 
-- Reading the program has a road of its own, straight from flash to the processor. It happens all the time, so it's good that it never has to wait at the junction.
+- Reading the program has a bus of its own, straight from flash to the processor. It happens all the time, so it's good that it never has to wait at the bus matrix.
 - Everything else goes through the bus matrix. If two of them want to go the same way at the same moment, they take turns.
-- The DMA can drive on these roads too, so it can fetch data without asking the processor for help.
-- The peripherals live along three roads. A few are right on the main road, called **AHB**. The others are on two side roads that branch off it over small bridges: **APB2**, the fast one, up to 72 MHz, and **APB1**, which only goes up to 36 MHz.
+- The DMA can use these buses too, so it can fetch data without asking the processor for help.
+- The peripherals hang on three buses. A few are right on the main one, called **AHB**. The others are on two side buses that branch off it over small bridges: **APB2**, the fast one, up to 72 MHz, and **APB1**, which only goes up to 36 MHz.
 
-And here's the catch. When the chip starts, almost all of its peripherals are switched off to save power. Before you can use one, you have to switch on its clock, because without a beat it doesn't move at all.
+And here's the catch. When the chip starts, almost all of its peripherals are switched off to save power. Before you can use one, you have to switch on its clock, because without a clock it doesn't move at all.
 
 ::: {.mascot .romanesco}
 Clock first, then everything else. It's an easy step to forget!

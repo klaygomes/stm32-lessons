@@ -25,7 +25,7 @@ O controle não se contenta em acender a luz. Enquanto ela está "acesa", ele a 
 
 ## Pausa curta, pausa comprida
 
-Agora falta um alfabeto. Existem vários, e um dos mais comuns é de uma empresa chamada *NEC*. Funciona assim:
+Agora falta um alfabeto, ou, como dizem os engenheiros, um *protocolo*. Existem vários, e um dos mais comuns é de uma empresa chamada *NEC*. Funciona assim:
 
 - Começa com um "Atenção!" comprido: 9 milissegundos de luz e 4,5 de escuro.
 - Depois vêm 32 bits. Todo bit começa com o mesmo pulso curto de luz. O que vale é a *pausa* depois dele. Pausa curta é **0**, pausa comprida é **1**.
@@ -46,11 +46,11 @@ E se eu ficar com o botão apertado?
 Oito bits de uma tecla. Nível baixo quer dizer luz. O bit menor vem primeiro, então cuidado com a ponta por onde você começa!
 :::
 
-## Uma campainha e um cronômetro
+## Uma interrupção e um timer
 
-Como medir todas essas pausas? Dava para ficar na porta contando, mas a gente tem coisa muito melhor. Todo pulso começa quando o fio *desce*. Então pedimos uma interrupção na borda de descida, como no @sec-external-interrupts. Cada vez que ela toca, a gente olha um cronômetro e zera ele de novo.
+Como medir todas essas pausas? Dava para ficar num loop contando, mas a gente tem coisa muito melhor. Todo pulso começa quando o fio *desce*. Então pedimos uma interrupção na borda de descida, como no @sec-external-interrupts. Cada vez que ela dispara, a gente lê um timer e zera ele de novo.
 
-De um toque da campainha até o outro, só existem quatro tempos possíveis:
+De uma interrupção até a outra, só existem quatro tempos possíveis:
 
 ```text
 13500 µs   Atenção!
@@ -75,12 +75,12 @@ volatile int key_is_held;
 static volatile uint32_t code;
 ```
 
-A preparação não tem nenhuma novidade para você. Um pino com pull-up, o TIM4 fazendo de cronômetro que conta microssegundos e uma campainha na linha 9:
+A preparação não tem nenhuma novidade para você: um pino com pull-up, o TIM4 do @sec-timers e uma interrupção externa na linha 9 (@sec-external-interrupts). O prescaler de 72 transforma os 72 MHz do timer em uma contagem por microssegundo, e 65535 é até onde ele consegue contar.
 
 ```{.c include="../../examples/37-infrared/remote.c" snippet="init"}
 ```
 
-(As linhas de 5 a 9 dividem uma campainha só. Por isso o nome é `EXTI9_5`.)
+(As linhas de 5 a 9 dividem uma interrupção só. Por isso o nome é `EXTI9_5`.)
 
 Controle remoto é coisa barata, e o clock dele não é muito certinho. Então a gente nunca pergunta "é 2250?", e sim "é *mais ou menos* 2250?", com cerca de nove por cento de folga para mais ou para menos. Se um tempo não se encaixa em nada, era outra coisa.
 
@@ -93,24 +93,30 @@ Lá em cima. Um "Atenção!" curto poderia ter 10.125, e um "Continuo aqui" comp
 ::::
 :::
 
-E este é o ouvido:
+E este é o handler:
 
 :::: {.code-notes}
 ```{.c include="../../examples/37-infrared/remote.c" snippet="bell"}
 ```
 
-1. `TIM_SetCounter(TIM4, 0)` Zere o cronômetro logo de cara, para medir o próximo intervalo.
-2. `TIM_FLAG_Update` O contador deu a volta inteira? Então foi uma pausa longa entre duas teclas, e não dá para confiar no número.
-3. `code >> 1 | bit << 31` O bit novo entra pela ponta esquerda, e todos os outros andam uma casa. Depois de 32, o primeiro que chegou está na ponta direita, exatamente onde é o lugar dele.
-4. `bits_missing = 0` Apareceu algo esquisito? A gente esquece tudo e espera o próximo "Atenção!".
+1. `expected / 11` Um onze avos do tempo esperado, que são os nossos "mais ou menos nove por cento".
+2. `TIM_SetCounter(TIM4, 0)` Zera o timer logo de cara, para medir o próximo intervalo.
+3. `TIM_FLAG_Update` O contador deu a volta inteira: foi uma pausa longa entre duas teclas, e não dá para confiar no número.
+4. `code >> 1 | bit << 31` O bit novo entra pela ponta esquerda. Depois de 32, o primeiro que chegou está na ponta direita, que é o lugar dele.
+5. `bits_missing = 0` Apareceu algo esquisito? A gente esquece tudo e espera o próximo "Atenção!".
 ::::
 
 Depois alguém precisa conferir o resultado e desmontar:
 
+:::: {.code-notes}
 ```{.c include="../../examples/37-infrared/remote.c" snippet="key"}
 ```
 
-O `^` compara dois números bit a bit e dá 1 onde eles são diferentes. Um número e o seu oposto são diferentes em *todos* os lugares, então o resultado tem que ser `0xFF`.
+1. `code >> 24` O byte que chegou por último, no topo de `code`: o oposto da tecla.
+2. `*address = code` Num byte só cabem os 8 bits de baixo, que chegaram primeiro: o número do controle.
+3. `code >> 16` O terceiro byte, o número da tecla.
+4. `== 0xFF` O `^` dá 1 onde dois bits são diferentes, e um número e o seu oposto são diferentes em *todos* os lugares.
+::::
 
 ## Zap!
 
@@ -129,11 +135,11 @@ still holding it
 
 ::: {.callout-note}
 ## A gente fez o papel do controle remoto
-Não tinha ninguém aqui para apertar botão. Então fizemos o chip tocar os sinais no próprio pino, igualzinho a um receptor: sinais normais, lentos, rápidos, um com erro no meio e ruído puro. O programa entendeu todos os bons e nenhum dos ruins. Mas um controle remoto de verdade ainda precisa passar na prova. O que o seu diz?
+Não tinha ninguém aqui para apertar botão. Então fizemos o chip gerar os sinais no próprio pino, igualzinho a um receptor: sinais normais, lentos, rápidos, um com erro no meio e ruído puro. O programa entendeu todos os bons e nenhum dos ruins. Mas um controle remoto de verdade ainda precisa passar na prova. O que o seu diz?
 :::
 
 ::: {.mascot .broccoli}
-Não acontece nada? Primeiro, veja pela câmera do celular se o controle pisca mesmo. Pode ter uma tirinha de plástico no compartimento da pilha, que você precisa puxar. E se for testar com o controle da televisão, talvez ele fale outro alfabeto. Aqui só o NEC funciona.
+Não acontece nada? Primeiro, veja pela câmera do celular se o controle pisca mesmo. Pode ter uma tirinha de plástico no compartimento da pilha, que você precisa puxar. E se for testar com o controle da televisão, talvez ele fale outro protocolo. Aqui só o NEC funciona.
 :::
 
 ::: {.recap}
@@ -185,7 +191,7 @@ Escolha "pela ponta errada" na @fig-remote-lab para ver um byte virar. O program
 
 Este capítulo segue o capítulo 37 do guia original (páginas 437 a 447 do PDF), com algumas diferenças:
 
-- Lá, o programa fica dentro da interrupção durante o sinal inteiro, quase 70 ms, contando. A gente só dá uma olhada no cronômetro.
+- Lá, o programa fica dentro da interrupção durante o sinal inteiro, quase 70 ms, contando. A gente só dá uma olhada no timer.
 - Lá, o "continuo aqui" é ignorado.
 - Lá não se confere nada. A gente compara a tecla com o oposto dela.
 - O guia tem muito mais a dizer sobre a luz infravermelha e sobre como os controles são feitos.

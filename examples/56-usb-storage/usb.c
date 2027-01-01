@@ -12,11 +12,11 @@
 #define ADDRESS          USB_REG(0x4C)
 #define TABLE            USB_REG(0x50)
 
-#define PACKET_ROOM(at)  (*(volatile uint16_t *)(0x40006000 + 2 * (at)))
-#define SEND_PLACE(n)    PACKET_ROOM(8 * (n))
-#define SEND_COUNT(n)    PACKET_ROOM(8 * (n) + 2)
-#define GET_PLACE(n)     PACKET_ROOM(8 * (n) + 4)
-#define GET_COUNT(n)     PACKET_ROOM(8 * (n) + 6)
+#define PACKET_MEMORY(at)  (*(volatile uint16_t *)(0x40006000 + 2 * (at)))
+#define SEND_PLACE(n)    PACKET_MEMORY(8 * (n))
+#define SEND_COUNT(n)    PACKET_MEMORY(8 * (n) + 2)
+#define GET_PLACE(n)     PACKET_MEMORY(8 * (n) + 4)
+#define GET_COUNT(n)     PACKET_MEMORY(8 * (n) + 6)
 // end snippet registers
 
 // start snippet bits
@@ -45,7 +45,7 @@
 static const usb_device *device;
 static volatile int configuration;
 static volatile int is_awake;
-static volatile uint8_t has_mail;
+static volatile uint8_t has_packet;
 
 // start snippet change
 static void change(int n, uint16_t mask, uint16_t wanted)
@@ -65,7 +65,7 @@ static void put(int n, const uint8_t *data, int count)
         if (i + 1 < count) {
             pair |= data[i + 1] << 8;
         }
-        PACKET_ROOM(place + i) = pair;
+        PACKET_MEMORY(place + i) = pair;
     }
     SEND_COUNT(n) = count;
     change(n, SEND_STATUS, VALID);
@@ -77,7 +77,7 @@ static int get(int n, uint8_t *data)
     int count = GET_COUNT(n) & 0x3FF;
 
     for (int i = 0; i < count; i++) {
-        uint16_t pair = PACKET_ROOM(place + (i & ~1));
+        uint16_t pair = PACKET_MEMORY(place + (i & ~1));
         data[i] = i % 2 ? pair >> 8 : pair;
     }
     return count;
@@ -227,7 +227,7 @@ static void set_stall(int address, int is_on)
     if (address & 0x80) {
         change(n, SEND_STATUS | SEND_TOGGLE, is_on ? STALL : WAIT);
     } else {
-        has_mail &= ~(1 << n);
+        has_packet &= ~(1 << n);
         change(n, GET_STATUS | GET_TOGGLE, is_on ? STALL : VALID);
     }
 }
@@ -340,7 +340,7 @@ static void on_transfer(void)
     if (now & RECEIVED) {
         ENDPOINT(n) = (now & KEEP) | SENT;
         if (n != 0) {
-            has_mail |= 1 << n;
+            has_packet |= 1 << n;
         } else if (now & IS_REQUEST) {
             on_request();
         } else {
@@ -352,7 +352,7 @@ static void on_transfer(void)
 static void on_reset(void)
 {
     configuration = 0;
-    has_mail = 0;
+    has_packet = 0;
     device->forget();
     TABLE = 0;
     free_place = FIRST_FREE;
@@ -415,9 +415,9 @@ int USB_Receive(int number, void *data)
     int count = 0;
 
     __disable_irq();
-    if (has_mail & 1 << number) {
+    if (has_packet & 1 << number) {
         count = get(number, data);
-        has_mail &= ~(1 << number);
+        has_packet &= ~(1 << number);
         change(number, GET_STATUS, VALID);
     }
     __enable_irq();

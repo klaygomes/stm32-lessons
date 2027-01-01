@@ -93,8 +93,8 @@ static int play(const char *path)
     printf("%s\r\n", path);
 
     while (f_read(&song, bytes, sizeof(bytes), &size) == FR_OK && size > 0) {
-        for (UINT at = 0; at < size; at += SOUND_BITE) {
-            while (!Sound_is_hungry()) {
+        for (UINT at = 0; at < size; at += SOUND_CHUNK) {
+            while (!Sound_wants_data()) {
                 switch (new_key()) {
                 case KEY_UP_PRESSED: change_volume(5);  break;
                 case KEY1_PRESSED:   change_volume(-5); break;
@@ -102,7 +102,7 @@ static int play(const char *path)
                 case KEY2_PRESSED:   go = -1; goto finished;
                 }
             }
-            Sound_Feed(bytes + at, size - at < SOUND_BITE ? size - at : SOUND_BITE);
+            Sound_Send(bytes + at, size - at < SOUND_CHUNK ? size - at : SOUND_CHUNK);
         }
         int seconds = Sound_Seconds();
         if (seconds != shown) {

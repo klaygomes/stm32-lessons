@@ -2,9 +2,9 @@
 <envelope-lab class="lab">
   <form class="controls form-fields" onsubmit="return false">
     <label><span>What do you want to say?</span><input type="text" data-choice="text" value="Hello!" maxlength="60"></label>
-    <fieldset><legend>How?</legend><label><input type="radio" name="kind" value="udp" checked> a postcard (UDP)</label><label><input type="radio" name="kind" value="tcp"> a phone call (TCP)</label></fieldset>
+    <fieldset><legend>How?</legend><label><input type="radio" name="kind" value="udp" checked> a UDP datagram</label><label><input type="radio" name="kind" value="tcp"> a TCP connection</label></fieldset>
   </form>
-  <div class="layers" data-layers role="group" aria-label="The envelopes, from the outside to the inside"></div>
+  <div class="layers" data-layers role="group" aria-label="The headers and the text, from the outside to the inside"></div>
   <p class="wire" data-shown="bytes"></p>
   <dl class="line-states"><div><dt>What's that?</dt><dd data-shown="story"></dd></div><div><dt>On the cable</dt><dd data-shown="size"></dd></div></dl>
 </envelope-lab>

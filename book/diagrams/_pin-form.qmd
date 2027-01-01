@@ -5,7 +5,7 @@
     <label><span>What should it be?</span><select data-field="mode"><option value="GPIO_Mode_Out_PP">output, push-pull</option><option value="GPIO_Mode_Out_OD">output, open-drain</option><option value="GPIO_Mode_IN_FLOATING">input, floating</option><option value="GPIO_Mode_IPU">input, with pull-up</option><option value="GPIO_Mode_IPD">input, with pull-down</option><option value="GPIO_Mode_AIN">analog</option></select></label>
     <label><span>How fast?</span><select data-field="speed"><option>GPIO_Speed_50MHz</option><option>GPIO_Speed_10MHz</option><option>GPIO_Speed_2MHz</option></select></label>
   </form>
-  <div class="code stacked"><figure><figcaption>Your form</figcaption><pre tabindex="0"><code data-form-code></code></pre></figure></div>
+  <div class="code stacked"><figure><figcaption>Your struct</figcaption><pre tabindex="0"><code data-form-code></code></pre></figure></div>
   <div class="settings">
     <p>CRL, pins 7 to 0</p><div class="setting-cells" data-register="0"></div>
     <p>CRH, pins 15 to 8</p><div class="setting-cells" data-register="8"></div>

@@ -12,11 +12,11 @@ Está vendo aquele chipzinho preto do lado do soquete do rádio (um módulo NRF2
 
 ## Quatro fios, e ninguém espera
 
-**SPI** quer dizer *serial peripheral interface* (interface serial para periféricos). Ele tem uma batida, como o I2C, e alguém marcando o ritmo. Mas um monte de coisas que deixam o I2C lento simplesmente não existem aqui. Não tem endereço, não tem resposta depois de cada byte e não tem "agora eu solto". Os dois lados empurram os fios para cima e para baixo com toda a força, e isso é rápido.
+**SPI** quer dizer *serial peripheral interface* (interface serial para periféricos). Ele tem um clock, como o I2C, e alguém que o gera. Mas um monte de coisas que deixam o I2C lento simplesmente não existem aqui. Não tem endereço, não tem resposta depois de cada byte e não tem "agora eu solto". Os dois lados empurram os fios para cima e para baixo com toda a força, e isso é rápido.
 
 São quatro fios:
 
-- **SCK** é a batida. Quem marca é a gente.
+- **SCK** é o clock. Quem gera é a gente.
 - **MOSI**, de *master out, slave in*. É por aqui que a gente fala.
 - **MISO**, de *master in, slave out*. O outro fala por aqui, ao mesmo tempo.
 - **CS**, de *chip select*. A gente puxa para baixo quando quer dizer "é com *você*".
@@ -25,12 +25,12 @@ Se são três chips, eles dividem os três primeiros fios, mas cada um tem o seu
 
 ## Nada sai de graça
 
-O SPI tem uma mania muito engraçada. Veja o que acontece lá dentro. Cada lado tem uma fileirinha de oito bits, e as duas fileiras são ligadas em anel. A cada batida, cada uma empurra um bit para a outra:
+O SPI tem uma mania muito engraçada. Veja o que acontece lá dentro. Cada lado tem uma fileirinha de oito bits (um *registrador de deslocamento*), e as duas fileiras são ligadas em anel. A cada pulso de clock, cada uma empurra um bit para a outra:
 
 ::: {#fig-swap-lab}
 {{< include ../diagrams/_swap-lab.qmd >}}
 
-Dê oito batidas e veja o que acontece com os dois bytes. (A nossa fileira foi desenhada ao contrário, com o primeiro bit à direita. Assim dá para enxergar o anel.)
+Dê oito pulsos de clock e veja o que acontece com os dois bytes. (A nossa fileira foi desenhada ao contrário, com o primeiro bit à direita. Assim dá para enxergar o anel.)
 :::
 
 Eles *trocam* de lugar. Não dá para mandar sem receber alguma coisa de volta, e não dá para receber sem mandar. Se você só quer falar, joga fora o que voltar. E se só quer ouvir, manda qualquer coisa, tanto faz, em geral `0xFF`.
@@ -45,22 +45,37 @@ O nosso chip tem três SPIs. A flash está ligada no segundo, que fica no PB13, 
 ```{.c include="../../examples/41-spi-flash/spi.c" snippet="pins" dedent=4}
 ```
 
-E depois vem a ficha:
+Quem comanda o SCK e o MOSI é o próprio SPI, como a porta serial comanda o TX no @sec-usart. O MISO é uma entrada com pull-up, para não ficar no ar quando nenhum chip está falando.
 
+E depois vem a struct com os ajustes:
+
+:::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/spi.c" snippet="form" dedent=4}
 ```
 
-A maior parte dá para adivinhar. Duas linhas, não:
+1. `2Lines_FullDuplex` Dois fios de dados, e os dois sentidos ao mesmo tempo.
+2. `SPI_Mode_Master` Quem gera o clock é a gente.
+3. `SPI_CPOL_High` O clock descansa em nível alto quando nada está acontecendo.
+4. `SPI_CPHA_2Edge` O dado é lido na segunda borda. O nosso chip de flash aceita esse par.
+5. `SPI_NSS_Soft` O CS é por nossa conta.
+6. `SPI_BaudRatePrescaler_2` Divide o clock do APB1 por 2.
+7. `SPI_FirstBit_MSB` O bit mais alto vai primeiro, como o chip de flash espera.
+8. `SPI_CRCPolynomial` É de um checksum que a gente não usa.
+::::
 
-- O `CPOL` diz onde a batida descansa quando nada está acontecendo, em cima ou embaixo. E o `CPHA` diz se a gente olha o dado na primeira ou na segunda borda de cada batida. Isso dá quatro combinações, e os dois lados precisam combinar. O nosso chip de flash fica feliz com "em cima" e "na segunda".
-- `NSS_Soft` quer dizer que o CS é por nossa conta.
-
-E a velocidade? O SPI2 mora no APB1, com 36 MHz. Dividindo por 2, são 18 milhões de bits por segundo. Lembra do I2C? Ele andava por volta de 80.000 bits por segundo.
+E a velocidade? O SPI2 mora no APB1, com 36 MHz. Dividindo por esse 2, são 18 milhões de bits por segundo. Lembra do I2C? Ele andava por volta de 80.000 bits por segundo.
 
 E esta é a função que faz tudo:
 
+:::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/spi.c" snippet="swap"}
 ```
+
+1. `SPI_I2S_FLAG_TXE` Espera o registrador de transmissão esvaziar.
+2. `SPI_I2S_SendData` Escrever o byte dispara oito pulsos de clock.
+3. `SPI_I2S_FLAG_RXNE` Chegou um byte, então os oito pulsos acabaram.
+4. `SPI_I2S_ReceiveData` O byte que voltou. A leitura limpa o `RXNE`.
+::::
 
 ## Como é o seu nome?
 
@@ -74,14 +89,14 @@ O `storage.c` inclui `bits.h`, `spi.h` e `storage.h`. O chip entende cerca de tr
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="names"}
 ```
 
-O `TALK_TO_IT` é o nosso CS, no PB12. Ele tem que estar em nível alto desde o comecinho. E fazemos o mesmo com o do rádio, no PG7, para o caso de ter um no soquete. Ele que fique quieto:
+O `TALK_TO_IT` é o nosso CS, no PB12. Ele tem que estar em nível alto desde o comecinho, por isso recebe o 1 antes de o pino virar saída. E fazemos o mesmo com o do rádio, no PG7, para o caso de ter um no soquete. Ele que fique quieto:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="init"}
 ```
 
 Por educação, vamos primeiro perguntar o nome dele. A gente puxa o CS para baixo, manda o comando e depois troca mais três bytes, só para ouvir a resposta:
 
-```{.c include="../../examples/41-spi-flash/storage.c" snippet="name"}
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="ask-name"}
 ```
 
 O primeiro byte é a empresa, e o último indica o tamanho. O nosso diz `684018`. O guia fala que ali deveria ter um EN25Q128, e no esquemático da placa é um W25Q128. E o nosso não é nenhum dos dois! O `68` é uma empresa chamada Boya. Isso é bem normal, a fábrica compra o que tiver para comprar. Todos entendem os mesmos comandos. O que importa é o `18` do final. `0x18` é 24, e 2 elevado a 24 bytes dá 16 megabytes.
@@ -130,20 +145,33 @@ E como eu sei que ele terminou?
 
 Aqui estão as duas:
 
+:::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="wait"}
 ```
 
-Com elas, apagar fica fácil:
+1. `SPI2_Swap(ALLOW)` O comando *write enable*. Ele vale quando o CS sobe de novo.
+2. `ARE_YOU_BUSY` Pede o byte de status, que vem a cada nova troca.
+3. `& 1` O bit mais baixo fica em 1 enquanto o chip ainda está apagando ou gravando.
+::::
+
+Com elas, apagar fica fácil. O chip começa quando o CS sobe:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="erase"}
 ```
 
 O nosso levou 39 milissegundos. Depois disso, os 4.096 bytes são todos `0xFF`.
 
-E gravar? Essa você já conhece da EEPROM. Tem de novo uma sala de espera, só que maior, de 256 bytes. Se você mandar mais, ela volta para o começo e escreve por cima de si mesma. Então a gente para no fim de cada *página*, espera e continua:
+E gravar? Essa você já conhece da EEPROM. Tem um buffer de novo, só que maior, de 256 bytes. Se você mandar mais, ela volta para o começo e escreve por cima de si mesma. Então a gente para no fim de cada *página*, espera e continua:
 
+:::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="write"}
 ```
+
+1. `allow_changes` Cada página precisa da sua própria permissão.
+2. `address % PAGE_SIZE != 0` O loop para quando o próximo endereço já seria de outra página.
+3. `TALK_TO_IT = 1` O CS sobe, e só agora o chip grava de verdade.
+4. `wait_until_done` A gente espera antes da próxima página.
+::::
 
 ::: {.danger}
 O seu chip não está vazio! Quando espiamos o nosso, achamos um pequeno disco no começo, e caracteres chineses do 12º megabyte em diante. Foram postos lá na fábrica, para outros programas. Se você apagar, já era. Por isso a gente só usa o último setor de todos, e esse estava livre.
@@ -161,7 +189,7 @@ Como saber quanta coisa já está no diário? É só ir lendo, até chegar num l
 ```{.c include="../../examples/41-spi-flash/main.c" snippet="show"}
 ```
 
-Depois disso, cada linha que você digitar é gravada depois da última. Não precisa apagar nada, porque ainda tem papel em branco. Só quando você aperta o KEY_UP é que a gente pega uma folha nova:
+Depois disso, cada linha que você digitar é gravada depois da última. Não precisa apagar nada, porque ainda tem bytes apagados. Só quando você aperta o KEY_UP é que a gente apaga o setor:
 
 ```{.c include="../../examples/41-spi-flash/main.c" snippet="main"}
 ```
@@ -203,7 +231,7 @@ Treze. SCK, MOSI, MISO e mais dez fios de CS. É o preço de ser tão rápido.
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Este programa deveria contar quantas vezes a placa foi ligada. Antes de gravar o programa, você aperta o KEY_UP no programa do diário, para começar com uma folha em branco. Na primeira vez, ele diz 1. Na segunda, diz 2. Depois diz 1, 1, 1, e nunca mais outra coisa. Por quê?
+Este programa deveria contar quantas vezes a placa foi ligada. Antes de gravar o programa, você aperta o KEY_UP no programa do diário, para começar com um setor apagado. Na primeira vez, ele diz 1. Na segunda, diz 2. Depois diz 1, 1, 1, e nunca mais outra coisa. Por quê?
 
 ```c
 uint8_t count;
@@ -219,9 +247,9 @@ printf("%d\r\n", count);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Tinta em cima de tinta! Na primeira vez, um 1 é escrito em papel em branco. Na segunda, a gente quer um 2, que é `00000010`, mas lá já tem um `00000001`. Só dá para acrescentar zeros, então a memória fica com `00000000`. Daí em diante, sempre se lê 0 e se conta até 1.
+Gravação em cima de gravação! Na primeira vez, um 1 é gravado num byte apagado. Na segunda, a gente quer um 2, que é `00000010`, mas lá já tem um `00000001`. Só dá para acrescentar zeros, então a memória fica com `00000000`. Daí em diante, sempre se lê 0 e se conta até 1.
 
-Você poderia apagar o setor a cada vez, mas aí ele se gasta depois de a placa ligar 100.000 vezes. Uma ideia melhor é gravar cada número novo *depois* do anterior, como no nosso diário, e só apagar quando a folha encher.
+Você poderia apagar o setor a cada vez, mas aí ele se gasta depois de a placa ligar 100.000 vezes. Uma ideia melhor é gravar cada número novo *depois* do anterior, como no nosso diário, e só apagar quando o setor encher.
 :::
 
 ## Agora é com você {#your-turn}

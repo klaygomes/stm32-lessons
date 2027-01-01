@@ -8,8 +8,8 @@
 
 #define SPEED       0x19
 #define SMOOTHING   0x1A
-#define TURN_RANGE  0x1B
-#define PULL_RANGE  0x1C
+#define GYRO_RANGE  0x1B
+#define ACCEL_RANGE 0x1C
 #define RESULTS     0x3B
 #define POWER       0x6B
 #define WHO_ARE_YOU 0x75
@@ -50,8 +50,8 @@ int Motion_Init(void)
     write(POWER, 0x01);
     delay_ms(50);
 
-    write(TURN_RANGE, 1 << 3);
-    write(PULL_RANGE, 0 << 3);
+    write(GYRO_RANGE, 1 << 3);
+    write(ACCEL_RANGE, 0 << 3);
     write(SMOOTHING, 3);
     write(SPEED, 4);
 
@@ -71,12 +71,12 @@ void Motion_Read(motion *m)
     uint8_t b[14];
 
     read(RESULTS, b, sizeof(b));
-    m->pull.x  = number(&b[0]) / 16384;
-    m->pull.y  = number(&b[2]) / 16384;
-    m->pull.z  = number(&b[4]) / 16384;
+    m->accel.x  = number(&b[0]) / 16384;
+    m->accel.y  = number(&b[2]) / 16384;
+    m->accel.z  = number(&b[4]) / 16384;
     m->degrees = number(&b[6]) / 340 + 36.53f;
-    m->turn.x  = number(&b[8]) / 65.5f;
-    m->turn.y  = number(&b[10]) / 65.5f;
-    m->turn.z  = number(&b[12]) / 65.5f;
+    m->gyro.x  = number(&b[8]) / 65.5f;
+    m->gyro.y  = number(&b[10]) / 65.5f;
+    m->gyro.z  = number(&b[12]) / 65.5f;
 }
 // end snippet read

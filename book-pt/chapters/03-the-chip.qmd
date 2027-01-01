@@ -96,28 +96,28 @@ Hora de abrir a tampa. É difícil acreditar no tanto de coisa que colocaram num
 
 E como se descobre qual pino faz o quê? Está no datasheet, numa tabela chamada "pin definitions" (definições dos pinos). Ela tem uma linha para cada pino, com o nome, o que ele faz quando o chip começa e o que mais ele sabe fazer.
 
-## As ruas lá dentro
+## Os barramentos lá dentro
 
 Essa gente toda precisa conversar. A conversa passa pelos *barramentos* (em inglês, *bus*), que são como ruas para os dados. No meio tem um grande cruzamento, a **matriz de barramento**, que não deixa ninguém bater em ninguém.
 
 ::: {#fig-chip-roads}
 {{< include ../diagrams/_chip-roads.qmd >}}
 
-As ruas dentro do nosso chip. Escolha o que ele deve fazer e siga o caminho.
+Os barramentos dentro do nosso chip. Escolha o que ele deve fazer e siga o caminho dos dados.
 :::
 
 ::: {.think}
-O processador quer uma coisa da RAM. Bem nesse instante, o DMA também quer uma coisa da RAM. Se você mandasse no cruzamento, o que faria?
+O processador quer uma coisa da RAM. Bem nesse instante, o DMA também quer uma coisa da RAM. Se você mandasse na matriz de barramento, o que faria?
 :::
 
-Experimente os trajetos na @fig-chip-roads, e você vai reparar em algumas coisas:
+Experimente as opções na @fig-chip-roads, e você vai reparar em algumas coisas:
 
-- A leitura do programa tem uma rua só dela, direto da flash para o processador. Isso acontece o tempo todo, então é ótimo que nunca precise esperar no cruzamento.
+- A leitura do programa tem um barramento só dela, direto da flash para o processador. Isso acontece o tempo todo, então é ótimo que nunca precise esperar na matriz de barramento.
 - Todo o resto passa pela matriz de barramento. Se dois querem ir pelo mesmo caminho no mesmo instante, cada um espera a sua vez.
-- O DMA também circula por essas ruas, então busca dados sem pedir ajuda ao processador.
-- Os periféricos moram em três ruas. Alguns ficam na avenida principal, chamada **AHB**. Os outros estão em duas ruas laterais que saem dela por pequenas pontes: a **APB2**, a rápida, até 72 MHz, e a **APB1**, que só vai até 36 MHz.
+- O DMA também usa esses barramentos, então busca dados sem pedir ajuda ao processador.
+- Os periféricos ficam em três barramentos. Alguns estão no principal, chamado **AHB**. Os outros estão em dois barramentos laterais que saem dele por pequenas pontes: a **APB2**, a rápida, até 72 MHz, e a **APB1**, que só vai até 36 MHz.
 
-E aqui está a pegadinha. Quando o chip começa, quase todos os periféricos estão desligados, para economizar energia. Antes de usar um deles, é preciso ligar o clock dele, porque sem batida ele não se mexe.
+E aqui está a pegadinha. Quando o chip começa, quase todos os periféricos estão desligados, para economizar energia. Antes de usar um deles, é preciso ligar o clock dele, porque sem clock ele não se mexe.
 
 ::: {.mascot .romanesco}
 Primeiro o clock, depois o resto. É um passo muito fácil de esquecer!

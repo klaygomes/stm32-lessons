@@ -24,7 +24,7 @@ Vamos começar com uma coisa que você conhece bem: fingir que somos uma porta s
 Quando escrevemos isto, não tinha como ligar um segundo cabo na nossa placa. Então este programa ainda não conversou com um computador de verdade! Mas a gente também não quis chutar. Conferimos no chip de verdade que a parte USB dele se comporta como o manual da ST diz. Depois montamos um computador *de software*, que conecta a nossa placa, faz todas as perguntas e manda textos de tudo quanto é tamanho. O nosso código passou. Se você testar com o de verdade, conte para a gente como foi!
 :::
 
-## Tem alguém na porta
+## Quem acabou de ser ligado?
 
 O USB é bem diferente de tudo o que a gente viu até aqui. No SPI e no I2C, quem mandava éramos *nós*. Aqui, quem manda é o computador. A gente só fala quando perguntam, e olha que ele pergunta, viu?
 
@@ -42,11 +42,11 @@ Arraste o controle e escute os dois. Tudo isso acontece em menos de um segundo, 
 
 Enquanto isso não termina, nada mais funciona. Mesmo que você só queira mandar uma letra.
 
-## Caixas de correio
+## Endpoints
 
-Feitas as apresentações, os dois trocam pacotes. Um pacote tem no máximo 64 bytes e vai para uma das nossas caixas de correio. Nos livros, elas se chamam **endpoints**, e cada uma tem um número.
+Feitas as apresentações, os dois trocam pacotes de no máximo 64 bytes. E para onde vai um pacote? Para uma espécie de caixa de correio numerada dentro do nosso chip, que de verdade se chama **endpoint**.
 
-A caixa 0 é para as perguntas, e todo mundo tem. Para uma porta serial, precisamos de mais três:
+Aquelas perguntas do computador se chamam *requests*, ou pedidos. O endpoint 0 é para elas, e todo mundo tem. Para uma porta serial, precisamos de mais três:
 
 | Número | Sentido | Para que serve |
 |---|---|---|
@@ -56,9 +56,9 @@ A caixa 0 é para as perguntas, e todo mundo tem. Para uma porta serial, precisa
 
 (Na número 3 a gente nunca vai colocar nada. Só que uma porta serial um dia foi um modem, e modem tem novidades. Então precisamos dela para acreditarem na gente.)
 
-"Para o computador" não quer dizer que a gente envia. A gente põe um pacote na caixa, e ele fica ali esperando até o computador passar. Se a caixa está vazia, o nosso chip responde "ainda nada" sozinho. Isso se chama NAK, e pode acontecer milhares de vezes por segundo. A gente nem fica sabendo.
+"Para o computador" não quer dizer que a gente envia. A gente põe um pacote no endpoint, e ele fica ali esperando até o computador passar. Se o endpoint está vazio, o nosso chip responde "ainda nada" sozinho. Isso se chama NAK, e pode acontecer milhares de vezes por segundo. A gente nem fica sabendo.
 
-## O quartinho ao lado
+## A memória de pacotes
 
 O guia original usa uma biblioteca grande da ST para tudo isso, e diz que um iniciante levaria um ou dois anos para escrever uma. Quer saber? A esta altura a gente já tem bastante prática, e vamos escrever só o que precisamos. São cerca de 450 linhas, o arquivo mais comprido que você vai escrever neste curso. Então pegue alguma coisa para beber antes.
 
@@ -69,16 +69,23 @@ Faça uma cópia do seu projeto do @sec-usart e chame de `usb-serial`. Do `usart
 
 A biblioteca da ST não conhece os registradores do USB, então nós mesmos damos nomes a eles. O `usb.c` começa com `string.h`, `delay.h`, `stm32f10x.h` e `usb.h`, e depois vem:
 
+:::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="registers"}
 ```
 
-São duas áreas. A primeira são os registradores. A segunda é um quartinho de 512 bytes, só para pacotes. Tanto a parte USB quanto o nosso programa podem entrar lá. Logo na frente há uma tabela dizendo onde fica cada caixa.
+1. `0x40005C00` Onde começam os registradores do USB.
+2. `ENDPOINT(n)` Um registrador para cada endpoint, de 4 em 4 bytes.
+3. `0x40006000 + 2 * (at)` A **memória de pacotes**, e `at` é uma posição nela do jeito que a parte USB conta.
+4. `8 * (n)` Uma tabela no começo dela tem 8 bytes por endpoint: de onde enviar, quanto, onde receber e quanto chegou.
+::::
 
-E viu o `2 *`? Essa é boa. O quartinho tem 16 bits de largura, mas a porta dele foi feita para 32. Então, para o nosso programa, há um vão de dois bytes depois de cada dois bytes. Quem esquece disso recebe metade dos dados e passa uma noite inteira sem entender por quê.
+Então são duas áreas, os registradores e 512 bytes só para pacotes, que tanto a parte USB quanto o nosso programa podem usar.
+
+E viu o `2 *`? Essa é boa. A memória de pacotes tem 16 bits de largura, mas o processador enxerga ela por um barramento de 32. Então, para o nosso programa, há um vão de dois bytes depois de cada dois bytes. Quem esquece disso recebe metade dos dados e passa uma noite inteira sem entender por quê.
 
 ## O registrador mais esquisito do chip
 
-Cada caixa tem um registrador com tudo sobre ela: de que tipo é, se chegou alguma coisa e se está pronta.
+Cada endpoint tem um registrador com tudo sobre ele: de que tipo é, se chegou alguma coisa e se está pronta.
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="bits"}
 ```
@@ -96,14 +103,14 @@ Então como colocar um bit desses no valor que você quer? Precisa saber o que e
 3. `now ^ wanted` Um 1 em todo lugar onde o que está lá é diferente do que a gente quer. Só esses são invertidos.
 ::::
 
-Com essa função, o pior já passou. Para colocar um pacote na caixa, a gente copia para o quartinho, de dois em dois bytes, e depois diz `VALID`: "pode levar".
+Com essa função, o pior já passou. Para enviar um pacote, a gente copia para a memória de pacotes, de dois em dois bytes, e depois diz `VALID`: "pode levar".
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="copy"}
 ```
 
-## Abrindo as caixas
+## Abrindo os endpoints
 
-Como descobrir de quais caixas precisamos? Está tudo na lista que mandamos para o computador. Então percorremos a nossa própria lista e abrimos cada caixa que aparece nela. Assim as duas coisas nunca ficam diferentes:
+Como descobrir de quais endpoints precisamos? Está tudo na lista que mandamos para o computador. Então percorremos a nossa própria lista e abrimos cada endpoint que aparece nela. Assim as duas coisas nunca ficam diferentes:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="open"}
 ```
@@ -117,14 +124,16 @@ Escreva isto acima:
 static const usb_device *device;
 static volatile int configuration;
 static volatile int is_awake;
-static volatile uint8_t has_mail;
+static volatile uint8_t has_packet;
 ```
 
-Toda caixa que envia começa em `WAIT`, porque não tem nada dentro. E toda caixa que recebe começa em `VALID`, porque está com fome.
+`0x8400` é o jeito que a parte USB entende "64 bytes de espaço". E o primeiro lugar livre é o `0x40`, ou seja, 64, logo depois da tabela de 8 endpoints com 8 bytes cada.
 
-## Respondendo perguntas
+Todo endpoint que envia começa em `WAIT`, porque não tem nada dentro. E todo endpoint que recebe começa em `VALID`, porque está com fome. Em `types` estão os bits do registrador de endpoint para cada tipo, na ordem em que a nossa lista numera os tipos.
 
-Uma pergunta tem sempre 8 bytes, e é o nosso `usb_request` lá de cima. Mas uma resposta pode passar de 64. Aí precisamos cortar em pedaços e mandar o próximo cada vez que o anterior for levado:
+## Respondendo aos pedidos
+
+Um pedido tem sempre 8 bytes, e é o nosso `usb_request` lá de cima. Mas uma resposta pode passar de 64. Aí precisamos cortar em pedaços e mandar o próximo cada vez que o anterior for levado:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="answer"}
 ```
@@ -140,7 +149,7 @@ Com 67: um pacote de 64 e um de 3. Esse é curto, então acabou. Com 128: 64, 64
 ::::
 :::
 
-As primeiras perguntas são sempre "descreva-se":
+Os primeiros pedidos são sempre "descreva-se", e cada resposta dessas se chama **descritor**:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="describe"}
 ```
@@ -154,7 +163,7 @@ E aqui vai o resto do que todo aparelho USB precisa saber responder:
 
 Quando a gente não sabe alguma coisa, devolve 0, e aí o computador recebe um **stall**. Não é um erro. É o jeito educado de dizer "não sei do que você está falando". Computador pergunta de tudo, só para ver o que acontece.
 
-Agora juntamos as perguntas com as respostas:
+Agora juntamos os pedidos com as respostas:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="control"}
 ```
@@ -177,48 +186,60 @@ Repare no `new_address`. Por que não assumir o número novo na mesma hora? Escu
 
 ## Aconteceu alguma coisa!
 
-A parte USB toca a campainha para tudo. Chegou um pacote, veio um reset, ficou tudo quieto? Ela toca:
+A parte USB dispara uma interrupção para tudo. Chegou um pacote, veio um reset, ficou tudo quieto? Lá vem ela:
 
+:::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="interrupt"}
 ```
 
-Por que tem um "CAN" no nome do handler? O CAN e o USB dividem a interrupção, como dividem os pinos. E também o quartinho de 512 bytes. Então não dá para usar os dois ao mesmo tempo.
+1. `EVENTS & 0x0F` O número do endpoint onde aconteceu alguma coisa.
+2. `(now & KEEP) | RECEIVED` Apaga só o `SENT`: o 0 dele apaga, e o 1 deixa o `RECEIVED` em paz.
+3. `ADDRESS = 0x80` O bit 7 liga o dispositivo, e os outros bits são o endereço dele, 0 depois de um reset.
+4. `(uint16_t)~RESET_EVENT` O único 0 apaga este evento, e os 1 deixam os outros como estão.
+::::
+
+Por que tem um "CAN" no nome do handler? O CAN e o USB dividem a interrupção, como dividem os pinos. E também os 512 bytes da memória de pacotes. Então não dá para usar os dois ao mesmo tempo.
 
 O `TICK` chega mil vezes por segundo, enquanto o computador está acordado. Se passam 3 milissegundos sem nada, ou ele dormiu, ou o cabo sumiu.
 
-O resto do programa ganha quatro funções. As duas que mudam alguma coisa fecham a porta para a interrupção, porque os dois lados escrevem nos mesmos registradores:
+O resto do programa ganha quatro funções. As duas que mudam alguma coisa desligam as interrupções por um instante, porque os dois lados escrevem nos mesmos registradores:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="use"}
 ```
 
-A parte USB põe um pacote na caixa, e a interrupção levanta uma bandeirinha, `has_mail`. Depois de ler, a gente diz `VALID` outra vez. Até lá, o computador tem que esperar. Então nenhum pacote se perde, mesmo que a gente seja lento! Compare com o nosso gravador...
+A parte USB põe um pacote na memória de pacotes, e a interrupção anota isso em `has_packet`. Depois de ler, a gente diz `VALID` outra vez. Até lá, o computador tem que esperar. Então nenhum pacote se perde, mesmo que a gente seja lento! Compare com o nosso gravador...
 
 ## Puxe o cabo, por favor
 
 Mais uma coisa antes de começar:
 
+:::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="start"}
 ```
 
-O resistor da nossa placa é soldado. Então, quando você aperta o reset, o D+ continua em nível alto, e o computador não percebe que tem gente nova. Ele ia continuar falando com o número 7, e ninguém ia responder. Por isso a gente mesmo puxa o fio para baixo durante um décimo de segundo. Para o computador, é como se alguém tivesse tirado o cabo e colocado de volta.
+1. `delay_ms(100)` O `PA12` é o D+: a gente segura ele em 0 por um décimo de segundo e depois solta.
+2. `1Div5` O USB precisa de exatamente 48 MHz, então dividimos os nossos 72 por um e meio.
+3. `CONTROL = 1;` Liga a alimentação da parte USB, ainda em reset. 10 µs depois, `CONTROL = 0` solta.
+4. `CONTROL = TRANSFER` Quais são os quatro eventos que disparam a interrupção.
+::::
 
-O USB precisa de um clock de exatamente 48 MHz. A gente tem 72, então divide por um e meio. É por isso que aparece `1Div5` no nome.
+O resistor da nossa placa é soldado. Então, quando você aperta o reset, o D+ continua em nível alto, e o computador não percebe que tem gente nova. Ele ia continuar falando com o número 7, e ninguém ia responder. Por isso a gente mesmo puxa o fio para baixo. Para o computador, é como se alguém tivesse tirado o cabo e colocado de volta.
 
 ## "Sou uma porta serial, juro"
 
-O `usb.c` não sabe nada de porta serial. Isso fica todo no `usb_serial.c`, com `string.h`, `usb.h` e `usb_serial.h`. Primeiro, a nossa carteira de identidade:
+O `usb.c` não sabe nada de porta serial. Isso fica todo no `usb_serial.c`, com `string.h`, `usb.h` e `usb_serial.h`. Primeiro, a nossa carteira de identidade, o **descritor do dispositivo** (*device descriptor*):
 
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="device"}
 ```
 
 Na segunda linha há um 2, que quer dizer "sou uma coisa que se comunica". Na terceira estão dois números importantes, 0x1209 e 0x0001. Todo aparelho USB do mundo tem um par desses, um para o fabricante e um para o produto. Normalmente você precisa comprar o seu, e é caro. Mas umas pessoas generosas compraram um número e dividem com quem faz projeto por hobby, em [pid.codes](https://pid.codes). O `0001` existe para experiências. Se um dia você quiser vender alguma coisa, arrume um número próprio!
 
-E aí a lista comprida:
+E aí a comprida, o **descritor de configuração**:
 
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="configuration"}
 ```
 
-Ninguém consegue ler isso, e ninguém precisa. Cada linha começa com o próprio tamanho e depois o tipo. O 4 é uma parte do aparelho, e o 5 é uma caixa de correio. As linhas com `0x24` são só para portas seriais e vêm de um livro grosso, o [*Class Definitions for Communication Devices*](https://www.usb.org/document-library/class-definitions-communication-devices-12), escrito em inglês pelo pessoal que faz o USB. Todo mundo copia.
+Ninguém consegue ler isso, e ninguém precisa. Cada linha começa com o próprio tamanho e depois o tipo. O 4 é uma parte do aparelho (uma *interface*), e o 5 é um endpoint. As linhas com `0x24` são só para portas seriais e vêm de um livro grosso, o [*Class Definitions for Communication Devices*](https://www.usb.org/document-library/class-definitions-communication-devices-12), escrito em inglês pelo pessoal que faz o USB. Todo mundo copia.
 
 Uma porta serial recebe umas perguntas especiais:
 
@@ -294,7 +315,7 @@ A USB1 também pode alimentar a placa, como a USB2. Se usar os dois cabos ao mes
 
 ::: {.recap}
 - Quem manda é o computador. A gente só fala quando perguntam.
-- Os dados passam por caixas de correio numeradas, no máximo 64 bytes por vez.
+- Os dados passam por endpoints numerados, no máximo 64 bytes por vez.
 - O registrador de endpoint é esquisito, então deixamos toda mudança por conta da `change`.
 - Um pacote com menos de 64 bytes quer dizer "acabou".
 :::
@@ -315,7 +336,7 @@ Podia. Ela teria que dizer "sou um teclado", com uma lista diferente. É diverti
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Alguém achou a nossa `change` complicada demais. "Eu só quero os dois bits em 1, então escrevo 1 nos dois!" Só que o computador não recebe nada e diz que a caixa de correio está quebrada. Por quê?
+Alguém achou a nossa `change` complicada demais. "Eu só quero os dois bits em 1, então escrevo 1 nos dois!" Só que o computador não recebe nada e diz que o endpoint está quebrado. Por quê?
 
 ```c
 ENDPOINT(1) = (ENDPOINT(1) & KEEP) | RECEIVED | SENT | SEND_STATUS;
@@ -324,7 +345,7 @@ ENDPOINT(1) = (ENDPOINT(1) & KEEP) | RECEIVED | SENT | SEND_STATUS;
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Um 1 inverte o bit. A caixa está em `WAIT`, que é `10`. Inverta os dois e você tem `01`. Isso é um stall!
+Um 1 inverte o bit. O endpoint está em `WAIT`, que é `10`. Inverta os dois e você tem `01`. Isso é um stall!
 
 Primeiro compare, depois inverta só o que está diferente.
 :::

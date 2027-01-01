@@ -2,9 +2,9 @@
   subject: "Bit-banding, mudando um bit de cada vez"
   goals:
     - goal: "Explicar como cada bit ganha um endereço só dele"
-      where: "Uma portinha para cada bit"
+      where: "Um endereço para cada bit"
     - goal: "Calcular o endereço alias de um bit da SRAM ou de um registrador de periférico"
-      where: "Onde ficam essas portinhas?"
+      where: "Quais bits têm endereço de bit-band?"
     - goal: "Embrulhar a fórmula em macros que leem e escrevem um pino de cada vez"
       where: "Um nome para cada pino"
     - goal: "Fazer um LED piscar com uma operação de bit"

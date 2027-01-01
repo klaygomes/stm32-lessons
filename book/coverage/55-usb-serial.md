@@ -9,15 +9,15 @@ Every point in the original, and where it went.
 | 833 | DS0 blinks to show the system runs; DS1 shows the USB connection state | kept | The introduction and Say hello |
 | 833 | Chapter map 55.1 to 55.4: USB, hardware, software, result | dropped | Our page has its own contents list |
 | 834 | USB means Universal Serial Bus, an external bus standard for connecting PCs and peripherals, with plug and play and hot plugging | kept | The introduction |
-| 834 | Proposed at the end of 1994 by Intel, Compaq, IBM, Microsoft and others | dropped | History that nobody needs here; the speed is in Somebody is at the door |
-| 834 | Versions 1.0, 1.1, 2.0, 3.0; 1.1 and 2.0 most used, 3.0 spreading; the STM32F103 USB follows USB 2.0 | dropped | History that nobody needs here; the speed is in Somebody is at the door |
-| 834 | Four wires: VCC, GND, D+, D-; the data pair is differential | kept | Somebody is at the door |
-| 834 | The host has 15K pull-downs on D+ and D-, so both are low with nothing attached | kept | Somebody is at the door |
-| 834 | A device pulls one line up with 1.5K: D+ for "high speed", D- for low speed, so the host detects the device and its speed | kept | Somebody is at the door (see errata.md) |
-| 834 | STM32F103 has a USB device controller; PC and MCU exchange data through a dedicated packet buffer that the USB peripheral accesses directly | kept | The small room next door |
-| 834 | Buffer size depends on the endpoints used and their packet sizes; each endpoint can use up to 512 bytes (dedicated 512 bytes shared with CAN); up to 16 one-way or 8 two-way endpoints | kept | The small room next door (see errata.md) |
-| 834 | The USB module detects tokens, handles data and handshake packets; the hardware does the framing including CRC generation and check | kept | Mailboxes |
-| 834 | Each endpoint has a buffer descriptor block: buffer address, size and number of bytes to send | kept | The small room next door |
+| 834 | Proposed at the end of 1994 by Intel, Compaq, IBM, Microsoft and others | dropped | History that nobody needs here; the speed is in Who just got plugged in? |
+| 834 | Versions 1.0, 1.1, 2.0, 3.0; 1.1 and 2.0 most used, 3.0 spreading; the STM32F103 USB follows USB 2.0 | dropped | History that nobody needs here; the speed is in Who just got plugged in? |
+| 834 | Four wires: VCC, GND, D+, D-; the data pair is differential | kept | Who just got plugged in? |
+| 834 | The host has 15K pull-downs on D+ and D-, so both are low with nothing attached | kept | Who just got plugged in? |
+| 834 | A device pulls one line up with 1.5K: D+ for "high speed", D- for low speed, so the host detects the device and its speed | kept | Who just got plugged in? (see errata.md) |
+| 834 | STM32F103 has a USB device controller; PC and MCU exchange data through a dedicated packet buffer that the USB peripheral accesses directly | kept | The packet memory |
+| 834 | Buffer size depends on the endpoints used and their packet sizes; each endpoint can use up to 512 bytes (dedicated 512 bytes shared with CAN); up to 16 one-way or 8 two-way endpoints | kept | The packet memory (see errata.md) |
+| 834 | The USB module detects tokens, handles data and handshake packets; the hardware does the framing including CRC generation and check | kept | Endpoints |
+| 834 | Each endpoint has a buffer descriptor block: buffer address, size and number of bytes to send | kept | The packet memory |
 | 834 | On a valid token the transfer happens through an internal 16-bit register and the dedicated buffer; a handshake follows, then an endpoint interrupt handled by reading status registers or using separate interrupts | kept | The strangest register in the chip |
 | 835 | Interrupt mapping to three NVIC lines; USB low priority (channel 20): all USB events (correct transfer, reset and so on), firmware must find the source | kept | Something has happened! |
 | 835 | USB high priority (channel 19): only correct transfer of isochronous and double-buffered bulk, for top speed | dropped | We use neither of them |
@@ -25,13 +25,13 @@ Every point in the original, and where it went.
 | 835 | Figure: USB device block diagram (transceiver DP/DM, S.I.E., suspend timer, packet buffer interface and memory, arbiter, endpoint, control and interrupt registers, APB1 wrapper, 48 MHz and PCLK1 domains, interrupt mapper) | dropped | The parts that matter to us are explained |
 | 835 | Further reading: chapter 21 of the Chinese reference manual | dropped | We link to the pages of the manual |
 | 835 | Writing a USB driver is complex; recommended book on playing with USB by the author "Computer Quanquan" | dropped | We link to the pages of the manual |
-| 836 | Writing one from scratch would take a beginner a year or two; ST's full USB library avoids that | kept | The small room next door |
+| 836 | Writing one from scratch would take a beginner a year or two; ST's full USB library avoids that | kept | The packet memory |
 | 836 | Download link on stmcu.org (STSW-STM32121); copies on the vendor disc: STSW-STM32121.zip (source) and CD00158241.pdf (tutorial) | dropped | It belongs to ST's library. We have written our own driver |
 | 836 | Figure: the package's 8 example projects (Audio_Speaker, Composite_Example, Custom_HID, Device_Firmware_Upgrade, JoyStickMouse, Mass_Storage, Virtual_COM_Port, VirtualComport_Loopback) | dropped | It belongs to ST's library. We have written our own driver |
 | 836 | CD00158241 (UM0424) explains the library; ST examples are worth reading; this chapter ports Virtual_COM_Port | dropped | It belongs to ST's library. We have written our own driver |
 | 836 | Hardware used: DS0 and DS1, serial port 1, TFTLCD | kept | Say hello |
 | 837 | Hardware used: USB slave connector | kept | Say hello |
-| 837 | Figure: USB slave schematic: USB1 pins VBUS, D-, D+, GND, shell; D+ and D- through 10 ohm resistors R2 and R3; 1.5K R1 from 3.3 V to D+ | kept | Somebody is at the door and Pull the plug, please |
+| 837 | Figure: USB slave schematic: USB1 pins VBUS, D-, D+, GND, shell; D+ and D- through 10 ohm resistors R2 and R3; 1.5K R1 from 3.3 V to D+ | kept | Who just got plugged in? and Pull the plug, please |
 | 837 | Figure: CAN schematic with the TJA1040 and the P9 header (6 CAN_RX, 5 CAN_TX, 4 PA11, 3 PA12, 2 USB_D-, 1 USB_D+) | kept | Say hello, the caps on P9 |
 | 837 | USB and CAN share pins (text writes PA9 and PA10), so D+ and D- reach the MCU through header P9 | kept | Say hello and Something has happened! (see errata.md) |
 | 837 | Jumpers: to use USB short P9 pins 2-4 and 1-3; PA11 is USB_D-, PA12 is USB_D+ | kept | Say hello and Something has happened! (see errata.md) |
@@ -70,9 +70,9 @@ Every point in the original, and where it went.
 | 843 | Three setup calls: USB_Interrupts_Config sets the wakeup and low-priority interrupts; Set_USBClock makes 48 MHz from 72 MHz (divide by 1.5); USB_Init calls Virtual_Com_Port_init and powers the USB part | kept | Pull the plug, please |
 | 843 | PA11 and PA12 are not configured: once USB is powered (PDWN bit of USB_CNTR cleared) they belong to USB only; setting PDWN gives them back | dropped | Our driver never needs the pins back |
 | 843 | USB_Port_Set disables and enables the connection; doing this at reset makes the PC detect the device again without unplugging (text says "USB mouse"); code is in hw_config.c, not printed | kept | Pull the plug, please |
-| 843 | Code step: USB_USART_SendData puts a byte in the transmit FIFO and wraps the write pointer at USB_USART_TXFIFO_SIZE | dropped | We put the text directly into the mailbox |
-| 844 | Code step: FIFO structure in hw_config.h: buffer, writeptr, readptr; extern uu_txfifo | dropped | We put the text directly into the mailbox |
-| 844 | All outgoing data goes into the FIFO first; SendData writes it, EP1_IN_Callback (usb_endp.c) reads it | dropped | We put the text directly into the mailbox |
+| 843 | Code step: USB_USART_SendData puts a byte in the transmit FIFO and wraps the write pointer at USB_USART_TXFIFO_SIZE | dropped | We put the text directly into the packet memory |
+| 844 | Code step: FIFO structure in hw_config.h: buffer, writeptr, readptr; extern uu_txfifo | dropped | We put the text directly into the packet memory |
+| 844 | All outgoing data goes into the FIFO first; SendData writes it, EP1_IN_Callback (usb_endp.c) reads it | dropped | We put the text directly into the packet memory |
 | 844 | Code step: EP1_IN_Callback: return if empty; length up to the write pointer or the end of the array; limit to VIRTUAL_COM_PORT_DATA_SIZE (64); advance and wrap the read pointer | kept | "I'm a serial port, I swear", Serial_Send |
 | 845 | Code step: copy to the endpoint 1 transmit area, set the count, mark it valid | kept | "I'm a serial port, I swear", Serial_Send |
 | 845 | The callback is run from the USB interrupt code; each send is at most 64 bytes | kept | "I'm a serial port, I swear", Serial_Send |

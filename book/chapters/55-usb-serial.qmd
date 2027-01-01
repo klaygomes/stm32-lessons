@@ -12,7 +12,7 @@ But our chip can speak USB *itself*! That's what the second socket is for, **USB
 :::: {.board-photo show="8 9"}
 ::::
 
-The other USB socket, and the caps that connect it to our chip.
+The other USB socket, and the jumpers that connect it to our chip.
 :::
 
 What do you gain? One chip less, for example. But it's more than that. When you speak USB yourself, you can be *whatever you want*. The computer asks "who are you?", and it believes everything you say.
@@ -24,7 +24,7 @@ We start with something that you know well. We pretend to be a serial port.
 When we wrote this, nobody could plug a second cable into our board. So this program hasn't talked to a real computer yet! But we didn't want to guess, either. We checked on the real chip that its USB part behaves as ST's manual says. Then we built a computer *in software*, which plugs our board in, asks all its questions, and sends texts of all lengths. Our code passed. If you try it with the real thing, please tell us how it went!
 :::
 
-## Somebody is at the door
+## Who just got plugged in?
 
 USB is very different from everything that we've had so far. With SPI and I2C, *we* were the boss. Here, the computer is. We may only speak when we're asked, and it asks a lot.
 
@@ -42,11 +42,11 @@ Move the slider, and listen to them. All of this happens in less than a second, 
 
 Nothing else works before that's done. Even if you only want to send one letter.
 
-## Mailboxes
+## Endpoints
 
-When they've finally met, they exchange packets. A packet has 64 bytes at most, and it goes into one of our mailboxes. In books, these are called **endpoints**, and each has a number.
+When they've finally met, they exchange packets of 64 bytes at most. Where does a packet go? Into a kind of numbered mailbox inside our chip, and its real name is **endpoint**.
 
-Mailbox 0 is for the questions, and everybody has it. For a serial port, we need three more:
+These questions from the computer are called **requests**. Endpoint 0 is for them, and everybody has it. For a serial port, we need three more:
 
 | Number | Direction | What it's for |
 |---|---|---|
@@ -56,9 +56,9 @@ Mailbox 0 is for the questions, and everybody has it. For a serial port, we need
 
 (We'll never put anything into number 3. But a serial port once was a modem, and modems have news. So we need it to be believed.)
 
-"To the computer" doesn't mean that we send it. We put a packet into the box, and it waits there until the computer comes by. If the box is empty, our chip says "nothing yet" all by itself. That's called a NAK, and it can happen thousands of times per second. We don't notice any of it.
+"To the computer" doesn't mean that we send it. We put a packet into the endpoint, and it waits there until the computer comes by. If the endpoint is empty, our chip says "nothing yet" all by itself. That's called a NAK, and it can happen thousands of times per second. We don't notice any of it.
 
-## The small room next door
+## The packet memory
 
 The original guide takes a big library from ST for all of this, and it says that a beginner would need a year or two to write one. You know what? We've got a lot of practice by now, and we'll write only what we need. It's about 450 lines, and it's the longest file that you'll write in this course. So get yourself something to drink first.
 
@@ -69,16 +69,23 @@ Copy your project from @sec-usart and call it `usb-serial`. You don't need `usar
 
 ST's library doesn't know the USB registers, so we name them ourselves. `usb.c` begins with `string.h`, `delay.h`, `stm32f10x.h`, and `usb.h`, and then:
 
+:::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="registers"}
 ```
 
-There are two areas. The first one is the registers. The second one is a small room with 512 bytes, and only for packets. Both the USB part and our program can go in there. In the front, there's a table that says where each mailbox is.
+1. `0x40005C00` Where the USB registers begin.
+2. `ENDPOINT(n)` One register for each endpoint, 4 bytes apart.
+3. `0x40006000 + 2 * (at)` The **packet memory**, and `at` is a place in it as the USB part counts.
+4. `8 * (n)` A table at its start has 8 bytes per endpoint: where to send from, how much, where to receive, and how much came.
+::::
 
-And do you see the `2 *`? That's a funny one. The room is 16 bits wide, but its door is made for 32. So for our program, there's a gap of two bytes after every two bytes. When you forget it, you get half of your data, and spend an evening wondering why.
+So there are two areas, the registers and 512 bytes only for packets, which both the USB part and our program can use.
+
+And do you see the `2 *`? That's a funny one. The packet memory is 16 bits wide, but the processor sees it through a 32-bit bus. So for our program, there's a gap of two bytes after every two bytes. When you forget it, you get half of your data, and spend an evening wondering why.
 
 ## The strangest register in the chip
 
-Each mailbox has one register, with everything in it: what kind it is, whether something has come, and whether it's ready.
+Each endpoint has one register, with everything in it: what kind it is, whether something has come, and whether it's ready.
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="bits"}
 ```
@@ -96,14 +103,14 @@ So how do you set such a bit to what you want? You need to know what's there now
 3. `now ^ wanted` A 1 wherever what's there differs from what we'd like. Only those get turned around.
 ::::
 
-With this one function, the worst part is over. To put a packet into the box, we copy it into the room, two bytes at a time, and then say `VALID`: "you can have it."
+With this one function, the worst part is over. To send a packet, we copy it into the packet memory, two bytes at a time, and then say `VALID`: "you can have it."
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="copy"}
 ```
 
-## Opening the boxes
+## Opening the endpoints
 
-Where do we find out which mailboxes we need? It's all in the list that we send to the computer. So we go through our own list, and open every mailbox that's in there. That way, the two can never be different:
+Where do we find out which endpoints we need? It's all in the list that we send to the computer. So we go through our own list, and open every endpoint that's in there. That way, the two can never be different:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="open"}
 ```
@@ -117,14 +124,16 @@ Write this above it:
 static const usb_device *device;
 static volatile int configuration;
 static volatile int is_awake;
-static volatile uint8_t has_mail;
+static volatile uint8_t has_packet;
 ```
 
-Every box that sends starts with `WAIT`, because there's nothing in it. And every box that receives starts with `VALID`, because it's hungry.
+`0x8400` is how the USB part wants to hear "64 bytes of space". And the first free place is `0x40`, that's 64, behind the table of 8 endpoints with 8 bytes each.
 
-## Answering questions
+Every endpoint that sends starts with `WAIT`, because there's nothing in it. And every endpoint that receives starts with `VALID`, because it's hungry. In `types`, you find the endpoint register's bits for each kind, in the order that our list numbers them.
 
-A question always has 8 bytes, and that's our `usb_request` from above. But an answer can be longer than 64. Then we have to cut it into pieces, and send the next one each time the last has been taken:
+## Answering requests
+
+A request always has 8 bytes, and that's our `usb_request` from above. But an answer can be longer than 64. Then we have to cut it into pieces, and send the next one each time the last has been taken:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="answer"}
 ```
@@ -140,7 +149,7 @@ For 67: a packet of 64, and one of 3. It's short, so that was it. For 128: 64, 6
 ::::
 :::
 
-The first questions are always "describe yourself":
+The first requests are always "describe yourself", and each such answer is called a **descriptor**:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="describe"}
 ```
@@ -154,7 +163,7 @@ And here's the rest of what every USB device must be able to answer:
 
 When we don't know something, we return 0, and then the computer gets a **stall**. That's not a mistake. It's the polite way to say "I don't know what you mean". Computers ask for all kinds of things, just to see what happens.
 
-Now we put the questions and the answers together:
+Now we put the requests and the answers together:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="control"}
 ```
@@ -177,48 +186,60 @@ Look at `new_address`. Why don't we just take the new number right away? Listen 
 
 ## Something has happened!
 
-The USB part rings the bell for everything. A packet, a reset, or when it gets quiet:
+The USB part raises an interrupt for everything. A packet, a reset, or when it gets quiet:
 
+:::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="interrupt"}
 ```
 
-Why's there a "CAN" in the name of the handler? They share the interrupt, like they share the pins. And also the small room with 512 bytes. So you can't use both at the same time.
+1. `EVENTS & 0x0F` The number of the endpoint that did something.
+2. `(now & KEEP) | RECEIVED` Deletes only `SENT`: its 0 deletes it, and the 1 leaves `RECEIVED` alone.
+3. `ADDRESS = 0x80` Bit 7 switches the device on, and the other bits are its address, 0 after a reset.
+4. `(uint16_t)~RESET_EVENT` The one 0 deletes this event, and the 1s leave the others alone.
+::::
+
+Why's there a "CAN" in the name of the handler? They share the interrupt, like they share the pins. And also the 512 bytes of packet memory. So you can't use both at the same time.
 
 `TICK` comes a thousand times per second, as long as the computer is awake. And if there's nothing for 3 milliseconds, it's asleep, or the cable is gone.
 
-The rest of the program gets four functions. The two that change something close the door for the interrupt, because both sides write into the same registers:
+The rest of the program gets four functions. The two that change something switch interrupts off for a moment, because both sides write into the same registers:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="use"}
 ```
 
-The USB part puts a packet into the box, and the interrupt raises a little flag, `has_mail`. When we've read it, we say `VALID` again. Until then, the computer has to wait. So no packet can ever be lost, even if we're slow! Compare that with our recorder...
+The USB part puts a packet into the packet memory, and the interrupt notes it in `has_packet`. When we've read it, we say `VALID` again. Until then, the computer has to wait. So no packet can ever be lost, even if we're slow! Compare that with our recorder...
 
 ## Pull the plug, please
 
 One more thing before we start:
 
+:::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="start"}
 ```
 
-The resistor on our board is soldered in. So when you press reset, D+ stays high, and the computer doesn't notice that there's somebody new. It'd go on talking to number 7, and nobody would answer. So we pull the wire down ourselves for a tenth of a second. For the computer, that looks like somebody has pulled the plug and put it back in.
+1. `delay_ms(100)` `PA12` is D+: we hold it low for a tenth of a second, then let it go.
+2. `1Div5` USB needs exactly 48 MHz, so we divide our 72 by one and a half.
+3. `CONTROL = 1;` Powers the USB part up while holding it in reset. 10 µs later, `CONTROL = 0` lets it go.
+4. `CONTROL = TRANSFER` Which four events raise the interrupt.
+::::
 
-USB needs a clock with exactly 48 MHz. We've got 72, so we divide by one and a half. That's why there's a `1Div5` in the name.
+The resistor on our board is soldered in. So when you press reset, D+ stays high, and the computer doesn't notice that there's somebody new. It'd go on talking to number 7, and nobody would answer. So we pull the wire down ourselves. For the computer, that looks like somebody has pulled the plug and put it back in.
 
 ## "I'm a serial port, I swear"
 
-`usb.c` knows nothing about serial ports. That's all in `usb_serial.c`, with `string.h`, `usb.h`, and `usb_serial.h`. First, our ID card:
+`usb.c` knows nothing about serial ports. That's all in `usb_serial.c`, with `string.h`, `usb.h`, and `usb_serial.h`. First, our ID card, the **device descriptor**:
 
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="device"}
 ```
 
 In the second line, there's a 2 for "I'm something that communicates". In the third one are two important numbers, 0x1209 and 0x0001. Every USB device in the world has such a pair, for the maker and for the product. Usually, you have to buy yours, and that's expensive. But some kind people have bought a number and share it with hobbyists, on [pid.codes](https://pid.codes). `0001` is there for experiments. If you ever want to sell something, get a number of your own!
 
-And then the long list:
+And then the long one, the **configuration descriptor**:
 
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="configuration"}
 ```
 
-Nobody can read that, and nobody has to. Each line begins with its own length, and then its kind. A 4 is a part of the device, and a 5 is a mailbox. The lines with `0x24` are only for serial ports, and they come from a thick book by the people who make USB, the [*Class Definitions for Communication Devices*](https://www.usb.org/document-library/class-definitions-communication-devices-12). Everybody copies them.
+Nobody can read that, and nobody has to. Each line begins with its own length, and then its kind. A 4 is a part of the device (an *interface*), and a 5 is an endpoint. The lines with `0x24` are only for serial ports, and they come from a thick book by the people who make USB, the [*Class Definitions for Communication Devices*](https://www.usb.org/document-library/class-definitions-communication-devices-12). Everybody copies them.
 
 A serial port gets a few special questions:
 
@@ -257,7 +278,7 @@ In the `Makefile`, take out `usart.c` and `stm32f10x_usart.c`, and add `usb.c` a
 LDFLAGS = -nostartfiles --specs=nano.specs -T linker.ld
 ```
 
-`make flash-usb`, through USB2 as always. Then look at **P9**. The caps have to be on the side of USB, so that `PA11` is connected with `D-`, and `PA12` with `D+`. (If you haven't moved them for @sec-can, they're already there.)
+`make flash-usb`, through USB2 as always. Then look at **P9**. The jumpers have to be on the side of USB, so that `PA11` is connected with `D-`, and `PA12` with `D+`. (If you haven't moved them for @sec-can, they're already there.)
 
 And now take a second cable, and plug it into **USB1**. It must be one that can carry data, not only one for charging. DS1 goes on when the two have met. Then look for the new port:
 
@@ -285,7 +306,7 @@ putty -serial COM5 -sercfg 115200,8,n,1,N
 Type something, press Enter, and it says "You said". It looks exactly like in @sec-usart. But this time, there's nobody in between!
 
 ::: {.mascot .broccoli}
-Nothing appears? First, look at DS0. If it's blinking, the program is running. Is DS1 off? Then they haven't met: check the caps on P9, and try another cable. That's the most common reason by far. And if you have two boards, or a debugger, there may be more than one `usbmodem`. Pull out the cable, and look which one disappears.
+Nothing appears? First, look at DS0. If it's blinking, the program is running. Is DS1 off? Then they haven't met: check the jumpers on P9, and try another cable. That's the most common reason by far. And if you have two boards, or a debugger, there may be more than one `usbmodem`. Pull out the cable, and look which one disappears.
 :::
 
 ::: {.mascot .romanesco}
@@ -294,7 +315,7 @@ USB1 can also power the board, just like USB2. If you use both cables at the sam
 
 ::: {.recap}
 - The computer is the boss. We only speak when we're asked.
-- Data goes through numbered mailboxes, 64 bytes at most each time.
+- Data goes through numbered endpoints, 64 bytes at most each time.
 - The endpoint register is odd, so we leave every change to `change`.
 - A packet shorter than 64 bytes says "that's all".
 :::
@@ -315,7 +336,7 @@ Yes. It'd have to say "I'm a keyboard", with a different list. That's fun, and i
 
 ## Can you spot the bug?
 
-Somebody finds our `change` too complicated. "I just want both bits to be 1, so I write a 1 into both!" But the computer never gets anything, and says that the mailbox is broken. Why?
+Somebody finds our `change` too complicated. "I just want both bits to be 1, so I write a 1 into both!" But the computer never gets anything, and says that the endpoint is broken. Why?
 
 ```c
 ENDPOINT(1) = (ENDPOINT(1) & KEEP) | RECEIVED | SENT | SEND_STATUS;
@@ -324,7 +345,7 @@ ENDPOINT(1) = (ENDPOINT(1) & KEEP) | RECEIVED | SENT | SEND_STATUS;
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-A 1 turns the bit around. The box is at `WAIT`, and that's `10`. Turn both around, and you get `01`. That's a stall!
+A 1 turns the bit around. The endpoint is at `WAIT`, and that's `10`. Turn both around, and you get `01`. That's a stall!
 
 First compare, then turn around only what's different.
 :::

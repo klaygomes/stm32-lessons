@@ -9,7 +9,7 @@ Every point in the original, and where it went.
 | 263 | Goal: feed the window watchdog from its interrupt, and use LEDs D1 and D2 to show what the program is doing | kept | A program with a rhythm, fed in the main loop, see What we changed |
 | 263 | Reading to refer to: STM32F10x Reference Manual (Chinese), chapter 18, window watchdog | kept | The tip for WWDG links to the manual |
 | 263 | Chapter map: 24.1 introduction, 24.2 configuration steps, 24.3 hardware, 24.4 software, 24.5 result | dropped | The sidebar shows the sections |
-| 264 | Recap of IWDG: a 12-bit down counter; if it is not fed before it reaches 0, the MCU is reset | moved | 23: How patient is it? |
+| 264 | Recap of IWDG: a 12-bit down counter; if it is not fed before it reaches 0, the MCU is reset | moved | 23: How long does it wait? |
 | 264 | WWDG is similar: a 7-bit down counter that counts down all the time | kept | A counter with a window |
 | 264 | If it has not been fed when it reaches the fixed value 0x40, the MCU is reset. This value is the lower limit of the window and cannot be changed | kept | A counter with a window |
 | 264 | The difference from IWDG: feeding before the counter has come down to a certain value also causes a reset. That value is the upper limit of the window, chosen by the user | kept | A counter with a window |

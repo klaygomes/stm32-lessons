@@ -1,5 +1,5 @@
 ---
-description: "Two new lines of C and a longer shopping list, and four hundred functions move in."
+description: "Two new lines of C and a longer Makefile, and four hundred functions move in."
 ---
 
 # Setting up a project around the library {#sec-library-project}
@@ -15,14 +15,14 @@ Make a copy of your `empty-project` from @sec-project-files and call it `library
 Then two small changes to the files:
 
 - Delete `registers.h`. ST's big file knows every register of the chip already. It just writes them a little differently, like `GPIOB->BSRR`.
-- Copy `stm32f10x_conf.h`, the shopping list from @sec-library, into your project. You'll find it in `library/Project/STM32F10x_StdPeriph_Template`. It's the only file you need your own copy of, because this list is yours to change.
+- Copy `stm32f10x_conf.h` into your project. It's the library's configuration file from @sec-library, and you'll find it in `library/Project/STM32F10x_StdPeriph_Template`. It's the only file you need your own copy of, because it's yours to change.
 
-Now `main.c`. It still does nothing, but now it does nothing with a library:
+Now `main.c`. It still does nothing, but now it does nothing with a library. The `#include` brings in ST's names for the whole chip:
 
 ```{.c include="../../examples/10-library-project/main.c"}
 ```
 
-## The shopping list for make
+## Telling make what to compile
 
 The library isn't one big thing that you switch on. It's a pile of `.c` files, and we tell the compiler which ones we'd like. So open your `Makefile`, and put this at the very top:
 
@@ -52,16 +52,16 @@ And `DEFINES` is where those words come in that you're not supposed to think abo
 Two words, and what happens without them. (We shortened the messages. The real ones are longer, and there are more of them.)
 :::
 
-So the first word answers a question. The same library works for the whole F1 family, from the tiny ones to the giants, and it wants to know which one you have. `HD` is the *high density* you've seen on the startup files. And the second word is the one that brings in your shopping list, and with it everything on it. Without it, you only get the names of the registers.
+So the first word answers a question. The same library works for the whole F1 family, from the tiny ones to the giants, and it wants to know which one you have. `HD` is the *high density* you've seen on the startup files. And the second word is the one that brings in your `stm32f10x_conf.h`, and with it every `.h` file it lists. Without it, you only get the names of the registers.
 
 Now all of this has to go into the rule that builds the program. Replace the old one with this:
 
 ```{.makefile include="../../examples/10-library-project/Makefile" start-line=29 end-line=31}
 ```
 
-It's the same recipe as before, only that the ingredients now have a list of their own. From now on you'll only touch the list. (And `$(wildcard *.h)` means "every `.h` file in this folder", so make also notices when you change one of those.)
+It's the same rule as before, only that the files now have a list of their own. From now on you'll only touch the list. (And `$(wildcard *.h)` means "every `.h` file in this folder", so make also notices when you change one of those.)
 
-## One more guest before main
+## Calling SystemInit before main
 
 Do you remember `SystemInit`? Other people's startup files call it on the way to `main`, and ours never did. Now that we have the function, let's be polite and call it, too. In `startup.c`, tell the compiler that it exists:
 
@@ -126,7 +126,7 @@ If you ever want to read more of that file, here's a small dictionary:
 |---|---|
 | `;` | A comment, like `//` in C |
 | `Stack_Size EQU 0x400` | Give a number a name, like `#define` |
-| `AREA` | Start a new drawer, like our `.text` and `.data` |
+| `AREA` | Start a new section, like our `.text` and `.data` |
 | `SPACE 0x400` | Keep this many bytes free |
 | `__initial_sp` | The top of the stack. It's the first number in the table |
 | `DCD Reset_Handler` | Put this number into memory, here an address |
@@ -142,7 +142,7 @@ You don't have to learn any of this by heart. You can build almost anything with
 
 ## Two neighbors who share the RAM
 
-At the top of ST's file, there are two sizes: 1 KB for the *stack*, and 512 bytes for the *heap*. You know the stack, the notepad of your program. Each time you call a function, it takes a bit of it for its own variables, and when it's done, it hands that bit back.
+At the top of ST's file, there are two sizes: 1 KB for the *stack*, and 512 bytes for the *heap*. You know the stack already. Each time you call a function, it takes a bit of it for its own variables, and when it's done, it hands that bit back.
 
 The heap is for something else. The two share the same RAM, and they run it very differently:
 
@@ -173,7 +173,7 @@ The stack's silence is the dangerous part. When the stack gets too big, there's 
 In a project that uses ST's file, you'd then make `Stack_Size` bigger. In ours, there's no number to change. We don't have a heap, so the stack may use all the RAM that your variables leave free.
 
 ::: {.recap}
-- One copy of the library sits next to your projects, and each project only brings its own shopping list.
+- One copy of the library sits next to your projects, and each project only brings its own `stm32f10x_conf.h`.
 - Two `-D` words in the Makefile say which chip you have, and switch the library on.
 - `SystemInit` moves the chip from 8 MHz to 72 MHz before `main` starts.
 - The stack never warns you. Think of it first when a program crashes for no reason.
@@ -205,7 +205,7 @@ collect2: error: ld returned 1 exit status
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-The file with the function in it. The compiler was happy, because `TIM_Cmd` is on the menu (the `.h` file). But the linker went into the kitchen, and there was nobody there. Add `stm32f10x_tim.c` to the list in your `Makefile`.
+The file with the function in it. The compiler was happy, because `TIM_Cmd` is declared in the `.h` file. But the linker needs the function itself, and nobody compiled it. Add `stm32f10x_tim.c` to the list in your `Makefile`.
 :::
 
 ## Your turn

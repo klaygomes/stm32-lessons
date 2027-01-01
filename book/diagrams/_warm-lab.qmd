@@ -10,6 +10,6 @@
     <path class="printed" data-printed-line /><text data-printed-text y="136" text-anchor="middle">printed</text>
     <text x="30" y="164">-40</text><text x="243" y="164" text-anchor="middle">25</text><text x="570" y="164" text-anchor="end">125 °C</text>
   </svg>
-  <dl class="line-states"><div><dt>Voltage of the thermometer</dt><dd data-shown="voltage"></dd></div><div><dt>The program prints</dt><dd data-shown="printed"></dd></div><div><dt>That's wrong by</dt><dd data-shown="wrong"></dd></div></dl>
+  <dl class="line-states"><div><dt>Voltage of the sensor</dt><dd data-shown="voltage"></dd></div><div><dt>The program prints</dt><dd data-shown="printed"></dd></div><div><dt>That's wrong by</dt><dd data-shown="wrong"></dd></div></dl>
 </warm-lab>
 ```

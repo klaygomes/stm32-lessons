@@ -91,22 +91,22 @@ Every point in the original, and where it went.
 | 33 | Same figure, APB2: ADC1, ADC2, ADC3, USART1, SPI1, TIM1, TIM8, GPIOA, GPIOB, GPIOC, GPIOD, GPIOE, GPIOF, GPIOG, EXTI, AFIO | kept | Figure fig-chip-roads, simplified, with a link to the full picture |
 | 33 | Same figure, APB1: DAC, PWR, BKP, bxCAN, USB, I2C2, I2C1, UART5, UART4, USART3, USART2, SPI3/I2S, SPI2/I2S, IWDG, WWDG, RTC, TIM7, TIM6, TIM5, TIM4, TIM3, TIM2 | kept | Figure fig-chip-roads, simplified, with a link to the full picture |
 | 33 | Same figure: DMA request lines run from the APB2 peripherals, the APB1 peripherals and SDIO back to DMA1 and DMA2 (SDIO's goes to DMA2 only) | dropped | A detail for the DMA chapter |
-| 33 | In low, medium and high density parts the main system is built from four masters (driving units): the Cortex-M3 DCode bus (D-bus) and System bus (S-bus), and general purpose DMA1 and DMA2 | kept | The roads inside and Figure fig-chip-roads |
-| 33 | And four slaves (passive units): internal SRAM, internal Flash, FSMC, and the AHB to APB bridges (AHB2APBx), which connect all APB devices | kept | The roads inside and Figure fig-chip-roads |
-| 33 | All are interconnected through a multilayer AHB bus architecture | kept | The roads inside and Figure fig-chip-roads |
-| 33 | ICode bus: connects the core's instruction bus to the Flash instruction interface; instruction prefetch happens on it | kept | The roads inside and Figure fig-chip-roads |
-| 33-34 | DCode bus: connects the core's DCode bus to the Flash data interface (literal loading and debug access) | kept | The roads inside and Figure fig-chip-roads |
-| 34 | System bus: connects the core's system bus (peripheral bus) to the bus matrix, which manages access between the core and DMA | kept | The roads inside and Figure fig-chip-roads |
-| 34 | DMA bus: connects the DMA's AHB master interface to the bus matrix, which manages access by the CPU DCode and DMA to SRAM, Flash and peripherals | kept | The roads inside and Figure fig-chip-roads |
-| 34 | Bus matrix: arbitrates between the core system bus and the DMA master bus, using a round robin algorithm | kept | The roads inside and Figure fig-chip-roads |
+| 33 | In low, medium and high density parts the main system is built from four masters (driving units): the Cortex-M3 DCode bus (D-bus) and System bus (S-bus), and general purpose DMA1 and DMA2 | kept | The buses inside and Figure fig-chip-roads |
+| 33 | And four slaves (passive units): internal SRAM, internal Flash, FSMC, and the AHB to APB bridges (AHB2APBx), which connect all APB devices | kept | The buses inside and Figure fig-chip-roads |
+| 33 | All are interconnected through a multilayer AHB bus architecture | kept | The buses inside and Figure fig-chip-roads |
+| 33 | ICode bus: connects the core's instruction bus to the Flash instruction interface; instruction prefetch happens on it | kept | The buses inside and Figure fig-chip-roads |
+| 33-34 | DCode bus: connects the core's DCode bus to the Flash data interface (literal loading and debug access) | kept | The buses inside and Figure fig-chip-roads |
+| 34 | System bus: connects the core's system bus (peripheral bus) to the bus matrix, which manages access between the core and DMA | kept | The buses inside and Figure fig-chip-roads |
+| 34 | DMA bus: connects the DMA's AHB master interface to the bus matrix, which manages access by the CPU DCode and DMA to SRAM, Flash and peripherals | kept | The buses inside and Figure fig-chip-roads |
+| 34 | Bus matrix: arbitrates between the core system bus and the DMA master bus, using a round robin algorithm | kept | The buses inside and Figure fig-chip-roads |
 | 34 | In connectivity line parts the matrix has 5 masters (CPU DCode, System bus, Ethernet DMA, DMA1, DMA2) and 3 slaves (Flash interface FLITF, SRAM, AHB2APB bridges) | dropped | About other chips |
-| 34 | In other parts it has 4 masters (CPU DCode, System bus, DMA1, DMA2) and 4 slaves (FLITF, SRAM, FSMC, AHB2APB bridges) | kept | The roads inside |
-| 34 | AHB peripherals are connected to the system bus through the bus matrix, which allows DMA access | kept | The roads inside |
-| 34 | AHB/APB bridges: two of them give synchronous connections between the AHB and the two APB buses | kept | The roads inside, as small bridges |
-| 34 | APB1 is limited to 36 MHz; APB2 runs at full speed, up to 72 MHz | kept | The roads inside |
-| 34 | For the address map of the peripherals on each bridge, see the memory map chapter of the STM32F1xx reference manual (Chinese edition) | kept | Manual link in The roads inside |
-| 34 | After every reset all peripherals except SRAM and FLITF are off | kept | The roads inside, corrected in What we changed |
-| 34 | Warning: before using a peripheral you must turn on its clock by setting RCC_AHBENR (incomplete: it is RCC_AHBENR, RCC_APB2ENR or RCC_APB1ENR, depending on the bus) | kept | The roads inside, corrected in What we changed |
+| 34 | In other parts it has 4 masters (CPU DCode, System bus, DMA1, DMA2) and 4 slaves (FLITF, SRAM, FSMC, AHB2APB bridges) | kept | The buses inside |
+| 34 | AHB peripherals are connected to the system bus through the bus matrix, which allows DMA access | kept | The buses inside |
+| 34 | AHB/APB bridges: two of them give synchronous connections between the AHB and the two APB buses | kept | The buses inside, as small bridges |
+| 34 | APB1 is limited to 36 MHz; APB2 runs at full speed, up to 72 MHz | kept | The buses inside |
+| 34 | For the address map of the peripherals on each bridge, see the memory map chapter of the STM32F1xx reference manual (Chinese edition) | kept | Manual link in The buses inside |
+| 34 | After every reset all peripherals except SRAM and FLITF are off | kept | The buses inside, corrected in What we changed |
+| 34 | Warning: before using a peripheral you must turn on its clock by setting RCC_AHBENR (incomplete: it is RCC_AHBENR, RCC_APB2ENR or RCC_APB1ENR, depending on the bus) | kept | The buses inside, corrected in What we changed |
 | 34 | The STM32F1 clock system is fairly complex and is covered on its own in a later experiment chapter | dropped | We do not point ahead |
 | 34 | What the STM32 can be used for depends on its internal resources. It has very many communication interfaces, so it can talk to any module that has the same interface | kept | What can you build with it? |
 | 34 | USART examples: ESP8266 Wi-Fi module, GSM module, Bluetooth module, GPS module, fingerprint recognition module, IoT module, serial (UART controlled) display | kept | What can you build with it? |

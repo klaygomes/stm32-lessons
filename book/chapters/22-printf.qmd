@@ -46,10 +46,15 @@ We're not quite done. The library believes that it's running on a real computer,
 
 The only interesting one is about memory. `printf` needs some room to put its sentences together, and it asks for it with `malloc`. In @sec-library-project we said that our projects have no heap. Well, now they get one:
 
+:::: {.code-notes}
 ```{.c include="../../examples/22-printf/printf.c" snippet="memory"}
 ```
 
-It's really just a pointer. The heap begins where your variables end, and each time somebody asks for more, the pointer moves up a bit. We stop 4096 bytes before the end of RAM, so there's always something left for the stack that comes from the other side. And `(void *)-1` is the library's way of hearing "sorry, there's nothing left".
+1. `_bss_end, _stack_top` Two addresses from the linker script: where your variables end, and where RAM ends.
+2. `end_of_heap` The first free byte. Each request moves it up.
+3. `&_stack_top - ROOM_FOR_THE_STACK` We stop 4096 bytes before the end of RAM, because the stack comes from that side.
+4. `(void *)-1` The library's way of hearing "sorry, there's nothing left".
+::::
 
 The other questions are a bit silly on a board like ours. "Is this a screen?" Yes, why not. "Could you read something from it?" No. "What's the number of this program?" Well... one?
 
@@ -62,9 +67,9 @@ The first one is worth remembering. Because we say yes to `_isatty` ("is it a sc
 You'll never have to touch these lines again. Copy `printf.c` into any project that wants to talk, and forget about them.
 :::
 
-## Filling in the blanks
+## Format specifiers, or filling in the blanks
 
-So how do you tell `printf` what to print? You write your sentence, and leave a blank wherever a value should go. A blank starts with `%`, and the letter after it says what kind of thing goes in there. Then come the values, one for each blank, in the same order.
+So how do you tell `printf` what to print? You write your sentence, and leave a blank wherever a value should go. C calls such a blank a *format specifier*. It starts with `%`, and the letter after it says what kind of thing goes in there. Then come the values, one for each specifier, in the same order.
 
 ::: {.pencil}
 `%d` is for a whole number, `%f` is for one with decimals, and `.2` means two places after the point. But what's the 6 for? Before you play with the picture, write down what appears, spaces and all.
@@ -89,7 +94,7 @@ You'll use `%d` for whole numbers all the time, and `%.2f` for things like a vol
 
 ## Try it out
 
-In `main.c`, ask for `<stdio.h>` on top. That's the menu that `printf` is on. (The pointed brackets mean that this file belongs to the compiler, not to you.) Below your other includes, throw out the old `main` and write this one:
+In `main.c`, ask for `<stdio.h>` on top. That's the header file that declares `printf`. (The pointed brackets mean that this file belongs to the compiler, not to you.) Below your other includes, throw out the old `main` and write this one:
 
 ```{.c include="../../examples/22-printf/main.c" snippet="main"}
 ```
@@ -127,8 +132,8 @@ Your text doesn't show up, or only much later? Then the `\n` at the end is missi
 ::: {.recap}
 - `printf` puts the sentence together. `_write` delivers the letters, and that part is yours.
 - It lives in the library, so the `Makefile` has to ask for it, with `-u _printf_float` for decimals.
-- Each `%` blank takes the next value from your list.
-- Finish your line with `\n`, or it stays in the waiting room.
+- Each `%` specifier takes the next value from your list.
+- Finish your line with `\n`, or it stays in the buffer.
 :::
 
 ## Before you go on, take a guess
@@ -136,7 +141,7 @@ Your text doesn't show up, or only much later? Then the `\n` at the end is missi
 ::: {.callout-tip collapse="true" icon="false"}
 ## What does `printf("%d%%\r\n", 42)` print?
 
-`42%`. A single `%` starts a blank, so if you want a real percent sign, you have to write it twice.
+`42%`. A single `%` starts a specifier, so if you want a real percent sign, you have to write it twice.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -157,7 +162,7 @@ printf("voltage = %d\r\n", voltage);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-`%d` is a blank for a whole number, and `voltage` isn't one. `printf` can't see what you give it. It believes what the sentence says, looks in the place where a whole number would be, and your voltage isn't there. On our board that came out as 0, and it could have been anything.
+`%d` is the specifier for a whole number, and `voltage` isn't one. `printf` can't see what you give it. It believes what the sentence says, looks in the place where a whole number would be, and your voltage isn't there. On our board that came out as 0, and it could have been anything.
 
 The compiler does warn you about this one. That's what `-Wall` in our `Makefile` is for.
 :::

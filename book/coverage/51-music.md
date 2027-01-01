@@ -19,20 +19,20 @@ Every point in the original, and where it went.
 | 771 | Takes the audio stream over SPI; can be a slave or a stand-alone master; used as a slave here; decodes what it is fed, listen on headphones | kept | Somebody who only does music |
 | 771 | The board carries a VS1053; its schematic follows | kept | The photo in the introduction, and Good morning! for the crystal; the headphone warning comes from this schematic |
 | 772 | Schematic figure: U9 VS1053B, U10 AMS1117-1.8 for CVDD, 12.288 MHz crystal, microphone bias network, LINE_IN and PHONE sockets, output RC filters | kept | The photo in the introduction, and Good morning! for the crystal; the headphone warning comes from this schematic |
-| 772 | Seven wires to the STM32: MISO PA6, MOSI PA7, SCK PA5, XCS PF7, XDCS PF6, DREQ PC13, RST PE6 | kept | One bus, two doors |
-| 772 | RST is the active-low reset; DREQ tells the host whether the chip can take data; the SPI bus is SPI1, used with XCS and XDCS for different operations | kept | One bus, two doors |
-| 772-773 | Two SPI modes: VS1002 native ("new", the default, the only one covered) and VS1001 compatible | kept | One bus, two doors, NEW_WAY |
-| 773 | Figure: signal table in new mode: XDCS and XCS chip selects (high forces standby, SO high impedance; SM_SDISHARE shares XCS, not advised), SCK may be paused while selected | kept | One bus, two doors |
+| 772 | Seven wires to the STM32: MISO PA6, MOSI PA7, SCK PA5, XCS PF7, XDCS PF6, DREQ PC13, RST PE6 | kept | One bus, two interfaces |
+| 772 | RST is the active-low reset; DREQ tells the host whether the chip can take data; the SPI bus is SPI1, used with XCS and XDCS for different operations | kept | One bus, two interfaces |
+| 772-773 | Two SPI modes: VS1002 native ("new", the default, the only one covered) and VS1001 compatible | kept | One bus, two interfaces, NEW_WAY |
+| 773 | Figure: signal table in new mode: XDCS and XCS chip selects (high forces standby, SO high impedance; SM_SDISHARE shares XCS, not advised), SCK may be paused while selected | kept | One bus, two interfaces |
 | 773 | Figure: SI sampled on the rising SCK edge (change it on the falling edge); SO changes on the falling edge and is high impedance during writes | dropped | It is the normal way of SPI that SPI_StructInit gives us |
-| 773 | SDI carries audio data, SCI carries commands; SDI is plain SPI gated by DREQ: when high, send up to 32 bytes | kept | One bus, two doors and The hungry chip |
-| 773 | SCI frame: instruction byte (read 0x03, write 0x02), address byte, 16-bit word, MSB first | kept | Slowly in the office, quickly in the kitchen |
-| 773 | Figure and text: SCI read: XCS low, 0x03, address, data comes out on SO, SI ignored | kept | Slowly in the office, quickly in the kitchen |
-| 773-774 | Figure and text: SCI write: XCS low, 0x02, address, data on SI, SO stays low | kept | Slowly in the office, quickly in the kitchen |
-| 774 | DREQ pulses low after each SCI operation (execution time): wait for DREQ high before an SCI access | kept | Slowly in the office, quickly in the kitchen |
-| 774 | Figure: table of the 16 SCI registers 0x0 to 0xF with type, reset value and purpose (MODE 0x0800, STATUS 0x000C, rest 0); only some are explained | kept | One bus, two doors, the registers that we use |
-| 775 | MODE: the key control register, reset value 0x0800 (new mode) | kept | One bus, two doors |
-| 775 | Figure: MODE bits 0 to 7: DIFF, LAYER12, RESET, CANCEL, EARSPEAKER_LO, TESTS, STREAM, EARSPEAKER_HI | kept | One bus, two doors, the bits that we use |
-| 775 | Figure: MODE bits 8 to 15: DACT, SDIORD, SDISHARE, SDINEW, ADPCM, unused, LINE1 (mic or line), CLK_RANGE (12 to 13 or 24 to 26 MHz) | kept | One bus, two doors, the bits that we use |
+| 773 | SDI carries audio data, SCI carries commands; SDI is plain SPI gated by DREQ: when high, send up to 32 bytes | kept | One bus, two interfaces and When does it want more? |
+| 773 | SCI frame: instruction byte (read 0x03, write 0x02), address byte, 16-bit word, MSB first | kept | Commands slowly, music quickly |
+| 773 | Figure and text: SCI read: XCS low, 0x03, address, data comes out on SO, SI ignored | kept | Commands slowly, music quickly |
+| 773-774 | Figure and text: SCI write: XCS low, 0x02, address, data on SI, SO stays low | kept | Commands slowly, music quickly |
+| 774 | DREQ pulses low after each SCI operation (execution time): wait for DREQ high before an SCI access | kept | Commands slowly, music quickly |
+| 774 | Figure: table of the 16 SCI registers 0x0 to 0xF with type, reset value and purpose (MODE 0x0800, STATUS 0x000C, rest 0); only some are explained | kept | One bus, two interfaces, the registers that we use |
+| 775 | MODE: the key control register, reset value 0x0800 (new mode) | kept | One bus, two interfaces |
+| 775 | Figure: MODE bits 0 to 7: DIFF, LAYER12, RESET, CANCEL, EARSPEAKER_LO, TESTS, STREAM, EARSPEAKER_HI | kept | One bus, two interfaces, the bits that we use |
+| 775 | Figure: MODE bits 8 to 15: DACT, SDIORD, SDISHARE, SDINEW, ADPCM, unused, LINE1 (mic or line), CLK_RANGE (12 to 13 or 24 to 26 MHz) | kept | One bus, two interfaces, the bits that we use |
 | 775 | SM_RESET (bit 2) gives a soft reset, advised after every song; SM_SDINEW (bit 11) stays 1; other bits default, see datasheet | kept | The end of a song |
 | 775 | BASS register figure: treble amplitude bits 15:12 (1.5 dB steps, -8 to 7, 0 off), treble limit bits 11:8 (1000 Hz steps) | kept | The sleepy cauliflower, without the bits |
 | 775 | BASS register figure: bass boost bits 7:4 (1 dB steps, 0 to 15, 0 off), bass limit bits 3:0 (10 Hz steps, 2 to 15) | kept | The sleepy cauliflower, without the bits |
@@ -47,15 +47,15 @@ Every point in the original, and where it went.
 | 776 | Pointer to the VS1053 datasheet for more | kept | The sleepy cauliflower |
 | 776-777 | Playing step 1, reset: hardware (RST low) and software (SM_RESET); do both before every song | kept | Good morning! and The end of a song |
 | 777 | Step 2: set MODE, CLOCKF, BASS, VOL and so on | kept | Good morning! |
-| 777 | Step 3: feed any supported file, the chip recognises it; whenever DREQ goes high send 32 bytes, until the end | kept | The hungry chip |
+| 777 | Step 3: feed any supported file, the chip recognises it; whenever DREQ goes high send 32 bytes, until the end | kept | When does it want more? |
 | 777 | Hardware used: DS0, KEY_UP, KEY2, KEY1, KEY0, serial port 1, TFTLCD, SD card, external flash, VS1053; role of each | kept | The player, and the introduction for the headphones |
 | 777-778 | Note: you need a TF card with a MUSIC folder of songs, and headphones in the PHONE socket of the MP3 module | kept | The player, and the introduction for the headphones |
 | 778 | Restated goals; project 43 adds vs10xx.c, mp3player.c and vs10xx.h, mp3player.h, flac.h; only key parts shown | dropped | We show every new file |
 | 778-779 | Code: VS_Soft_Reset: wait DREQ, dummy byte 0xFF, write MODE 0x0804 until it reads 0x0800, wait 2 ms (at least 1.35), up to 100 tries | kept | Good morning! |
 | 778-779 | Code: VS_Soft_Reset (cont.): wait DREQ, write CLOCKF 0x9800 until read back, delay 20 ms | kept | Good morning! |
-| 779 | Code: VS_WR_Cmd: wait DREQ, slow SPI, XDCS high, XCS low, send 0x02, address, high and low byte, XCS high, fast SPI | kept | Slowly in the office, quickly in the kitchen |
-| 779 | Writes are faster than reads (CLKI/4 against CLKI/7); CLKI/4 failed for register writes in tests, so write slowly and send audio at CLKI/4 | kept | Slowly in the office, quickly in the kitchen |
-| 779-780 | Code: VS_RD_Reg: same framing with 0x03, read two bytes into a 16-bit value; never read at the fast speed | kept | Slowly in the office, quickly in the kitchen |
+| 779 | Code: VS_WR_Cmd: wait DREQ, slow SPI, XDCS high, XCS low, send 0x02, address, high and low byte, XCS high, fast SPI | kept | Commands slowly, music quickly |
+| 779 | Writes are faster than reads (CLKI/4 against CLKI/7); CLKI/4 failed for register writes in tests, so write slowly and send audio at CLKI/4 | kept | Commands slowly, music quickly |
+| 779-780 | Code: VS_RD_Reg: same framing with 0x03, read two bytes into a 16-bit value; never read at the fast speed | kept | Commands slowly, music quickly |
 | 780 | The rest of vs10xx.c, vs10xx.h and flac.h is not printed; flac.h holds the FLAC decoding patch | dropped | Our files are complete, and we do not play FLAC |
 | 780 | Code: mp3_play_song: return codes 0 done, 1 next, 2 previous, 0xFF error; allocate a FIL and a 4096-byte buffer | kept | The player, play |
 | 780 | Code: mp3_play_song: VS_Restart_Play, VS_Set_All, reset decode time, load the patch if the type is FLAC (0x4C) | kept | The player, without FLAC |

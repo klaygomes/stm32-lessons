@@ -8,7 +8,7 @@ Já tentou cozinhar para vinte pessoas numa cozinha minúscula? Você sabe o que
 
 O nosso chip tem 64 KB de memória para as variáveis. É uma cozinha jeitosa, e a maioria dos nossos programas não usou nem um décimo dela. Mas uma imagem para a tela inteira pede 300 KB. Uns segundos de música pedem mais ainda. E aí você fica lá, com a panela quente na mão e sem saber o que fazer.
 
-Por isso alguém fez uma despensa do lado da cozinha. Está vendo aquele chip preto e comprido perto do alto da placa? É um **IS62WV51216**, e guarda mais um *megabyte*. É 16 vezes o que temos lá dentro.
+Por isso alguém fez uma despensa do lado da cozinha: mais memória, fora do microcontrolador. Está vendo aquele chip preto e comprido perto do alto da placa? É um **IS62WV51216**, a nossa *SRAM externa*, e guarda mais um *megabyte*. É 16 vezes o que temos lá dentro.
 
 É o mesmo tipo de memória do chip, *SRAM*. Dá para escrever nela quantas vezes quiser, não precisa apagar nada, e quando a energia acaba, fica vazia.
 
@@ -16,7 +16,7 @@ Por isso alguém fez uma despensa do lado da cozinha. Está vendo aquele chip pr
 
 Conversar com ela você já sabe, porque a gente já usou esse truque. No @sec-lcd, contamos ao FSMC que havia uma memória do lado de fora e ligamos uma tela. Agora é uma memória de verdade!
 
-Ela pede um monte de fios. São 19 para dizer de que lugar a gente está falando e 16 para levar os dados. Depois vêm o "estou lendo", o "estou escrevendo", o "é com você" e mais dois que dizem "só a metade da esquerda" ou "só a metade da direita", para quando queremos escrever um byte só. São 40 pinos para um chip. (Agora você sabe por que o nosso microcontrolador tem 144 perninhas.)
+Ela pede um monte de fios. São 19 para dizer de que lugar a gente está falando e 16 para levar os dados. Depois vêm leitura, escrita, *chip select* e mais dois que escolhem o byte de baixo ou o de cima, para quando queremos escrever um byte só. São 40 pinos para um chip. (Agora você sabe por que o nosso microcontrolador tem 144 perninhas.)
 
 Quem faz tudo isso por nós é o FSMC. E a memória aparece direto no endereço **`0x68000000`**. Dali em diante, é um lugar como outro qualquer. Dá para apontar para ele, escrever nele e colocar variáveis lá.
 
@@ -25,21 +25,26 @@ Faça uma cópia do seu projeto do @sec-printf e chame de `external-sram`. Os ar
 ```{.c include="../../examples/45-external-sram/extra.h"}
 ```
 
-Daqui a pouco a gente vai voltar àquela linha esquisita no meio. No `extra.c`, inclua o `extra.h` e o `stm32f10x.h`. Primeiro vem uma lista enorme de pinos, numa função chamada `pins_init`:
+Daqui a pouco a gente vai voltar àquela linha esquisita no meio. No `extra.c`, inclua o `extra.h` e o `stm32f10x.h`. Primeiro os 40 pinos viram saídas em função alternativa para o FSMC, como no @sec-lcd, numa função chamada `pins_init`:
 
 ```{.c include="../../examples/45-external-sram/extra.c" snippet="pins" dedent=4}
 ```
 
 E depois contamos ao FSMC o que tem lá fora:
 
+:::: {.code-notes}
 ```{.c include="../../examples/45-external-sram/extra.c" snippet="init"}
 ```
 
-É um pouco mais curto que o da tela, porque aqui ler e escrever são igualmente rápidos. E é a memória número 3 das quatro, não a 4, porque o "é com você" dela está ligado em outro lugar.
+1. `FSMC_WriteTimingStruct     = &timing` Leitura e escrita usam o mesmo tempo, porque aqui as duas são igualmente rápidas.
+2. `FSMC_DataSetupTime    = 5` Quanto o FSMC espera pela memória. Já já falamos disso.
+3. `FSMC_Bank1_NORSRAM3` A terceira de quatro regiões, porque o chip select da memória está ligado no NE3. Cada região tem 64 MB, então ela começa em `0x60000000` + 2 × 64 MB = `0x68000000`.
+4. `FSMC_MemoryDataWidth_16b` Os 16 fios de dados.
+::::
 
 ## Quanto tempo esperar?
 
-O interessante é o `FSMC_DataSetupTime`. O nosso chip diz "quero o número 4711", e aí precisa dar um tempo para a memória achar. Quanto tempo? O datasheet da memória diz 55 bilionésimos de segundo.
+O interessante é o `FSMC_DataSetupTime`. O nosso chip diz "quero o número 4711", e aí precisa dar um tempo para a memória achar. Quanto tempo? O datasheet da memória diz 55 bilionésimos de segundo. O ajuste conta ciclos de clock, de 13,9 bilionésimos de segundo cada, e o FSMC soma mais um.
 
 ::: {.think}
 Imagine que a gente espere bem menos que o necessário. Será que desaba tudo de cara, e você percebe na hora? Ou dá para ser mais traiçoeiro que isso?
@@ -57,13 +62,13 @@ Olhe o 2. Esse é o traiçoeiro. Os primeiros 219 KB saem perfeitos, então todo
 
 Por isso ninguém pega o menor valor que funciona. A gente pega um que o datasheet garante, com uma folguinha. Aqui, é o 5.
 
-E viu como ela é mais lenta que a memória de dentro? Mais de três vezes. Então deixe na cozinha as coisinhas que você usa toda hora e só mande para a despensa as grandes.
+E viu como ela é mais lenta que a memória de dentro? Mais de três vezes. Então deixe na RAM interna as coisinhas que você usa toda hora e só mande para a SRAM externa as grandes.
 
-## Guardando uma variável na despensa
+## Guardando uma variável na memória externa
 
-Daria para trabalhar com o endereço na mão. Mas é muito melhor quando o compilador faz isso por nós. É para isso que serve a linha esquisita do `extra.h`. Se você escreve `IN_EXTRA_MEMORY` na frente de uma variável, ela ganha uma etiqueta com a palavra `.extra`.
+Daria para trabalhar com o endereço na mão. Mas é muito melhor quando o compilador faz isso por nós. É para isso que serve a linha esquisita do `extra.h`. Se você escreve `IN_EXTRA_MEMORY` na frente de uma variável, o compilador coloca ela numa *seção* chamada `.extra`.
 
-E quem separa as coisas pela etiqueta é o linker. Então contamos a ele duas coisas no `linker.ld`. Existe mais uma memória:
+E quem decide para onde vai cada seção é o linker. Então contamos a ele duas coisas no `linker.ld`. Existe mais uma memória:
 
 ```text
 RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
@@ -98,7 +103,7 @@ Vamos usar um byte para cada número:
 ```{.c include="../../examples/45-external-sram/main.c" snippet="array"}
 ```
 
-É um vetor só, com um milhão de lugares. Tente isso sem a despensa e o linker vai rir da sua cara.
+É um vetor só, com um milhão de lugares. Tente isso só com a RAM interna e o linker vai rir da sua cara.
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="sieve"}
 ```
@@ -116,10 +121,14 @@ Nem de longe. Você escreve, lê no mesmo lugar e bate. Na rodada que cai de nov
 
 Por isso primeiro preenchemos *tudo*, com um número diferente em cada lugar, e só depois voltamos para olhar:
 
+:::: {.code-notes}
 ```{.c include="../../examples/45-external-sram/main.c" snippet="test"}
 ```
 
-(Aquele número enorme só serve para os valores saírem bem embaralhados.)
+1. `volatile uint32_t *words` A gente enxerga o vetor como números de 4 bytes. O `volatile` obriga o compilador a escrever e ler cada um de verdade.
+2. `i * 2654435761u` O número enorme só serve para os valores saírem bem embaralhados.
+3. `return i * 4 / 1024` No primeiro errado, a resposta é quantos KB estavam bons.
+::::
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="main"}
 ```
@@ -138,13 +147,13 @@ Só alguns KB funcionam, ou nenhum? Primeiro aumente o `FSMC_DataSetupTime`. Se 
 :::
 
 ::: {.mascot .cauliflower}
-Tem uma coisa engraçada no circuito. Dois fios de endereço estão trocados! Faz diferença? Nenhuma. Cada número continua tendo o seu lugar, só que não é o lugar que você imaginava. É como uma rua em que duas casas trocaram de número: o carteiro continua entregando, desde que todo mundo use a mesma numeração.
+Tem uma coisa engraçada no circuito. Dois fios de endereço estão trocados! Faz diferença? Nenhuma. Cada número continua tendo o seu lugar, só que não é o lugar que você imaginava. O que a gente escreve num endereço, lê de volta no mesmo endereço, porque as duas coisas passam pelos mesmos fios.
 :::
 
 ::: {.recap}
 - O FSMC faz toda a ligação, e o megabyte extra aparece em `0x68000000`.
 - Com espera de menos, pode parecer no começo que está tudo funcionando. Então use um tempo que o datasheet garanta, com folga.
-- O `IN_EXTRA_MEMORY` e umas linhas no `linker.ld` mandam um vetor para a despensa, e ninguém limpa a despensa por você.
+- O `IN_EXTRA_MEMORY` e umas linhas no `linker.ld` mandam um vetor para a SRAM externa, e ninguém limpa essa memória por você.
 - Para testar uma memória, preencha tudo primeiro e só depois confira.
 :::
 
@@ -164,14 +173,14 @@ Dá! O chip consegue rodar programas dessa memória. Só que ela é mais lenta e
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Este programa devia mostrar um cumprimento simpático (*Hello from the pantry!*, "um alô da despensa"). Só que você desliga a placa, liga de novo, e sai lixo. Não trava, não avisa, ninguém reclama. O que está errado?
+Este programa devia mostrar um cumprimento simpático (*Hello from outside!*, "um alô lá de fora"). Só que você desliga a placa, liga de novo, e sai lixo. Não trava, não avisa, ninguém reclama. O que está errado?
 
 ```c
 static IN_EXTRA_MEMORY char greeting[100];
 
 int main(void)
 {
-    strcpy(greeting, "Hello from the pantry!");
+    strcpy(greeting, "Hello from outside!");
     USART1_Init(115200);
     Extra_Init();
     printf("%s\r\n", greeting);
@@ -180,7 +189,7 @@ int main(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Ele guarda o cumprimento na despensa antes de abrir a porta. Testamos na nossa placa: antes do `Extra_Init`, o que você escreve em `0x68000000` se perde, sem um pio. Aí o `printf` mostra o que já estava jogado lá.
+Ele escreve o cumprimento na SRAM externa antes de o `Extra_Init` configurar o FSMC. Testamos na nossa placa: antes do `Extra_Init`, o que você escreve em `0x68000000` se perde, sem um pio. Aí o `printf` mostra o que já estava jogado lá.
 
 E olhe a armadilha. Um reset não esvazia essa memória, só desligar. Se você acabou de rodar uma versão certa, o cumprimento velho continua lá, e o programa quebrado parece funcionar! Chame o `Extra_Init` primeiro, antes de qualquer outra coisa.
 :::
@@ -188,7 +197,7 @@ E olhe a armadilha. Um reset não esvazia essa memória, só desligar. Se você 
 ## Agora é com você {#your-turn}
 
 1. Esse jeito de achar primos, o *crivo de Eratóstenes*, desperdiça um bocado de espaço. Use um *bit* para cada número, em vez de um byte. Até onde você chega agora?
-2. Se você tem uma tela: pinte o seu desenho na despensa e depois mande tudo de uma vez. Ainda dá para ver a pintura acontecendo?
+2. Se você tem uma tela: pinte o seu desenho na SRAM externa e depois mande tudo de uma vez. Ainda dá para ver a pintura acontecendo?
 3. Grave o sensor de luz 100 vezes por segundo. Quantas horas cabem ali?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}

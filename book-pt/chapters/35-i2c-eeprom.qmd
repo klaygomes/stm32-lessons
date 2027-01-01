@@ -16,12 +16,14 @@ Você já conhece a porta serial, com um fio para cada sentido. Para dois, é ó
 
 O **I2C** funciona de outro jeito. (Fala-se "I dois C", vem de *inter-integrated circuit*, e quem inventou foi a Philips.) Ele tem só dois fios, e *todo mundo* fica ligado nos mesmos dois. É como uma sala cheia de gente com um microfone só:
 
-- O **SCL** é a batida, o *clock*. O nosso chip marca, e todo mundo acompanha.
-- O **SDA** são os *dados*, um bit por batida.
+- O **SCL** é o *clock*. O nosso chip gera, e todo mundo acompanha.
+- O **SDA** são os *dados*, um bit a cada pulso de clock.
 
-Com tanta gente na sala, é preciso dizer com quem você está falando. Então cada um tem um número, um *endereço*. Você começa com "Número 80, por favor!", e só o número 80 responde. O resto volta a dormir.
+Dois fios assim, que todo mundo divide, se chamam *barramento*.
 
-Quem marca a batida e chama os nomes é o *mestre* (*master*), que somos nós. Os outros são os *escravos* (*slaves*), que só falam quando alguém pergunta. (É assim que os datasheets chamam. Nos mais novos você também vai encontrar *controller* e *target*, controlador e alvo.)
+Com tanta gente no mesmo barramento, é preciso dizer com quem você está falando. Então cada um tem um número, um *endereço*. Você começa com "Número 80, por favor!", e só o número 80 responde. O resto volta a dormir.
+
+Quem gera o clock e chama os endereços é o *mestre* (*master*), que somos nós. Os outros são os *escravos* (*slaves*), que só falam quando alguém pergunta. (É assim que os datasheets chamam. Nos mais novos você também vai encontrar *controller* e *target*, controlador e alvo.)
 
 ## Ninguém pode empurrar
 
@@ -53,7 +55,7 @@ São poucas regras:
 
 1. **Começo.** O mestre puxa o SDA para baixo com o SCL ainda em nível alto. É o sinal de "Atenção!"
 2. **Oito bits**, o maior primeiro. O SDA só pode mudar com o SCL em nível baixo. Com o SCL em nível alto, o bit vale.
-3. **Uma resposta.** Na nona batida, o mestre solta o SDA. Se o outro entendeu, puxa a linha para baixo. Isso se chama *ACK*. Se ninguém puxa, a linha continua em nível alto, e isso é um *NACK*.
+3. **Uma resposta.** No nono pulso de clock, o mestre solta o SDA. Se o outro entendeu, puxa a linha para baixo. Isso se chama *ACK*. Se ninguém puxa, a linha continua em nível alto, e isso é um *NACK*.
 4. Depois de quantos bytes você quiser, **o fim**: o SDA sobe com o SCL em nível alto.
 
 ::: {#fig-wire-lab}
@@ -101,12 +103,12 @@ E agora um truque que encurta tudo. Mandar um bit e receber um bit é quase a me
 ```
 
 1. `SDA = bit` Ponha o seu bit na linha. Quer escutar? Então mande um 1, que só quer dizer "soltei".
-2. `SCL = 1` A batida sobe, e agora o bit vale.
+2. `SCL = 1` O clock sobe, e agora o bit vale.
 3. `SDA_IN` Olhe o que está de verdade na linha. Alguém pode estar puxando.
-4. `SCL = 0` A batida desce, e o SDA pode mudar de novo.
+4. `SCL = 0` O clock desce, e o SDA pode mudar de novo.
 ::::
 
-Com isso, um byte sai rapidinho, nos dois sentidos:
+Com isso, um byte sai rapidinho, nos dois sentidos, do bit 7 até o bit 0:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bytes"}
 ```
@@ -132,12 +134,18 @@ A primeira pergunta é sempre: tem alguém aí? A gente chama o endereço e vê 
 
 Para escrever, a gente cumprimenta, depois diz *onde* na memória, e então manda os bytes. O chip passa sozinho para o lugar seguinte:
 
+:::: {.code-notes}
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="write"}
 ```
 
+1. `I2C_WriteByte(address)` Em que lugar da memória, de 0 a 255, vão os próximos bytes.
+2. `address % PAGE_SIZE != 0` Continua até o endereço chegar a um múltiplo de 8 (`PAGE_SIZE`), e aí a leva termina.
+3. `while (!EEPROM_is_there())` Espera o chip voltar a responder, sinal de que terminou de gravar.
+::::
+
 Duas coisas ali podem surpreender.
 
-**Ele grava em pequenas levas.** O chip junta os bytes numa salinha de espera antes de gravar de verdade. Se você mandar demais, ele volta para o começo da salinha e escreve por cima do que acabou de chegar! A gente testou: mandamos o alfabeto de A a T de uma vez, e voltou `MNOPQRSTEFGHIJKL`. (Tínhamos começado no quinto lugar de uma salinha, e lemos a partir do primeiro. As letras de M a T deram a volta e caíram por cima do começo, inclusive dos nossos A a D.) Em alguns desses chips, a salinha só comporta 8 bytes; na do nosso cabem 16. Com 8, você fica em segurança com todos eles.
+**Ele grava em pequenas levas.** O chip junta os bytes num buffer pequeno, do tamanho de uma *página*, antes de gravar de verdade. Se você mandar demais, ele volta para o começo da página e escreve por cima do que acabou de chegar! A gente testou: mandamos o alfabeto de A a T de uma vez, e voltou `MNOPQRSTEFGHIJKL`. (Tínhamos começado no quinto lugar de uma página, e lemos a partir do primeiro. As letras de M a T deram a volta e caíram por cima do começo, inclusive dos nossos A a D.) Em alguns desses chips, a página só comporta 8 bytes; na do nosso cabem 16. Com 8, você fica em segurança com todos eles.
 
 **Ele precisa de um tempo.** Gravar demora um pouco, e enquanto está ocupado, o chip não responde nada. Isso até ajuda. A gente fica perguntando "você está aí?" até ele dizer que sim. O nosso precisou de 1,4 milissegundo. (O guia original sempre espera 10, para garantir.)
 
@@ -174,14 +182,14 @@ Apareceu `The memory chip doesn't answer`, ou seja, o chip de memória não resp
 A gente só usa o começo da memória. Quando olhamos dentro do nosso chip, achamos uns bytes perto do fim que alguém já tinha escrito. Devem ser da tela de toque, que anota ali como foi ajustada. Então deixe tudo do byte 200 em diante em paz.
 :::
 
-## Quem mais está na sala?
+## Quem mais está no barramento?
 
 Se você chamar todos os endereços de 0 a 127 e anotar quem responde, ganha uma lista de todos os chips que estão nos dois fios. É a primeira coisa a fazer quando algo não funciona. Na nossa placa, dois disseram oi: o `0x50`, que é a nossa memória, e o `0x68`. (Esse é o sensor de movimento, um MPU6050.)
 
 ::: {.recap}
 - O I2C são dois fios compartilhados, um de clock e um de dados, e cada chip neles tem um endereço.
 - Ninguém empurra. Ou você puxa a linha para baixo, ou solta, e os resistores fazem o resto.
-- Cada byte leva nove batidas: oito bits e a resposta.
+- Cada byte leva nove pulsos de clock: oito bits e a resposta.
 - O primeiro byte leva o endereço e diz se você quer escrever ou ler.
 - A nossa memória guarda 256 bytes sem energia. A gente escreve no máximo 8 bytes por vez.
 :::

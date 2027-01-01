@@ -6,6 +6,6 @@
     - goal: "Configurar o tempo de leitura e escrita da memória"
       where: "Quanto tempo esperar?"
     - goal: "Colocar uma variável ou um vetor na memória externa"
-      where: "Guardando uma variável na despensa"
+      where: "Guardando uma variável na memória externa"
     - goal: "Testar se o megabyte inteiro funciona"
       where: "Um megabyte cheio de números primos"

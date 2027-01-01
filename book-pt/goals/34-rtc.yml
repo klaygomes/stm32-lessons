@@ -2,10 +2,10 @@
   subject: "Guardar data e hora com o relógio de tempo real"
   goals:
     - goal: "Explicar o domínio de backup que mantém o relógio andando"
-      where: "Uma ilhazinha com bateria própria"
+      where: "O domínio de backup tem bateria própria"
     - goal: "Transformar uma contagem de segundos em data e hora"
       where: "De segundos a uma data"
     - goal: "Ligar o RTC no cristal de baixa velocidade e habilitar a interrupção de segundo"
-      where: "Acorde a ilha"
+      where: "Ligue o relógio"
     - goal: "Acertar a hora e imprimir uma vez por segundo"
       where: "Conte para ele que horas são"

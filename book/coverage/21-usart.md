@@ -91,8 +91,8 @@ Every point in the original, and where it went.
 | 233 | UART4 and UART5 are asynchronous only, so they have no SCLK, nCTS or nRTS | kept | Five serial ports to choose from |
 | 233 | Figure (table): pins. TX/RX/SCLK/nCTS/nRTS: USART1 PA9/PA10/PA8/PA11/PA12; USART2 PA2/PA3/PA4/PA0/PA1; USART3 PB10/PB11/PB12/PB13/PB14; UART4 PC10/PC11; UART5 PC12/PD2 | dropped | We only use PA9 and PA10; the others are in the datasheet |
 | 233 | Area 2, data register: only the low 9 bits of USART_DR are valid; the M bit of USART_CR1 decides 8 bit (M=0) or 9 bit (M=1) words; 8 bits is the usual choice | dropped | A detail inside the USART that our program does not touch |
-| 233 | USART_DR is really two registers: TDR (write, for sending) and RDR (read, for receiving); writing DR goes to TDR, reading DR fetches RDR | kept | Sending and Listening, the letterbox |
-| 233 | TDR and RDR sit between the system bus and the shift registers. Sending: TDR moves to the transmit shift register, which sends bit by bit. Receiving: bits collect in the receive shift register, then move to RDR | kept | Sending and Listening, the letterbox |
+| 233 | USART_DR is really two registers: TDR (write, for sending) and RDR (read, for receiving); writing DR goes to TDR, reading DR fetches RDR | kept | Sending and Listening, the data register |
+| 233 | TDR and RDR sit between the system bus and the shift registers. Sending: TDR moves to the transmit shift register, which sends bit by bit. Receiving: bits collect in the receive shift register, then move to RDR | kept | Sending and Listening, the data register |
 | 233 | USART supports DMA for fast transfers; DMA is covered in a later chapter | moved | 33: DMA |
 | 233 | Area 3, controller: transmitter, receiver, wake-up unit, interrupt control and so on | dropped | A detail inside the USART that our program does not touch |
 | 233 | Before using a USART, set the UE bit of USART_CR1; word length 8 or 9 is set by the M bit | dropped | A detail inside the USART that our program does not touch |
@@ -100,8 +100,8 @@ Every point in the original, and where it went.
 | 234 | Receiver: setting RE in USART_CR1 makes it search RX for a start bit, then collect bits in the receive shift register | dropped | A detail inside the USART that our program does not touch |
 | 234 | When reception completes, data moves to RDR and RXNE in USART_SR is set; an interrupt can follow if RXNEIE is set (the original says it is in USART_CR2) | dropped | A detail inside the USART that our program does not touch |
 | 234 | Figure (table): interrupt events, flag and enable bit: TXE/TXEIE, CTS/CTSIE, TC/TCIE, RXNE and ORE/RXNEIE, IDLE/IDLEIE, PE/PEIE, LBD/LBDIE, noise, overrun or framing error in multibuffer mode (NF, ORE, FE)/EIE | dropped | A detail inside the USART that our program does not touch |
-| 234 | All USART interrupt events are joined to the same interrupt vector | kept | Sending and Listening, one bell for all |
-| 234 | Figure: interrupt mapping logic diagram: each flag ANDed with its enable bit, all ORed into one USART interrupt (FE, NE, ORE ORed then gated by EIE and DMAR) | kept | Sending and Listening, one bell for all |
+| 234 | All USART interrupt events are joined to the same interrupt vector | kept | Sending and Listening, one interrupt for all |
+| 234 | Figure: interrupt mapping logic diagram: each flag ANDed with its enable bit, all ORed into one USART interrupt (FE, NE, ORE ORed then gated by EIE and DMAR) | kept | Sending and Listening, one interrupt for all |
 | 234 | For details see section 25.4, USART interrupts, of the Chinese reference manual | kept | Five serial ports to choose from, link to the manual |
 | 235 | Area 4, baud rate generation: in everyday serial work baud rate is treated as bit rate; the higher it is, the faster the transfer | kept | Do we speak at the same speed? |
 | 235 | Receiver and transmitter are both set to the same baud rate | kept | Do we speak at the same speed? |
@@ -119,16 +119,16 @@ Every point in the original, and where it went.
 | 236 | Code: USART_InitTypeDef structure: USART_BaudRate, USART_WordLength, USART_StopBits, USART_Parity, USART_Mode, USART_HardwareFlowControl | kept | Setting it up |
 | 236 | USART_BaudRate: common values 4800, 9600, 115200; the library computes USARTDIV from it and sets USART_BRR | kept | Setting it up |
 | 236 | USART_WordLength: 8 or 9 bits, the M bit of USART_CR1. Without parity use 8; with parity generally set 9 | dropped | We never use parity |
-| 236 | USART_StopBits: 0.5, 1, 1.5 or 2, the STOP[1:0] bits of USART_CR2; usually 1 | kept | Do we speak at the same speed? and the form |
-| 236 | USART_Parity: USART_Parity_No, _Even or _Odd; sets PCE and PS in USART_CR1 | kept | Do we speak at the same speed? and the form |
+| 236 | USART_StopBits: 0.5, 1, 1.5 or 2, the STOP[1:0] bits of USART_CR2; usually 1 | kept | Do we speak at the same speed? and the struct |
+| 236 | USART_Parity: USART_Parity_No, _Even or _Odd; sets PCE and PS in USART_CR1 | kept | Do we speak at the same speed? and the struct |
 | 236 | USART_Mode: USART_Mode_Rx and USART_Mode_Tx, both can be chosen with OR; sets RE and TE in USART_CR1 | kept | Setting it up |
 | 236-237 | USART_HardwareFlowControl: matters only with hardware flow control; None, RTS, CTS or RTS_CTS | kept | Setting it up |
 | 237 | Code: configuring USART1: 115200, 8 bit, 1 stop, no parity, no flow control, Rx and Tx, then USART_Init | kept | Setting it up |
 | 237 | Step 4: enable the serial port with USART_Cmd(USARTx, NewState); code: USART_Cmd(USART1, ENABLE) | kept | Setting it up |
 | 237 | Step 5: choose and enable interrupt types with USART_ITConfig(USARTx, USART_IT, NewState): port, interrupt type, enable or disable | kept | Setting it up |
 | 237 | Code: enable the receive interrupt (RXNE, read data register not empty): USART_ITConfig(USART1, USART_IT_RXNE, ENABLE) | kept | Setting it up |
-| 237 | Code: an interrupt when sending completes: USART_ITConfig(USART1, USART_IT_TC, ENABLE) (printed with full-width commas) | dropped | We only listen for one bell |
-| 237-238 | Code: interrupt type defines from stm32f10x_usart.h: PE, TXE, TC, RXNE, IDLE, LBD, CTS, ERR, ORE, NE, FE with their values | dropped | We only listen for one bell |
+| 237 | Code: an interrupt when sending completes: USART_ITConfig(USART1, USART_IT_TC, ENABLE) (printed with full-width commas) | dropped | We only use one interrupt |
+| 237-238 | Code: interrupt type defines from stm32f10x_usart.h: PE, TXE, TC, RXNE, IDLE, LBD, CTS, ERR, ORE, NE, FE with their values | dropped | We only use one interrupt |
 | 238 | Step 6: set the priority and enable the interrupt channel. Any interrupt use needs NVIC_Init(), introduced in the interrupts chapter | kept | Setting it up and Listening |
 | 238 | Step 7: write the interrupt service function; its name is in the startup file: USART1_IRQHandler | kept | Setting it up and Listening |
 | 238 | There are many serial interrupt types, so the handler first reads the status to find which one happened, using USART_GetITStatus(USARTx, USART_IT) | kept | Listening |

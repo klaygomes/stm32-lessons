@@ -2,7 +2,7 @@
   subject: "Mapeamento de memória e registradores, o jeito como o código alcança o hardware"
   goals:
     - goal: "Descrever como flash, SRAM e periféricos dividem um só espaço de endereços"
-      where: "Uma rua que não acaba mais"
+      where: "Tudo tem um endereço"
     - goal: "Explicar o que é um registrador"
       where: "Então, o que é um registrador?"
     - goal: "Calcular o endereço de um registrador a partir da base do barramento e dos offsets"

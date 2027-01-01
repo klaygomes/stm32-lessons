@@ -16,7 +16,7 @@ Every point in the original, and where it went.
 | 732 | Four steps: get the GBK code (MDK stores Chinese strings as GBK), find the index, turn it into a flash address, read and draw | kept | A dictionary in the middle, beginning with UTF-8 |
 | 732 | GBK: first byte 0x81 to 0xFE, second 0x40 to 0x7E and 0x80 to 0xFE; 126 zones of 190, 23940 characters | kept | A dictionary in the middle |
 | 732 | Offset formulas: ((H-0x81)*190 + L - 0x40 or 0x41) * bytes per glyph | kept | A dictionary in the middle |
-| 733 | Figure: first zone table (0x8140 onwards); 0x817F is empty, hence the two ranges | kept | A dictionary in the middle, the empty chair |
+| 733 | Figure: first zone table (0x8140 onwards); 0x817F is empty, hence the two ranges | kept | A dictionary in the middle, the note about `0x7F` |
 | 733 | The first byte starts at 0x81 to stay compatible with ASCII: below 0x80 means an ASCII character | kept | Every letter in the world has a number, the same idea in UTF-8 |
 | 733 | cc936.c's two conversion arrays (172 KB, oem2uni and uni2oem) are too big for internal flash, so they move to external flash | kept | A dictionary in the middle |
 | 733-734 | Tool "C2B": paste the arrays into UNIGBK.TXT and convert to UNIGBK.bin; figure | dropped | We use the fonts that are already on the board |

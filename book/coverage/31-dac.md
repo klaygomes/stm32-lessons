@@ -57,8 +57,8 @@ Every point in the original, and where it went.
 | 345 | To avoid parasitic current, first configure PA4 or PA5 as analogue input (AIN) | kept | Set it up |
 | 345 | The output is linear from 0 to VREF+ | kept | Adding up halves |
 | 345 | Figure (formula) for 12-bit mode: DACoutput = VREF x DOR / 4095 | kept | Adding up halves |
-| 346 | Two built-in output buffers can lower the output impedance and drive external loads without an external op amp; each is switched with BOFFx in DAC_CR | kept | The helper that can't reach the floor, and measured |
-| 346 | Warning: the STM32F1 buffer is poor: with it on the drive is stronger but the output cannot reach 0, a serious problem, so normally leave the buffer off (BOFFx = 1) | kept | The helper that can't reach the floor, and measured |
+| 346 | Two built-in output buffers can lower the output impedance and drive external loads without an external op amp; each is switched with BOFFx in DAC_CR | kept | The output buffer that can't reach zero, and measured |
+| 346 | Warning: the STM32F1 buffer is poor: with it on the drive is stronger but the output cannot reach 0, a serious problem, so normally leave the buffer off (BOFFx = 1) | kept | The output buffer that can't reach zero, and measured |
 | 346 | The DAC can also make noise and triangle waves; variable amplitude pseudo noise uses an LFSR (linear feedback shift register) | kept | sleepy cauliflower |
 | 346 | WAVEx[1:0] = 01 selects noise; the LFSR preload is 0xAAA and it updates three APB1 cycles after each trigger by a set algorithm | dropped | We only tell that noise exists |
 | 346 | The LFSR value, partly or fully masked by MAMPx[3:0], is added to DHRx without overflow and stored in DORx | dropped | We only tell that noise exists |
@@ -86,7 +86,7 @@ Every point in the original, and where it went.
 | 348 | Figure: screenshot of the header's wave names: DAC_WaveGeneration_None, Noise, Triangle | kept | Set it up |
 | 348 | Example: no waveform, so DAC_WaveGeneration_None | kept | Set it up |
 | 348 | DAC_LFSRUnmask_TriangleAmplitude: mask or amplitude choice, only used with the wave generator; normally set to 0, DAC_LFSRUnmask_Bit0; other values are in the header | kept | Set it up |
-| 348 | DAC_OutputBuffer: normally not used, so DAC_OutputBuffer_Disable; DAC_OutputBuffer_Enable turns it on (pages 348 to 349) | kept | The helper that can't reach the floor and Set it up |
+| 348 | DAC_OutputBuffer: normally not used, so DAC_OutputBuffer_Disable; DAC_OutputBuffer_Enable turns it on (pages 348 to 349) | kept | The output buffer that can't reach zero and Set it up |
 | 349 | Code listing: channel 1 configuration (trigger none, TEN1 = 0; no wave; unmask bit 0; buffer disabled, BOFF1 = 1; DAC_Init) | kept | Set it up |
 | 349 | Step 3: enable the channel with DAC_Cmd(DAC_Channel, NewState) | kept | Set it up |
 | 349 | Code: DAC_Cmd(DAC_Channel_1, ENABLE); | kept | Set it up |

@@ -65,9 +65,9 @@ In @sec-the-chip we said that a clock is a steady beat that everything in the ch
 
 Can you find Y1 on your board? Once a program switches it on, it beats 8 million times per second (8 MHz), and you'll never hear a thing. That's a popular choice, because the chip can easily multiply it up to its full speed of 72 MHz. It's connected to two pins of the chip, OSC_IN and OSC_OUT (pins 23 and 24). Once your program is running, it can switch over to the crystal.
 
-A crystal needs a little help to swing nicely. That's what the two small *capacitors* next to it are for, C28 and C29. A capacitor is like a tiny bucket for electricity: it fills up, and it empties again. How big they have to be depends on the crystal. A capacitor's size is counted in *farads*, and *pico* means a millionth of a millionth, so these are very tiny buckets. The right size is usually between 10 and 33 picofarads (pF), and here it's 22.
+A crystal needs a little help to swing nicely. That's what the two small *capacitors* next to it are for, C28 and C29. A capacitor is like a tiny bucket for electricity: it fills up, and it empties again. How big they have to be depends on the crystal. A capacitor's size is counted in *farads*, and *pico* means a millionth of a millionth, so these are very small values. The right size is usually between 10 and 33 picofarads (pF), and here it's 22.
 
-There's a second, slower crystal, Y2, with 32,768 beats per second.
+There's a second, slower crystal, Y2, with 32,768 cycles per second.
 
 ::: {.pencil}
 What a funny number! Start with 32,768 and keep halving it. How many times until you get 1? And why would somebody who builds clocks love that?
@@ -99,7 +99,7 @@ The reset circuit. Press the button, or switch on the power, and see what the vo
 This little circuit does two jobs:
 
 - **The button.** Normally, R19 holds the line at 3.3 V. It's a *resistor*, a part that lets only a little electricity through. Press the button and you connect it to 0 V (that's GND) instead, so the chip stops. Let go, and it starts from the beginning.
-- **The first moment.** When the power comes on, the capacitor C32 is empty, and an empty capacitor holds the line down. C32 holds 100 nF (a nanofarad is a thousand picofarads), and it needs about a thousandth of a second to fill up through R19. In that short time, the power can settle down, and then the chip wakes up by itself. (The chip has a guard of its own, too. It waits until the power is high enough, and then a few thousandths of a second more, to be on the safe side.)
+- **The first moment.** When the power comes on, the capacitor C32 is empty, and an empty capacitor holds the line down. C32 holds 100 nF (a nanofarad is a thousand picofarads), and it needs about a thousandth of a second to fill up through R19. In that short time, the power can settle down, and then the chip wakes up by itself. (The chip has a power-on reset circuit of its own, too. It waits until the power is high enough, and then a few thousandths of a second more, to be on the safe side.)
 
 So every time you switch the board on, it does a reset, and you don't have to press anything.
 
@@ -122,14 +122,14 @@ The chip decides between them by looking at two pins, BOOT0 and BOOT1. BOOT0 low
 ::: {#fig-boot}
 {{< include ../diagrams/_boot.qmd >}}
 
-Move the caps and see where the chip would start after a reset.
+Move the jumpers and see where the chip would start after a reset.
 :::
 
-On our board, both caps are on GND from the factory. So BOOT0 is low, and the chip always runs your program. (BOOT1 shares a pin with PB2, by the way.)
+On our board, both jumpers are on GND from the factory. So BOOT0 is low, and the chip always runs your program. (BOOT1 shares a pin with PB2, by the way.)
 
 ## The cat on the keyboard
 
-Wait a moment. If the caps are on GND, how did we ever get into the bootloader? We never moved them!
+Wait a moment. If the jumpers are on GND, how did we ever get into the bootloader? We never moved them!
 
 Here's the trick. The USB to serial chip has two spare lines, RTS and DTR, and the designers connected them to BOOT0 and to the reset line, each through a tiny electronic switch. So the computer can do what you'd otherwise do by hand: pull BOOT0 up, press reset, load the program, let go, and press reset again.
 
@@ -143,7 +143,7 @@ The ugly part of the command, one step at a time.
 
 Step through @fig-auto-load and see how it all comes together. The commas are short pauses, so the chip has time to react.
 
-The program itself travels over two other wires, from the USB to serial chip through the P4 jumpers to the pins PA9 and PA10. That's why those caps must stay on. If you ever take them off, you can use that part of the board to load programs into *other* chips, and our own chip has its serial port to itself. (The wiring: URXD to the other chip's TX, UTXD to its RX, and their grounds together.)
+The program itself travels over two other wires, from the USB to serial chip through the P4 jumpers to the pins PA9 and PA10. That's why those jumpers must stay on. If you ever take them off, you can use that part of the board to load programs into *other* chips, and our own chip has its serial port to itself. (The wiring: URXD to the other chip's TX, UTXD to its RX, and their grounds together.)
 
 ## The other way: a debugger
 
@@ -157,17 +157,17 @@ A debugger can also press reset for you, if its reset wire is connected to pin 1
 
 ::: {.recap}
 - The chip needs 2.0 to 3.6 V. A regulator makes 3.3 V out of 5 V, and the round socket must never get more than 5 V.
-- Y1 gives a precise beat of 8 MHz, and the little Y2 is for counting seconds.
+- Y1 gives a precise 8 MHz clock, and the little Y2 is for counting seconds.
 - NRST low: the chip stands still. NRST high: your program starts from the top.
-- With both caps on GND, the chip runs your program from flash.
+- With both jumpers on GND, the chip runs your program from flash.
 :::
 
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## You move the BOOT0 cap to 3.3V while your program is running. What happens?
+## You move the BOOT0 jumper to 3.3V while your program is running. What happens?
 
-Nothing! The chip only looks at BOOT0 when it starts. But after the next reset it goes to the bootloader and waits, and it looks as if your program was gone. It isn't. Put the cap back, press reset, and there it is.
+Nothing! The chip only looks at BOOT0 when it starts. But after the next reset it goes to the bootloader and waits, and it looks as if your program was gone. It isn't. Put the jumper back, press reset, and there it is.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -186,7 +186,7 @@ The wait would grow from about a thousandth of a second to about a hundredth. Yo
 
 1. Find the parts of @fig-minimal-parts on your own board. Can you also find the little capacitors, C26 to C29? (Friendly tip: they're right next to their crystals.)
 2. You're going to hold the RST button down. Before you do, say what each light will do, DS0 and the power light. Then try it.
-3. Now make your program disappear, and bring it back! Switch the board off. Move the cap that joins BT0 and GND, so that it joins BT0 and 3.3V, one step up, and leave the other cap alone. Switch it on again. Where's your blinking light? Then switch it off, put the cap back, and switch it on.
+3. Now make your program disappear, and bring it back! Switch the board off. Move the jumper that joins BT0 and GND, so that it joins BT0 and 3.3V, one step up, and leave the other one alone. Switch it on again. Where's your blinking light? Then switch it off, put the jumper back, and switch it on.
 
 ## What we changed from the original {.unnumbered}
 

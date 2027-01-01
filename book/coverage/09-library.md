@@ -24,9 +24,9 @@ Every point in the original, and where it went.
 | 94 | Reading the figure: CMSIS is the middle layer. Upward it gives the user program and the real-time OS the function interfaces they need; downward it handles communication with the core and other peripherals | kept | Speaking the same language, layer picture |
 | 94 | Without CMSIS each Cortex chip maker would design library functions in its own style. CMSIS forces them all to design to the standard | kept | Speaking the same language |
 | 94 | The CMSIS core layer is divided into 3 basic function layers | dropped | Our layer picture has one CMSIS layer; the parts inside it mean nothing to a beginner yet |
-| 94 | Layer 1, core peripheral access layer: access provided by ARM; defines the addresses of the processor's internal registers and the functions that use them | kept | Who asks for whom, file map, core_cm3.h |
+| 94 | Layer 1, core peripheral access layer: access provided by ARM; defines the addresses of the processor's internal registers and the functions that use them | kept | Who includes whom, file map, core_cm3.h |
 | 94 | Layer 2, middleware access layer: defines a common API for reaching middleware. Provided by ARM; chip makers update it as needed | dropped | Middleware is not used in this chapter |
-| 95 | Layer 3, peripheral access layer: defines hardware register addresses and peripheral access functions. ST's library driver files (stm32f10x_gpio.c and others) belong here | kept | Speaking the same language, layer picture, and Who asks for whom, file map |
+| 95 | Layer 3, peripheral access layer: defines hardware register addresses and peripheral access functions. ST's library driver files (stm32f10x_gpio.c and others) belong here | kept | Speaking the same language, layer picture, and Who includes whom, file map |
 | 95 | In short, CMSIS unifies the function names in chip makers' firmware libraries | kept | Corrected in Speaking the same language and What we changed |
 | 95 | Example: system initialisation is called SystemInit. CMSIS forces every maker of Cortex chips to use exactly this name for it; it cannot be changed | kept | Speaking the same language |
 | 95 | Example: the GPIO output function GPIO_SetBits; its name also may not be chosen freely | dropped | Wrong, see errata; explained in What we changed |
@@ -40,8 +40,8 @@ Every point in the original, and where it went.
 | 95 | Folder Libraries\STM32F10x_StdPeriph_Driver: the STM32 peripheral driver files | kept | Getting your copy, folder list |
 | 95 | Folder inc (inside the driver folder): the peripheral header files | kept | Getting your copy, folder list |
 | 95 | Folder src (inside the driver folder): the peripheral source files | kept | Getting your copy, folder list |
-| 95 | Tip: a source file's name tells you its job. stm32f10x_gpio.c holds the functions that work on the GPIO registers; call them to use GPIO | kept | Who asks for whom |
-| 96 | Warning: when you call functions from a driver file, remember to add the matching header, for example stm32f10x_gpio.h | kept | Who asks for whom, file map, stm32f10x_gpio.h |
+| 95 | Tip: a source file's name tells you its job. stm32f10x_gpio.c holds the functions that work on the GPIO registers; call them to use GPIO | kept | Who includes whom |
+| 96 | Warning: when you call functions from a driver file, remember to add the matching header, for example stm32f10x_gpio.h | kept | Who includes whom, file map, stm32f10x_gpio.h |
 | 96 | The files in the driver folder are used heavily later, when the library template is made | moved | 10: that chapter copies the files |
 | 96 | Folder Project: has 2 subfolders | kept | Getting your copy, folder list |
 | 96 | Folder STM32F10x_StdPeriph_Examples: ST's example programs for driving the peripherals. Borrow from them to build your own drivers quickly | kept | Getting your copy, folder list |
@@ -50,31 +50,31 @@ Every point in the original, and where it went.
 | 96 | Folder Utilities: some source files for ST's official evaluation boards. Not needed here | kept | Getting your copy, folder list |
 | 96 | File stm32f10x_stdperiph_lib_um.chm: the library's help document, opened by double clicking. Very helpful for learning the library functions | kept | Getting your copy and How to look things up |
 | 96 | Tip: the help file is English only, but the English is easy. Look up unknown words with a translator such as Baidu Translate | dropped | Our readers read English |
-| 96 | A diagram shows how the library files relate to each other, before each file is described | kept | Who asks for whom, file map |
+| 96 | A diagram shows how the library files relate to each other, before each file is described | kept | Who includes whom, file map |
 | 96 | Figure, layout: three bands split by two dashed lines. Top: application and device files. Middle: driver files (misc, ppp and rcc files shaded blue). Bottom: one box "STM32 microcontroller", with no arrows | dropped | We colour the files by who wrote them instead |
-| 96 | Figure, top band boxes: Application.c, stm32f10x_it.c, stm32f10x_it.h, stm32f10x.h (centre), and a dotted frame "Provided by ARM" holding core_m3.h, system_stm32.h and system_stm32.c (names as drawn) | kept | Who asks for whom, file map, with the real file names |
-| 96 | Figure, middle band boxes: stm32f10x_conf.h, misc.c, misc.h, stm32f10x_ppp.c, stm32f10x_ppp.h, stm32f10x_rcc.h | kept | Who asks for whom, file map, the conf and gpio files; misc moves to 17, rcc is only named in the text |
-| 96 | Figure, top band arrows (each points from a file to the one that uses it): stm32f10x.h to Application.c; core_m3.h to stm32f10x.h; system_stm32.h to stm32f10x.h; system_stm32.h to system_stm32.c; stm32f10x.h to stm32f10x_it.h; stm32f10x_it.h to stm32f10x_it.c | kept | Who asks for whom, file map; the interrupt files are in the text |
-| 96 | Figure, arrows between the top and middle bands: stm32f10x.h down to misc.h and to stm32f10x_ppp.h; stm32f10x_conf.h up to stm32f10x.h | kept | Who asks for whom, file map, simplified: the conf file leads to the gpio file |
-| 96 | Figure, middle band arrows: misc.h to misc.c; misc.h to stm32f10x_conf.h; stm32f10x_ppp.h to stm32f10x_conf.h; stm32f10x_ppp.h to stm32f10x_ppp.c; dashed arrow marked (*) from stm32f10x_rcc.h to stm32f10x_ppp.c (the mark is not explained) | kept | Who asks for whom, file map, only the gpio pair; misc moves to 17 |
-| 96 | File core_cm3.h, location: "Libraries\CMSIS\CM3\CoreSupport" inside the library, which shows it is a CMSIS file | kept | Who asks for whom, file map |
-| 97 | File core_cm3.h, job: the interface for getting into the M3 core; a CMSIS core file supplied by ARM. It is the same for all M3 chips and we do not need to change it | kept | Who asks for whom, file map, core_cm3.h |
-| 97 | Location of stm32f10x.h, system_stm32f10x.h and system_stm32f10x.c: "Libraries\CMSIS\CM3\DeviceSupport\ST\STM32F10x" | kept | Who asks for whom, file map |
+| 96 | Figure, top band boxes: Application.c, stm32f10x_it.c, stm32f10x_it.h, stm32f10x.h (centre), and a dotted frame "Provided by ARM" holding core_m3.h, system_stm32.h and system_stm32.c (names as drawn) | kept | Who includes whom, file map, with the real file names |
+| 96 | Figure, middle band boxes: stm32f10x_conf.h, misc.c, misc.h, stm32f10x_ppp.c, stm32f10x_ppp.h, stm32f10x_rcc.h | kept | Who includes whom, file map, the conf and gpio files; misc moves to 17, rcc is only named in the text |
+| 96 | Figure, top band arrows (each points from a file to the one that uses it): stm32f10x.h to Application.c; core_m3.h to stm32f10x.h; system_stm32.h to stm32f10x.h; system_stm32.h to system_stm32.c; stm32f10x.h to stm32f10x_it.h; stm32f10x_it.h to stm32f10x_it.c | kept | Who includes whom, file map; the interrupt files are in the text |
+| 96 | Figure, arrows between the top and middle bands: stm32f10x.h down to misc.h and to stm32f10x_ppp.h; stm32f10x_conf.h up to stm32f10x.h | kept | Who includes whom, file map, simplified: the conf file leads to the gpio file |
+| 96 | Figure, middle band arrows: misc.h to misc.c; misc.h to stm32f10x_conf.h; stm32f10x_ppp.h to stm32f10x_conf.h; stm32f10x_ppp.h to stm32f10x_ppp.c; dashed arrow marked (*) from stm32f10x_rcc.h to stm32f10x_ppp.c (the mark is not explained) | kept | Who includes whom, file map, only the gpio pair; misc moves to 17 |
+| 96 | File core_cm3.h, location: "Libraries\CMSIS\CM3\CoreSupport" inside the library, which shows it is a CMSIS file | kept | Who includes whom, file map |
+| 97 | File core_cm3.h, job: the interface for getting into the M3 core; a CMSIS core file supplied by ARM. It is the same for all M3 chips and we do not need to change it | kept | Who includes whom, file map, core_cm3.h |
+| 97 | Location of stm32f10x.h, system_stm32f10x.h and system_stm32f10x.c: "Libraries\CMSIS\CM3\DeviceSupport\ST\STM32F10x" | kept | Who includes whom, file map |
 | 97 | File system_stm32f10x.h: system header of the on-chip peripheral access layer. Mainly declares the functions that set up the system and bus clocks | dropped | The map shows the source file, where SystemInit lives |
-| 97 | File system_stm32f10x.c: the matching source file. It holds the very important SystemInit() (the text says "declaration"), called at every system startup to set the system and bus clocks | kept | Who asks for whom, file map, system_stm32f10x.c |
-| 97 | File stm32f10x.h: the STM32F10x header, like reg51.h on 8051 microcontrollers. Almost every STM32F10x program includes it, so it is very important | kept | Who asks for whom, file map, stm32f10x.h; compared with our own registers.h, not with the 8051 |
-| 97 | File stm32f10x.h, contents: wraps the STM32's bus, memory and peripheral registers, plus some clock definitions and interrupt definitions | kept | Who asks for whom, file map, stm32f10x.h |
-| 97 | File stm32f10x_ppp.c: the driver source of a peripheral (ppp stands for its name), for example stm32f10x_gpio.c. It wraps the low-level GPIO work and gives us API functions | kept | Who asks for whom, file map and Who asks for whom |
-| 97 | File stm32f10x_ppp.h: the matching header | kept | Who asks for whom, file map and Who asks for whom |
-| 97 | Files stm32f10x_rcc.c, misc.c and misc.h are also mentioned; all these driver files are in "Libraries\STM32F10x_StdPeriph_Driver" (the text gives no job for rcc or misc) | moved | 17: misc belongs to interrupts; rcc is named in Who asks for whom |
-| 97 | File stm32f10x_it.c: for interrupt functions. They can also go in other project files, so this one is rarely touched | kept | Who asks for whom |
+| 97 | File system_stm32f10x.c: the matching source file. It holds the very important SystemInit() (the text says "declaration"), called at every system startup to set the system and bus clocks | kept | Who includes whom, file map, system_stm32f10x.c |
+| 97 | File stm32f10x.h: the STM32F10x header, like reg51.h on 8051 microcontrollers. Almost every STM32F10x program includes it, so it is very important | kept | Who includes whom, file map, stm32f10x.h; compared with our own registers.h, not with the 8051 |
+| 97 | File stm32f10x.h, contents: wraps the STM32's bus, memory and peripheral registers, plus some clock definitions and interrupt definitions | kept | Who includes whom, file map, stm32f10x.h |
+| 97 | File stm32f10x_ppp.c: the driver source of a peripheral (ppp stands for its name), for example stm32f10x_gpio.c. It wraps the low-level GPIO work and gives us API functions | kept | Who includes whom, file map and Who includes whom |
+| 97 | File stm32f10x_ppp.h: the matching header | kept | Who includes whom, file map and Who includes whom |
+| 97 | Files stm32f10x_rcc.c, misc.c and misc.h are also mentioned; all these driver files are in "Libraries\STM32F10x_StdPeriph_Driver" (the text gives no job for rcc or misc) | moved | 17: misc belongs to interrupts; rcc is named in Who includes whom |
+| 97 | File stm32f10x_it.c: for interrupt functions. They can also go in other project files, so this one is rarely touched | kept | Who includes whom |
 | 97 | File stm32f10x_it.h: the header of stm32f10x_it.c | dropped | Goes with stm32f10x_it.c, which the text covers |
-| 97 | File stm32f10x_conf.h: configuration file that trims the list of peripheral headers used. Using GPIO needs stm32f10x_gpio.h; if GPIO is not used its include can be commented out | kept | Who asks for whom, file map, stm32f10x_conf.h |
-| 97 | Tip: normally we leave stm32f10x_conf.h alone, because an unused peripheral can simply not be called in the project | kept | Who asks for whom, file map, stm32f10x_conf.h |
-| 97 | Location of stm32f10x_it.c, stm32f10x_it.h and stm32f10x_conf.h: "Project\STM32F10x_StdPeriph_Template" | kept | Who asks for whom, text and file map |
-| 97 | File Application.c: the user's own application code. Name it as you like; usually main.c, holding the main function | kept | Who asks for whom, file map, main.c |
-| 97 | Warning: the files above are not enough for a project. The STM32 startup file must also be added, or the system will not start | kept | Who asks for whom |
-| 97-98 | The library supplies many startup files; choose by the chip. The board has a high-density STM32F1, so use startup_stm32f10x_hd.s | kept | Who asks for whom |
+| 97 | File stm32f10x_conf.h: configuration file that trims the list of peripheral headers used. Using GPIO needs stm32f10x_gpio.h; if GPIO is not used its include can be commented out | kept | Who includes whom, file map, stm32f10x_conf.h |
+| 97 | Tip: normally we leave stm32f10x_conf.h alone, because an unused peripheral can simply not be called in the project | kept | Who includes whom, file map, stm32f10x_conf.h |
+| 97 | Location of stm32f10x_it.c, stm32f10x_it.h and stm32f10x_conf.h: "Project\STM32F10x_StdPeriph_Template" | kept | Who includes whom, text and file map |
+| 97 | File Application.c: the user's own application code. Name it as you like; usually main.c, holding the main function | kept | Who includes whom, file map, main.c |
+| 97 | Warning: the files above are not enough for a project. The STM32 startup file must also be added, or the system will not start | kept | Who includes whom |
+| 97-98 | The library supplies many startup files; choose by the chip. The board has a high-density STM32F1, so use startup_stm32f10x_hd.s | kept | Who includes whom |
 | 98 | Location of startup_stm32f10x_hd.s: "Libraries\CMSIS\CM3\DeviceSupport\ST\STM32F10x\startup\arm" | dropped | That one is for Keil; we keep our own startup file |
 | 98 | Why the help document: when writing with the library you will meet functions whose meaning and use you do not know. ST provides a document explaining them | kept | How to look things up |
 | 98 | Tip: it is in English, but the explanations are fairly simple with a limited set of technical words; after looking them up a few times you will know them | dropped | Our readers read English |

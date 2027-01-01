@@ -14,12 +14,12 @@ The best thing is that everybody has agreed on *how* it's done. If we follow the
 
 These rules are called **FAT**, and they're from 1977. They've been used on floppy disks, and they're still used on most USB sticks. The idea is simple.
 
-The disk is cut into pieces of the same size. At the front, there's a list with the names of all the files. Next to each name, it says how long the file is, and where its *first* piece is.
+The disk is cut into pieces of the same size, called *clusters*. At the front, there's a list with the names of all the files, the *directory*. Next to each name, it says how long the file is, and which is its *first* cluster.
 
-And the rest of them? For that, there's a big table with one number for each piece. It says where to go *next*. So you go from piece to piece, like on a treasure hunt, until there's one that says "end".
+And the rest of them? For that, there's a big table with one number for each cluster. It says which one comes *next*. So you go from cluster to cluster, like on a treasure hunt, until there's one that says "end".
 
 ::: {.pencil}
-The list says that `notes.txt` starts at piece 2. The table says: after 2 comes 5, after 5 comes 6, and 6 says "end". It also says: after 3 comes 4, and 4 says "end". Which pieces are your notes, in which order?
+The directory says that `notes.txt` starts at cluster 2. The table says: after 2 comes 5, after 5 comes 6, and 6 says "end". It also says: after 3 comes 4, and 4 says "end". Which clusters are your notes, in which order?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
@@ -37,7 +37,7 @@ Save the cat, write two pages into the diary, delete the cat, and write three mo
 
 That table gave the whole thing its name: *file allocation table*. And isn't it clever? A file can grow whenever it wants, even if there's no room behind it. It just goes on somewhere else.
 
-(You've also seen why deleted photos can often be saved. When you delete something, only the list and the table are changed.)
+(You've also seen why deleted photos can often be saved. When you delete something, only the directory and the table are changed.)
 
 ## Let somebody else do it
 
@@ -45,7 +45,7 @@ Could we write all of that ourselves? Sure. But there are long names, broken dis
 
 It's called **FatFs**, and a Japanese engineer who calls himself ChaN has been looking after it for twenty years. It's free, it's small, and it's in millions of devices.
 
-FatFs knows everything about files, but nothing about cards or flash chips. So there's a border, and it goes right through the middle. We have to answer five questions for it: get ready, how are you, read a sector, write a sector, and tell me something about yourself. That's all it wants to know.
+FatFs knows everything about files, but nothing about cards or flash chips. So there's a border, and it goes right through the middle. We have to answer five questions for it: get ready, how are you, read a sector, write a sector, and tell me something about yourself. These five are the *disk functions*, and they're all FatFs wants from us.
 
 ## Get it
 
@@ -77,42 +77,49 @@ The first one lets us prepare a new disk, and the second one gives us something 
 
 (Cards with 64 GB and more usually come with a newer system called exFAT. For those, you'd also set `FF_FS_EXFAT` to 1. We haven't tried that.)
 
-## Five answers
+## The five disk functions
 
-Our side of the border is in `disk.c`. It asks for `string.h`, `fatfs/ff.h`, `fatfs/diskio.h`, `card.h`, and `storage.h`. The first disk is the card, and the second one is the flash chip:
+Our side of the border is in `disk.c`. It includes `string.h`, `fatfs/ff.h`, `fatfs/diskio.h`, `card.h`, and `storage.h`. The first disk is the card, and the second one is the flash chip:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="names"}
 ```
 
-We only give the first 12 megabytes of the flash chip to FatFs. Behind that, there are the letters from the factory. And do you remember the small disk at the beginning that we found? On our board, it turned out to be a FAT disk called PRECHIN, without a single file on it. That's the one we're going to use now.
+We only give the first 12 megabytes of the flash chip to FatFs, that's 12 x 1024 x 2 sectors of 512 bytes. Behind that, there are the letters from the factory. And do you remember the small disk at the beginning that we found? On our board, it turned out to be a FAT disk called PRECHIN, without a single file on it. That's the one we're going to use now.
 
-*Get ready*, and *how are you*:
+*Get ready* and *how are you* are `disk_initialize` and `disk_status`:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="start"}
 ```
 
-*Read*. We've already got everything we need, so we only hand it on:
+*Read* is `disk_read`. We've already got everything we need, so we only hand it on:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="read"}
 ```
 
-Writing on the card is just as easy. But the flash chip is a problem! FatFs writes in small pieces with 512 bytes. And do you remember that you can only erase a whole sheet with 4096?
+Writing on the card is just as easy. But the flash chip is a problem! FatFs writes 512 bytes at a time. And do you remember that the flash chip can only erase a whole sector of 4096 bytes?
 
 ::: {.think}
-You're holding 512 new bytes, and they belong somewhere in the middle of a sheet. How do you get them in there without losing the other 3584?
+You're holding 512 new bytes, and they belong somewhere in the middle of a flash sector. How do you get them in there without losing the other 3584?
 :::
 
-We take the sheet, change the small piece on it, and write everything back:
+We copy the flash sector into RAM, change our part, and write everything back:
 
+:::: {.code-notes}
 ```{.c include="../../examples/48-file-system/disk.c" snippet="flash"}
 ```
 
-(If nothing has changed at all, we don't touch it. That saves a lot of paper. This chip wears out, so don't let a program write to it all the time. For that, take a card.)
+1. `sector_buffer[SECTOR_SIZE]` A copy of one flash sector in RAM.
+2. `sector / PER_BIG * SECTOR_SIZE` Eight of FatFs's sectors fit into one of the chip's. This is where it begins.
+3. `sector % PER_BIG * SMALL` Where our 512 bytes sit inside it.
+4. `memcmp(place, data, SMALL) == 0` Nothing changed? Then we don't erase, because the chip wears out.
+::::
+
+(So don't let a program write to it all the time. For that, take a card.)
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="write"}
 ```
 
-And the last one, *tell me something about yourself*:
+And the last one, *tell me something about yourself*, is `disk_ioctl`:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="questions"}
 ```
@@ -121,7 +128,7 @@ Done! From here on, we'll never think about sectors again.
 
 ## Dear diary, once more
 
-In `main.c`, ask for `fatfs/ff.h` and `key.h`. We've got a diary on the flash chip, and maybe a copy on the card. Every disk needs a variable where FatFs can keep its notes:
+In `main.c`, include `fatfs/ff.h` and `key.h`. We've got a diary on the flash chip, and maybe a copy on the card. Every disk needs a `FATFS` struct, where FatFs keeps what it knows about it:
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="names"}
 ```
@@ -148,8 +155,15 @@ And how do you copy a file? Read a piece here, write it there, and go on until n
 
 Now everything together:
 
+:::: {.code-notes}
 ```{.c include="../../examples/48-file-system/main.c" snippet="main"}
 ```
+
+1. `f_mount(&flash, "flash:", 1)` The `1` means "look at the disk right now".
+2. `f_mkfs("flash:", 0, work` Writes an empty file system. The `0` takes the usual settings, and `work` is its scratch buffer.
+3. `line_is_ready` The USART handler from @sec-usart has a whole line for us.
+4. `f_mount(&card, "card:", 0)` With `0`, the card is only looked at when we first open a file.
+::::
 
 ::: {.questions}
 What's *mounting*?
@@ -183,9 +197,9 @@ FatFs always tells you what's wrong, as a number. Print it! 1 means that reading
 :::
 
 ::: {.recap}
-- FAT keeps a list of names, and a table that says which piece follows which.
-- FatFs knows all about files. You only answer its five questions about sectors.
-- The flash chip can't swap 512 bytes alone, so we rewrite the whole sheet around them.
+- FAT keeps a directory of names, and a table that says which cluster follows which.
+- FatFs knows all about files. You only write its five disk functions.
+- The flash chip can't swap 512 bytes alone, so we rewrite the whole flash sector around them.
 - Formatting wipes a disk, so never do it to a card without asking.
 :::
 
@@ -194,7 +208,7 @@ FatFs always tells you what's wrong, as a number. Print it! 1 means that reading
 ::: {.callout-tip collapse="true" icon="false"}
 ## A file has only one letter. How much room does it need on the disk?
 
-A whole piece, and there may be thousands of bytes in one. Nobody can share a piece with somebody else. That's why your computer shows two numbers, the size, and the "size on disk".
+A whole cluster, and there may be thousands of bytes in one. No two files can share a cluster. That's why your computer shows two numbers, the size, and the "size on disk".
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -219,7 +233,7 @@ f_close(&file);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-The program never comes to `f_close`. Nearly all the numbers are on the card, but nobody has written into the list how long the file is now. So it's still 0.
+The program never comes to `f_close`. Nearly all the numbers are on the card, but nobody has written into the directory how long the file is now. So it's still 0.
 
 There's a function for that, `f_sync`. It brings everything up to date, and leaves the file open. Call it once a minute, and you'll lose one minute at most.
 

@@ -1,5 +1,5 @@
 ---
-description: "There's a whole music player hiding on your board, and it's been hungry since you unpacked it. Let's feed it your favorite song, 32 bytes at a time."
+description: "There's a whole music player hiding on your board, and it's been waiting since you unpacked it. Let's send it your favorite song, 32 bytes at a time."
 ---
 
 # Let's play some music {#sec-music}
@@ -34,23 +34,23 @@ So the board has a specialist, the **VS1053** from a small company in Finland. Y
 
 (It can do the opposite as well, and there's a microphone next to it. But one thing at a time.)
 
-## One bus, two doors
+## One bus, two interfaces
 
-We talk to it over SPI, and you know that from @sec-spi-flash. This time, it's SPI1, on PA5, PA6 and PA7. But there's something unusual. The chip has *two* chip selects, like a restaurant with two doors:
+We talk to it over SPI, and you know that from @sec-spi-flash. This time, it's SPI1, on PA5, PA6 and PA7. But there's something unusual. The chip has *two* chip selects, like a restaurant with one door for the orders and another for the deliveries. Their real names are the **command interface**, for orders and questions, and the **data interface**, for the music:
 
 | Pin | Name | What it's for |
 |---|---|---|
-| PF7 | XCS | The office: here, we give orders and ask questions |
-| PF6 | XDCS | The kitchen door: here, we deliver the music |
-| PC13 | DREQ | A lamp above the kitchen door: "I'm hungry!" |
-| PE6 | RST | Low puts the chip to sleep, high wakes it up |
+| PF7 | XCS | Selects the command interface |
+| PF6 | XDCS | Selects the data interface |
+| PC13 | DREQ | *Data request*: high means "send me more" |
+| PE6 | XRESET | Low puts the chip to sleep, high wakes it up |
 
 ::: {.questions}
-Why two doors? Couldn't it just look at the bytes?
-:   A song can contain any byte at all, also one that looks exactly like an order. With two doors, the chip never has to guess.
+Why two interfaces? Couldn't it just look at the bytes?
+:   A song can contain any byte at all, also one that looks exactly like a command. With two interfaces, the chip never has to guess.
 
-And the lamp, does it shine?
-:   No, there's nothing to see. It's a wire that the music chip pulls high and low, and our program reads it.
+Who sets DREQ?
+:   The music chip. It pulls that wire high and low, and our program only reads it.
 :::
 
 Copy your project from @sec-file-system and call it `music`. The new files are `sound.h` and `sound.c`. Here's all that we promise to the rest of the program:
@@ -63,21 +63,21 @@ Copy your project from @sec-file-system and call it `music`. The new files are `
 ```{.c include="../../examples/51-music/sound.c" snippet="names"}
 ```
 
-The names in the middle are numbers of registers in the music chip. And at the bottom, there are bits for its MODE register. `NEW_WAY` has to be on all the time. Without it, the chip behaves like a much older one, with only one door.
+The first four are pins, through bit-banding (@sec-bit-band), and `WRITE` and `READ` are the datasheet's codes for the two kinds of command. The names in the middle are numbers of registers in the music chip. And at the bottom, there are bits for its MODE register. `NEW_WAY` has to be on all the time. Without it, the chip behaves like a much older one, without this data interface of its own.
 
 The pins are nothing new. They go into a function of their own, `static void pins_init(void)`:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="pins"}
 ```
 
-## Slowly in the office, quickly in the kitchen
+## Commands slowly, music quickly
 
-The chip has a funny habit. When you deliver music, you can go quite fast. But when you ask a question, you have to speak slowly, or it doesn't understand you. So we change the speed of the SPI all the time:
+The chip has a funny habit. When you deliver music, you can go quite fast. But when you ask a question, you have to speak slowly, or it doesn't understand you. So we change the speed of the SPI all the time. `set_speed` and `swap` work as in @sec-spi-flash, only with the speed as a parameter:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="spi"}
 ```
 
-`SPI_StructInit` fills the form with sensible answers, and we only change what we want to be different. Write this above it:
+`SPI_StructInit` fills the struct with default settings, and we only change the three that we want to be different. Write this above it:
 
 ```c
 #define SLOW          SPI_BaudRatePrescaler_64
@@ -89,12 +89,19 @@ The chip has a funny habit. When you deliver music, you can go quite fast. But w
 
 SPI1 lives on APB2. So `SLOW` is about 1.1 million bits per second, and `FAST` is 9 million.
 
-An order to the office is always four bytes long. The first one says "write" or "read". Then comes the number of the register, and then the value, with its upper half first:
+A command is always four bytes long. The first one says "write" or "read". Then comes the number of the register, and then the value, with its upper half first:
 
+:::: {.code-notes}
 ```{.c include="../../examples/51-music/sound.c" snippet="registers"}
 ```
 
-And before we knock, we look at the lamp. When it's off, the chip is still busy with the last order.
+1. `tries < 1000000` Waits for DREQ, but gives up after a million looks, so a silent chip can't freeze us.
+2. `XCS = 0` Selects the command interface, and `XCS = 1` ends the command.
+3. `swap(value >> 8)` The upper byte first, then the lower one.
+4. `swap(0xFF) << 8` SPI only receives while it sends, so we send `0xFF` to get the answer.
+::::
+
+While DREQ is low, the chip is still busy with the last command, so every command waits first.
 
 ## Good morning!
 
@@ -121,7 +128,7 @@ We call `Sound_SetVolume(60)`. Which number goes to one ear, and how many decibe
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
-100 minus 60 is 40, and 40 times 3, divided by 2, is 60. So we take away 60 steps of half a decibel, which is 30 decibels. At 0 percent it would be 75, and that's as good as silence.
+100 minus 60 is 40, and 40 times 3, divided by 2, is 60. So we take away 60 steps of half a decibel, which is 30 decibels. At 0 percent it would be 75 decibels, and that's as good as silence.
 ::::
 :::
 
@@ -136,17 +143,17 @@ Do you know what's nice about these numbers? `0x53 0xEF 0x6E` is only a secret k
 
 The fourth number of the first row, `0x24`, is how high the beep is. You can play with it later.
 
-## The hungry chip
+## When does it want more?
 
-Here's what decides whether you hear music or hiccups. The chip has a small stomach. There's room for 2048 bytes of music in it, and it's always eating. When there's room for at least 32 bytes, it switches on the lamp. Then we bring 32 bytes, look at the lamp again, bring 32 more, and so on, until it's full:
+Here's what decides whether you hear music or hiccups. The chip has a buffer for 2048 bytes of music, and it's playing out of it all the time. When there's room for at least 32 bytes, it sets DREQ high. Then we send 32 bytes, look at DREQ again, send 32 more, and so on, until the buffer is full. `Sound_Send` does one such round, through the data interface, at full speed:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="feed"}
 ```
 
-And between two meals, our chip is free. It can read the next piece of the file, look at the buttons, or print something. But for how long may it stay away?
+And between two rounds, our chip is free. It can read the next piece of the file, look at the buttons, or print something. But for how long may it stay away?
 
 ::: {.pencil}
-A normal MP3 uses up 16,000 bytes in a second. A WAV file from a CD uses 176,400, because nobody has made it smaller. The stomach holds 2048. How long does a full one last, for each?
+A normal MP3 uses up 16,000 bytes in a second. A WAV file from a CD uses 176,400, because nobody has made it smaller. The buffer holds 2048. How long does a full one last, for each?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
@@ -159,7 +166,7 @@ Now hear what happens when we're late:
 ::: {#fig-hunger-lab}
 {{< include ../diagrams/_hunger-lab.qmd >}}
 
-The purple line is the food that's left. Press "Listen", then stay away for longer, and press it again.
+The purple line is what's left in the buffer. Press "Listen", then stay away for longer, and press it again.
 :::
 
 ## Our first song, without any file
@@ -171,7 +178,7 @@ You don't have a song on a card yet? Doesn't matter. We make one ourselves! In `
 
 The first number is how often the air swings in a second. 440 is the note that an orchestra uses to tune its instruments. The second number is how many beats the note lasts.
 
-Now we have to pretend that this is a file. A **WAV** file is as honest as a BMP: there's a small table, and then only numbers. They say where the loudspeaker should be, 16,000 times in every second. The table is always 44 bytes long here:
+Now we have to pretend that this is a file. A **WAV** file is as honest as a BMP: there's a header, and then only numbers. They say where the loudspeaker should be, 16,000 times in every second. The header is always 44 bytes long here:
 
 ```{.c include="../../examples/51-music/tune.c" snippet="header"}
 ```
@@ -180,19 +187,32 @@ It says: one channel, 16,000 numbers per second, 8 bits for each. We don't know 
 
 And then we draw the sound. It's a triangle, up and down, and it gets a bit quieter until the next note comes. That makes it sound a little like a music box:
 
+:::: {.code-notes}
 ```{.c include="../../examples/51-music/tune.c" snippet="play"}
 ```
 
-`wave` counts how far we are in the triangle. A high note goes forward in bigger steps, so it's finished sooner, and starts again. That's all there is to it!
+1. `chunk_size == SOUND_CHUNK` Bytes are collected until there are 32, and sent when DREQ allows it.
+2. `int loudness` Falls from 100 towards 0 while the note lasts.
+3. `wave += song[i].pitch * 256 * 256 / SAMPLES_PER_SECOND` One triangle is 256 × 256 steps of `wave`, and this is how far one sample goes. A high note finishes its triangle sooner.
+4. `int triangle` Turns `place`, 0 to 255, into a line that climbs from -64 to 64 and falls back.
+5. `send(128 + triangle * loudness / 64)` 128 is the middle of an 8-bit WAV, and the sound swings around it by up to 100.
+::::
+
+That's all there is to it!
 
 ## The end of a song
 
-When a file is finished, there are still up to 2048 bytes in the stomach. If we start the next song right away, we cut off the end of the last one. So the chip gets something without any taste, until everything else has gone through:
+When a file is finished, there are still up to 2048 bytes in the buffer. If we start the next song right away, we cut off the end of the last one. So the chip gets filler bytes, which make no sound, until everything else has been played:
 
+:::: {.code-notes}
 ```{.c include="../../examples/51-music/sound.c" snippet="finish"}
 ```
 
-It tells us itself which byte we should use for that. It's in its own memory, at `0x1E06`. We send 65 times 32 bytes, and that's a bit more than one full stomach. Then we say `CANCEL`, wait until it has understood, and start fresh.
+1. `write(PLACE, FILLER_PLACE)` The chip says itself which filler byte it wants: it's in its memory at `0x1E06`.
+2. `send_filler(65)` 65 times 32 is 2080 bytes, a bit more than the whole buffer.
+3. `write(MODE, NEW_WAY | CANCEL)` Tells the chip to drop this file.
+4. `(read(MODE) & CANCEL)` The chip clears the bit when it's done. Until then we send more filler, 64 times at most.
+::::
 
 We use the same function when you press "next" in the middle of a song. So the old song goes on for a tiny moment, and then the new one begins.
 
@@ -226,7 +246,7 @@ The volume goes up and down in steps of 5:
 ```{.c include="../../examples/51-music/main.c" snippet="volume"}
 ```
 
-Now the buttons. We've always asked `KEY_Scan`, but it takes 10 milliseconds each time. And you've just seen that with a song from a CD, the stomach is empty after 12! So this time, we only look very quickly, and we only wait a moment when something has changed:
+Now the buttons. We've always asked `KEY_Scan`, but it takes 10 milliseconds each time. And you've just seen that with a song from a CD, a full buffer lasts not even 12! So this time, we only look very quickly, and we only wait a moment when something has changed:
 
 ```{.c include="../../examples/51-music/main.c" snippet="key"}
 ```
@@ -237,10 +257,10 @@ And here's the heart of it:
 ```{.c include="../../examples/51-music/main.c" snippet="play"}
 ```
 
-1. `f_read(&song` A big shopping trip: 4096 bytes from the card at once.
-2. `while (!Sound_is_hungry())` That's our free time, and we spend it on the buttons.
-3. `goto finished` Heard that `goto` is forbidden? Here we have to get out of a `switch` and three loops at once, and then clean up. It's one of the few places where it makes things easier to read.
-4. `Sound_Seconds()` Only after a whole 4096, we ask how far we are.
+1. `f_read(&song` Reads 4096 bytes from the card at once.
+2. `while (!Sound_wants_data())` While DREQ is low, that's our free time, and we spend it on the buttons.
+3. `goto finished` Yes, `goto`: it gets us out of a `switch` and three loops at once, to clean up.
+4. `Sound_Seconds()` We ask how far we are only after each 4096 bytes.
 ::::
 
 `play` gives back a 1 or a -1, and that's where we go next in the list. Everything together looks like this:
@@ -275,9 +295,9 @@ The chip can do more. It has knobs for bass and treble, and it can pretend that 
 
 ::: {.recap}
 - The VS1053 unpacks the music itself. We only carry the bytes of the file to it.
-- Orders go through XCS, slowly. Music goes through XDCS, quickly.
+- Commands go through the command interface (XCS), slowly. Music goes through the data interface (XDCS), quickly.
 - The volume is how much the chip takes away, so a small number is loud.
-- DREQ is the chip's way of telling us that it's hungry.
+- DREQ is the chip asking for more data.
 :::
 
 ## Before you go on, take a guess
@@ -285,7 +305,7 @@ The chip can do more. It has knobs for bass and treble, and it can pretend that 
 ::: {.callout-tip collapse="true" icon="false"}
 ## You unplug the card in the middle of a song. Does the music stop right away?
 
-No! There's still food in the stomach, and there may be some of the 4096 bytes left that we've already read. With a normal MP3, you may hear almost 0.4 seconds more. Then it's quiet.
+No! There's still music in the buffer, and there may be some of the 4096 bytes left that we've already read. With a normal MP3, you may hear almost 0.4 seconds more. Then it's quiet.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -296,19 +316,19 @@ Not even that. It doesn't just take away as much as it can. It switches off the 
 
 ## Can you spot the bug?
 
-Someone wants to feed their chip faster, and saves a line. You hear a few scraps of noise, and after a few seconds, the song is already over.
+Someone wants to fill their chip faster, and saves a line. You hear a few scraps of noise, and after a few seconds, the song is already over.
 
 ```c
 while (at < size) {
-    Sound_Feed(bytes + at, SOUND_BITE);
-    at += SOUND_BITE;
+    Sound_Send(bytes + at, SOUND_CHUNK);
+    at += SOUND_CHUNK;
 }
 ```
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-Nobody looks at the lamp! We're much faster than the music, so after a moment, the stomach is full. Everything that we bring now has no room, and it's lost. So almost the whole song is missing. Always ask `Sound_is_hungry()` before each bite.
+Nobody looks at DREQ! We're much faster than the music, so after a moment, the buffer is full. Everything that we send now has no room, and it's lost. So almost the whole song is missing. Always ask `Sound_wants_data()` before each 32 bytes.
 :::
 
 ## Your turn
@@ -325,5 +345,5 @@ This chapter follows chapter 51 of the original guide (PDF pages 769 to 784), wi
 - It shows the name, the time and the bit rate on the screen. We print the name and the time into the serial window.
 - It can play FLAC, with an extra file from the maker of the chip. We've left that out.
 - It explains more registers, for the bass, the treble, and the surround effect.
-- It stops when the file ends. We feed the chip a bit longer, so that nothing is cut off.
+- It stops when the file ends. We send the chip a bit more, so that nothing is cut off.
 - The song in `tune.c` is new, so you can hear something without a card.

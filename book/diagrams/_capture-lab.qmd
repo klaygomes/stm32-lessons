@@ -9,6 +9,6 @@
     <text x="4" y="205">pin</text><path class="pin" data-pin /><g data-notes></g>
   </svg>
   <div class="code stacked"><figure><figcaption>The sum</figcaption><pre tabindex="0"><code><span class="line" data-shown="sum"></span></code></pre></figure></div>
-  <dl class="line-states"><div><dt>First note</dt><dd data-shown="start"></dd></div><div><dt>Second note</dt><dd data-shown="end"></dd></div><div><dt>In between, it started over</dt><dd data-shown="rounds"></dd></div></dl>
+  <dl class="line-states"><div><dt>First capture</dt><dd data-shown="start"></dd></div><div><dt>Second capture</dt><dd data-shown="end"></dd></div><div><dt>In between, it started over</dt><dd data-shown="rounds"></dd></div></dl>
 </capture-lab>
 ```

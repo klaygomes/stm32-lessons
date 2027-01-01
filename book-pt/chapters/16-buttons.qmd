@@ -53,7 +53,7 @@ Isso se chama *debounce*. Também dá para fazer por hardware, com dois resistor
 
 ## Dois arquivos para os botões
 
-Copie o projeto do @sec-buzzer e chame de `buttons`. Você já conhece o esquema: um `key.h` e um `key.c`. No `key.h` a gente dá nome a tudo. As primeiras linhas são a ligação, como no `led.h`. E as quatro últimas usam as portinhas do @sec-bit-band. Desta vez queremos escutar, então é `in`, e não `out`:
+Copie o projeto do @sec-buzzer e chame de `buttons`. Você já conhece o esquema: um `key.h` e um `key.c`. No `key.h` a gente dá nome a tudo. As primeiras linhas são a ligação, como no `led.h`. E as quatro últimas usam o bit-banding do @sec-bit-band. Desta vez queremos escutar, então é `in`, e não `out`:
 
 ```{.c include="../../examples/16-buttons/key.h" snippet="pins"}
 ```
@@ -75,14 +75,14 @@ Agora o `key.c`. Ele precisa do `key.h` e também do `delay.h`, porque vamos ter
 ```{.c include="../../examples/16-buttons/key.c" snippet="init"}
 ```
 
-`IPD` é entrada com pull-down, e `IPU` é entrada com pull-up. Os três botões da porta E querem a mesma coisa, então dividem uma ficha só.
+`IPD` é entrada com pull-down, e `IPU` é entrada com pull-up. Os três botões da porta E querem a mesma coisa, então dividem uma struct só.
 
 Depois, uma ajudante pequena que dá uma espiada rápida nos quatro e diz qual está apertado:
 
 ```{.c include="../../examples/16-buttons/key.c" snippet="which"}
 ```
 
-Ela vai de cima para baixo, e o primeiro ganha. Então, se você apertar KEY_UP e KEY2 juntos, só vai saber do KEY_UP. (A palavra `static` na frente quer dizer que essa aqui fica na cozinha. Ninguém fora do `key.c` consegue ver.)
+Ela vai de cima para baixo, e o primeiro ganha. Então, se você apertar KEY_UP e KEY2 juntos, só vai saber do KEY_UP. (Ela é `static` porque ninguém fora do `key.c` precisa dela.)
 
 E esta é a função que você vai usar de verdade:
 
@@ -90,7 +90,7 @@ E esta é a função que você vai usar de verdade:
 ```{.c include="../../examples/16-buttons/key.c" snippet="scan"}
 ```
 
-1. `static int is_held` Variável dentro de função costuma sumir quando a função acaba. Com `static` na frente, ela fica, e na próxima vez ainda tem o valor. (A mesma palavra lá de cima, com outro sentido. Quem inventou o C devia andar com pouco vocabulário.)
+1. `static int is_held` Lembra, de uma chamada para a outra, se já havia um botão apertado. (A mesma palavra lá de cima, com outro sentido. Quem inventou o C devia andar com pouco vocabulário.)
 2. `key != which_key()` Olhe, espere 10 ms, olhe de novo. Duas respostas diferentes? Era um bounce, esqueça.
 3. `key == NO_KEY` Todos os botões estão soltos, então estamos prontos para um novo aperto.
 4. `is_held && !repeat` "Desse aqui eu já te contei."

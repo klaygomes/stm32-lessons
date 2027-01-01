@@ -1,5 +1,5 @@
 ---
-description: "O seu chip tem um entregador que carrega dados enquanto o processador faz coisa melhor. Ele só quer um bilhete bem preenchido."
+description: "O seu chip tem um entregador, o DMA, que carrega dados enquanto o processador faz coisa melhor. É só dizer de onde, para onde e quanto."
 ---
 
 # DMA, ou deixe outro carregar os dados {#sec-dma}
@@ -17,20 +17,20 @@ Cerca de 434 milissegundos. São 50.000 bits, divididos por 115.200 bits por seg
 ::::
 :::
 
-A gente mediu também, e a conta bate. Para um processador que dá 72 milhões de passos por segundo, isso é uma eternidade, e ele passa essa eternidade inteirinha parado na porta!
+A gente mediu também, e a conta bate. Para um processador que dá 72 milhões de passos por segundo, isso é uma eternidade, e ele passa essa eternidade inteirinha esperando!
 
-Tem um jeito melhor. O chip tem um entregador. O nome dele é **DMA**, *acesso direto à memória* (*direct memory access*), e a única coisa que ele faz na vida é levar coisas de A para B. Você entrega um bilhete, e ele sai andando. E o processador? Fica livre, e vai fazer o que sabe.
+Tem um jeito melhor. O chip tem um entregador. O nome dele é **DMA**, *acesso direto à memória* (*direct memory access*), e a única coisa que ele faz na vida é levar coisas de A para B. Você diz o que é para levar, e ele sai andando. E o processador? Fica livre, e vai fazer o que sabe.
 
-## O bilhete de entrega
+## O que o DMA precisa saber
 
-O que você escreveria num bilhete para um entregador?
+O que você teria que dizer a alguém que vai carregar coisas para você?
 
 - **Onde buscar.** É o endereço da nossa carta na memória.
 - **Onde entregar.** Na porta serial, mais exatamente no registrador de dados dela, o `USART1->DR`. É o mesmo lugar onde a `send_char` coloca as letras.
-- **Quantos.** 5.000. Cabem até 65.535 num bilhete só.
+- **Quantos.** 5.000. Uma transferência leva no máximo 65.535.
 - **Que tamanho tem cada volume.** Um byte. Também podia ser dois ou quatro.
 
-E ainda tem duas perguntas que a gente não faria a um entregador de carne e osso, porque para nós é óbvio. Depois da primeira letra, é para pegar a *próxima*? E quando tudo for entregue, acabou, ou começa tudo de novo?
+E ainda tem duas perguntas que a gente não faria a uma pessoa, porque para nós é óbvio. Depois da primeira letra, é para pegar a *próxima*? E quando tudo for entregue, acabou, ou começa tudo de novo?
 
 ::: {#fig-porter-lab}
 {{< include ../diagrams/_porter-lab.qmd >}}
@@ -38,11 +38,11 @@ E ainda tem duas perguntas que a gente não faria a um entregador de carne e oss
 Deixe o DMA levar umas letras. Depois mude as instruções e veja o que chega.
 :::
 
-"Passar para a próxima" é o certo na memória, onde as letras ficam lado a lado. Mas, na outra ponta, a porta serial tem uma entrada só, e ali o DMA precisa ir sempre ao mesmo lugar.
+"Passar para a próxima" é o certo na memória, onde as letras ficam lado a lado. Mas, na outra ponta, a porta serial tem um registrador de dados só, então ali o DMA precisa ir sempre ao mesmo endereço.
 
-## Quem chama o entregador?
+## Quem chama o DMA?
 
-E como o DMA sabe a hora de levar a próxima letra? Escute a conversa na porta:
+E como o DMA sabe a hora de levar a próxima letra? Escute os dois:
 
 ::: {.talk}
 **DMA:** Entrega! Tenho 5.000 letras pra você. Onde eu ponho?
@@ -51,7 +51,7 @@ E como o DMA sabe a hora de levar a próxima letra? Escute a conversa na porta:
 
 **DMA:** Mas eu sou tão rápido. Dá até dó ficar à toa.
 
-**USART1:** Então não fica plantado na minha porta. Espera eu chamar.
+**USART1:** Então não fica empurrando. Espera eu chamar.
 
 **DMA:** E como é que eu vou saber?
 
@@ -62,23 +62,29 @@ Quase todo mundo no chip sabe pedir desse jeito: as portas seriais, os timers, o
 
 São dois controladores de DMA. O primeiro tem 7 canais, e o segundo tem 5, então até doze entregas podem estar a caminho ao mesmo tempo. Só que não dá para escolher um canal qualquer. Os fios dentro do chip são fixos, e a ST tem [uma tabela]{manual="13.3.7"} que diz quem está ligado em qual canal. Quando a USART1 quer mandar, é sempre o **canal 4 do DMA1**.
 
-E se dois canais quiserem passar pela porta na mesma hora? Aí o mais importante vai primeiro. Dá para escolher entre quatro níveis, e se os dois forem iguais, ganha o de número menor.
+E se dois canais quiserem transferir na mesma hora? Aí o mais importante vai primeiro. Dá para escolher entre quatro níveis, e se os dois forem iguais, ganha o de número menor.
 
-## Escreva o bilhete
+## Configure a transferência
 
 Copie o seu projeto do @sec-printf, chame de `dma`, e traga o `key.c` e o `key.h` do @sec-buttons. Este é o `dma.h`:
 
 ```{.c include="../../examples/33-dma/dma.h"}
 ```
 
-O `dma.c` inclui o `dma.h`. A ficha é comprida, mas você já conhece todas as perguntas dela:
+O `dma.c` inclui o `dma.h`. A struct é comprida, mas só responde às perguntas lá de cima:
 
+:::: {.code-notes}
 ```{.c include="../../examples/33-dma/dma.c" snippet="init"}
 ```
 
-*Peripheral* (periférico) é sempre o lado da porta serial, e *memory* é o nosso lado. O `DIR_PeripheralDST` quer dizer que o periférico é o *destino*. O endereço na memória e a quantidade ficam em branco por enquanto, porque a gente preenche a cada carta. O `M2M` serviria para copiar de memória para memória. Ali ninguém precisa pedir, e a coisa anda o mais rápido que dá.
-
-A última linha é fácil de esquecer. É ela que avisa a porta serial que ela tem permissão para chamar o entregador.
+1. `RCC_AHBPeriph_DMA1` O DMA1 fica no barramento AHB, então é lá que se liga o clock dele.
+2. `&USART1->DR` *Peripheral* (periférico) é o lado da porta serial, neste caso o endereço do registrador de dados dela.
+3. `DMA_MemoryBaseAddr` *Memory* é o nosso lado. Fica em 0 por enquanto, como a quantidade, porque os dois são preenchidos a cada carta.
+4. `DMA_DIR_PeripheralDST` O periférico é o *destino*, então os bytes vão da memória para a USART1.
+5. `DMA_MemoryInc_Enable` Depois de cada byte, passa ao próximo endereço da memória. O endereço na porta serial fica parado.
+6. `DMA_M2M_Disable` O *M2M* copia de memória para memória o mais rápido que dá, sem ninguém pedir. Aqui queremos um byte por pedido.
+7. `USART_DMACmd` Deixa a USART1 mandar um pedido ao DMA sempre que tiver lugar. É fácil esquecer!
+::::
 
 Agora dá para mandar alguma coisa:
 
@@ -86,10 +92,10 @@ Agora dá para mandar alguma coisa:
 ```{.c include="../../examples/33-dma/dma.c" snippet="send"}
 ```
 
-1. `DISABLE` O bilhete só pode ser mudado com o canal desligado.
-2. `CMAR` Onde buscar, desta vez.
-3. `DMA_SetCurrDataCounter` E quantos.
-4. `ENABLE` Agora o entregador sai andando, e a nossa função já acabou.
+1. `DISABLE` O endereço e a quantidade só podem ser mudados com o canal desligado.
+2. `CMAR` O registrador de endereço de memória do canal: de onde ler desta vez.
+3. `DMA_SetCurrDataCounter` Quantos bytes levar.
+4. `ENABLE` O DMA começa, e a nossa função já retorna.
 ::::
 
 Ele ainda está a caminho? O DMA vai contando para baixo a cada letra, então basta olhar quantas faltam.
@@ -122,7 +128,7 @@ Não chega nada? Os três clássicos são: esquecer o clock do DMA1 (ele está n
 
 E agora o nosso preferido. No @sec-adc, a gente pedia uma medição por vez e esperava. E se você quiser ficar de olho em três tensões, o tempo todo?
 
-O ADC sabe percorrer uma lista inteira de canais sem ninguém empurrar. Só que ele tem um único registrador para o resultado. Se ninguém buscar o primeiro número depressa, o segundo é escrito por cima. É serviço para alguém rápido que nunca dorme, não é?
+O ADC sabe percorrer uma lista inteira de canais sem ninguém empurrar. Só que ele tem um único registrador para o resultado. Se ninguém buscar o primeiro número depressa, o segundo é escrito por cima. É serviço para o DMA, que é rápido e nunca dorme, não é?
 
 Então copie o projeto `adc` mais uma vez, chame de `adc-dma`, e jogue fora o `adc.c` e o `adc.h`. Os arquivos novos são o `adc_dma.h` e o `adc_dma.c`. O primeiro promete um vetor com três leituras:
 
@@ -131,15 +137,22 @@ Então copie o projeto `adc` mais uma vez, chame de `adc-dma`, e jogue fora o `a
 
 Elas são `volatile`, porque mudam pelas costas do compilador.
 
-O `adc_dma.c` inclui o `adc_dma.h` e o `delay.h`, e cria o vetor com `volatile uint16_t readings[CHANNELS];`. Na `ADC_DMA_Init`, os clocks e o pino são os mesmos de antes, mais o clock do DMA1. O ADC1 também não escolhe: ele chama o canal 1 do DMA1. E o bilhete agora diz outra coisa. A gente carrega do ADC para o nosso vetor, de dois em dois bytes, e quando as três forem entregues, começa de novo:
+O `adc_dma.c` inclui o `adc_dma.h` e o `delay.h`, e cria o vetor com `volatile uint16_t readings[CHANNELS];`. Na `ADC_DMA_Init`, os clocks e o pino são os mesmos de antes, mais o clock do DMA1. O ADC1 também não escolhe: ele chama o canal 1 do DMA1. E a transferência agora é outra. Ela vai do ADC para o nosso vetor, de dois em dois bytes (`HalfWord`), e depois da terceira leitura o `Circular` começa de novo:
 
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="dma" dedent=4}
 ```
 
-Na ficha do ADC, desta vez o `Scan` e o `Continuous` vão ligados. A lista tem três itens: o pino no J8, o termômetro e a tensão de referência. E o ADC ganha permissão para chamar o entregador:
+A struct do ADC é quase a de antes, mas desta vez ele roda sozinho:
 
+:::: {.code-notes}
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="adc" dedent=4}
 ```
+
+1. `ADC_ScanConvMode` *Scan*: uma largada só percorre a lista inteira, um canal depois do outro.
+2. `ADC_ContinuousConvMode` *Continuous*: no fim da lista, ele começa de novo sem ninguém pedir.
+3. `ADC_Channel_1,` A lista: o canal 1 é o pino no J8, o 16 é o termômetro de dentro do chip e o 17 é a tensão de referência.
+4. `ADC_DMACmd` Deixa o ADC1 mandar um pedido ao DMA depois de cada resultado.
+::::
 
 Depois vêm a calibração que você já conhece e uma largada só:
 
@@ -162,16 +175,16 @@ knob 3675  thermometer 1823  reference 1554
 knob 3671  thermometer 1823  reference 1553
 ```
 
-O ADC mede, o DMA carrega, mais de 15.000 vezes por segundo. E o processador não precisa mexer um dedo. Tem um quê de mágica, né?
+O ADC mede e o DMA carrega as três leituras mais de 15.000 vezes por segundo. E o processador não precisa mexer um dedo. Tem um quê de mágica, né?
 
 ::: {.mascot .cauliflower}
-O DMA também sabe tocar a campainha: quando metade da carga foi entregue, quando foi tudo, ou quando deu errado. Com a campainha da "metade", você já vai enchendo a primeira parte com dados novos enquanto ele ainda carrega a segunda. É assim que um tocador de música nunca fica sem notas.
+O DMA também sabe pedir uma interrupção: quando metade dos dados foi entregue, quando foi tudo, ou quando deu errado. Com a interrupção de meia transferência, você já vai enchendo a primeira parte com dados novos enquanto ele ainda carrega a segunda. É assim que um tocador de música nunca fica sem notas.
 :::
 
 ::: {.recap}
-- Um bilhete de DMA diz de onde, para onde, quantos, de que tamanho e o que fazer depois.
+- Uma transferência de DMA precisa saber de onde, para onde, quantos, de que tamanho e o que fazer depois.
 - O canal não é de livre escolha. Para a USART1 mandar, é o canal 4 do DMA1.
-- A porta serial pede uma letra de cada vez, e o processador não precisa esperar na porta.
+- A porta serial pede uma letra de cada vez, e o processador não precisa ficar esperando.
 - Com o modo `Circular` e um ADC contínuo, um vetor fica sempre atualizado sem ninguém fazer nada.
 :::
 
@@ -186,7 +199,7 @@ Cerca de 3.850. A 115200, saem cerca de 11.500 caracteres por segundo, então ma
 ::: {.callout-tip collapse="true" icon="false"}
 ## Seria uma boa ideia mandar "Hello" com o DMA?
 
-Funciona, e você fica livre bem antes: preparar o bilhete leva mais ou menos um microssegundo, enquanto a `send_text` ia prender você por volta de um quarto de milissegundo. Para cinco letras, quase não vale o trabalho. Entregador compensa quando a carga é grande, ou quando não acaba nunca.
+Funciona, e você fica livre bem antes: preparar a transferência leva mais ou menos um microssegundo, enquanto a `send_text` ia prender você por volta de um quarto de milissegundo. Para cinco letras, quase não vale o trabalho. O DMA compensa quando a carga é grande, ou quando não acaba nunca.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -207,9 +220,9 @@ printf("%d\r\n", 12345);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Ninguém esperou o entregador. A `say_hello` acaba muito antes dele. E o `text` mora na pilha (lembra do @sec-library-project?), então, quando a função termina, o lugar dele fica livre de novo. O `printf` chega e usa esse lugar para as coisas dele. O DMA não sabe disso. Ele continua indo lá e carregando o que encontrar. Para completar, o `printf` ainda empurra os caracteres dele pela mesma porta.
+Ninguém esperou o DMA. A `say_hello` acaba muito antes dele. E o `text` mora na pilha (lembra do @sec-library-project?), então, quando a função termina, o lugar dele fica livre de novo. O `printf` chega e usa esse lugar para as coisas dele. O DMA não sabe disso. Ele continua indo lá e carregando o que encontrar. Para completar, o `printf` ainda empurra os caracteres dele para a mesma porta serial.
 
-Então acrescente `while (DMA_is_sending()) {}` no fim da `say_hello`. Aí o texto fica onde está até ser entregue, e o `printf` ganha a porta só para ele.
+Então acrescente `while (DMA_is_sending()) {}` no fim da `say_hello`. Aí o texto fica onde está até ser entregue, e o `printf` ganha a porta serial só para ele.
 :::
 
 ## Agora é com você {#your-turn}
@@ -217,13 +230,13 @@ Então acrescente `while (DMA_is_sending()) {}` no fim da `say_hello`. Aí o tex
 1. Deixe a carta rodando para sempre, com `DMA_Mode_Circular`. Como é que se faz para parar?
 2. Transforme as três leituras em volts e graus. Você conhece todas as fórmulas.
 3. Mande a sua carta a 9600 em vez de 115200. Antes de testar: quantas vezes o DS1 vai mudar agora?
-4. Você quer *receber* com a USART1, usando `USART_DMAReq_Rx`. De qual canal você precisa? Procure na [tabela da ST]{manual="13.3.7"}. O que mais tem que mudar no bilhete?
+4. Você quer *receber* com a USART1, usando `USART_DMAReq_Rx`. De qual canal você precisa? Procure na [tabela da ST]{manual="13.3.7"}. O que mais tem que mudar na struct?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
 Este capítulo segue o capítulo 33 do guia original (páginas 367 a 383 do PDF), com algumas diferenças:
 
-- Ele percorre o interior do DMA e todos os registradores. A gente escreve um bilhete de entrega.
+- Ele percorre o interior do DMA e todos os registradores. A gente configura uma transferência.
 - Ele diz que os dois lados precisam ter a mesma largura. Não precisam, o DMA sabe converter.
 - Ele pisca a cada 300 ms, então você só veria o DS1 mudar duas vezes. O nosso é mais rápido.
 - Usar o DMA com o ADC é lição de casa lá. A gente fez junto, porque é útil demais.

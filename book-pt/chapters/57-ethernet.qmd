@@ -19,7 +19,7 @@ A entrada de rede e o chip que vem com ela.
 
 ::: {.callout-note}
 ## A nossa placa só visitou a si mesma
-Aqui não temos cabo de rede. Mas o chip de rede tem um espelho! Dá para mandar ele devolver tudo direto para si mesmo. Então deixamos a placa fazer os dois papéis: a página e a visita. Ela abriu a própria página 34 vezes, ligou para si mesma e mandou para si um cartão-postal de 1.400 bytes. Saíram 218 pacotes, e os 218 voltaram. Já o pedido de endereço ao roteador, a gente testou com um roteador feito de software. O que ninguém fez ainda foi olhar a página de outro computador, ou chamar a placa com o `nc`. Você quer estrear?
+Aqui não temos cabo de rede. Mas o chip de rede tem um espelho, chamado *loopback*! Dá para mandar ele devolver tudo direto para si mesmo. Então deixamos a placa fazer os dois papéis: a página e a visita. Ela abriu a própria página 34 vezes, conectou em si mesma e mandou para si 1.400 bytes de uma vez. Saíram 218 pacotes, e os 218 voltaram. Já o pedido de endereço ao roteador, a gente testou com um roteador feito de software. O que ninguém fez ainda foi olhar a página de outro computador, ou conectar na placa com o `nc`. Você quer estrear?
 :::
 
 ## Envelope dentro de envelope
@@ -31,10 +31,10 @@ O truque é usar envelopes, um dentro do outro. Cada um no caminho abre só o de
 ::: {#fig-envelope-lab}
 {{< include ../diagrams/_envelope-lab.qmd >}}
 
-Escreva alguma coisa e clique nos envelopes. Os bytes são de verdade, até os *checksums*.
+Escreva alguma coisa e clique nas camadas. Os bytes são de verdade, até os *checksums*.
 :::
 
-O de fora é o **Ethernet**. Ele vale só para este cabo. Toda placa de rede do mundo tem um número de seis bytes, o endereço **MAC**, e aqui está escrito quem deve pegar o envelope.
+O de fora é o **Ethernet**, e com tudo o que vai dentro se chama *quadro* (*frame*). Ele vale só para este cabo. Toda placa de rede do mundo tem um número de seis bytes, o endereço **MAC**, e aqui está escrito quem deve pegar o envelope.
 
 Depois vem o **IP**, o *internet protocol*. Esse é o envelope para o mundo inteiro. `192.168.1.77` é um endereço desses. Os quatro números dizem a cada roteador do caminho para onde mandar. (Endereços que começam com `192.168`, porém, só valem dentro de casa. Quando alguma coisa sai para o mundo, o roteador põe o endereço dele.)
 
@@ -54,7 +54,7 @@ E o de dentro? Aí você pode escolher entre dois, e um não vai muito com a car
 **TCP:** Em algum lugar, talvez.
 :::
 
-Os dois também têm um número para a *porta*. Uma casa tem um endereço só, mas pode ter muita gente lá dentro. A porta 80 é, em geral, a das páginas da web.
+Os dois também levam um número de **porta**. Uma casa tem um endereço só, mas muitas portas lá dentro, e a porta diz qual programa deve receber os dados. A 80 é, em geral, a das páginas da web.
 
 ## Alguém que sabe todas as regras
 
@@ -122,7 +122,7 @@ Para escrever num registrador, primeiro dizemos qual e depois o quê:
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="registers"}
 ```
 
-A próxima parte vai na `static void bus_init(void)`. É o FSMC outra vez, com os pinos e a segunda das quatro portas dele:
+A próxima parte vai na `static void bus_init(void)`. É o FSMC outra vez, com os pinos e o segundo dos quatro blocos dele:
 
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="pins"}
 ```
@@ -132,8 +132,15 @@ A próxima parte vai na `static void bus_init(void)`. É o FSMC outra vez, com o
 
 E então acordamos o chip. Perguntamos o nome dele, ligamos a parte do cabo e contamos o nosso endereço MAC:
 
+:::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="setup"}
 ```
+
+1. `write(CONTROL, RESTART)` Reinicia o chip de rede, e o 0 logo depois deixa ele começar.
+2. `INTERRUPTS, WRAP` Faz o chip voltar sozinho ao começo quando chega no fim da memória de recepção.
+3. `GET_GOOD` `0x31`: receba, e jogue fora pacotes com erro ou compridos demais.
+4. `name != CHIP_NAME` A identificação do chip. Se não for `0x90000A46`, não tem DM9000 nenhum respondendo.
+::::
 
 Ele joga fora tudo o que não é para nós, e isso é bom. Mas também existem pacotes para *todo mundo*. "Oi, quem aqui tem o endereço 192.168.1.77?" Então pedimos para ele guardar esses também.
 
@@ -145,8 +152,15 @@ O reset deste chip está no `PD7`, que é também o pino que troca o RS485 entre
 
 Enviar é fácil. Colocamos o pacote na memória dele, de dois em dois bytes, dizemos o tamanho, e lá vai:
 
+:::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="send"}
 ```
+
+1. `& SENDING` Espere o último pacote ir embora.
+2. `NUMBER = PUT` "Lá vêm dados." Cada `VALUE` depois disso cai dois bytes mais adiante na memória do chip.
+3. `write(SEND_SIZE, count)` O tamanho, em duas metades.
+4. `write(SEND_CONTROL, SENDING)` Agora sai.
+::::
 
 Na chegada, há quatro bytes na frente de cada pacote: uma marca dizendo "tem um aqui", se ele está em bom estado e o tamanho.
 
@@ -177,18 +191,24 @@ Quando o lwIP quer enviar alguma coisa, chama esta aqui. Um pacote pode estar em
 
 E no outro sentido, buscamos tudo o que há e entregamos:
 
-```{.c include="../../examples/57-ethernet/network.c" snippet="in"}
+```{.c include="../../examples/57-ethernet/network.c" snippet="receive"}
 ```
 
-Agora descrevemos a nossa porta de rede:
+Agora descrevemos a nossa interface de rede:
 
 ```{.c include="../../examples/57-ethernet/network.c" snippet="port"}
 ```
 
 De onde vem o nosso endereço MAC? Normalmente, o fabricante compra. Mas os endereços que começam com `02` são livres para qualquer um. O nosso só precisa ser diferente de todos os outros da sua casa. Então montamos um a partir do número de série que a ST colocou em cada chip.
 
+:::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/network.c" snippet="init"}
 ```
+
+1. `TIM4_Init(72, 1000)` 72 MHz, divididos por 72 e depois por 1000: uma interrupção por milissegundo.
+2. `netif_add_noaddr` Entrega a nossa interface ao lwIP, ainda sem endereço. O lwIP chama a `prepare_port` e, depois, passa os pacotes que chegam para a `netif_input`.
+3. `srand` Faz os números aleatórios começarem diferentes em cada placa.
+::::
 
 `dhcp_start` é a pergunta simpática: "Oi, acabei de chegar. Alguém tem um endereço para mim?" Na sua casa, quem responde é o roteador.
 
@@ -203,7 +223,7 @@ Ela busca os pacotes, deixa o lwIP olhar o relógio e confere se o cabo continua
 
 ## A sua própria página na web
 
-Uma página da web é só texto! O navegador bate na porta 80 e diz `GET /`, e recebe de volta umas linhas. Primeiro vem "200 OK", depois uma linha em branco e então a página.
+Uma página da web é só texto! O navegador conecta na porta 80 e diz `GET /`, e recebe de volta umas linhas. Primeiro vem "200 OK", depois uma linha em branco e então a página.
 
 Este é o `web.c`, com `stdio.h`, `string.h`, `led.h`, `temperature.h`, `web.h`, `lwip/sys.h` e `lwip/tcp.h`:
 
@@ -220,37 +240,44 @@ O lwIP chama a gente sempre que acontece alguma coisa. Alguém chegou. Alguém f
 ```{.c include="../../examples/57-ethernet/web.c" snippet="visit"}
 ```
 
+:::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/web.c" snippet="start"}
 ```
 
-Depois da resposta, a gente encerra a ligação. Era assim no começo da web, e todo navegador ainda entende. E para que serve o `on_silence`? Navegadores adoram ligar antes da hora, para o caso de você clicar em alguma coisa. Eles iam ocupar as nossas oito linhas todas.
+1. `tcp_new` Um `tcp_pcb` é tudo o que o lwIP sabe sobre uma conexão TCP.
+2. `tcp_bind` Fica com a porta 80, em qualquer endereço que a gente tiver.
+3. `tcp_listen` Começa a esperar conexões. Ela devolve um `tcp_pcb` menor, então guardamos o ponteiro novo.
+4. `tcp_accept` A função que o lwIP chama quando alguém conecta.
+::::
+
+Depois da resposta, a gente fecha a conexão. Era assim no começo da web, e todo navegador ainda entende. E para que serve o `on_silence`? Navegadores adoram conectar antes da hora, para o caso de você clicar em alguma coisa. Eles iam ocupar as nossas oito conexões todas.
 
 O `web.h` só tem `int Web_Start(void);`.
 
-## Um telefone e uma caixa de correio
+## Bate-papo por TCP e UDP
 
-Uma página é legal, mas às vezes a gente quer conversar. Então aqui vai um bate-papo pequeno, no `chat.c`, com `stdio.h`, `string.h`, `chat.h`, `lwip/tcp.h` e `lwip/udp.h`. Cabe um amigo de cada vez:
+Uma página é legal, mas às vezes a gente quer conversar. Então aqui vai um bate-papo pequeno, no `chat.c`, com `stdio.h`, `string.h`, `chat.h`, `lwip/tcp.h` e `lwip/udp.h`. Cabe um interlocutor de cada vez:
 
-```{.c include="../../examples/57-ethernet/chat.c" snippet="friend"}
+```{.c include="../../examples/57-ethernet/chat.c" snippet="peer"}
 ```
 
 E se o notebook do seu amigo simplesmente dormir no meio da conversa? Aí ninguém se despede, e a gente ia esperar para sempre. É para isso que existe o `KEEPALIVE`. Quando fica tudo quieto por um tempo, perguntamos "você ainda está aí?" e, se ninguém responde, perguntamos de novo.
 
 ::: {.pencil}
-Olhe os três números `keep_` em `become_friends`. Os dois primeiros são em milissegundos. Mais ou menos quanto tempo depois da última palavra a gente desiste de um notebook dormindo?
+Olhe os três números `keep_` em `take_peer`. Os dois primeiros são em milissegundos. Mais ou menos quanto tempo depois da última palavra a gente desiste de um notebook dormindo?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Cerca de 25 segundos. A primeira pergunta vai depois de 10 segundos de silêncio, e depois a cada 5. Quando três perguntas ficam 5 segundos cada sem resposta, desligamos: 10 mais 3 vezes 5.
+Cerca de 25 segundos. A primeira pergunta vai depois de 10 segundos de silêncio, e depois a cada 5. Quando três perguntas ficam 5 segundos cada sem resposta, a gente desiste: 10 mais 3 vezes 5.
 ::::
 :::
 
-Quando alguém chama a gente na porta 8088, dizemos oi:
+Quando alguém conecta na porta 8088, dizemos oi:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="server"}
 ```
 
-A gente também pode chamar *o outro*. Aí alguém precisa estar esperando na porta 8087:
+A gente também pode conectar *no outro*. Aí alguém precisa estar esperando na porta 8087:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="client"}
 ```
@@ -258,11 +285,11 @@ A gente também pode chamar *o outro*. Aí alguém precisa estar esperando na po
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="say"}
 ```
 
-O `tcp_write` só põe o texto numa fila, e o `tcp_output` diz "agora, por favor". E com `MORE`, avisamos que a frase ainda não acabou.
+O `tcp_write` só põe o texto no buffer de envio, e o `tcp_output` diz "agora, por favor". E com `MORE`, avisamos que a frase ainda não acabou.
 
-Cartão-postal é bem mais fácil. Não tem oi, e ninguém desliga. O que chegar na porta 8089, a gente devolve, e mostra as primeiras 99 letras:
+UDP é bem mais fácil. Não tem oi, e não há nada para fechar. O que chegar na porta 8089, a gente devolve, e mostra as primeiras 99 letras:
 
-```{.c include="../../examples/57-ethernet/chat.c" snippet="postcard"}
+```{.c include="../../examples/57-ethernet/chat.c" snippet="datagram"}
 ```
 
 E abrimos as duas portas:
@@ -296,35 +323,35 @@ My address is 192.168.1.77
 
 A primeira linha é "ligue o cabo", e a segunda, "o meu endereço é". O seu vai ser outro. Digite no navegador, com `http://` na frente. E aí? *Hello from the board!*, um oi direto da placa! Pegue o celular e experimente lá da cozinha.
 
-Para conversar, você precisa de um programa que saiba bater numa porta. Ele se chama `nc` e já vem no Mac e no Linux:
+Para conversar, você precisa de um programa que saiba conectar numa porta. Ele se chama `nc` e já vem no Mac e no Linux:
 
 ::: {.panel-tabset}
 ## Mac e Linux
 ```bash
 nc 192.168.1.77 8088
 ```
-E para os cartões-postais:
+E para UDP:
 ```bash
 nc -u 192.168.1.77 8089
 ```
-Se quiser que a placa chame você, espere por ela com `nc -l 8087`.
+Se quiser que a placa conecte em você, espere por ela com `nc -l 8087`.
 
 ## Windows
 ```powershell
 scoop install nmap
 ncat 192.168.1.77 8088
 ```
-E para os cartões-postais:
+E para UDP:
 ```powershell
 ncat -u 192.168.1.77 8089
 ```
-Se quiser que a placa chame você, espere por ela com `ncat -l 8087`. O Windows vai perguntar se pode.
+Se quiser que a placa conecte em você, espere por ela com `ncat -l 8087`. O Windows vai perguntar se pode.
 :::
 
-O que você digita ali aparece na janela serial, e vice-versa. Para chamar o seu computador, digite na janela serial um `@` e o endereço dele, tipo `@192.168.1.20`.
+O que você digita ali aparece na janela serial, e vice-versa. Para conectar no seu computador, digite na janela serial um `@` e o endereço dele, tipo `@192.168.1.20`.
 
 ::: {.danger}
-**Deixe a placa dentro de casa.** Qualquer um que souber o endereço dela pode mexer nos seus LEDs, porque a gente nunca pergunta quem é. Em casa, é divertido. Mas nunca abra uma porta para ela no roteador, para o mundo inteiro poder chamar. Com um LED, não acontece nada. Com um aquecedor, a história é outra.
+**Deixe a placa dentro de casa.** Qualquer um que souber o endereço dela pode mexer nos seus LEDs, porque a gente nunca pergunta quem é. Em casa, é divertido. Mas nunca abra uma porta para ela no roteador, para o mundo inteiro poder conectar. Com um LED, não acontece nada. Com um aquecedor, a história é outra.
 :::
 
 ::: {.mascot .broccoli}
@@ -336,10 +363,10 @@ O lwIP faz muito mais. Ele sabe procurar nomes, dizer as horas e entrar em grupo
 :::
 
 ::: {.recap}
-- Uma mensagem viaja em envelopes: Ethernet para este cabo, IP para o mundo e depois UDP ou TCP.
+- Uma mensagem viaja em camadas: um quadro Ethernet para este cabo, um pacote IP para o mundo e depois UDP ou TCP.
 - O DM9000 cuida do cabo, e o lwIP conhece as regras das redes.
 - O DHCP pede um endereço ao roteador e, sem roteador, a placa escolhe o dela.
-- Uma página da web é só texto que devolvemos a quem bate na porta 80.
+- Uma página da web é só texto que devolvemos a quem conecta na porta 80.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
@@ -347,7 +374,7 @@ O lwIP faz muito mais. Ele sabe procurar nomes, dizer as horas e entrar em grupo
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você manda uma letra por TCP. Quantos bytes passam pelo cabo?
 
-64! São 14 para o cabo, 20 para o mundo, 20 para o telefonema e uma letra. Dá 55. Só que um pacote Ethernet precisa ter pelo menos 60, e depois vêm 4 de checksum. Então o resto é completado com zeros. Se você tem muito a dizer, junte primeiro.
+64! São 14 do Ethernet, 20 do IP, 20 do TCP e uma letra. Dá 55. Só que um pacote Ethernet precisa ter pelo menos 60, e depois vêm 4 de checksum. Então o resto é completado com zeros. Se você tem muito a dizer, junte primeiro.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

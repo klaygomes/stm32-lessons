@@ -14,18 +14,18 @@ Every point in the original, and where it went.
 | 255 | If the counter value is refreshed before it reaches 0, there is no reset. Refreshing is called "feeding the dog" | kept | Opening and Feed me, or else |
 | 255 | The watchdog is powered from the VDD domain and keeps working in Stop and Standby modes | moved | 27: the sleep modes |
 | 255 | Figure: IWDG block diagram with six numbered blocks: 1 LSI 40 kHz clock, 2 8-bit prescaler, 3 12-bit down-counter, 4 12-bit reload value, 5 key register IWDG_KR, 6 status register IWDG_SR; also IWDG_PR, IWDG_RLR, the 1.8 V domain, the VDD domain and the IWDG reset output | dropped | The library takes care of the registers, see What we changed |
-| 255 | Block 1, clock: the IWDG runs from its own low-speed clock (LSI), so it keeps working even if the main clock fails | kept | Feed me, or else and How patient is it? |
-| 255 | LSI (covered with the clock tree) is generally between 30 and 60 kHz; 40 kHz is usually taken as the IWDG clock | kept | Feed me, or else and How patient is it? |
-| 255 | Warning: LSI is not very accurate, so the IWDG only suits uses that do not need precise timing | kept | Feed me, or else and How patient is it? |
-| 255 | Block 2, prescaler: LSI does not clock the counter directly, it is first divided through the 8-bit prescaler register IWDG_PR | kept | How patient is it? |
-| 255 | Writing IWDG_PR sets the division factor: 4, 8, 16, 32, 64, 128 or 256 | kept | How patient is it? |
-| 255 | Formula: counter clock CK_CNT = 40 / 4*2^PRE, where PRE is the prescaler code 0 to 6 | kept | How patient is it?, in words and in the diagram |
-| 256 | 4*2^PRE gives 4, 8, 16, 32, 64, 128, 256. The counter drops by 1 on each counter clock | kept | How patient is it?, in words and in the diagram |
-| 256 | Block 3, counter: a 12-bit down-counter with maximum 0xFFF. At 0 it produces a reset signal and the system restarts | kept | How patient is it? |
-| 256 | Refreshing the counter before it reaches 0 prevents the reset: this is feeding the dog | kept | How patient is it? |
-| 256 | Block 4, reload register: a 12-bit register holding the value copied into the counter on a refresh. Its size decides the timeout | kept | How patient is it? |
-| 256 | Formula: Tout = (4*2^pre) / 40 * rlr, in ms; pre is the prescaler code 0 to 6, rlr the reload value, 40 the watchdog clock in kHz | kept | How patient is it? |
-| 256 | Example: pre=4, rlr=800 gives 1280 ms. Without a feed within 1280 ms the system restarts and the program begins again | kept | How patient is it? |
+| 255 | Block 1, clock: the IWDG runs from its own low-speed clock (LSI), so it keeps working even if the main clock fails | kept | Feed me, or else and How long does it wait? |
+| 255 | LSI (covered with the clock tree) is generally between 30 and 60 kHz; 40 kHz is usually taken as the IWDG clock | kept | Feed me, or else and How long does it wait? |
+| 255 | Warning: LSI is not very accurate, so the IWDG only suits uses that do not need precise timing | kept | Feed me, or else and How long does it wait? |
+| 255 | Block 2, prescaler: LSI does not clock the counter directly, it is first divided through the 8-bit prescaler register IWDG_PR | kept | How long does it wait? |
+| 255 | Writing IWDG_PR sets the division factor: 4, 8, 16, 32, 64, 128 or 256 | kept | How long does it wait? |
+| 255 | Formula: counter clock CK_CNT = 40 / 4*2^PRE, where PRE is the prescaler code 0 to 6 | kept | How long does it wait?, in words and in the diagram |
+| 256 | 4*2^PRE gives 4, 8, 16, 32, 64, 128, 256. The counter drops by 1 on each counter clock | kept | How long does it wait?, in words and in the diagram |
+| 256 | Block 3, counter: a 12-bit down-counter with maximum 0xFFF. At 0 it produces a reset signal and the system restarts | kept | How long does it wait? |
+| 256 | Refreshing the counter before it reaches 0 prevents the reset: this is feeding the dog | kept | How long does it wait? |
+| 256 | Block 4, reload register: a 12-bit register holding the value copied into the counter on a refresh. Its size decides the timeout | kept | How long does it wait? |
+| 256 | Formula: Tout = (4*2^pre) / 40 * rlr, in ms; pre is the prescaler code 0 to 6, rlr the reload value, 40 the watchdog clock in kHz | kept | How long does it wait? |
+| 256 | Example: pre=4, rlr=800 gives 1280 ms. Without a feed within 1280 ms the system restarts and the program begins again | kept | How long does it wait? |
 | 256 | Block 5, key register IWDG_KR (also called keyword register): in effect the control register of the IWDG, with three values that have three effects | dropped | The library takes care of the registers, see What we changed |
 | 256 | Key 0x5555: IWDG_PR and IWDG_RLR are write protected, and 0x5555 must be written to IWDG_KR before changing them. Writing any other value restores the protection | kept | Five short lines, the lock |
 | 256 | Key 0xAAAA: reload the IWDG_RLR value into the counter | kept | Five short lines, feeding |
@@ -39,12 +39,12 @@ Every point in the original, and where it went.
 | 257 | Step 1, open register access (write 0x5555 to IWDG_KR), because IWDG_PR and IWDG_RLR are write protected; any other value turns protection back on | kept | Five short lines |
 | 257 | Code: IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable); removes the write protection | kept | Five short lines |
 | 257 | The function is very simple: its parameter enables or disables write access | kept | Five short lines |
-| 257 | Step 2, set the prescaler and reload value | kept | How patient is it? and Five short lines |
-| 257 | Code: void IWDG_SetPrescaler(uint8_t IWDG_Prescaler); sets the prescaler | kept | How patient is it? and Five short lines |
-| 257 | Code: void IWDG_SetReload(uint16_t Reload); sets the reload value | kept | How patient is it? and Five short lines |
-| 257 | With pre and the reload value set you know the feeding time, that is, the timeout. Formula repeated: Tout = (4*2^pre) / 40 * rlr, Tout in ms, pre 0 to 6, rlr the reload register value, 40 the watchdog clock | kept | How patient is it? and Five short lines |
-| 257 | Example repeated: pre=4, rlr=800 gives 1280 ms. Writing 0xAAAA to IWDG_KR once within 1280 ms avoids a reset (writing it several times is also fine) | kept | How patient is it? and Five short lines |
-| 257 | Warning (runs on to page 258): the watchdog clock is not exactly 40 kHz, so do not feed too late or a watchdog reset may happen | kept | How patient is it?, be generous |
+| 257 | Step 2, set the prescaler and reload value | kept | How long does it wait? and Five short lines |
+| 257 | Code: void IWDG_SetPrescaler(uint8_t IWDG_Prescaler); sets the prescaler | kept | How long does it wait? and Five short lines |
+| 257 | Code: void IWDG_SetReload(uint16_t Reload); sets the reload value | kept | How long does it wait? and Five short lines |
+| 257 | With pre and the reload value set you know the feeding time, that is, the timeout. Formula repeated: Tout = (4*2^pre) / 40 * rlr, Tout in ms, pre 0 to 6, rlr the reload register value, 40 the watchdog clock | kept | How long does it wait? and Five short lines |
+| 257 | Example repeated: pre=4, rlr=800 gives 1280 ms. Writing 0xAAAA to IWDG_KR once within 1280 ms avoids a reset (writing it several times is also fine) | kept | How long does it wait? and Five short lines |
+| 257 | Warning (runs on to page 258): the watchdog clock is not exactly 40 kHz, so do not feed too late or a watchdog reset may happen | kept | How long does it wait?, be generous |
 | 258 | Step 3, reload the counter, or feed the dog (write 0xAAAA to IWDG_KR) | kept | Five short lines |
 | 258 | Code: IWDG_ReloadCounter(); copies the value in IWDG_RLR into the watchdog counter | kept | Five short lines |
 | 258 | Step 4, start the IWDG (write 0xCCCC to IWDG_KR) | kept | Five short lines |

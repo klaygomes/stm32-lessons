@@ -1,22 +1,22 @@
 ---
-description: "Quatro botões, quatro campainhas e um programa principal que não sabe nada de botão."
+description: "Quatro botões, quatro interrupções e um programa principal que não sabe nada de botão."
 ---
 
-# O botão toca a campainha {#sec-external-interrupts}
+# Agora é o botão que interrompe {#sec-external-interrupts}
 
-No @sec-interrupts, quem tocou a campainha fomos nós. Foi divertido, mas, cá entre nós, é meio como ligar para o próprio telefone. Hoje quem toca são os botões.
+No @sec-interrupts, quem disparou a interrupção fomos nós. Foi divertido, mas, cá entre nós, é meio como ligar para o próprio telefone. Hoje quem dispara são os botões.
 
 O que vamos montar é exatamente igual ao que a gente fez no @sec-buttons: dois botões para o DS1, dois para o buzzer. Olhando a placa, você não vai notar diferença nenhuma. Mas repare no loop da `main` no final. Ele não vai dizer uma palavra sobre botões.
 
-## Do pino até a campainha
+## Do pino até a interrupção
 
-Entre os pinos e o NVIC tem uma partezinha do chip que não faz nada além de vigiar. O nome dela é **EXTI**, de *external interrupt* (interrupção externa). Para ela, tanto faz se um pino está em nível alto ou baixo. Ela só acorda quando alguma coisa *muda*, e aí toca.
+Entre os pinos e o NVIC tem uma partezinha do chip que não faz nada além de vigiar. O nome dela é **EXTI**, de *external interrupt* (interrupção externa). Para ela, tanto faz se um pino está em nível alto ou baixo. Ela só acorda quando alguma coisa *muda*, e aí manda um pedido de interrupção para o NVIC.
 
-Ela tem 16 fios para os pinos, numerados de 0 a 15. (No código eles aparecem como *Line*, linha.) Mas peraí. A gente tem 112 pinos! Então vão ter que dividir, e a regra é simples: o número do pino é o número do fio. PA0, PB0, PC0 e todos os outros pinos zero só podem usar o fio 0. Os pinos um, só o fio 1. E cada fio se liga a um pino de cada vez.
+Ela tem 16 entradas para os pinos, que se chamam *linhas* (no código, *Line*) e são numeradas de 0 a 15. Mas peraí. A gente tem 112 pinos! Então vão ter que dividir, e a regra é simples: o número do pino é o número da linha. PA0, PB0, PC0 e todos os outros pinos zero só podem usar a linha 0. Os pinos um, só a linha 1. E cada linha se liga a um pino de cada vez.
 
-Isso quer dizer que não dá para escutar o PA0 e o PB0 ao mesmo tempo. Bom saber antes de desenhar a própria placa! Com os nossos quatro botões a gente deu sorte: eles estão no 0, 2, 3 e 4, e cada um fica com um fio só seu.
+Isso quer dizer que não dá para escutar o PA0 e o PB0 ao mesmo tempo. Bom saber antes de desenhar a própria placa! Com os nossos quatro botões a gente deu sorte: eles estão no 0, 2, 3 e 4, e cada um fica com uma linha só sua.
 
-(Existem mais três fios, para coisas que não são pinos: um para quando a alimentação cai demais, um para o alarme do calendário e um para o USB. Estão todos [no manual]{manual="10.2.5"}.)
+(Existem mais três linhas, para coisas que não são pinos: uma para quando a alimentação cai demais, uma para o alarme do calendário e uma para o USB. Estão todas [no manual]{manual="10.2.5"}.)
 
 ## Subindo ou descendo?
 
@@ -27,23 +27,23 @@ E a gente precisa de qual? Lembre como os botões estão ligados. O KEY_UP traz 
 ::: {#fig-bell-wire}
 {{< include ../diagrams/_bell-wire.qmd >}}
 
-Escolha um botão e uma borda e veja quando toca. Não ligue para o código por enquanto, já já a gente escreve.
+Escolha um botão e uma borda e veja quando a interrupção dispara. Não ligue para o código por enquanto, já já a gente escreve.
 :::
 
-Pegue o KEY_UP e escolha *descer*. Continua funcionando, só que agora toca quando você solta. Às vezes é exatamente isso que você quer!
+Pegue o KEY_UP e escolha *descer*. Continua funcionando, só que agora a interrupção dispara quando você solta. Às vezes é exatamente isso que você quer!
 
-Experimentou os dois últimos pinos da lista? Olhe o nome dos handlers deles. Os fios 0 a 4 têm uma campainha cada. Já os fios 5 a 9 dividem uma só, a `EXTI9_5`, e os de 10 a 15 dividem a `EXTI15_10`. Então, se dois botões caem na mesma campainha, o handler tem que perguntar primeiro quem foi. É para isso que serve `EXTI_GetITStatus(EXTI_Line7)`. (No código dos outros você vai ver essa pergunta em todo handler, até onde só tem um fio. Mal não faz.)
+Experimentou os dois últimos pinos da lista? Olhe o nome dos handlers deles. As linhas 0 a 4 têm uma interrupção cada. Já as linhas 5 a 9 dividem uma só, a `EXTI9_5`, e as de 10 a 15 dividem a `EXTI15_10`. Então, se dois botões caem na mesma interrupção, o handler tem que perguntar primeiro quem foi. É para isso que serve `EXTI_GetITStatus(EXTI_Line7)`. (No código dos outros você vai ver essa pergunta em todo handler, até onde só tem uma linha. Mal não faz.)
 
 ::: {.pencil}
 Você desenha uma placa, com botões no PB6, no PC8 e no PA12. Quantos handlers vai ter que escrever, e como se chamam? E daria para colocar um quarto botão no PD8?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Dois. O PB6 e o PC8 dividem a `EXTI9_5_IRQHandler`, então essa tem que perguntar quem tocou. O PA12 vai para a `EXTI15_10_IRQHandler`. E nada de PD8: o fio 8 já é do PC8.
+Dois. O PB6 e o PC8 dividem a `EXTI9_5_IRQHandler`, então essa tem que perguntar quem foi. O PA12 vai para a `EXTI15_10_IRQHandler`. E nada de PD8: a linha 8 já é do PC8.
 ::::
 :::
 
-## Vamos ligar os fios
+## Vamos ligar as linhas
 
 Copie o projeto do @sec-interrupts, chame de `external-interrupts` e traga o `key.c`, o `key.h`, o `beep.c` e o `beep.h` do @sec-buttons. A gente continua precisando da `KEY_Init`, porque os pinos continuam tendo que ser entradas com o resistor certo. A EXTI só fica escutando.
 
@@ -52,33 +52,50 @@ A parte nova ganha dois arquivos, `exti.h` e `exti.c`. O `.h` é curtinho:
 ```{.c include="../../examples/18-external-interrupts/exti.h"}
 ```
 
-No `exti.c`, inclua o `exti.h`, o `beep.h`, o `key.h` e o `led.h`. E agora precisamos dos três passos da última vez, mais um no começo: ligar os fios. Tudo isso vai dentro da `Button_Bells_Init`.
+No `exti.c`, inclua o `exti.h`, o `beep.h`, o `key.h` e o `led.h`. E agora precisamos dos três passos da última vez, mais um no começo: ligar os pinos às linhas. Tudo isso vai dentro da `Button_Interrupts_Init`.
 
-**Primeiro, os fios.** A central telefônica que liga pinos e fios é uma parte do chip chamada AFIO, e ela dorme que nem as outras. Então temos que dar um clock para ela primeiro. (É fácil esquecer. A EXTI não precisa de clock, mas a central precisa.) Depois de um reset, todos os fios ficam plugados na porta A.
+**Primeiro, as linhas.** Quem escolhe qual porta vai em cada linha é uma parte do chip chamada AFIO, uma espécie de central telefônica. Como as portas, a AFIO fica sem clock depois de um reset, então temos que ligar o dela primeiro. (É fácil esquecer. A EXTI não precisa de clock, mas a AFIO precisa.) Depois de um reset, todas as linhas ficam ligadas na porta A.
 
+:::: {.code-notes}
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="wire" dedent=4}
 ```
 
-**Segundo, deixar a EXTI tocar.** Também tem ficha para isso. A gente diz que quer uma interrupção, em quais fios e em qual borda. Os três botões que vão para o terra querem a mesma coisa, então cabem numa ficha só:
+1. `RCC_APB2Periph_AFIO` Liga o clock da AFIO.
+2. `GPIO_PortSourceGPIOA, GPIO_PinSource0` A linha 0 passa a escutar a porta A: isto grava o número da porta (A é 0) no registrador `AFIO_EXTICR` da AFIO.
+3. `GPIO_PortSourceGPIOE, GPIO_PinSource2` A linha 2 escuta a porta E, a de número 4, e as duas chamadas de baixo fazem o mesmo com as linhas 3 e 4.
+::::
 
+**Segundo, deixar a EXTI fazer o pedido.** Também tem struct para isso. Os três botões que vão para o terra querem a mesma coisa, então uma struct só atende os três:
+
+:::: {.code-notes}
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="edges" dedent=4}
 ```
 
-(No lugar de `EXTI_Mode_Interrupt` você também pode escolher `EXTI_Mode_Event`. Aí ela nem toca a campainha do processador. Em vez disso, dá um tapinha no ombro de outra parte do chip, para começar uma medição, por exemplo, e o programa nem precisa ficar sabendo.)
+1. `EXTI_InitTypeDef line` A configuração de uma ou mais linhas, por enquanto só na RAM.
+2. `EXTI_Mode_Interrupt` Uma mudança na linha vira um pedido de interrupção para o NVIC.
+3. `EXTI_LineCmd = ENABLE` Liga as linhas. `DISABLE` desliga.
+4. `EXTI_Line0` Qual linha: o KEY_UP está no PA0.
+5. `EXTI_Trigger_Rising` O KEY_UP traz 3,3 V, então vale a borda de subida.
+6. `EXTI_Init(&line)` Só aqui o chip muda: um 1 para a linha no `EXTI_IMR` (ela pode interromper) e no `EXTI_RTSR` (borda de subida).
+7. `EXTI_Line2 | EXTI_Line3` Cada linha é um bit, então dá para citar três de uma vez.
+8. `EXTI_Trigger_Falling` Estes botões vão para o terra: borda de descida, guardada no `EXTI_FTSR`.
+::::
 
-**Terceiro, o NVIC tem que escutar.** Essa ficha você conhece do capítulo passado. Precisamos dela quatro vezes, e só duas linhas mudam, então ela ganha uma funçãozinha própria, acima da `Button_Bells_Init`:
+(No lugar de `EXTI_Mode_Interrupt` você também pode escolher `EXTI_Mode_Event`. Aí o processador não recebe interrupção nenhuma. Em vez disso, a EXTI dá um tapinha no ombro de outra parte do chip, para começar uma medição, por exemplo, e o programa nem precisa ficar sabendo.)
+
+**Terceiro, o NVIC tem que aceitar o pedido.** Essa struct você conhece do @sec-interrupts. Precisamos dela quatro vezes, e só mudam a interrupção e a subprioridade, então essas duas viram os parâmetros de uma funçãozinha, acima da `Button_Interrupts_Init`. As quatro ganham preempção 2: qualquer um dos quatro níveis servia, desde que seja o mesmo.
 
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="nvic"}
 ```
 
-E aí é uma linha para cada campainha:
+E aí é uma chamada para cada interrupção:
 
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="listen" dedent=4}
 ```
 
 Todas têm a mesma prioridade de preempção, então nenhuma interrompe a outra. O segundo número só conta quando duas estão esperando ao mesmo tempo.
 
-## Quatro visitas rapidinhas à porta
+## Quatro handlers curtinhos
 
 E agora os handlers, no fim do `exti.c`. Este é o do KEY_UP:
 
@@ -86,8 +103,8 @@ E agora os handlers, no fim do `exti.c`. Este é o do KEY_UP:
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="handler"}
 ```
 
-1. `EXTI0_IRQHandler` O nome que vem do arquivo de startup, para o fio 0.
-2. `EXTI_ClearITPendingBit` A EXTI deixa um recado quando toca, e continua tocando até alguém riscar o recado. Se esquecer isso, o chip corre até a porta, volta, ouve a campainha, corre até a porta... e o programa principal nunca mais tem vez.
+1. `EXTI0_IRQHandler` O nome que vem do arquivo de startup, para a linha 0.
+2. `EXTI_ClearITPendingBit` A EXTI levanta uma flag no `EXTI_PR`, e isto limpa. Se esquecer, o handler roda de novo assim que termina, sem parar, e o programa principal nunca mais tem vez.
 ::::
 
 Os outros três são a mesma coisa:
@@ -96,8 +113,8 @@ Os outros três são a mesma coisa:
 ```
 
 ::: {.questions}
-Peraí, e a mentira? Botão tem bounce, e a gente não está esperando nada!
-:   Verdade. Aperte o KEY_UP uma vez e pode ser que toque cinco. Só que aí a gente acende um LED que já está aceso, mais quatro vezes, e ninguém vê.
+Peraí, e o bounce? A gente não está esperando nada!
+:   Verdade. Aperte o KEY_UP uma vez e pode ser que a interrupção dispare cinco. Só que aí a gente acende um LED que já está aceso, mais quatro vezes, e ninguém vê.
 
 Então com interrupção o bounce não importa?
 :   Não importa *aqui*, porque cada botão faz uma coisa só. Se um botão tivesse que acender *e* apagar o LED, o problema voltava.
@@ -120,33 +137,33 @@ Esse loop não faz a menor ideia de que existe botão no mundo. Ele pisca o DS0 
 `make flash-usb`, e experimente: o KEY_UP acende o DS1, o KEY1 apaga, o KEY2 liga o buzzer e o KEY0 manda parar.
 
 ::: {.mascot .broccoli}
-Só um botão está mudo? Olhe os números: o fio combina com o pino, e o handler combina com o fio?
+Só um botão está mudo? Olhe os números: a linha combina com o pino, e o handler combina com a linha?
 :::
 
 ::: {.recap}
 - A EXTI vigia a mudança, não o nível: borda de subida, de descida ou as duas.
-- O número do pino escolhe o fio, e cada fio escuta uma porta de cada vez.
-- O caminho: pinos como entrada, clock do AFIO, fios, EXTI, NVIC, handlers.
-- A EXTI guarda o recado até o handler riscar.
+- O número do pino escolhe a linha, e cada linha escuta uma porta de cada vez.
+- O caminho: pinos como entrada, clock da AFIO, linhas, EXTI, NVIC, handlers.
+- A EXTI mantém a flag levantada até o handler limpar.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Você esquece o clock do AFIO. Quais botões continuam funcionando?
+## Você esquece o clock da AFIO. Quais botões continuam funcionando?
 
-Só o KEY_UP. A central está dormindo, então as quatro linhas de código que ligam os fios não têm efeito, e todos eles ficam na porta A. Para o PA0, por sorte, está certo. Os outros três fios agora escutam o PA2, o PA3 e o PA4, onde não tem nenhum dos nossos botões.
+Só o KEY_UP. A AFIO está sem clock, então as quatro chamadas não têm efeito, e todas as linhas ficam na porta A. Para o PA0, por sorte, está certo. As outras três linhas agora escutam o PA2, o PA3 e o PA4, onde não tem nenhum dos nossos botões.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você segura o KEY2 para o buzzer tocar e, sem soltar, aperta o KEY0. Ele para?
 
-Para! Cada botão tem o seu fio e a sua campainha, então ninguém espera todos serem soltos, como a `KEY_Scan` fazia. (Quando você soltar o KEY2, o bounce dele pode até ligar o buzzer de novo.)
+Para! Cada botão tem a sua linha e a sua interrupção, então ninguém espera todos serem soltos, como a `KEY_Scan` fazia. (Quando você soltar o KEY2, o bounce dele pode até ligar o buzzer de novo.)
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Alguém se lembra da mentira e quer fazer a coisa direito. Então espera 10 milissegundos dentro do handler, como no @sec-buttons. O DS1 funciona. Mas depois do primeiro aperto o DS0 para de piscar e não volta nunca mais! O que aconteceu?
+Alguém se lembra do bounce e quer fazer a coisa direito. Então espera 10 milissegundos dentro do handler, como no @sec-buttons. O DS1 funciona. Mas depois do primeiro aperto o DS0 para de piscar e não volta nunca mais! O que aconteceu?
 
 ```c
 void EXTI0_IRQHandler(void)
@@ -162,7 +179,7 @@ void EXTI0_IRQHandler(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Só existe um SysTick, e agora tem duas pessoas usando. O programa principal está parado na `delay_ms`, encarando a flag. Aí a campainha toca, o handler usa o *mesmo* timer para os 10 milissegundos dele e desliga quando termina. O programa principal volta a encarar a flag, só que o timer está desligado, e a flag não vai subir nunca mais.
+Só existe um SysTick, e agora tem duas pessoas usando. O programa principal está parado na `delay_ms`, encarando a flag. Aí a interrupção chega, o handler usa o *mesmo* timer para os 10 milissegundos dele e desliga quando termina. O programa principal volta a encarar a flag, só que o timer está desligado, e a flag não vai subir nunca mais.
 
 Testamos na nossa placa, e é isso mesmo que acontece. Então nunca espere dentro de um handler.
 :::
@@ -170,16 +187,16 @@ Testamos na nossa placa, e é isso mesmo que acontece. Então nunca espere dentr
 ## Agora é com você {#your-turn}
 
 1. Faça o DS1 apagar quando você soltar o KEY_UP, em vez de usar o KEY1. (Uma dica de amigo: escute as duas bordas e pergunte ao pino qual foi.)
-2. Faça a placa acender o DS1 sozinha, três segundos depois de ligar. Sem mexer nos handlers e sem escrever `LED1` na `main`. (Uma dica de amigo: você já tocou uma campainha na mão.)
-3. Deixe o handler só anotar um recado, numa variável declarada com `volatile`. O loop olha, espera um instante, olha o botão de novo e faz o serviço. Agora um botão consegue acender *e* apagar o LED. (Uma dica de amigo: escreva `volatile int pressed;` no `exti.c` e `extern volatile int pressed;` no `exti.h`, para o `main.c` saber que ela mora em outro lugar. E o cochilo no loop tem que ser curto, senão o dedo já foi embora antes de alguém olhar.)
+2. Faça a placa acender o DS1 sozinha, três segundos depois de ligar. Sem mexer nos handlers e sem escrever `LED1` na `main`. (Uma dica de amigo: você já disparou uma interrupção na mão.)
+3. Deixe o handler só levantar uma flag sua, uma variável declarada com `volatile`. O loop olha, espera um instante, olha o botão de novo e faz o serviço. Agora um botão consegue acender *e* apagar o LED. (Uma dica de amigo: escreva `volatile int pressed;` no `exti.c` e `extern volatile int pressed;` no `exti.h`, para o `main.c` saber que ela mora em outro lugar. E o cochilo no loop tem que ser curto, senão o dedo já foi embora antes de alguém olhar.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
 Este capítulo segue o capítulo 18 do guia original (páginas 184 a 195 do PDF), com algumas diferenças:
 
 - O guia percorre o diagrama de blocos da EXTI porta lógica por porta lógica. A gente acompanha um aperto, do botão até o handler.
-- O guia fala em 20 fios. Este chip tem 19.
-- Ele risca o recado no fim do handler. A gente faz isso primeiro, para um aperto que chegue nesse meio-tempo não se perder.
+- O guia fala em 20 linhas. Este chip tem 19.
+- Ele limpa a flag no fim do handler. A gente faz isso primeiro, para um aperto que chegue nesse meio-tempo não se perder.
 - Ele deixa uma `delay_ms` no handler, comentada, e diz que dá para usar como debounce. Melhor não, como você viu.
 - O handler de lá olha o botão mais uma vez antes de mexer no LED. Para os nossos quatro servicinhos, não precisa.
 - A lição de casa de lá muda o som do buzzer. A nossa continua com os LEDs.

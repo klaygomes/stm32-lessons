@@ -1,11 +1,11 @@
 23-watchdog:
   subject: "O watchdog independente, que reinicia um programa travado"
   goals:
-    - goal: "Explicar como o watchdog reseta o chip quando ninguém dá comida a ele"
+    - goal: "Explicar como o watchdog reseta o chip quando ninguém o alimenta"
       where: "Me dá comida, senão..."
     - goal: "Calcular o tempo limite a partir do prescaler e do valor de recarga, sabendo que o LSI não é exato"
-      where: "Quanta paciência ele tem?"
-    - goal: "Ligar o watchdog e dar comida a ele com a biblioteca"
+      where: "Quanto tempo ele espera?"
+    - goal: "Ligar o watchdog e alimentá-lo com a biblioteca"
       where: "Cinco linhas curtinhas"
-    - goal: "Mostrar, com um botão e mensagens, a diferença entre dar comida a tempo e um reset"
+    - goal: "Mostrar, com um botão e mensagens, a diferença entre alimentar a tempo e um reset"
       where: "Testando"

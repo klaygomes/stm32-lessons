@@ -6,8 +6,8 @@
 #include "lwip/tcp.h"
 #include "lwip/udp.h"
 
-// start snippet friend
-static struct tcp_pcb *friend;
+// start snippet peer
+static struct tcp_pcb *peer;
 
 static void show(struct pbuf *text)
 {
@@ -25,7 +25,7 @@ static err_t on_text(void *nothing, struct tcp_pcb *from, struct pbuf *text, err
 
     if (text == NULL) {
         printf("They've hung up.\r\n");
-        friend = NULL;
+        peer = NULL;
         tcp_recv(from, NULL);
         tcp_err(from, NULL);
         if (tcp_close(from) != ERR_OK) {
@@ -44,47 +44,47 @@ static void on_error(void *nothing, err_t error)
 {
     (void)nothing;
     printf("The line is dead (%d).\r\n", error);
-    friend = NULL;
+    peer = NULL;
 }
 
-static void become_friends(struct tcp_pcb *somebody)
+static void take_peer(struct tcp_pcb *somebody)
 {
-    friend = somebody;
-    tcp_recv(friend, on_text);
-    tcp_err(friend, on_error);
-    ip_set_option(friend, SOF_KEEPALIVE);
-    friend->keep_idle  = 10000;
-    friend->keep_intvl = 5000;
-    friend->keep_cnt   = 3;
-    printf("Somebody is here: %s\r\n", ipaddr_ntoa(&friend->remote_ip));
+    peer = somebody;
+    tcp_recv(peer, on_text);
+    tcp_err(peer, on_error);
+    ip_set_option(peer, SOF_KEEPALIVE);
+    peer->keep_idle  = 10000;
+    peer->keep_intvl = 5000;
+    peer->keep_cnt   = 3;
+    printf("Somebody is here: %s\r\n", ipaddr_ntoa(&peer->remote_ip));
     Chat_Say("Hello from the board!");
 }
-// end snippet friend
+// end snippet peer
 
 // start snippet server
-static err_t on_friend(void *nothing, struct tcp_pcb *somebody, err_t error)
+static err_t on_client(void *nothing, struct tcp_pcb *somebody, err_t error)
 {
     (void)nothing;
     if (error != ERR_OK || somebody == NULL) {
         return ERR_VAL;
     }
-    if (friend != NULL) {
+    if (peer != NULL) {
         tcp_abort(somebody);
         return ERR_ABRT;
     }
-    become_friends(somebody);
+    take_peer(somebody);
     return ERR_OK;
 }
 // end snippet server
 
 // start snippet client
-#define THEIR_DOOR 8087
+#define THEIR_PORT 8087
 
-static err_t on_answer(void *nothing, struct tcp_pcb *phone, err_t error)
+static err_t on_answer(void *nothing, struct tcp_pcb *connection, err_t error)
 {
     (void)nothing;
     (void)error;
-    become_friends(phone);
+    take_peer(connection);
     return ERR_OK;
 }
 
@@ -92,21 +92,21 @@ void Chat_Call(const char *address)
 {
     ip_addr_t place;
 
-    if (friend != NULL || !ipaddr_aton(address, &place)) {
+    if (peer != NULL || !ipaddr_aton(address, &place)) {
         printf("I can't call %s now.\r\n", address);
         return;
     }
-    struct tcp_pcb *phone = tcp_new();
-    if (phone == NULL) {
+    struct tcp_pcb *connection = tcp_new();
+    if (connection == NULL) {
         return;
     }
-    friend = phone;
-    tcp_err(phone, on_error);
-    if (tcp_connect(phone, &place, THEIR_DOOR, on_answer) != ERR_OK) {
+    peer = connection;
+    tcp_err(connection, on_error);
+    if (tcp_connect(connection, &place, THEIR_PORT, on_answer) != ERR_OK) {
         printf("I can't find the way to %s.\r\n", address);
-        friend = NULL;
-        tcp_err(phone, NULL);
-        tcp_abort(phone);
+        peer = NULL;
+        tcp_err(connection, NULL);
+        tcp_abort(connection);
     }
 }
 // end snippet client
@@ -114,45 +114,45 @@ void Chat_Call(const char *address)
 // start snippet say
 void Chat_Say(const char *text)
 {
-    if (friend == NULL) {
+    if (peer == NULL) {
         printf("Nobody is here.\r\n");
         return;
     }
-    tcp_write(friend, text, strlen(text), TCP_WRITE_FLAG_COPY | TCP_WRITE_FLAG_MORE);
-    tcp_write(friend, "\r\n", 2, TCP_WRITE_FLAG_COPY);
-    tcp_output(friend);
+    tcp_write(peer, text, strlen(text), TCP_WRITE_FLAG_COPY | TCP_WRITE_FLAG_MORE);
+    tcp_write(peer, "\r\n", 2, TCP_WRITE_FLAG_COPY);
+    tcp_output(peer);
 }
 // end snippet say
 
-// start snippet postcard
-#define POSTCARD_DOOR 8089
+// start snippet datagram
+#define UDP_PORT 8089
 
-static void on_postcard(void *nothing, struct udp_pcb *box, struct pbuf *text,
-                        const ip_addr_t *from, u16_t door)
+static void on_datagram(void *nothing, struct udp_pcb *udp, struct pbuf *text,
+                        const ip_addr_t *from, u16_t port)
 {
     (void)nothing;
     show(text);
-    udp_sendto(box, text, from, door);
+    udp_sendto(udp, text, from, port);
     pbuf_free(text);
 }
-// end snippet postcard
+// end snippet datagram
 
 // start snippet start
-#define CHAT_DOOR 8088
+#define CHAT_PORT 8088
 
 int Chat_Start(void)
 {
-    struct udp_pcb *box = udp_new();
-    struct tcp_pcb *door = tcp_new();
+    struct udp_pcb *udp = udp_new();
+    struct tcp_pcb *listener = tcp_new();
 
-    if (box == NULL || door == NULL
-        || udp_bind(box, IP_ADDR_ANY, POSTCARD_DOOR) != ERR_OK
-        || tcp_bind(door, IP_ADDR_ANY, CHAT_DOOR) != ERR_OK) {
+    if (udp == NULL || listener == NULL
+        || udp_bind(udp, IP_ADDR_ANY, UDP_PORT) != ERR_OK
+        || tcp_bind(listener, IP_ADDR_ANY, CHAT_PORT) != ERR_OK) {
         return 0;
     }
-    udp_recv(box, on_postcard, NULL);
-    door = tcp_listen(door);
-    tcp_accept(door, on_friend);
-    return door != NULL;
+    udp_recv(udp, on_datagram, NULL);
+    listener = tcp_listen(listener);
+    tcp_accept(listener, on_client);
+    return listener != NULL;
 }
 // end snippet start

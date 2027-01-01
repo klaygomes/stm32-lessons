@@ -146,10 +146,10 @@ static void read_line(void)
 
 // start snippet calibrate
 #define NOTE_PLACE  64
-#define NOTE        0x43414C31
+#define MARKER        0x43414C31
 
 typedef struct {
-    uint32_t note;
+    uint32_t marker;
     calibration values;
 } saved_calibration;
 
@@ -183,7 +183,7 @@ static void calibrate(saved_calibration *saved)
         }
     } while (!calibration_make(&saved->values, glass, crosses));
 
-    saved->note = NOTE;
+    saved->marker = MARKER;
     EEPROM_Write(NOTE_PLACE, saved, sizeof(*saved));
 }
 // end snippet calibrate
@@ -194,7 +194,7 @@ static int read_finger(const saved_calibration *saved)
     static int is_down;
     point glass;
 
-    if (is_down || saved->note != NOTE || !Touch_Read(&glass)) {
+    if (is_down || saved->marker != MARKER || !Touch_Read(&glass)) {
         is_down = is_down && Touch_is_pressed();
         return 0;
     }
@@ -232,7 +232,7 @@ int main(void)
         printf("There are no letters in your flash chip.\r\n");
     }
     EEPROM_Read(NOTE_PLACE, &saved, sizeof(saved));
-    if (saved.note != NOTE) {
+    if (saved.marker != MARKER) {
         printf("If you have a screen, press KEY2 to calibrate it.\r\n");
     }
     printf("Type the keys, like 64, and then =1 to pick the first one.\r\n");

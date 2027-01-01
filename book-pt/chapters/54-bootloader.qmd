@@ -16,7 +16,7 @@ Aliás, você usa um o tempo todo. Quando você digita `make flash-usb`, quem re
 
 Até agora os nossos programas sempre começaram em `0x08000000`. É ali que o chip olha quando você aperta o reset. Então, de hoje em diante, esse lugar é do bootloader, e ele ganha 64 KB. É espaço demais, mas vai que um dia ele quer crescer.
 
-O programa novo se muda para logo depois dele, em `0x08010000`.
+O programa novo fica logo depois dele, em `0x08010000`.
 
 E tem um segundo caminho! No @sec-external-sram, a gente tinha memória à vontade, e talvez você tenha pensado: "Será que um programa não podia morar ali também?" Ele pode morar em *qualquer* memória. Então a gente também pode deixar o programa na RAM comum, onde ele acabou de chegar, e rodar dali mesmo. É rápido e não gasta a flash. Só que, quando você desliga a placa, ele se vai.
 
@@ -25,14 +25,14 @@ Experimente primeiro. Esta é uma copiazinha da placa:
 ::: {#fig-launch-lab}
 {{< include ../diagrams/_launch-lab.qmd >}}
 
-Envie o `flash.bin`, aperte KEY_UP para ele se mudar e KEY1 para rodar. Depois aperte o reset. Ele continua lá? Agora faça o mesmo com o `ram.bin` e o KEY0!
+Envie o `flash.bin`, aperte KEY_UP para gravar ele na flash e KEY1 para rodar. Depois aperte o reset. Ele continua lá? Agora faça o mesmo com o `ram.bin` e o KEY0!
 :::
 
 ## Um programa que mora em outro lugar
 
-Vamos começar pelo programa novo. Como é que você avisa que ele mora em outro endereço? Você já conhece o lugar para isso: o `linker.ld`, o mapa dos lugares do @sec-project-files.
+Vamos começar pelo programa novo. Como é que você avisa que ele mora em outro endereço? Você já conhece o lugar para isso: o `linker.ld`, o linker script do @sec-project-files.
 
-Faça uma cópia do seu projeto do @sec-timers e chame de `new-program`. Agora vamos fazer dois mapas dos lugares a partir de um. Mude o nome do `linker.ld` para `flash.ld` e troque as duas linhas da memória:
+Faça uma cópia do seu projeto do @sec-timers e chame de `new-program`. Agora vamos fazer dois linker scripts a partir de um. Mude o nome do `linker.ld` para `flash.ld` e troque as duas linhas da memória:
 
 ```{.c include="../../examples/54-new-program/flash.ld" start-line=3 end-line=7}
 ```
@@ -51,14 +51,14 @@ No `Makefile`, o `PORT` não faz mais falta. Em vez de um `main.bin`, a gente ge
 
 O `%` vale por qualquer nome. Então o `flash.bin` é feito a partir do `flash.elf`, e esse é feito com o `flash.ld`. `$<` é a primeira coisa do lado direito, e `$@` é o que a gente quer obter. Tire o `-T linker.ld` do `LDFLAGS`, porque agora ele está na regra.
 
-## Leve a sua agenda telefônica
+## Leve a sua tabela de vetores
 
 Falta uma coisa, e é a mais importante do capítulo.
 
 Lembra da *tabela de vetores*? É a lista bem no começo de um programa, que diz quem atende cada interrupção. Agora são dois programas, então existem *duas* listas.
 
 ::: {.think}
-O timer toca enquanto o programa novo está rodando. Qual das duas listas o chip abre, e quem disse para ele abrir essa?
+A interrupção do timer dispara enquanto o programa novo está rodando. Qual das duas listas o chip abre, e quem disse para ele abrir essa?
 :::
 
 O chip tem um registrador para isso, o **VTOR**. No começo de todo programa, a `SystemInit` da ST escreve `0x08000000` nele. Sempre esteve certo, só que agora essa é a lista do *bootloader*! Então a primeira coisa que o nosso programa novo faz é avisar: "Daqui para a frente, use a *minha* lista, por favor."
@@ -66,22 +66,22 @@ O chip tem um registrador para isso, o **VTOR**. No começo de todo programa, a 
 ```{.c include="../../examples/54-new-program/main.c" snippet="main"}
 ```
 
-`vectors` é a lista que está no `startup.c`. Lá a gente tinha escondido ela com um `static`, então apague essa palavra: `const void *const vectors[16 + 60]`. Assim ninguém precisa escrever endereço nenhum, e a mesma linha serve para os dois arquivos.
+`vectors` é a lista que está no `startup.c`. Lá a gente tinha escondido ela com um `static`, então apague essa palavra: `const void *const vectors[16 + 60]` (16 lugares do processador e 60 das interrupções do chip). Assim ninguém precisa escrever endereço nenhum, e a mesma linha serve para os dois arquivos.
 
 (A lista não pode começar em qualquer lugar. O endereço precisa ser múltiplo de `0x200`, porque o chip encaixa o número da interrupção nos bits de baixo. `0x08010000` e `0x20001000` servem.)
 
-O `main.c` precisa de `delay.h`, `led.h`, `timer.h` e `usart.h`. Traga o `usart.c` e o `usart.h` do @sec-fonts e acrescente os dois no `Makefile`, junto com o `stm32f10x_usart.c`. Aí digite `make`, e você deve ter um `flash.bin` e um `ram.bin`. Esses a gente não grava. Eles vão pelo correio!
+O `main.c` precisa de `delay.h`, `led.h`, `timer.h` e `usart.h`. Traga o `usart.c` e o `usart.h` do @sec-fonts e acrescente os dois no `Makefile`, junto com o `stm32f10x_usart.c`. Aí digite `make`, e você deve ter um `flash.bin` e um `ram.bin`. Esses a gente não grava. Eles vão pela porta serial!
 
-## Uma caixa de correio (*mailbox*) na RAM
+## Um buffer na RAM
 
 Agora o bootloader. Faça uma cópia do seu projeto do @sec-internal-flash e chame de `bootloader`. Do `settings.c` e do `settings.h` você não precisa. Mas traga o `usart.c` e o `usart.h` outra vez. Só que agora corte o último pedaço do `usart.c`, de `char line[LINE_SIZE];` até o fim, porque vamos escrever o nosso.
 
-O mapa dos lugares dele é bem rigoroso:
+O linker script dele é bem rigoroso:
 
 ```{.c include="../../examples/54-bootloader/linker.ld" start-line=3 end-line=8}
 ```
 
-O bootloader tem que se virar com 4 KB de RAM. Os 48 KB seguintes são a caixa de correio, e no resto a gente não mexe. No fim do arquivo há um trecho novo, que coloca a caixa no lugar dela, como fizemos com a memória externa no @sec-external-sram:
+O bootloader tem que se virar com 4 KB de RAM. Os 48 KB seguintes são o buffer do programa novo, e no resto a gente não mexe. No fim do arquivo há um trecho novo, que coloca o buffer no lugar dele, como fizemos com a memória externa no @sec-external-sram:
 
 ```text
     .room (NOLOAD) : {
@@ -89,22 +89,30 @@ O bootloader tem que se virar com 4 KB de RAM. Os 48 KB seguintes são a caixa d
     } > ROOM
 ```
 
-O `mailbox.h` conta o que ela sabe fazer:
+O `buffer.h` mostra o que dá para fazer com ele:
 
-```{.c include="../../examples/54-bootloader/mailbox.h"}
+```{.c include="../../examples/54-bootloader/buffer.h"}
 ```
 
-E no `mailbox.c`, com `delay.h`, `mailbox.h` e `usart.h`, a interrupção agarra cada byte:
+E no `buffer.c`, com `buffer.h`, `delay.h` e `usart.h`, a interrupção agarra cada byte:
 
-```{.c include="../../examples/54-bootloader/mailbox.c" snippet="catch"}
+:::: {.code-notes}
+```{.c include="../../examples/54-bootloader/buffer.c" snippet="catch"}
 ```
 
-Como saber que a carta chegou inteira? Um programa não tem um "Fim" no final. A gente faz como o original: quando passa um tempinho sem chegar nada, provavelmente acabou. Esperamos 200 milissegundos.
+1. `section(".room")` Coloca o `buffer` naquela região, então ele começa em `0x20001000`, onde o `ram.bin` espera rodar.
+2. `static volatile uint32_t came` Quantos bytes já chegaram.
+3. `USART_ReceiveData` Pega o byte, e isso também limpa a flag que disparou a interrupção.
+4. `if (is_closed)` O último arquivo estava completo, então este byte começa um novo.
+5. `came < BUFFER_SIZE` O que não cabe não é guardado, mas continua sendo contado, para dar para avisar que era grande demais.
+::::
 
-```{.c include="../../examples/54-bootloader/mailbox.c" snippet="size"}
+Como saber que o arquivo chegou inteiro? Um programa não tem um "Fim" no final. A gente faz como o original: quando passa um tempinho sem chegar nada, provavelmente acabou. Esperamos 200 milissegundos.
+
+```{.c include="../../examples/54-bootloader/buffer.c" snippet="size"}
 ```
 
-Depois disso, fechamos a caixa. Se chegar mais alguma coisa, é uma carta nova, e ela começa do começo.
+Depois disso, o `is_closed` fica em 1. Se chegar mais alguma coisa, é um arquivo novo, e ele começa do começo.
 
 ## Isso é um programa mesmo?
 
@@ -112,12 +120,17 @@ Vai que alguém manda uma foto do gato. Se a gente rodar aquilo, o chip faz seja
 
 Todo programa começa com dois números: onde fica a pilha e onde fica a primeira função. Você conhece isso do seu próprio `startup.c`! Se o primeiro não aponta para a RAM, ou o segundo não aponta para dentro do próprio programa, aquilo não é um programa para esse lugar. Isso fica no `launcher.c`, com `launcher.h` e `stm32f10x.h`:
 
+:::: {.code-notes}
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="check"}
 ```
 
-E por que a primeira função tem que ser um número *ímpar*? É um costume antigo da ARM. O bit mais baixo diz "isto é código Thumb", e o nosso chip não conhece outro tipo.
+1. `uint32_t stack_top` Os dois números, encaixados em cima do começo do programa.
+2. `stack_top > 0x20000000` A pilha tem que terminar dentro dos nossos 64 KB de RAM, que vão até `0x20010000`.
+3. `first_function > place` A primeira função tem que estar dentro deste programa mesmo.
+4. `% 2 == 1` Ímpar, porque o bit mais baixo diz "isto é código Thumb", e o nosso chip não conhece outro tipo.
+::::
 
-Fazer a mudança agora é fácil. Você já aprendeu a fazer isso no @sec-internal-flash, só que tem um truquezinho no meio:
+Gravar na flash agora é fácil. Você já aprendeu a fazer isso no @sec-internal-flash, só que tem um truquezinho no meio:
 
 :::: {.code-notes}
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="copy"}
@@ -128,7 +141,7 @@ Fazer a mudança agora é fácil. Você já aprendeu a fazer isso no @sec-intern
 3. `int worked` O truque: os oito primeiros bytes vêm *por último*. São os dois números que dizem "eu sou um programa". Enquanto faltam, ninguém vai rodar aquilo por engano.
 ::::
 
-No bootloader, ninguém encosta. Então, se qualquer coisa der errado na mudança, é só mandar o arquivo de novo. É por isso que um bootloader nunca substitui a si mesmo.
+No bootloader, ninguém encosta. Então, se qualquer coisa der errado na gravação, é só mandar o arquivo de novo. É por isso que um bootloader nunca substitui a si mesmo.
 
 ## O pulo
 
@@ -142,7 +155,7 @@ Por que esperar o `TC` antes de ir?
 :   Para as nossas últimas palavras terminarem de sair pelo fio.
 
 E por que desligar a porta serial?
-:   Senão ela podia tocar a campainha enquanto o programa novo ainda está calçando os sapatos. A gente desliga o que ainda poderia interromper.
+:   Senão a interrupção dela podia disparar enquanto o programa novo ainda está calçando os sapatos. A gente desliga o que ainda poderia interromper.
 
 O que é essa última linha, pelo amor de Deus?
 :   É a língua do próprio chip, porque o C não tem palavra para "pegue outra pilha". `msr msp` ajusta a pilha, e `bx` pula. `%0` e `%1` são os nossos dois números.
@@ -158,20 +171,22 @@ O `launcher.h` tem as três funções:
 
 ## O bootloader
 
-O `main.c` precisa de `delay.h`, `key.h`, `launcher.h`, `led.h`, `mailbox.h` e `usart.h`. O `printf` fica de fora, porque um bootloader tem que ser pequeno. Então a gente mesmo imprime os números:
+O `main.c` precisa de `buffer.h`, `delay.h`, `key.h`, `launcher.h`, `led.h` e `usart.h`. O `printf` fica de fora, porque um bootloader tem que ser pequeno. Então a gente mesmo imprime os números:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="places"}
 ```
 
+O lugar do programa novo na flash vai de `0x08010000` até o fim: `0x70000` são 448 KB, os nossos 512 menos os 64 do bootloader.
+
 ```{.c include="../../examples/54-bootloader/main.c" snippet="help"}
 ```
 
-Antes de fazer a mudança, a gente confere se o programa foi feito para a flash. A metade de cima do endereço da primeira função precisa ser `0x0801`:
+Antes de gravar na flash, a gente confere se o programa foi feito para a flash. A metade de cima do endereço da primeira função precisa ser `0x0801`:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="move"}
 ```
 
-Quando chega uma carta, a gente diz o tamanho dela e acende o DS1:
+Quando chega um arquivo, a gente diz o tamanho dele e acende o DS1. Em "The mailbox is empty." (ela está vazia) e "That's too much for my mailbox!" (não cabe nela), a "mailbox" é o nosso buffer:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="news"}
 ```
@@ -181,9 +196,9 @@ E o resto são só os quatro botões:
 ```{.c include="../../examples/54-bootloader/main.c" snippet="main"}
 ```
 
-No `Makefile`, tire o `settings.c`. Acrescente `mailbox.c`, `launcher.c`, `usart.c`, `misc.c` e `stm32f10x_usart.c`. Depois, `make flash-usb`, pela última vez neste capítulo. O bootloader inteiro tem menos de 7 KB.
+No `Makefile`, tire o `settings.c`. Acrescente `buffer.c`, `launcher.c`, `usart.c`, `misc.c` e `stm32f10x_usart.c`. Depois, `make flash-usb`, pela última vez neste capítulo. O bootloader inteiro tem menos de 7 KB.
 
-## Chegou carta!
+## Hora de enviar
 
 Abra a janela serial e deixe aberta. Depois vá até o `new-program` num segundo terminal e envie o arquivo. Não precisa de nenhuma ferramenta especial, porque uma porta serial também é um arquivo:
 
@@ -204,7 +219,7 @@ O PuTTY não divide a porta com ninguém. Então feche ele primeiro e digite ist
 mode COM3 baud=115200 parity=n data=8 stop=1
 copy /b flash.bin COM3
 ```
-Para portas de dois dígitos, escreva `\\.\COM10`. Quando o DS1 acender, a carta chegou. Depois de apertar KEY_UP, pode abrir o PuTTY de novo.
+Para portas de dois dígitos, escreva `\\.\COM10`. Quando o DS1 acender, o arquivo chegou. Depois de apertar KEY_UP, pode abrir o PuTTY de novo.
 :::
 
 Aí aperte KEY_UP e KEY1. E, com o `ram.bin`, aperte KEY0. Na nossa placa, foi assim:
@@ -240,15 +255,15 @@ Um bootloader de verdade faz mais. Ele não espera um botão: roda o programa no
 - O bootloader fica onde o chip começa. O programa novo mora depois dele, ou na RAM.
 - O arquivo do linker diz onde um programa vai morar, então cada lugar pede a sua própria compilação.
 - O bootloader nunca substitui a si mesmo, então sempre dá para tentar de novo.
-- Olhe os dois primeiros números antes de fazer a mudança ou de pular.
+- Olhe os dois primeiros números antes de gravar ou de pular.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Você já fez a mudança de um programa e aperta KEY2. O KEY1 ainda roda o programa?
+## Você já gravou um programa na flash e aperta KEY2. O KEY1 ainda roda o programa?
 
-Roda! O KEY2 só esvazia a caixa de correio. O que já se mudou para a flash continua lá, e o KEY1 olha a flash, não o correio.
+Roda! O KEY2 só esvazia o buffer. O que está na flash continua lá, e o KEY1 olha a flash, não o buffer.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -273,7 +288,7 @@ int main(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Falta a linha do `VTOR`. Depois de meio segundo, o timer toca, e o chip procura na lista do *bootloader*. O bootloader não conhece timer nenhum, então lá só tem o nosso `Default_Handler`, que é um loop sem fim.
+Falta a linha do `VTOR`. Depois de meio segundo, a interrupção do timer dispara, e o chip procura na lista do *bootloader*. O bootloader não conhece timer nenhum, então lá só tem o nosso `Default_Handler`, que é um loop sem fim.
 
 A gente testou e parou o chip com o debugger. Ele estava exatamente ali, dentro de um programa que nem devia mais estar rodando.
 :::
@@ -281,7 +296,7 @@ A gente testou e parou o chip com o debugger. Ele estava exatamente ali, dentro 
 ## Agora é com você {#your-turn}
 
 1. Faça o bootloader rodar o programa novo sozinho depois de dois segundos, a não ser que você esteja segurando o KEY2.
-2. Depois de um reset, o `ram.bin` continua na RAM, mas o bootloader se recusa a rodar ele, porque o tamanho da carta voltou a ser 0. Como ele poderia descobrir que o programa antigo ainda está bom?
+2. Depois de um reset, o `ram.bin` continua na RAM, mas o bootloader se recusa a rodar ele, porque o tamanho do arquivo voltou a ser 0. Como ele poderia descobrir que o programa antigo ainda está bom?
 3. Acrescente um *checksum*. Para começar, somar todos os bytes já basta. Como fazer a soma chegar ao bootloader? (O chip também tem uma parte chamada CRC. Cuidado: o resultado dela não é o que a maioria das ferramentas do computador dá.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
@@ -290,6 +305,6 @@ Este capítulo segue o capítulo 54 do guia original (páginas 816 a 832 do PDF)
 
 - Lá, os endereços são ajustados nas janelas do Keil, e o resultado vira um `.bin` com outro programa. A gente tem um arquivo de linker e uma linha no `Makefile`.
 - Ele envia os programas dos capítulos da tela. O nosso só pisca e dá oi, para todo mundo conseguir ver.
-- A caixa de correio de lá tem 55 KB, e um programa na RAM só pode ter 48. A gente usa 48 para os dois.
-- Quando o KEY_UP não tem nada para colocar na flash, ele avisa na tela. A gente usa a janela serial.
+- O buffer de lá tem 55 KB, e um programa na RAM só pode ter 48. A gente usa 48 para os dois.
+- Quando o KEY_UP não tem nada para gravar, ele avisa na tela. A gente usa a janela serial.
 - Ele confere só os primeiros dígitos de um endereço. A gente confere um pouco mais antes de pular.

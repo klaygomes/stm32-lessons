@@ -12,11 +12,11 @@ Of course, with so much room, you don't want to wait for ages until everything h
 
 ## Four wires, and nobody waits
 
-**SPI** stands for *serial peripheral interface*. It has a beat, like I2C, and somebody who taps it. But a lot of things that make I2C slow are simply missing. There's no address, no answer after each byte, and no "I let go". Both sides push their lines up and down with all their strength, and that's quick.
+**SPI** stands for *serial peripheral interface*. It has a clock, like I2C, and somebody who drives it. But a lot of things that make I2C slow are simply missing. There's no address, no answer after each byte, and no "I let go". Both sides push their lines up and down with all their strength, and that's quick.
 
 It takes four wires for that:
 
-- **SCK** is the beat. We tap it.
+- **SCK** is the clock. We drive it.
 - **MOSI**, *master out, slave in*. We talk on this one.
 - **MISO**, *master in, slave out*. The other one talks here, at the same time.
 - **CS**, *chip select*. We pull it down when we mean *you*.
@@ -25,12 +25,12 @@ If there are three chips, they share the first three wires, but each of them has
 
 ## You can't get something for nothing
 
-SPI has a very funny habit. Look at what happens inside. Each side has a little row with eight bits, and the two rows are connected in a ring. With each beat, everybody pushes one bit over to the other side:
+SPI has a very funny habit. Look at what happens inside. Each side has a little row with eight bits (a *shift register*), and the two rows are connected in a ring. With each clock pulse, both push one bit over to the other side:
 
 ::: {#fig-swap-lab}
 {{< include ../diagrams/_swap-lab.qmd >}}
 
-Give it eight beats, and see what happens to the two bytes. (We've drawn our own row the other way round, with the first bit on the right. That way, you can see the ring.)
+Give it eight clock pulses, and see what happens to the two bytes. (We've drawn our own row the other way round, with the first bit on the right. That way, you can see the ring.)
 :::
 
 They *swap*. You can't send without getting something back, and you can't get anything without sending. If you only want to talk, you throw away what comes back. And if you only want to listen, you send something that doesn't matter, usually `0xFF`.
@@ -45,22 +45,37 @@ Our chip has three SPIs. The flash is connected to the second one, and that's on
 ```{.c include="../../examples/41-spi-flash/spi.c" snippet="pins" dedent=4}
 ```
 
-And then the form:
+The SPI drives SCK and MOSI itself, the way the serial port drives its TX pin in @sec-usart. MISO is an input with a pull-up, so that it doesn't float while no chip is talking.
 
+And then the struct with the settings:
+
+:::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/spi.c" snippet="form" dedent=4}
 ```
 
-Most of it is easy to guess. Two of the lines aren't:
+1. `2Lines_FullDuplex` Two data wires, and both directions at the same time.
+2. `SPI_Mode_Master` We drive the clock.
+3. `SPI_CPOL_High` The clock rests high when nothing's going on.
+4. `SPI_CPHA_2Edge` Data is read on the second edge. Our flash chip accepts this pair.
+5. `SPI_NSS_Soft` We take care of CS ourselves.
+6. `SPI_BaudRatePrescaler_2` Divides the clock of APB1 by 2.
+7. `SPI_FirstBit_MSB` The biggest bit goes first, as the flash chip expects.
+8. `SPI_CRCPolynomial` For a checksum that we don't use.
+::::
 
-- `CPOL` says where the beat rests when nothing's going on, up or down. And `CPHA` says whether we look at the data on the first or on the second edge of each beat. That makes four combinations, and both sides have to agree. Our flash chip is happy with "up" and "the second one".
-- `NSS_Soft` means that we take care of CS ourselves.
-
-And the speed? SPI2 lives on APB1, with 36 MHz. Divided by 2, that's 18 million bits per second. Do you remember I2C? It was at about 80,000.
+And the speed? SPI2 lives on APB1, with 36 MHz. Divided by that 2, that's 18 million bits per second. Do you remember I2C? It was at about 80,000.
 
 Here's the function that does it all:
 
+:::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/spi.c" snippet="swap"}
 ```
+
+1. `SPI_I2S_FLAG_TXE` Wait until the transmit register is empty.
+2. `SPI_I2S_SendData` Writing the byte starts eight clock pulses.
+3. `SPI_I2S_FLAG_RXNE` A byte has arrived, so the eight pulses are over.
+4. `SPI_I2S_ReceiveData` The byte that came back. Reading it clears `RXNE`.
+::::
 
 ## What's your name?
 
@@ -74,14 +89,14 @@ Now for the flash chip. This is what we'd like to do with it, in `storage.h`:
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="names"}
 ```
 
-`TALK_TO_IT` is our CS, on PB12. It has to be up from the very beginning. And we do the same for the radio on PG7, in case there's one in the socket. It should keep quiet:
+`TALK_TO_IT` is our CS, on PB12. It has to be high from the very beginning, so we set it before the pin becomes an output. And we do the same for the radio on PG7, in case there's one in the socket. It should keep quiet:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="init"}
 ```
 
 Let's be polite and ask for its name first. We pull CS down, send the command, and then swap three more bytes, just to hear the answer:
 
-```{.c include="../../examples/41-spi-flash/storage.c" snippet="name"}
+```{.c include="../../examples/41-spi-flash/storage.c" snippet="ask-name"}
 ```
 
 The first byte is the company, and the last one tells you the size. Ours says `684018`. The guide says that there should be an EN25Q128, and in the drawing, it's a W25Q128. And ours is neither! `68` is a company called Boya. That's quite normal, the factory buys whatever's available. They all understand the same commands. The `18` at the end is the important part. `0x18` is 24, and 2 to the power of 24 bytes is 16 megabytes.
@@ -130,20 +145,33 @@ And how do I know that it's finished?
 
 Here are both:
 
+:::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="wait"}
 ```
 
-With these two, erasing is easy:
+1. `SPI2_Swap(ALLOW)` The command *write enable*. It counts when CS goes up again.
+2. `ARE_YOU_BUSY` Asks for the status byte, which comes with each further swap.
+3. `& 1` Its lowest bit is 1 while the chip is still erasing or writing.
+::::
+
+With these two, erasing is easy. The chip starts when CS goes up:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="erase"}
 ```
 
 It took ours 39 milliseconds. All the 4096 bytes are `0xFF` after that.
 
-And writing? You already know this one from the EEPROM. There's a waiting room again, only bigger, 256 bytes. If you send more, it starts from the beginning and overwrites itself. So we stop at the end of each *page*, wait, and go on:
+And writing? You already know this one from the EEPROM. There's a buffer again, only bigger, 256 bytes. If you send more, it starts from the beginning and overwrites itself. So we stop at the end of each *page*, wait, and go on:
 
+:::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="write"}
 ```
+
+1. `allow_changes` Every page needs its own permission.
+2. `address % PAGE_SIZE != 0` The loop stops when the next address would start a new page.
+3. `TALK_TO_IT = 1` CS goes up, and now the chip really writes.
+4. `wait_until_done` We wait before the next page.
+::::
 
 ::: {.danger}
 Your chip isn't empty! When we looked into ours, we found a small disk at the beginning, and Chinese letters from the 12th megabyte on. They were put there at the factory, for other programs. If you erase them, they're gone. So we only use the very last sector, and that one was free.
@@ -161,7 +189,7 @@ How do we know how much is already in the diary? We just read, until we come to 
 ```{.c include="../../examples/41-spi-flash/main.c" snippet="show"}
 ```
 
-After that, every line that you type is written behind the last one. There's no need to erase, because there's still empty paper. Only when you press KEY_UP, we take a new sheet:
+After that, every line that you type is written behind the last one. There's no need to erase, because there are still erased bytes. Only when you press KEY_UP, we erase the sector:
 
 ```{.c include="../../examples/41-spi-flash/main.c" snippet="main"}
 ```
@@ -201,7 +229,7 @@ Thirteen. SCK, MOSI, MISO, and ten times CS. That's the price for being so quick
 
 ## Can you spot the bug?
 
-This program should count how often the board was started. Before you load it, you press KEY_UP in the diary, so the page is fresh. The first time, it says 1. The second time, it says 2. And then it says 1, 1, 1, and never anything else. Why?
+This program should count how often the board was started. Before you load it, you press KEY_UP in the diary, so the sector is erased. The first time, it says 1. The second time, it says 2. And then it says 1, 1, 1, and never anything else. Why?
 
 ```c
 uint8_t count;
@@ -217,9 +245,9 @@ printf("%d\r\n", count);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-Ink on ink! The first time, a 1 is written on empty paper. The second time, we want a 2, that's `00000010`, but there's a `00000001` already. Only zeros can be added, so the memory now has `00000000`. From there on, it always reads 0, and counts to 1.
+Writing on top of writing! The first time, a 1 is written into an erased byte. The second time, we want a 2, that's `00000010`, but there's a `00000001` already. Only zeros can be added, so the memory now has `00000000`. From there on, it always reads 0, and counts to 1.
 
-You could erase the sector each time, but then it's worn out after 100,000 starts. A better idea: write each new number *behind* the last one, like in our diary, and only erase when the sheet is full.
+You could erase the sector each time, but then it's worn out after 100,000 starts. A better idea: write each new number *behind* the last one, like in our diary, and only erase when the sector is full.
 :::
 
 ## Your turn

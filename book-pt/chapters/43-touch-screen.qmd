@@ -17,20 +17,20 @@ A gente continua sem uma. Então o nosso programa fica na placa, esperando com t
 
 Existem dois tipos de tela de toque. A do seu celular é a *capacitiva*: sente a eletricidade da pele, como o nosso botão de toque. O outro tipo, o *resistivo*, é mais simples, e é o que vem na maioria das telinhas para placas como a nossa. (Nas costas, ela costuma ter um chip chamado **XPT2046**. Se a sua tela tem um vidro liso e duro como o de celular, é do primeiro tipo, e este programa não vai funcionar com ela.)
 
-É um sanduíche. Tem uma folha de vidro e uma de plástico, as duas cobertas com uma coisa transparente que conduz eletricidade. Entre elas, um tiquinho de ar. Quando você aperta, as duas camadas encostam.
+É um sanduíche. Tem uma folha de vidro e uma de plástico, as duas cobertas com uma coisa transparente que conduz eletricidade. Entre elas, um tiquinho de ar. Quando você aperta, as duas camadas encostam. Essa folha dupla transparente é o *painel de toque*.
 
 ::: {.think}
 Duas folhas que se encostam: isso é um interruptor! Só que um interruptor diz apenas *se* você apertou. Como é que este vai dizer *onde*?
 :::
 
-Lembra do botão giratório azul da placa? Uma ponta fica em 3,3 V, a outra no terra, e no meio sai qualquer valor entre os dois. A camada de toque também é um botão desses, só que achatado! A gente põe 3,3 V na borda esquerda e terra na borda direita. Onde o dedo aperta, a outra camada apanha a tensão. Um chipzinho nas costas mede. Ele tem um ADC de 12 bits, ou seja, conta de 0 a 4095, e 4095 quer dizer 3,3 V.
+Lembra do potenciômetro da placa? Uma ponta fica em 3,3 V, a outra no terra, e no meio sai qualquer valor entre os dois. O painel de toque também é um potenciômetro, só que achatado! A gente põe 3,3 V na borda esquerda e terra na borda direita. Onde o dedo aperta, a outra camada apanha a tensão. Um chipzinho nas costas mede. Ele tem um ADC de 12 bits, ou seja, conta de 0 a 4095, e 4095 quer dizer 3,3 V.
 
 ::: {.pencil}
 Você aperta a um quarto de distância da borda esquerda. Que tensão a outra camada apanha? E que número o chip faz dela?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Cerca de 2,5 volts, três quartos de 3,3 V, porque o dedo ainda está a três quartos de distância do lado do terra. Isso dá um número perto de 3070. (Um vidro de verdade não usa a faixa toda, então no seu vai ser um pouco diferente.)
+Cerca de 2,5 volts, três quartos de 3,3 V, porque o dedo ainda está a três quartos de distância do lado do terra. Isso dá um número perto de 3070. (Um painel de verdade não usa a faixa toda, então no seu vai ser um pouco diferente.)
 ::::
 :::
 
@@ -38,9 +38,9 @@ Depois a gente faz a mesma coisa de cima para baixo, e pronto, temos os dois nú
 
 Aliás, é preciso *apertar* um pouquinho mesmo. Use a unha, ou um lápis sem ponta.
 
-## O vidro não conhece a tela
+## O painel de toque não conhece a tela
 
-Agora o problema. A camada foi colada em cima da imagem por uma máquina não muito caprichosa. Então o vidro tem a própria opinião sobre onde as coisas estão. Os números dele não começam em 0. Talvez ele conte da direita para a esquerda. Talvez até esteja virado em 90 graus, e o que ele chama de esquerda seja o seu lado de cima!
+Agora o problema. O painel foi colado em cima da imagem por uma máquina não muito caprichosa. Então ele tem a própria opinião sobre onde as coisas estão. Os números dele não começam em 0. Talvez ele conte da direita para a esquerda. Talvez até esteja virado em 90 graus, e o que ele chama de esquerda seja o seu lado de cima!
 
 Experimente. Primeiro sem as cruzes, depois com elas:
 
@@ -50,7 +50,7 @@ Experimente. Primeiro sem as cruzes, depois com elas:
 Desenhe alguma coisa com o dedo ou com o mouse. Onde a tinta aparece?
 :::
 
-Alguma máquina já pediu para você tocar numa cruzinha? Agora você sabe por quê! Você toca em três pontos que o programa conhece. Aí ele fica com três pares, "o vidro diz isto, e na tela isso é aquilo". E com três pares dá para calcular tudo: quanto está deslocado, quanto está esticado e como está virado. O nome disso é *calibração*.
+Alguma máquina já pediu para você tocar numa cruzinha? Agora você sabe por quê! Você toca em três pontos que o programa conhece. Aí ele fica com três pares, "o painel diz isto, e na tela isso é aquilo". E com três pares dá para calcular tudo: quanto está deslocado, quanto está esticado e como está virado. O nome disso é *calibração*.
 
 ## O arquivo com a matemática da escola
 
@@ -61,12 +61,12 @@ O primeiro arquivo novo é o `calibration.h`:
 ```{.c include="../../examples/43-touch-screen/calibration.h"}
 ```
 
-Estes seis números dizem como ir do vidro até a tela. As duas funções seguintes vão no `calibration.c`, que inclui o `calibration.h`. Usar os números é fácil:
+Estes seis números dizem como ir das coordenadas do painel até as da tela. As duas funções seguintes vão no `calibration.c`, que inclui o `calibration.h`. Usar os números é fácil:
 
 ```{.c include="../../examples/43-touch-screen/calibration.c" snippet="use"}
 ```
 
-Cada número da tela é feito de três partes: um pouco do `x` do vidro, um pouco do `y` dele e um deslocamento. Se o vidro não está nada virado, um desses pedaços é simplesmente 0.
+Cada número da tela é feito de três partes: um pouco do `x` do painel, um pouco do `y` dele e um deslocamento. Se o painel não está nada virado, um desses pedaços é simplesmente 0.
 
 Para achar os seis números, é preciso resolver dois sistemas pequenos de equações. Se você gostava disso na escola, divirta-se. Se não, é só copiar, ninguém vai perguntar nada:
 
@@ -75,11 +75,11 @@ Para achar os seis números, é preciso resolver dois sistemas pequenos de equa�
 
 Só uma coisa ali dentro interessa para nós. Se os três pontos ficam quase numa linha reta, não dá para calcular nada, porque não se sabe o que acontece fora dessa linha. Nesse caso, `area` fica perto de 0, e a função responde que não.
 
-(Será que acertamos? Inventamos três vidros diferentes: um normal, um espelhado e um virado. Depois das três cruzes, nenhum ponto da tela ficou a mais de 2 pontos do lugar.)
+(Será que acertamos? Inventamos três painéis diferentes: um normal, um espelhado e um virado. Depois das três cruzes, nenhum ponto da tela ficou a mais de 2 pontos do lugar.)
 
-## Pergunte ao vidro
+## Lendo o chip de toque
 
-O chip do vidro fala SPI. Só que os fios dele não vão para nenhum dos SPIs do nosso chip, vão para pinos comuns. Então a gente faz na mão, como fez com o I2C. Este é o `touch.h`:
+O chip de toque fala SPI. Só que os fios dele não vão para nenhum dos SPIs do nosso microcontrolador, vão para pinos comuns. Então a gente faz na mão, como fez com o I2C. Este é o `touch.h`:
 
 ```{.c include="../../examples/43-touch-screen/touch.h"}
 ```
@@ -89,26 +89,33 @@ O `touch.c` inclui `bits.h`, `delay.h` e `touch.h`, e dá nome a tudo:
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="names"}
 ```
 
-O `PRESSED` é um fio à parte. O chip puxa ele para baixo enquanto alguém está apertando, então não precisamos ficar perguntando o tempo todo.
+O `PRESSED` é um fio à parte. O chip puxa ele para baixo enquanto alguém está apertando, então não precisamos ficar perguntando o tempo todo. O `TALK_TO_IT` é o *chip select* dele. Os pinos são configurados como sempre: `SCK`, `MOSI` e o chip select como saídas, e os dois que a gente lê como entradas com pull-up.
 
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="init"}
 ```
 
-A troca é igualzinha à que a gente fez no @sec-spi-flash, só que a batida é marcada por nós:
+A troca é igualzinha à que a gente fez no @sec-spi-flash, só que o clock é a gente que gera:
 
 :::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="ask"}
 ```
 
-1. `swap(question)` Um byte faz a pergunta. `WHERE_X` é "onde, da esquerda para a direita?", e `WHERE_Y` é "onde, de cima para baixo?".
-2. `swap(0) << 8` A resposta tem 16 bits, em duas partes. O que a gente manda enquanto isso não importa.
+1. `swap(question)` Um byte de comando: `WHERE_X` pede a posição da esquerda para a direita, e `WHERE_Y`, de cima para baixo.
+2. `swap(0) << 8` A resposta tem 16 bits, em dois bytes. O que a gente manda enquanto isso não importa.
 3. `>> 3` Os nossos 12 bits ficam no meio, então empurramos para fora os três da direita.
 ::::
 
 Mas dedo não é agulha. Ele treme, e na hora em que encosta ou solta, os números pulam para todo lado. Então a gente pergunta cinco vezes, põe as respostas em ordem e fica com a do *meio*. É melhor que a média: um número maluco sozinho não estraga nada, porque ele sempre vai parar na ponta.
 
+:::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="read"}
 ```
+
+1. `sorted[place] = value` Cada resposta nova entra no seu lugar, então o vetor está sempre em ordem.
+2. `sorted[TRIES - 2] - sorted[1]` A tremida (`wobble`): o quanto as respostas se afastam, deixando de fora a menor e a maior.
+3. `sorted[TRIES / 2]` A do meio, a de número 2, contando de 0 a 4.
+4. `Touch_is_pressed() && wobble_x` Só dá 1 se o dedo continua lá e as duas tremidas ficam abaixo de `MOST_WOBBLE`, 100 dos 4095.
+::::
 
 Se as respostas continuam muito distantes umas das outras, ou se no fim o dedo já foi embora, a gente diz que não sabe. É melhor que uma resposta errada.
 
@@ -119,7 +126,7 @@ Agora o `main.c`. Ele inclui um bocado de arquivos: `stdint.h`, `calibration.h`,
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="names"}
 ```
 
-Seria uma chatice ter que tocar nas cruzes toda vez que a placa liga. Então a gente guarda os seis números na EEPROM, com um recado do lado, como a gente fez com o relógio. Escolhemos o lugar 64, depois do segredo e bem longe dos números que a fábrica escreveu ali.
+Seria uma chatice ter que tocar nas cruzes toda vez que a placa liga. Então a gente guarda os seis números na EEPROM, com um número marcador do lado, como a gente fez com o relógio. Escolhemos o endereço 64, depois do segredo e bem longe dos números que a fábrica escreveu ali.
 
 Esta função mostra uma cruz e espera um dedo:
 
@@ -149,10 +156,15 @@ Uma linha com um ponto de largura quase não se vê, então precisamos de um pin
 
 E enfim, a obra completa:
 
+:::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="main"}
 ```
 
-Enquanto o dedo está no vidro, a gente desenha do último ponto até o novo. Senão, um risco rápido sairia como uns pontinhos com buracos no meio.
+1. `saved.marker != MARKER` Sem o marcador na EEPROM, é porque ninguém calibrou ainda.
+2. `KEY_Scan(0) == KEY_UP_PRESSED` O KEY_UP calibra de novo, quando você quiser.
+3. `Touch_is_pressed() && is_drawing` Uma leitura tremida com o dedo ainda apertando não interrompe o risco. Só levantar o dedo interrompe.
+4. `brush(is_drawing ? last : now` A gente desenha do último ponto até o novo, senão um risco rápido sairia como pontinhos com buracos no meio.
+::::
 
 No `Makefile`, você precisa de `key.c`, `i2c.c`, `eeprom.c`, `lcd.c`, `draw.c`, `font.c`, `touch.c` e `calibration.c`. Rode `make flash-usb`, toque nas três cruzes e pinte!
 
@@ -169,8 +181,8 @@ A primeira cruz aparece, mas não acontece nada? Aperte mais forte, com uma cois
 :::
 
 ::: {.recap}
-- Duas camadas transparentes encostam onde você aperta. Em cada direção, elas funcionam como o botão giratório azul.
-- O vidro tem a própria opinião sobre onde as coisas estão, então três cruzes ensinam a gente a traduzir.
+- Duas camadas transparentes encostam onde você aperta. Em cada direção, elas funcionam como um potenciômetro.
+- O painel de toque tem a própria opinião sobre onde as coisas estão, então três cruzes ensinam a gente a traduzir.
 - Só acreditamos numa leitura se as respostas combinam e o dedo continua lá.
 - Os seis números ficam na EEPROM, então não é preciso fazer as cruzes de novo.
 :::
@@ -180,7 +192,7 @@ A primeira cruz aparece, mas não acontece nada? Aperte mais forte, com uma cois
 ::: {.callout-tip collapse="true" icon="false"}
 ## Esta tela consegue sentir dois dedos ao mesmo tempo?
 
-Não. Se você aperta em dois lugares, as camadas encostam duas vezes, e a tensão fica em algum ponto entre os dois. O programa acha que tem um dedo só, no meio. É por isso que celular precisa do outro tipo de vidro.
+Não. Se você aperta em dois lugares, as camadas encostam duas vezes, e a tensão fica em algum ponto entre os dois. O programa acha que tem um dedo só, no meio. É por isso que celular usa o tipo capacitivo.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -222,7 +234,7 @@ Depois de inverter, espere o dedo ir embora: `while (Touch_is_pressed()) {}`. É
 
 Este capítulo segue o capítulo 43 do guia original (páginas 597 a 621 do PDF), com algumas diferenças:
 
-- Lá, são quatro cruzes, e o programa só sabe esticar e deslocar. Com o vidro virado, precisa tentar de novo. O nosso pede três cruzes e dá conta de tudo.
-- Lá também vem um driver para um tipo de vidro de celular. A gente não tem nem essa tela nem a outra, então só escrevemos o mais simples.
+- Lá, são quatro cruzes, e o programa só sabe esticar e deslocar. Com o painel virado, precisa tentar de novo. O nosso pede três cruzes e dá conta de tudo.
+- Lá também vem um driver para um tipo de painel de celular. A gente não tem nem essa tela nem a outra, então só escrevemos o mais simples.
 - O guia explica com muito mais detalhes como funcionam as telas de celular.
 - Lá, se ninguém toca nas cruzes por dez segundos, são guardados números sem pé nem cabeça. A gente espera.

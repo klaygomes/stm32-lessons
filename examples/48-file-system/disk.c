@@ -55,17 +55,17 @@ DRESULT disk_read(BYTE drive, BYTE *data, LBA_t sector, UINT count)
 // start snippet flash
 static void write_flash(uint32_t sector, const uint8_t *data)
 {
-    static uint8_t sheet[SECTOR_SIZE];
+    static uint8_t sector_buffer[SECTOR_SIZE];
     uint32_t start = sector / PER_BIG * SECTOR_SIZE;
-    uint8_t *place = sheet + sector % PER_BIG * SMALL;
+    uint8_t *place = sector_buffer + sector % PER_BIG * SMALL;
 
-    Storage_Read(start, sheet, SECTOR_SIZE);
+    Storage_Read(start, sector_buffer, SECTOR_SIZE);
     if (memcmp(place, data, SMALL) == 0) {
         return;
     }
     memcpy(place, data, SMALL);
     Storage_Erase(start);
-    Storage_Write(start, sheet, SECTOR_SIZE);
+    Storage_Write(start, sector_buffer, SECTOR_SIZE);
 }
 // end snippet flash
 

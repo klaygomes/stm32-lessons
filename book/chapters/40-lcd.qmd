@@ -24,6 +24,8 @@ A color is a number with 16 bits: 5 for red, 6 for green, and 5 for blue. Green 
 ```{.c include="../../examples/40-lcd/draw.h" snippet="color"}
 ```
 
+Each color goes in as 0 to 255. `>> 3` (or `>> 2`) throws the smallest bits away, and `<< 11` and `<< 5` put red and green in their places, with blue at the right end.
+
 ## Pretend it's memory
 
 How do you talk to that controller? It has 16 wires for the data, and a few more that say what's going on:
@@ -90,10 +92,18 @@ Is yours smaller, for example 240 by 320? Then change the two numbers. The poste
 
 `lcd.c` asks for `bits.h`, `delay.h`, and `lcd.h`. The two addresses from above come next, and `#define LIGHT PBout(0)`, for the light behind the screen. (Some screens don't care about that pin, and are always bright.) And then a helper that sends a command with its data:
 
+:::: {.code-notes}
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="send"}
 ```
 
-The macro looks wild, but it only saves us from counting. You write `SEND(0x3A, 0x55)`, and it puts all the values into an array, and finds out how many there are.
+1. `COMMAND = command` Writes to the first address, so RS is low: a command.
+2. `DATA = *values++` Every value goes to the second address, with RS high.
+3. `...` The macro takes as many arguments as you give it after `command`.
+4. `(const uint8_t[]){__VA_ARGS__}` `__VA_ARGS__` stands for those arguments, and the whole thing is an array without a name, made on the spot.
+5. `sizeof` The size of that array in bytes, so the number of values. Nobody has to count.
+::::
+
+So `SEND(0x3A, 0x55)` becomes `send(0x3A, (const uint8_t[]){0x55}, sizeof((uint8_t[]){0x55}))`, with a count of 1.
 
 The next function is `pins_init`. 20 pins go to the FSMC, and one more, an ordinary output, is for the light:
 
@@ -102,8 +112,16 @@ The next function is `pins_init`. 20 pins go to the FSMC, and one more, an ordin
 
 And `bus_init` tells the FSMC what kind of memory it's supposed to be:
 
+:::: {.code-notes}
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="bus" dedent=4}
 ```
+
+1. `FSMC_NORSRAMStructInit` Fills all three structs with starting values.
+2. `reading.FSMC_DataSetupTime` The data phase lasts 31 clock cycles in each read, and below, 5 in each write.
+3. `FSMC_Bank1_NORSRAM4` The fourth memory area of the FSMC: it begins at `0x6C000000`, and its chip select pin is PG12, our CS.
+4. `FSMC_MemoryType_SRAM` Plain memory. The lines below give it 16 data wires and no wire that says "wait".
+5. `FSMC_NORSRAMCmd` Switches the area on. From now on, reading or writing there moves the pins.
+::::
 
 The screen is slow when we read, and quick when we write. So there are two sets of times, and that's what `ExtendedMode` is for. The numbers are steps of the 72 MHz clock. When you write, WR stays down for five of them, that's 69 billionths of a second. If your picture has strange dots in it, make these numbers bigger, and give the screen more time.
 
@@ -133,8 +151,15 @@ And what's in `settings`? A long list of numbers from the company that made the 
 
 How do you paint? You choose a window on the screen, a rectangle. And then you send one color after the other. The controller puts them next to each other, and at the end of the line, it goes on with the next one by itself.
 
+:::: {.code-notes}
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="window"}
 ```
+
+1. `x + width - 1` The last column that belongs to the window.
+2. `0x2A` Sets the first and last column. Each number has 16 bits and goes as two bytes, the upper one first.
+3. `0x2B` The same for the first and last line.
+4. `COMMAND = 0x2C` "Here come the pixels": every `DATA` after this is the next one.
+::::
 
 That's all we need from the screen. *Everything* else is built on top of these two!
 

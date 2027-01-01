@@ -1,9 +1,9 @@
 PROBLEMS = Unable to resolve|WARN|ERROR|Cannot open
-SOURCE_CHECKS = check-coverage check-goals check-terms check-files check-explorer
+SOURCE_CHECKS = check-coverage check-goals check-terms check-files check-explorer check-notes
 PAGE_CHECKS = check-tips check-versions check-downloads check-layout
 
 check:
-	@$(MAKE) --no-print-directory -j5 $(SOURCE_CHECKS)
+	@$(MAKE) --no-print-directory -j6 $(SOURCE_CHECKS)
 	@$(MAKE) --no-print-directory render
 	@$(MAKE) --no-print-directory -j3 $(PAGE_CHECKS)
 	@rsync -a --delete --exclude /pt _book/ ../preview/
@@ -17,6 +17,8 @@ check-terms:
 	@python3 tools/check_terms.py
 check-files:
 	@cmp downloads/startup.c ../examples/17-interrupts/startup.c
+check-notes:
+	@python3 tools/check_code_notes.py
 check-explorer:
 	@node tools/bit-explorer.test.cjs > /dev/null && echo "Bit explorer gives the right answers."
 

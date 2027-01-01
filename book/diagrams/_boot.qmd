@@ -6,8 +6,8 @@
     <g data-start="flash"><rect x="10" y="130" width="180" height="74" rx="8" /><text x="100" y="162" text-anchor="middle">Flash</text><text x="100" y="186" text-anchor="middle" class="small">runs your program</text></g><g data-start="bootloader"><rect x="210" y="130" width="180" height="74" rx="8" /><text x="300" y="162" text-anchor="middle">Bootloader</text><text x="300" y="186" text-anchor="middle" class="small">waits for a new program</text></g><g data-start="ram"><rect x="410" y="130" width="180" height="74" rx="8" /><text x="500" y="162" text-anchor="middle">RAM</text><text x="500" y="186" text-anchor="middle" class="small">for special tests</text></g>
   </svg>
   <form class="controls name-picks" onsubmit="return false">
-    <fieldset><legend>BOOT0 cap on</legend><label><input type="radio" name="boot0" value="0" checked> GND</label><label><input type="radio" name="boot0" value="1"> 3.3V</label></fieldset>
-    <fieldset><legend>BOOT1 cap on</legend><label><input type="radio" name="boot1" value="0" checked> GND</label><label><input type="radio" name="boot1" value="1"> 3.3V</label></fieldset>
+    <fieldset><legend>BOOT0 jumper on</legend><label><input type="radio" name="boot0" value="0" checked> GND</label><label><input type="radio" name="boot0" value="1"> 3.3V</label></fieldset>
+    <fieldset><legend>BOOT1 jumper on</legend><label><input type="radio" name="boot1" value="0" checked> GND</label><label><input type="radio" name="boot1" value="1"> 3.3V</label></fieldset>
   </form>
 </boot-lab>
 ```

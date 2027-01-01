@@ -45,18 +45,23 @@ Faça uma cópia do seu projeto do @sec-spi-flash e chame de `fonts`. Desta vez 
 
 E este é o `utf8.c`, que inclui o `utf8.h`:
 
+:::: {.code-notes}
 ```{.c include="../../examples/49-fonts/utf8.c" snippet="next"}
 ```
 
-Ele olha o primeiro byte e já sabe quantos vêm atrás. Depois pega os seis bits úteis de cada um e encaixa atrás dos outros.
+1. `first < 0x80` O byte começa com `0`: é uma letra ASCII comum, e não vem mais nada.
+2. `first >= 0xF0` Começa com `1111`, então vêm mais três bytes. O `& 0x07` joga fora os bits de aviso.
+3. `(*bytes & 0xC0) == 0x80` Só pegamos bytes que começam com `10`, assim um texto quebrado não arrasta a gente para além do fim.
+4. `letter << 6` Abre espaço para mais seis bits, e o `& 0x3F` tira esses bits do próximo byte.
+::::
 
-E por que *duas* estrelas em `const char **text`? Porque a função tem duas tarefas. Ela entrega o número e anda com o nosso dedo até a próxima letra do texto. Para a segunda, precisa saber onde o dedo está.
+E por que *duas* estrelas em `const char **text`? Porque a função tem duas tarefas. Ela entrega o número e avança o ponteiro de quem chamou até a próxima letra. Para mudar um ponteiro, precisa do endereço dele.
 
 ## Um dicionário no meio do caminho
 
 Agora temos um número, digamos, 20.320. Dá para ir até o chip de flash e buscar o caractere 20.320?
 
-Ainda não. A fonte vem da China e está organizada por uma lista chinesa chamada **GBK**. Ela nasceu de uma lista de 1980, de quando nem existia Unicode. Lá, *你* tem o número `0xC4E3`. Então a gente precisa de um dicionário que traduza de uma para a outra. E a fábrica colocou isso no chip também!
+Ainda não. A fonte vem da China e está organizada por uma lista chinesa chamada **GBK**. Ela nasceu de uma lista de 1980, de quando nem existia Unicode. Lá, *你* tem o número `0xC4E3`. Então a gente precisa de um dicionário que traduza de uma para a outra. O nome de verdade é **tabela de conversão**, e a fábrica colocou uma no chip também!
 
 ::: {.questions}
 Duas listas para as mesmas letras? A fonte não podia estar na ordem do Unicode?
@@ -71,23 +76,23 @@ No começo tem um sumariozinho. Ele diz onde está cada coisa e de que tamanho �
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="index"}
 ```
 
-O `packed` pede ao compilador para não deixar nenhum vão. No chip, os números vêm coladinhos no primeiro byte, e a gente precisa ler exatamente do mesmo jeito.
+O `packed` pede ao compilador para não deixar nenhum vão. No chip, os números vêm coladinhos no primeiro byte, e a gente precisa ler exatamente do mesmo jeito. `INDEX` é `0xC00000`, ou seja, 12 × 1024 × 1024: o 12º megabyte. E `0x55` é a marca que diz que as fontes estão lá.
 
-O dicionário tem 21.793 entradas, em ordem pelo número Unicode. Como você acha uma palavra num dicionário grosso? Não começa na página 1. Abre no meio, olha o que tem ali e já sabe qual metade jogar fora. É o jogo de adivinhação do ADC outra vez! Em no máximo 15 olhadas, você acha:
+A tabela de conversão tem 21.793 entradas, em ordem pelo número Unicode. Como você acha uma palavra num dicionário grosso? Não começa na página 1. Abre no meio, olha o que tem ali e já sabe qual metade jogar fora. É o jogo de adivinhação do ADC outra vez! Em no máximo 15 olhadas, você acha. Cada entrada tem 4 bytes, o número Unicode e o número GBK. O bloco no chip guarda essa tabela e depois a inversa, de GBK para Unicode, por isso o número de entradas é o tamanho dividido por 8:
 
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="dictionary"}
 ```
 
-Com o número GBK, dá para calcular onde o caractere está. A lista é como uma rua com 126 casas, e em cada casa moram 190 pessoas. O primeiro byte é a casa, e o segundo, a pessoa. Cada caractere ocupa 32 bytes:
+Com o número GBK, dá para calcular onde o caractere está. A lista GBK é como uma rua com 126 casas e 190 moradores em cada uma: uma tabela com 126 linhas e 190 colunas. O primeiro byte do número escolhe a linha, o segundo, a coluna, e cada caractere ocupa 32 bytes:
 
 :::: {.code-notes}
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="find"}
 ```
 
-1. `letter += 0xFEE0` Um truquezinho. A fonte também tem as letras do inglês na largura das chinesas. No Unicode, elas começam em `0xFF01`, então basta empurrar o nosso número.
-2. `letter <= 0xFFFF` O dicionário só guarda números que cabem em dois bytes. Foi mal, brócolis.
-3. `< 0x7F ? 0x40 : 0x41` Em cada casa tem uma cadeira vazia, no `0x7F`. Quem está atrás dela anda um lugar.
-4. `row * 190 + column` Casa vezes 190, mais a pessoa. Vezes 32 bytes, e lá está o seu caractere.
+1. `letter += 0xFEE0` A fonte tem as letras do inglês na largura das chinesas. No Unicode, o `!` largo é `0xFF01`, e o normal, `0x21`: a diferença é `0xFEE0`.
+2. `letter <= 0xFFFF` A tabela só guarda números que cabem em dois bytes. Foi mal, brócolis.
+3. `< 0x7F ? 0x40 : 0x41` O segundo byte começa em `0x40` e pula o `0x7F`, então depois desse buraco a gente tira um a mais.
+4. `row * 190 + column` São 190 caracteres por linha, 32 bytes cada, e lá está o seu.
 ::::
 
 O `bigfont.h` é curtinho:
@@ -101,8 +106,14 @@ Um caractere tem 16 pontos de largura e 16 de altura. Os bytes vão de cima para
 
 Se você tem uma tela, já sabe o que fazer com isso. Mas a gente quer que todo mundo veja alguma coisa, então vamos pintar na janela serial. Existem sinais para isso, *▀*, *▄* e *█*. Com eles, dá para mostrar dois pontos em cada lugar, um em cima do outro:
 
+:::: {.code-notes}
 ```{.c include="../../examples/49-fonts/main.c" snippet="banner"}
 ```
+
+1. `dots[2 * x + y / 8]` São dois bytes por coluna, então a coluna `x` começa no byte `2 * x`. O ponto de cima é o bit mais alto, por isso `7 - y % 8`.
+2. `y += 2` Uma linha de texto mostra duas linhas de pontos.
+3. `blocks[upper + 2 * lower]` Um número de 0 a 3: nada, o de cima, o de baixo ou os dois.
+::::
 
 E este é o programa. Se a letra não está na fonte, mostramos um quadrado preto:
 
@@ -132,21 +143,21 @@ Apareceu "There are no letters in your flash chip" (não há letras no seu chip 
 
 ## Como elas foram parar lá?
 
-A fábrica fez em três passos. Primeiro, um programa no computador pinta cada caractere de uma fonte normal num tamanho minúsculo e anota os pontos. Depois, os arquivos vão para um cartão SD. Aí um programa na placa copia tudo do cartão para o chip de flash, uma folha de cada vez.
+A fábrica fez em três passos. Primeiro, um programa no computador pinta cada caractere de uma fonte normal num tamanho minúsculo e anota os pontos. Depois, os arquivos vão para um cartão SD. Aí um programa na placa copia tudo do cartão para o chip de flash, um setor de 4096 bytes de cada vez.
 
 Você sabe fazer tudo isso! Ler arquivos está no @sec-file-system, e escrever no chip de flash, no @sec-spi-flash. Então, se quiser uma fonte com *ã* e *ø*, ou uma só de gatos, nada segura você. Só coloque em outro lugar, por favor, e não por cima da antiga.
 
 ::: {.recap}
 - O Unicode dá um número a cada letra, e o UTF-8 embala esse número em um a quatro bytes.
 - Uma fonte de fábrica mora no chip de flash, do 12º megabyte em diante.
-- Um dicionário transforma Unicode em GBK, e dividindo ao meio a entrada aparece depressa.
+- Uma tabela de conversão transforma Unicode em GBK, e dividindo ao meio a entrada aparece depressa.
 - O número GBK diz onde estão os 32 bytes de pontinhos.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Imagine que a fábrica tivesse esquecido de pôr o dicionário em ordem. Quanto isso ia custar?
+## Imagine que a fábrica tivesse esquecido de pôr a tabela de conversão em ordem. Quanto isso ia custar?
 
 Dividir ao meio não funcionaria mais. Você teria que ler uma entrada depois da outra, até 21.793 viagens ao chip de flash em vez de 15, para cada letra.
 :::

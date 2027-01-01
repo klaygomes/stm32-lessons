@@ -145,15 +145,29 @@ This is what it has to remember: the keys so far, what we've found, and the text
 ```{.c include="../../examples/53-pinyin/main.c" snippet="names"}
 ```
 
-What happens when you press a key? We put it behind the others, and look into the table. If nothing sounds like that, you've made a mistake, and we take the key back:
+What happens when you press a key?
 
+:::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/main.c" snippet="press"}
 ```
 
-And when you pick a character, we have to cut it out of the line. You can't just take the third byte, because each character has three of them! But `next_letter` from @sec-fonts knows how to walk from one to the next. It walks one step further, too, to measure the chosen one. Only when it still fits, we take it:
+1. `key != 1` Keys 2 to 9 carry letters, and key 1 is "delete".
+2. `length < MOST_DIGITS` 6 digits at most, because the longest syllables, like *chuang*, have 6 letters.
+3. `digits[length] = 0` Nothing in the table begins like that? Then we take the key back.
+4. `chosen = 0` After each key, we show the first sound again.
+::::
 
+And when you pick a character, we have to cut it out of the line. You can't just take the third byte, because each character has three of them!
+
+:::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/main.c" snippet="pick"}
 ```
+
+1. `number-- > 0` `next_letter` from @sec-fonts walks over `number` characters, one at a time.
+2. `next_letter(&to)` One step further, so `to - from` is the length of the chosen character in bytes.
+3. `>= sizeof(text)` We take it only if it still fits, with the 0 at the end.
+4. `strncat(text, from, to - from)` Copies just those bytes behind your text.
+::::
 
 Now for the screen. The upper part belongs to the text and the characters, in three rows of eight:
 
@@ -162,8 +176,13 @@ Now for the screen. The upper part belongs to the text and the characters, in th
 
 The letters come out of the flash chip as before. But this time, they go onto the screen, and we can make each dot twice as big, so your finger can hit them:
 
+:::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/main.c" snippet="letter"}
 ```
+
+1. `LCD_Window` A square with 16 × `size` dots on each side.
+2. `dots[2 * (column / size) + row / size / 8]` Finds a dot as in @sec-fonts. Dividing by `size` makes each dot cover `size` × `size` on the screen.
+::::
 
 ```{.c include="../../examples/53-pinyin/main.c" snippet="show"}
 ```

@@ -113,10 +113,10 @@ static void play_recording(void)
     Listener_Stop();
     Sound_Restart();
     while (f_read(&file, bytes, sizeof(bytes), &count) == FR_OK && count > 0) {
-        for (UINT at = 0; at < count; at += SOUND_BITE) {
-            while (!Sound_is_hungry()) {
+        for (UINT at = 0; at < count; at += SOUND_CHUNK) {
+            while (!Sound_wants_data()) {
             }
-            Sound_Feed(bytes + at, count - at < SOUND_BITE ? count - at : SOUND_BITE);
+            Sound_Send(bytes + at, count - at < SOUND_CHUNK ? count - at : SOUND_CHUNK);
         }
     }
     f_close(&file);

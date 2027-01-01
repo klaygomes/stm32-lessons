@@ -4,7 +4,7 @@ description: "Good night, little chip. How to use almost no power at all, and st
 
 # Standby, or teaching a chip to sleep {#sec-standby}
 
-Most of what we've built so far is terribly wasteful. Think of the light that blinks twice a second. The processor counts millions of beats, just to change one pin. It's like leaving the engine of your car running all night, because you want to drive to work in the morning.
+Most of what we've built so far is terribly wasteful. Think of the light that blinks twice a second. The processor counts millions of clock cycles, just to change one pin. It's like leaving the engine of your car running all night, because you want to drive to work in the morning.
 
 As long as your board hangs on a cable, who cares. But one day you'll build something with a battery. A sensor in the garden, a remote control, a little lamp for the tent. And then there's just one question that counts: how long will it last?
 
@@ -19,17 +19,17 @@ And then there are three ways to sleep. The deeper it is, the less power it need
 ::: {#fig-sleep-lab}
 {{< include ../diagrams/_sleep-lab.qmd >}}
 
-Where the light is still on. The deeper the sleep, the darker the house.
+What keeps working. The deeper the sleep, the less there is.
 :::
 
 In **sleep mode**, only the processor takes a nap. Everything else goes on working, and any interrupt wakes it up. It doesn't save that much, but it costs you nothing either.
 
 In **stop mode**, all the fast clocks stop, and with them nearly everything in the chip. But the RAM keeps its power, so nothing is forgotten. When somebody wakes it, your program goes on right where it was. (Only the crystal and the PLL have to be started again, so it's running at 8 MHz at first.)
 
-And in **standby**, the lights go out for real. Even the power for the RAM is cut. When it wakes up, it has forgotten everything, and starts at the beginning, like after a reset. Only a small corner stays on: the calendar, the independent watchdog, and one pin that listens.
+And in **standby**, nearly everything is switched off. Even the power for the RAM is cut. When it wakes up, it has forgotten everything, and starts at the beginning, like after a reset. Only a few things keep their power: the calendar, the independent watchdog, and one pin that listens.
 
 ::: {.mascot .romanesco}
-The independent watchdog never sleeps. If you've started it, it goes on getting hungry in standby, and it will wake you up with a bite.
+The independent watchdog never sleeps. If you've started it, it goes on counting in standby, and its reset will wake the chip.
 :::
 
 How much is it? These are ST's numbers for a smaller chip of the same family, the STM32F103C8, from its datasheet. Ours needs more, up to half as much again in the first two rows, but the picture is the same:
@@ -47,22 +47,22 @@ That's not a typing mistake. Between the first row and the last, there's a facto
 
 Today we take the deepest one, standby.
 
-## The way into bed
+## Going into standby
 
 Copy your project from @sec-printf and call it `standby`. We need two new files again. This is `standby.h`:
 
 ```{.c include="../../examples/27-standby/standby.h"}
 ```
 
-And in `standby.c`, after `#include "standby.h"`, there's the way into bed. It's really short:
+And in `standby.c`, after `#include "standby.h"`, there's the function that sends the chip to sleep. It's really short:
 
 :::: {.code-notes}
 ```{.c include="../../examples/27-standby/standby.c" snippet="enter"}
 ```
 
 1. `RCC_APB1PeriphClockCmd` The part of the chip that looks after the power is called **PWR**, and like everybody else, it needs a clock first.
-2. `PWR_WakeUpPinCmd` Who may wake us? PA0 listens all night for a step from low to high. KEY_UP is the only button that goes to 3.3 V, remember? We said we'd get to the reason later. It's the wake-up button!
-3. `PWR_ClearFlag` Cross out the old wake-up note. If it were still there from last time, the chip would wake up again at once.
+2. `PWR_WakeUpPinCmd` In standby, PA0 waits for a rising edge. That's why KEY_UP goes to 3.3 V, as we promised to explain: it's the wake-up button!
+3. `PWR_ClearFlag` Clears the old wake-up flag. If it stayed up, the chip would wake again at once.
 4. `PWR_EnterSTANDBYMode` And then, good night. We never come back from this line.
 ::::
 
@@ -74,12 +74,12 @@ When the chip wakes up, it has forgotten everything. It starts at `Reset_Handler
 Every variable is gone. So how could your program ever know that it was asleep, and not just switched on?
 :::
 
-PWR belongs to the small corner where the light stays on. It keeps two notes for us. `PWR_FLAG_SB` says "you were in standby", and `PWR_FLAG_WU` says "it was the pin that woke you". This function goes into `standby.c`, too:
+PWR keeps its power in standby, and it keeps two flags for us. `PWR_FLAG_SB` says "you were in standby", and `PWR_FLAG_WU` says "it was the pin that woke you". This function goes into `standby.c`, too:
 
 ```{.c include="../../examples/27-standby/standby.c" snippet="what"}
 ```
 
-We read them both, cross them out for the next time, and make one simple answer out of them.
+We read them both, clear them for the next time, and make one simple answer out of them.
 
 ## Lullaby
 
@@ -118,10 +118,10 @@ A reset! What a way to wake me up.
 5...
 ```
 
-Try the other yellow buttons as well. They ring, but nobody hears them.
+Try the other yellow buttons as well. Nothing happens: in standby, their pins aren't listening.
 
 ::: {.mascot .broccoli}
-Your debugger can't reach the board anymore? Don't worry, you haven't broken it. It's just fast asleep, and it doesn't answer the door. Either use `make flash-usb`, because that one resets the chip first. Or press the white button, and then type `make flash` before the five seconds are over.
+Your debugger can't reach the board anymore? Don't worry, you haven't broken it. It's just fast asleep, and it doesn't answer. Either use `make flash-usb`, because that one resets the chip first. Or press the white button, and then type `make flash` before the five seconds are over.
 :::
 
 ## Sleep well, but not too deep
@@ -143,7 +143,7 @@ So why would you ever take one of the other two? Stop has an answer.
 
 **Standby:** My one pin, the calendar, a reset, or the watchdog.
 
-**Stop:** I'm easier. Any pin that can ring an interrupt will do.
+**Stop:** I'm easier. Any pin that can trigger an interrupt will do.
 :::
 
 And if you just have a moment to spare between two interrupts, there's a single instruction for that, `__WFI();`. It means *wait for interrupt*, and it's the light sleep. You can write it into any empty loop.
@@ -151,7 +151,7 @@ And if you just have a moment to spare between two interrupts, there's a single 
 ::: {.recap}
 - Sleep stops only the processor. Stop halts the fast clocks but keeps the RAM. Standby switches off even the RAM.
 - After standby, your program starts from the top, and `PWR_FLAG_SB` tells it that it was asleep.
-- A step from low to high on PA0, your KEY_UP, wakes it.
+- A rising edge (from low to high) on PA0, your KEY_UP, wakes it.
 - Let the last letter leave before you close your eyes.
 :::
 
@@ -160,7 +160,7 @@ And if you just have a moment to spare between two interrupts, there's a single 
 ::: {.callout-tip collapse="true" icon="false"}
 ## You hold KEY_UP down while the board is falling asleep. Does it wake up again right away?
 
-It should sleep on. The pin is listening for a step from low to *high*, and if it's high already, there's no step. You have to let go and press again. (The manual warns that switching on the listening pin while it's high counts as a step, too. But we cross out that note afterwards, and ST's function does it once more.)
+It should sleep on. The pin waits for a rising edge, from low to *high*, and if it's high already, there's no edge. You have to let go and press again. (The manual warns that switching on the wake-up pin while it's high counts as an edge, too. But we clear that flag afterwards, and ST's function does it once more.)
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -185,7 +185,7 @@ Standby_Enter();
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-They start the watchdog right before going to bed. But the dog doesn't sleep! After about a second and a quarter it's hungry, nobody feeds it, and it bites. That's a reset, and everything starts from the beginning.
+They start the watchdog right before going to sleep. But the watchdog doesn't sleep! Nobody feeds it, and after about a second and a quarter it reaches 0. That's a reset, and everything starts from the beginning.
 :::
 
 ## Your turn

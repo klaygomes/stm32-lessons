@@ -8,6 +8,6 @@
     - goal: "Listar os principais recursos do STM32F103ZET6"
       where: "E o que tem dentro do nosso?"
     - goal: "Descrever os barramentos que ligam o núcleo, as memórias e os periféricos, e por que o clock de cada periférico precisa ser ligado"
-      where: "As ruas lá dentro"
+      where: "Os barramentos lá dentro"
     - goal: "Seguir um plano de estudo, dos periféricos básicos aos projetos maiores"
       where: "Como aprender isso sem enlouquecer"

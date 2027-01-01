@@ -2,35 +2,35 @@
 #include "sound.h"
 #include "timer.h"
 
-// start snippet room
-#define SEATS 32
+// start snippet ring
+#define SLOTS 32
 
-static uint8_t room[SEATS][SOUND_HEARD] __attribute__((aligned(4)));
-static volatile uint32_t came, left;
+static uint8_t ring[SLOTS][SOUND_HEARD] __attribute__((aligned(4)));
+static volatile uint32_t filled, emptied;
 
 void TIM4_IRQHandler(void)
 {
     TIM_ClearITPendingBit(TIM4, TIM_IT_Update);
-    if (came - left < SEATS && Sound_Heard(room[came % SEATS])) {
-        came++;
+    if (filled - emptied < SLOTS && Sound_Heard(ring[filled % SLOTS])) {
+        filled++;
     }
 }
-// end snippet room
+// end snippet ring
 
 // start snippet next
 const uint8_t *Listener_Next(void)
 {
-    static int is_out;
+    static int in_use;
 
-    if (is_out) {
-        left++;
-        is_out = 0;
+    if (in_use) {
+        emptied++;
+        in_use = 0;
     }
-    if (left == came) {
+    if (emptied == filled) {
         return 0;
     }
-    is_out = 1;
-    return room[left % SEATS];
+    in_use = 1;
+    return ring[emptied % SLOTS];
 }
 // end snippet next
 

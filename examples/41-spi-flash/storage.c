@@ -35,7 +35,7 @@ void Storage_Init(void)
 }
 // end snippet init
 
-// start snippet name
+// start snippet ask-name
 uint32_t Storage_Name(void)
 {
     uint32_t name = 0;
@@ -48,7 +48,7 @@ uint32_t Storage_Name(void)
     TALK_TO_IT = 1;
     return name;
 }
-// end snippet name
+// end snippet ask-name
 
 // start snippet read
 static void send_place(uint8_t command, uint32_t address)

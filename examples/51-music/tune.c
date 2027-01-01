@@ -29,23 +29,23 @@ static const uint8_t header[44] = {
 // end snippet header
 
 // start snippet play
-static uint8_t bite[SOUND_BITE];
-static int bite_size;
+static uint8_t chunk[SOUND_CHUNK];
+static int chunk_size;
 
 static void send(uint8_t byte)
 {
-    bite[bite_size++] = byte;
-    if (bite_size == SOUND_BITE) {
-        while (!Sound_is_hungry()) {
+    chunk[chunk_size++] = byte;
+    if (chunk_size == SOUND_CHUNK) {
+        while (!Sound_wants_data()) {
         }
-        Sound_Feed(bite, SOUND_BITE);
-        bite_size = 0;
+        Sound_Send(chunk, SOUND_CHUNK);
+        chunk_size = 0;
     }
 }
 
 void play_tune(void)
 {
-    bite_size = 0;
+    chunk_size = 0;
     for (unsigned i = 0; i < sizeof(header); i++) {
         send(header[i]);
     }

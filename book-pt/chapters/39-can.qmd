@@ -16,7 +16,7 @@ No I2C, você chama alguém pelo número: "Alô, número 80!" No CAN, ninguém t
 
 É como numa cozinha em que o pessoal só vai gritando o que está acontecendo. "A água ferveu!" Ninguém diz com quem está falando. Quem precisa da água escuta, e o resto continua picando cebola.
 
-Então uma mensagem tem um número que diz de que assunto ela é, o **ID**, e depois até **8 bytes** de dados. Não é muito, mas um "velocidade: 87" cabe com folga. Na nossa cozinha, a gente combina dois assuntos:
+Então uma mensagem tem um número que diz de que assunto ela é, o **ID**, e depois até **8 bytes** de dados. Não é muito, mas um "velocidade: 87" cabe com folga. Para o nosso programa, a gente combina dois IDs:
 
 ```{.c include="../../examples/39-can/main.c" snippet="names"}
 ```
@@ -35,13 +35,15 @@ No CAN, dois falando ao mesmo tempo não é acidente. É de propósito. Os dois 
 
 E todo mundo *escuta enquanto fala*. Se você diz 1 e ouve um 0, é porque outra pessoa está falando, e a mensagem dela é mais importante. Aí você para na hora, sem ficar de mal, e tenta de novo depois.
 
+No CAN, o nome disso é *arbitragem*.
+
 ::: {#fig-race-lab}
 {{< include ../diagrams/_race-lab.qmd >}}
 
 Os dois começam ao mesmo tempo. Quem passa?
 :::
 
-Ganha o número com mais zeros na frente, ou seja, **quanto menor o ID, mais importante**. Por isso o nosso alarme é o `0x010`. E o melhor: o vencedor nem percebe que houve disputa. A mensagem dele não se estraga, e não se perde tempo nenhum.
+Ganha o número com mais zeros na frente, ou seja, **quanto menor o ID, mais importante**. Por isso o nosso alarme é o `0x010`. E o melhor: o vencedor nem percebe que houve arbitragem. A mensagem dele não se estraga, e não se perde tempo nenhum.
 
 ## Alguém me ouviu?
 
@@ -64,36 +66,36 @@ Existe um ID mais comprido, o *extended ID*, de 29 bits em vez de 11, e existem 
 
 ## 500.000 bits, cortados em fatias
 
-Tudo isso parece dar um trabalhão para o nosso programa. Não dá! Tem uma parte do chip que faz quase tudo: espera o silêncio, disputa, escuta, confere e tenta de novo. A gente só precisa preencher umas fichas.
+Tudo isso parece dar um trabalhão para o nosso programa. Não dá! Tem uma parte do chip que faz quase tudo: espera o silêncio, faz a arbitragem, escuta, confere e tenta de novo. A gente só precisa preencher algumas structs.
 
 Copie o projeto do @sec-printf, chame de `can` e traga o `key.c` e o `key.h` do @sec-buttons. Este é o `can.h`:
 
 ```{.c include="../../examples/39-can/can.h"}
 ```
 
-O `can.c` inclui `string.h`, `can.h` e `delay.h`, e a `CAN_Start` começa pelos pinos. O CAN usa o **PA11** para escutar e o **PA12** para falar. Esses dois só sabem dizer 0 e 1, então entre eles e os fios compridos fica um tradutor, o **TJA1040**. É ele que empurra e solta o CANH e o CANL pela gente, e devolve para o PA11 o que está vendo. Agora, os pinos:
+O `can.c` inclui `string.h`, `can.h` e `delay.h`, e a `CAN_Start` começa pelos pinos. O CAN usa o **PA11** para escutar e o **PA12** para falar. Esses dois só sabem dizer 0 e 1, então entre eles e os fios compridos fica um transceiver, como no @sec-rs485, desta vez o **TJA1040**. É ele que empurra e solta o CANH e o CANL pela gente, e devolve para o PA11 o que está vendo. Agora, os pinos:
 
 ```{.c include="../../examples/39-can/can.c" snippet="pins" dedent=4}
 ```
 
-E agora a ficha:
+E agora a struct com os ajustes:
 
 ```{.c include="../../examples/39-can/can.c" snippet="form" dedent=4}
 ```
 
-Nesta aqui não existe um campo de "baud rate", a conta é sua. O CAN corta cada bit em fatias fininhas, e você decide quantas.
+Nesta aqui não existe um campo de "baud rate", a conta é sua. O CAN corta cada bit em fatias fininhas, os *time quanta* (o `tq` do código), e você decide quantas.
 
-- O CAN mora no APB1, com 36 MHz. Dividindo por 4, saem 9 milhões de fatias por segundo.
-- Cada bit ganha 1 + 13 + 4 = 18 fatias. Aquele 1 está sempre lá. Isso dá 500.000 bits por segundo, uma velocidade muito comum em carro.
-- Depois das primeiras 14 fatias, o chip *olha* o fio. Já é no finalzinho do bit, quando tudo se acalmou, mesmo num fio comprido.
+- O CAN mora no APB1, com 36 MHz. Dividindo por 4, saem 9 milhões de time quanta por segundo.
+- Cada bit ganha 1 + 13 + 4 = 18 deles. Aquele 1 está sempre lá. Isso dá 500.000 bits por segundo, uma velocidade muito comum em carro.
+- Depois dos primeiros 14, o chip lê o fio (é o *ponto de amostragem*). Já é no finalzinho do bit, quando tudo se acalmou, mesmo num fio comprido.
 
-O `SJW` diz o quanto o chip pode adiantar ou atrasar esse instante para não perder o passo com os outros. E o `ABOM` deixa ele voltar sozinho, caso um dia tenha que sair da sala.
+O `SJW` diz o quanto o chip pode adiantar ou atrasar esse instante para não perder o passo com os outros. E o `ABOM` deixa ele voltar sozinho, caso um dia entre em bus off.
 
 ## Quem pode entrar?
 
 Numa rede movimentada, passam milhares de mensagens por segundo, e a maioria não é para você. Por isso existe um porteiro, o *filtro*. Ele olha o ID e só deixa entrar o que você quer.
 
-Você entrega duas coisas a ele: um ID e uma *máscara*, que diz para quais bits ele deve olhar. Com máscara 0, ele não olha nada e deixa todo mundo passar. É o que a gente faz aqui:
+Você entrega duas coisas ao filtro: um ID e uma *máscara*, que diz para quais bits ele deve olhar. Com máscara 0, ele não olha nada e deixa passar qualquer mensagem. É o que a gente faz aqui:
 
 ```{.c include="../../examples/39-can/can.c" snippet="filter" dedent=4}
 ```
@@ -105,10 +107,10 @@ filter.CAN_FilterIdHigh     = 0x010 << 5;
 filter.CAN_FilterMaskIdHigh = 0x7FF << 5;
 ```
 
-A gente testou, e a velocidade não entrou mais. Aliás, são 14 porteiros desses, numerados a partir do 0. A mensagem entra se qualquer um deles disser sim.
+A gente testou, e a velocidade não entrou mais. Aliás, são 14 filtros desses, numerados a partir do 0. A mensagem entra se qualquer um deles disser sim.
 
 ::: {.pencil}
-Você dá a um porteiro o ID `0x120` e a máscara `0x7F0`. Que mensagens ele deixa entrar?
+Você dá a um filtro o ID `0x120` e a máscara `0x7F0`. Que mensagens ele deixa entrar?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
@@ -116,16 +118,24 @@ Todas as dezesseis de `0x120` a `0x12F`, e a nossa velocidade está no meio. A m
 ::::
 :::
 
-Quem entra fica esperando numa das duas salas de espera, chamadas *FIFO*. Cabem três mensagens em cada uma. *First in, first out*: quem chega primeiro sai primeiro, como fila de padaria.
+A mensagem que entra fica esperando num de dois buffers, chamados *FIFO*, e o `CAN_FilterFIFOAssignment` diz em qual. Cabem três mensagens em cada FIFO. *First in, first out*: quem chega primeiro sai primeiro, como fila de padaria.
 
 ## Diga alguma coisa
 
+:::: {.code-notes}
 ```{.c include="../../examples/39-can/can.c" snippet="say"}
 ```
 
-A `CAN_Transmit` coloca a nossa mensagem numa das três caixas de correio (as *mailboxes*), e o chip cuida do resto. Depois a gente espera até alguém ouvir. Se isso não acontecer em 10 milissegundos, a gente desiste.
+1. `frame.StdId` O ID da mensagem.
+2. `CAN_Id_Standard` Um ID de 11 bits, e não o estendido.
+3. `CAN_RTR_Data` Um quadro de dados: ele traz dados, não pede nenhum.
+4. `frame.DLC` Quantos bytes de dados vêm junto, de 0 a 8.
+5. `CAN_Transmit` Coloca o quadro numa das três *mailboxes* (caixas de correio) e devolve qual foi. O chip cuida do resto.
+6. `CAN_TransmitStatus` Responde `Ok` quando o quadro saiu e alguém confirmou o recebimento.
+7. `CAN_CancelTransmit` Ninguém em 10 milissegundos? Então a gente manda o chip parar de tentar.
+::::
 
-Escutar também é fácil. Tem alguém na sala de espera? Então a gente manda entrar:
+Escutar também é fácil. Tem mensagem na FIFO 0? Então a gente tira de lá:
 
 ```{.c include="../../examples/39-can/can.c" snippet="hear"}
 ```
@@ -173,11 +183,11 @@ O conector dos dois fios, e os jumpers.
 
 Depois ligue uma placa na outra com dois fios, `CANH` no `CANH` e `CANL` no `CANL`. Sem cruzar. Aperte o KEY_UP nas *duas*, para elas pararem de falar sozinhas. Aí aperte o KEY0 numa delas e fique de olho no DS1 da outra!
 
-Igualzinho ao RS485, o CAN precisa de 120 ohms nas duas pontas da linha, para engolir o eco. A sua placa já tem esse resistor. Com duas placas, fica perfeito. Se você quiser ligar três, a do meio não deveria ter nenhum.
+Igualzinho ao RS485, o CAN precisa de 120 ohms nas duas pontas da linha, contra as reflexões. A sua placa já tem esse resistor. Com duas placas, fica perfeito. Se você quiser ligar três, a do meio não deveria ter nenhum.
 
 ::: {.callout-note}
 ## A gente só tem uma placa
-Então testamos tudo o que dá para fazer sem companhia: falar sozinho, o porteiro e o que acontece quando não tem ninguém. Tudo isso funciona. Mas ainda não vimos duas placas conversando. Se você tem um amigo com a mesma placa, a estreia é sua!
+Então testamos tudo o que dá para fazer sem companhia: falar sozinho, o filtro e o que acontece quando não tem ninguém. Tudo isso funciona. Mas ainda não vimos duas placas conversando. Se você tem um amigo com a mesma placa, a estreia é sua!
 :::
 
 ::: {.mascot .broccoli}
@@ -188,7 +198,7 @@ Apareceu "Nobody has heard me", mesmo com duas placas? Confira os jumpers nas du
 - Quem tem número são as mensagens, não os computadores. Quem se interessa por uma mensagem escuta.
 - Quando dois começam juntos, os IDs resolvem a disputa no próprio fio, e a mensagem do vencedor chega inteira.
 - Alguém precisa dizer "recebido", senão quem mandou tenta de novo.
-- A velocidade vem do ritmo das fatias e de quantas delas formam um bit.
+- A velocidade vem de quanto dura um time quantum e de quantos deles formam um bit.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
@@ -202,7 +212,7 @@ No terceiro. Os dois começam com dois zeros. Aí o `0x0FF` diz 0 e o `0x100` di
 ::: {.callout-tip collapse="true" icon="false"}
 ## Como conseguir 250.000 bits por segundo?
 
-O jeito mais fácil é dividir por 8 em vez de 4. Aí as fatias duram o dobro, e o resto fica como está.
+O jeito mais fácil é dividir por 8 em vez de 4. Aí cada time quantum dura o dobro, e o resto fica como está.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -228,8 +238,8 @@ Então os números não são só nomes. Antes de distribuir os números, pense e
 ## Agora é com você {#your-turn}
 
 1. Mande a tensão do botão giratório azul numa mensagem de dois bytes. Como colocar um número como 3000 em bytes, e depois recuperar?
-2. Deixe entrar os alarmes e a velocidade, e mais nada. (Lembre que você tem mais de um porteiro.)
-3. Faça o chip tocar uma campainha quando chegar mensagem, em vez de ficar perguntando o tempo todo. (Ela se liga com `CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE)`, e o nome dela é `USB_LP_CAN1_RX0_IRQn`. Que nome! E, no handler, retire a mensagem com `CAN_Receive`, senão a campainha não para nunca de tocar.)
+2. Deixe entrar os alarmes e a velocidade, e mais nada. (Lembre que você tem mais de um filtro.)
+3. Faça o chip disparar uma interrupção quando chegar mensagem, em vez de ficar perguntando o tempo todo. (Ela se liga com `CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE)`, e o nome dela é `USB_LP_CAN1_RX0_IRQn`. Que nome! E, no handler, retire a mensagem com `CAN_Receive`, senão a interrupção não para nunca de disparar.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

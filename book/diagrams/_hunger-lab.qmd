@@ -11,6 +11,6 @@
     <text x="50" y="35" text-anchor="end">2048</text><text x="50" y="165" text-anchor="end">0</text>
     <text x="60" y="190">0</text><text x="620" y="190" text-anchor="end">half a second</text>
   </svg>
-  <dl class="line-states"><div><dt>A full stomach lasts</dt><dd data-shown="lasts"></dd></div><div><dt>Silence</dt><dd data-shown="silence"></dd></div><div><dt>You hear</dt><dd data-shown="verdict"></dd></div></dl>
+  <dl class="line-states"><div><dt>A full buffer lasts</dt><dd data-shown="lasts"></dd></div><div><dt>Silence</dt><dd data-shown="silence"></dd></div><div><dt>You hear</dt><dd data-shown="verdict"></dd></div></dl>
 </hunger-lab>
 ```

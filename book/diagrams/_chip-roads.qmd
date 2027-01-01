@@ -1,6 +1,6 @@
 ```{=html}
 <chip-roads class="lab">
-  <svg viewBox="0 0 640 410" role="img" aria-label="Inside the chip. On the left the Cortex-M3 processor and the DMA. In the middle the bus matrix. On the right flash, RAM, extra memory, and the AHB bus, with APB1 and APB2 below. The roads in use are highlighted.">
+  <svg viewBox="0 0 640 410" role="img" aria-label="Inside the chip. On the left the Cortex-M3 processor and the DMA. In the middle the bus matrix. On the right flash, RAM, extra memory, and the AHB bus, with APB1 and APB2 below. The buses in use are highlighted.">
     <g data-road="icode"><path d="M170 42H470" /></g>
     <g data-road="dcode"><path d="M170 85H255" /></g>
     <g data-road="system"><path d="M170 120H255" /></g>

@@ -14,12 +14,12 @@ O melhor de tudo é que o pessoal combinou *como* fazer isso. Se a gente seguir 
 
 Essas regras se chamam **FAT** e são de 1977. Foram usadas nos disquetes e continuam na maioria dos pen drives. A ideia é simples.
 
-O disco é cortado em pedaços do mesmo tamanho. Na frente, fica uma lista com o nome de todos os arquivos. Do lado de cada nome, está o tamanho do arquivo e onde fica o *primeiro* pedaço.
+O disco é cortado em pedaços do mesmo tamanho, chamados *clusters*. Na frente, fica uma lista com o nome de todos os arquivos, o *diretório*. Do lado de cada nome, está o tamanho do arquivo e qual é o *primeiro* cluster dele.
 
-E o resto? Para isso existe uma tabela grande, com um número para cada pedaço. Ele diz para onde ir *depois*. Então você vai pulando de pedaço em pedaço, como numa caça ao tesouro, até um que diz "fim".
+E o resto? Para isso existe uma tabela grande, com um número para cada cluster. Ele diz qual vem *depois*. Então você vai pulando de cluster em cluster, como numa caça ao tesouro, até um que diz "fim".
 
 ::: {.pencil}
-A lista diz que o `notes.txt` começa no pedaço 2. A tabela diz que depois do 2 vem o 5, depois do 5 vem o 6, e o 6 diz "fim". Diz também que depois do 3 vem o 4, e o 4 diz "fim". Em quais pedaços estão as suas anotações, e em que ordem?
+O diretório diz que o `notes.txt` começa no cluster 2. A tabela diz que depois do 2 vem o 5, depois do 5 vem o 6, e o 6 diz "fim". Diz também que depois do 3 vem o 4, e o 4 diz "fim". Em quais clusters estão as suas anotações, e em que ordem?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
@@ -37,7 +37,7 @@ Salve o gato, escreva duas páginas no diário, apague o gato e escreva mais tr�
 
 Foi essa tabela que deu nome à coisa toda: *file allocation table*, tabela de alocação de arquivos. E não é esperto? Um arquivo pode crescer quando quiser, mesmo sem espaço logo atrás. Ele continua em outro canto.
 
-(Você também viu por que dá para recuperar muitas fotos apagadas. Quando você apaga alguma coisa, só a lista e a tabela mudam.)
+(Você também viu por que dá para recuperar muitas fotos apagadas. Quando você apaga alguma coisa, só o diretório e a tabela mudam.)
 
 ## Deixe outra pessoa fazer
 
@@ -45,7 +45,7 @@ Dava para a gente escrever tudo isso? Claro. Mas existem nomes compridos, discos
 
 O nome é **FatFs**, e quem cuida dele há vinte anos é um engenheiro japonês que assina como ChaN. É de graça, é pequeno e está em milhões de aparelhos.
 
-O FatFs sabe tudo sobre arquivos, mas nada sobre cartões ou chips de flash. Então há uma fronteira, e ela passa bem no meio. A gente precisa responder cinco perguntas para ele: se prepare, como você está, leia um setor, escreva um setor e me conte alguma coisa sobre você. É só isso que ele quer saber.
+O FatFs sabe tudo sobre arquivos, mas nada sobre cartões ou chips de flash. Então há uma fronteira, e ela passa bem no meio. A gente precisa responder cinco perguntas para ele: se prepare, como você está, leia um setor, escreva um setor e me conte alguma coisa sobre você. Essas cinco são as *funções de disco*, e é só isso que o FatFs quer da gente.
 
 ## Baixe e arrume
 
@@ -77,42 +77,49 @@ A primeira deixa a gente preparar um disco novo, e a segunda dá algo parecido c
 
 (Cartões de 64 GB para cima costumam vir com um sistema mais novo, o exFAT. Para eles, você também colocaria o `FF_FS_EXFAT` em 1. Isso a gente não testou.)
 
-## Cinco respostas
+## As cinco funções de disco
 
 O nosso lado da fronteira fica no `disk.c`. Ele inclui `string.h`, `fatfs/ff.h`, `fatfs/diskio.h`, `card.h` e `storage.h`. O primeiro disco é o cartão, e o segundo, o chip de flash:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="names"}
 ```
 
-Só entregamos ao FatFs os primeiros 12 megabytes do chip de flash. Depois deles, ficam as letras que vieram de fábrica. E lembra do disquinho que a gente achou no comecinho do chip? Na nossa placa, era um disco FAT chamado PRECHIN, sem nenhum arquivo. É ele que vamos usar agora.
+Só entregamos ao FatFs os primeiros 12 megabytes do chip de flash, ou seja, 12 x 1.024 x 2 setores de 512 bytes. Depois deles, ficam as letras que vieram de fábrica. E lembra do disquinho que a gente achou no comecinho do chip? Na nossa placa, era um disco FAT chamado PRECHIN, sem nenhum arquivo. É ele que vamos usar agora.
 
-*Se prepare* e *como você está*:
+*Se prepare* e *como você está* são a `disk_initialize` e a `disk_status`:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="start"}
 ```
 
-*Leia*. Já temos tudo de que precisamos, é só passar adiante:
+*Leia* é a `disk_read`. Já temos tudo de que precisamos, é só passar adiante:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="read"}
 ```
 
-Escrever no cartão é igualmente fácil. Já o chip de flash dá trabalho! O FatFs escreve em pedacinhos de 512 bytes. E lembra que só dá para apagar uma folha inteira, de 4.096?
+Escrever no cartão é igualmente fácil. Já o chip de flash dá trabalho! O FatFs escreve 512 bytes de cada vez. E lembra que o chip de flash só apaga um setor inteiro, de 4.096 bytes?
 
 ::: {.think}
-Você está com 512 bytes novos na mão, e o lugar deles é no meio de uma folha. Como colocar lá sem perder os outros 3.584?
+Você está com 512 bytes novos na mão, e o lugar deles é no meio de um setor do chip de flash. Como colocar lá sem perder os outros 3.584?
 :::
 
-Pegamos a folha, trocamos o pedacinho e escrevemos tudo de volta:
+Copiamos o setor do chip para a RAM, trocamos a nossa parte e escrevemos tudo de volta:
 
+:::: {.code-notes}
 ```{.c include="../../examples/48-file-system/disk.c" snippet="flash"}
 ```
 
-(Se nada mudou, a gente nem encosta. Economiza um monte de papel. Este chip se gasta, então não deixe um programa escrever nele o tempo todo. Para isso, use um cartão.)
+1. `sector_buffer[SECTOR_SIZE]` Uma cópia, na RAM, de um setor do chip de flash.
+2. `sector / PER_BIG * SECTOR_SIZE` Oito setores do FatFs cabem em um do chip. É aqui que ele começa.
+3. `sector % PER_BIG * SMALL` Onde os nossos 512 bytes ficam lá dentro.
+4. `memcmp(place, data, SMALL) == 0` Nada mudou? Então nem apagamos, porque o chip se gasta.
+::::
+
+(Por isso, não deixe um programa escrever nele o tempo todo. Para isso, use um cartão.)
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="write"}
 ```
 
-E a última, *me conte alguma coisa sobre você*:
+E a última, *me conte alguma coisa sobre você*, é a `disk_ioctl`:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="questions"}
 ```
@@ -121,7 +128,7 @@ Pronto! Daqui para a frente, a gente nunca mais pensa em setor.
 
 ## Querido diário, mais uma vez
 
-No `main.c`, inclua o `fatfs/ff.h` e o `key.h`. Temos um diário no chip de flash e, quem sabe, uma cópia no cartão. Cada disco precisa de uma variável onde o FatFs guarda as anotações dele:
+No `main.c`, inclua o `fatfs/ff.h` e o `key.h`. Temos um diário no chip de flash e, quem sabe, uma cópia no cartão. Cada disco precisa de uma struct `FATFS`, onde o FatFs guarda o que sabe sobre ele:
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="names"}
 ```
@@ -148,8 +155,15 @@ E para copiar um arquivo? Lê um pedaço aqui, escreve ali e vai assim até acab
 
 Agora tudo junto:
 
+:::: {.code-notes}
 ```{.c include="../../examples/48-file-system/main.c" snippet="main"}
 ```
+
+1. `f_mount(&flash, "flash:", 1)` O `1` quer dizer "olhe o disco agora mesmo".
+2. `f_mkfs("flash:", 0, work` Grava um sistema de arquivos vazio. O `0` usa os ajustes de sempre, e `work` é o buffer de rascunho dele.
+3. `line_is_ready` O handler da USART, do @sec-usart, tem uma linha inteira para nós.
+4. `f_mount(&card, "card:", 0)` Com `0`, o cartão só é olhado quando a gente abre o primeiro arquivo.
+::::
 
 ::: {.questions}
 Que história é essa de *montar*?
@@ -185,9 +199,9 @@ O FatFs sempre conta o que deu errado, na forma de um número. Mostre esse núme
 :::
 
 ::: {.recap}
-- O FAT guarda uma lista de nomes e uma tabela que diz qual pedaço vem depois de qual.
-- O FatFs sabe tudo de arquivos. Você só responde às cinco perguntas dele sobre setores.
-- O chip de flash não consegue trocar só 512 bytes, então a gente reescreve a folha inteira em volta deles.
+- O FAT guarda um diretório com os nomes e uma tabela que diz qual cluster vem depois de qual.
+- O FatFs sabe tudo de arquivos. Você só escreve as cinco funções de disco dele.
+- O chip de flash não consegue trocar só 512 bytes, então a gente reescreve o setor inteiro em volta deles.
 - Formatar apaga o disco, então nunca faça isso com um cartão sem perguntar.
 :::
 
@@ -196,7 +210,7 @@ O FatFs sempre conta o que deu errado, na forma de um número. Mostre esse núme
 ::: {.callout-tip collapse="true" icon="false"}
 ## Um arquivo tem uma letra só. Quanto espaço ele ocupa no disco?
 
-Um pedaço inteiro, e um pedaço pode ter milhares de bytes. Ninguém divide pedaço com ninguém. É por isso que o seu computador mostra dois números, o tamanho e o "tamanho em disco".
+Um cluster inteiro, e um cluster pode ter milhares de bytes. Dois arquivos não dividem o mesmo cluster. É por isso que o seu computador mostra dois números, o tamanho e o "tamanho em disco".
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -221,7 +235,7 @@ f_close(&file);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-O programa nunca chega no `f_close`. Quase todos os números estão no cartão, mas ninguém anotou na lista qual é o tamanho do arquivo agora. Então continua 0.
+O programa nunca chega no `f_close`. Quase todos os números estão no cartão, mas ninguém anotou no diretório qual é o tamanho do arquivo agora. Então continua 0.
 
 Existe uma função para isso, a `f_sync`. Ela põe tudo em dia e deixa o arquivo aberto. Chame uma vez por minuto, e você perde no máximo um minuto.
 

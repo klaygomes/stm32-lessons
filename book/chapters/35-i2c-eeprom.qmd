@@ -16,12 +16,14 @@ You already know the serial port, with one wire for each direction. That's nice 
 
 **I2C** works differently. (You say "I squared C", it stands for *inter-integrated circuit*, and Philips invented it.) It has only two wires, and *everyone* is connected to the same two. It's like a room full of people, with one microphone:
 
-- **SCL** is the beat, the *clock*. Our chip taps it, and everybody follows.
-- **SDA** is the *data*, one bit for each beat.
+- **SCL** is the *clock*. Our chip makes it, and everybody follows.
+- **SDA** is the *data*, one bit for each clock pulse.
 
-With so many people in the room, you have to say who you're talking to. So everyone has a number, an *address*. You begin with "Number 80, please!", and only number 80 answers. All the others go back to sleep.
+Two wires that everybody shares like this are called a *bus*.
 
-The one who taps the beat and calls the names is the *master*, that's us. The others are *slaves*, they only speak when they're asked. (That's what the datasheets call them. In newer ones you'll also find *controller* and *target*.)
+With so many chips on one bus, you have to say who you're talking to. So everyone has a number, an *address*. You begin with "Number 80, please!", and only number 80 answers. All the others go back to sleep.
+
+The chip that makes the clock and calls the addresses is the *master*, that's us. The others are *slaves*, they only speak when they're asked. (That's what the datasheets call them. In newer ones you'll also find *controller* and *target*.)
 
 ## Nobody is allowed to push
 
@@ -53,7 +55,7 @@ There are only a few rules:
 
 1. **Begin.** The master pulls SDA down while SCL is still high. That's the signal for "Attention!"
 2. **Eight bits**, the biggest one first. SDA may only change while SCL is low. While SCL is high, the bit counts.
-3. **One answer.** For the ninth beat, the master lets go of SDA. If the other one has understood, it pulls the line down. That's called an *ACK*. If nobody pulls, the line stays high, and that's a *NACK*.
+3. **One answer.** For the ninth clock pulse, the master lets go of SDA. If the other one has understood, it pulls the line down. That's called an *ACK*. If nobody pulls, the line stays high, and that's a *NACK*.
 4. After as many bytes as you like, **the end**: SDA goes up while SCL is high.
 
 ::: {#fig-wire-lab}
@@ -101,12 +103,12 @@ And now a trick that makes everything short. Sending a bit and receiving a bit i
 ```
 
 1. `SDA = bit` Put your bit on the line. Want to listen? Then send a 1, which only means "I let go".
-2. `SCL = 1` The beat goes up, and now the bit counts.
+2. `SCL = 1` The clock goes high, and now the bit counts.
 3. `SDA_IN` Look at what's really on the line. Somebody else may be pulling it.
-4. `SCL = 0` The beat goes down, and SDA may change again.
+4. `SCL = 0` The clock goes low, and SDA may change again.
 ::::
 
-With that, a byte is quickly done, in both directions:
+With that, a byte is quickly done, in both directions, from bit 7 down to bit 0:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bytes"}
 ```
@@ -132,12 +134,18 @@ The first question is always: is there anybody? We call the address and see if w
 
 To write, we say hello, then *where* in the memory, and then the bytes. The chip moves on to the next place by itself:
 
+:::: {.code-notes}
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="write"}
 ```
 
+1. `I2C_WriteByte(address)` Where in the memory, from 0 to 255, the next bytes go.
+2. `address % PAGE_SIZE != 0` Goes on until the address reaches a multiple of 8 (`PAGE_SIZE`). Then this portion ends.
+3. `while (!EEPROM_is_there())` Waits until the chip answers again, which means that it has finished writing.
+::::
+
 Two things in there may surprise you.
 
-**It writes in small portions.** The chip collects the bytes in a little waiting room before it really writes them. If you send too many, it starts again at the beginning of the waiting room, and overwrites what you've just sent! We tried it: we sent the alphabet from A to T in one go, and got back `MNOPQRSTEFGHIJKL`. (We had started at the fifth place of a waiting room, and read back from the first. M to T had wrapped round, over the front and over our A to D.) Some of these chips have room for 8 bytes, and ours has 16. With 8, you're safe with all of them.
+**It writes in small portions.** The chip collects the bytes in a small buffer, one *page* long, before it really writes them. If you send too many, it starts again at the beginning of the page, and overwrites what you've just sent! We tried it: we sent the alphabet from A to T in one go, and got back `MNOPQRSTEFGHIJKL`. (We had started at the fifth place of a page, and read back from the first. M to T had wrapped round, over the front and over our A to D.) Some of these chips have pages of 8 bytes, and ours has 16. With 8, you're safe with all of them.
 
 **It has to wait.** Writing takes the chip some time, and while it's busy, it doesn't answer at all. That's actually handy. We simply keep asking "are you there?", until it says yes. Ours needed 1.4 milliseconds. (The original guide always waits 10, to be on the safe side.)
 
@@ -174,14 +182,14 @@ And if you switch it off, and come back next week? It'll still know. (Be careful
 We only use the beginning of the memory. When we looked into our chip, we found a few bytes near the end that somebody had already written there. They probably belong to the touch screen, which remembers there how it was adjusted. So leave everything from byte 200 on alone.
 :::
 
-## Who else is in the room?
+## Who else is on the bus?
 
 If you call every address from 0 to 127 and write down who answers, you get a list of all the chips on the two wires. It's the first thing you should do when something doesn't work. On our board, two of them said hello: `0x50`, that's our memory, and `0x68`. (That's the motion sensor, an MPU6050.)
 
 ::: {.recap}
 - I2C is two shared wires, a clock and data, and every chip on them has an address.
 - Nobody pushes. You pull a line down or let go, and resistors do the rest.
-- Every byte takes nine beats: eight bits, and the answer.
+- Every byte takes nine clock pulses: eight bits, and the answer.
 - The first byte holds the address and says whether you want to write or read.
 - Our memory keeps 256 bytes without power. We write it at most 8 bytes at a time.
 :::

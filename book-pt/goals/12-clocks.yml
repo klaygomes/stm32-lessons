@@ -4,7 +4,7 @@
     - goal: "Dizer quais são as cinco fontes de clock e para que serve cada uma"
       where: "Cinco clocks num chip só"
     - goal: "Seguir a árvore de clock de uma fonte até o SYSCLK e os dois barramentos de periféricos"
-      where: "Siga a batida"
+      where: "Siga o clock"
     - goal: "Explicar o que a SystemInit prepara antes da main"
       where: "O que a SystemInit faz o dia inteiro?"
     - goal: "Mudar o clock do sistema e ver o LED piscar mais devagar, sem passar de 72 MHz"

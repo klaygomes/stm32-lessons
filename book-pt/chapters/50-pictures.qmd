@@ -12,15 +12,22 @@ Então agora a placa vai aprender a ler os mesmos arquivos que o seu computador.
 
 ::: {.callout-note}
 ## Não deu para testar tudo
-Continuamos sem tela e sem cartão. Então colocamos uma foto no disquinho do chip de flash, deixamos a placa de verdade desembrulhar a foto (um programador diria *descompactar*) e somamos todas as cores que ela mandou para a tela. Depois fizemos o mesmo num computador. As duas somas bateram exatamente, nos 153.600 pontos. A figura mais adiante é o que o computador viu.
+Continuamos sem tela e sem cartão. Então colocamos uma foto no disquinho do chip de flash, deixamos a placa de verdade descompactar a foto e somamos todas as cores que ela mandou para a tela. Depois fizemos o mesmo num computador. As duas somas bateram exatamente, nos 153.600 pontos. A figura mais adiante é o que o computador viu.
 :::
 
 ## BMP, o honesto
 
-O tipo de arquivo de imagem mais simples se chama **BMP**. Ele não esconde nada. Na frente, vem uma tabelinha: a largura, a altura, quantos bits por ponto. Depois vêm os pontos, um atrás do outro, três bytes cada. Azul, verde, vermelho.
+O tipo de arquivo de imagem mais simples se chama **BMP**. Ele não esconde nada. Na frente, vem um **cabeçalho**, uma tabelinha: a largura, a altura, quantos bits por ponto. Depois vêm os pontos, um atrás do outro, três bytes cada. Azul, verde, vermelho.
 
+:::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="header"}
 ```
+
+1. `char letters[2]` Todo arquivo BMP começa com as letras B e M.
+2. `uint32_t dots_start` Onde está o primeiro ponto, em bytes desde o começo. A gente pula para lá em vez de adivinhar.
+3. `uint16_t layers, bits` `bits` é o número de bits por ponto. A gente só aceita 24.
+4. `uint32_t squeezed` 0 quer dizer que os pontos não estão comprimidos, o único tipo que a gente lê.
+::::
 
 Lembra do `packed` das fontes? O arquivo não tem vãos, então a nossa `struct` também não pode ter.
 
@@ -71,7 +78,7 @@ E não é truque, viu? A página desmonta a imagem de verdade e monta de novo, t
 
 É por isso também que o JPEG é ótimo para foto e péssimo para texto. Procure as nuvenzinhas sujas em volta das letras de um print ruim! Elas vêm dos padrões que faltam. (O JPEG faz mais algumas coisas. Guarda as cores com menos precisão que o brilho, por exemplo, porque os seus olhos nem ligam.)
 
-## Deixe outra pessoa desembrulhar
+## Deixe outra pessoa descompactar
 
 Dava para a gente escrever isso? Você acabou de ver a ideia, mas os detalhes iam ocupar a gente por semanas. Então vamos pedir ajuda a um velho amigo. O ChaN, que escreveu o FatFs, também escreveu um leitorzinho de JPEG, o **TJpgDec**. Ele precisa de menos de 4 KB de memória.
 
@@ -104,34 +111,47 @@ No `picture.c`, você precisa de `stdint.h`, `stdlib.h`, `string.h`, `strings.h`
 
 A `strcasecmp` não liga para maiúsculas e minúsculas. Câmera adora escrever `.JPG`. E por que olhamos a primeira letra? O Mac gosta de deixar um arquivinho escondido do lado de cada foto, com um nome tipo `._beach.jpg`. Ali não tem praia nenhuma.
 
-A maioria das fotos é maior que a nossa tela. Então pegamos um ponto sim, um não, ou um a cada três, até caber:
+A maioria das fotos é maior que a nossa tela. Então pegamos um ponto sim, um não, ou um a cada três, até caber. A `divide_up` arredonda para cima: uma foto com 650 pontos de largura precisa de um passo de 3, e não de 2, para caber nos nossos 320.
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="fit"}
 ```
 
-E assim se mostra um BMP. Lemos a tabela, conferimos se é de um tipo que a gente entende e vamos linha por linha. (Escreva `#define WIDEST 2048` acima. É a imagem mais larga que aceitamos.)
+E assim se mostra um BMP. Lemos o cabeçalho, conferimos se é de um tipo que a gente entende e vamos linha por linha. (Escreva `#define WIDEST 2048` acima. É a imagem mais larga que aceitamos.)
 
+:::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="bmp"}
 ```
+
+1. `static uint8_t line[WIDEST * 3]` Uma linha do arquivo, 6144 bytes. O `static` deixa um vetor desse tamanho fora da pilha.
+2. `divide_up(header.width * 3, 4) * 4` Arredonda a linha para um múltiplo de 4 bytes, como no arquivo.
+3. `f_lseek(file` Pula direto para a linha que a gente quer, e as puladas nem são lidas.
+::::
 
 ## Toma lá, dá cá
 
 O TJpgDec não sabe nada de arquivos, e nada de telas.
 
 ::: {.think}
-Então como é que ele desembrulha uma foto do cartão na sua tela? O que ele teria que pedir a você? Lembre como foi o combinado com o FatFs.
+Então como é que ele descompacta uma foto do cartão na sua tela? O que ele teria que pedir a você? Lembre como foi o combinado com o FatFs.
 :::
 
 É a mesma ideia daquela vez. A gente entrega duas funções. Com uma, ele *pede bytes*. Com a outra, ele *devolve um ladrilho* já pronto:
 
+:::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="jpeg"}
 ```
 
-Ele também sabe deixar a imagem 2, 4 ou 8 vezes menor enquanto desembrulha. Na redução de 8 vezes, isso até economiza um bocado de tempo, porque só precisa do primeiro padrão de cada ladrilho, o do "tudo igual". Então a gente vê quantas vezes tem que dividir a imagem por dois até ela caber. A foto de um celular bom continua grande demais depois disso, e aí voltamos a pular pontos.
+1. `bytes == NULL` O TJpgDec quer pular `count` bytes, então a gente só avança no arquivo.
+2. `jd_prepare` Lê o começo do JPEG, e aí sabemos o tamanho. O `&job` volta para as nossas duas funções como `decoder->device`.
+3. `halvings < 3` Dividir por dois três vezes, até 1/8, é o máximo do TJpgDec. Cada passo do `>>` corta um tamanho pela metade.
+4. `jd_decomp` Agora ele descompacta, e chama a `take_tile` para cada ladrilho.
+::::
+
+E por que reduzir já dentro do TJpgDec? Na redução de 8 vezes, isso economiza um bocado de tempo, porque ele só precisa do primeiro padrão de cada ladrilho, o do "tudo igual". A foto de um celular bom continua grande demais depois disso, e aí voltamos a pular pontos.
 
 É por isso que a `take_tile` faz tanta divisão. Ela calcula quais pontos do ladrilho sobraram e para onde vão. Às vezes não sobra nenhum.
 
-Agora os dois tipos entram pela mesma porta:
+Agora os dois tipos passam por uma função só:
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="show"}
 ```
@@ -155,7 +175,7 @@ No `Makefile`, acrescente `lcd.c`, `draw.c`, `font.c`, `picture.c`, `tjpgd/tjpgd
 ::: {#fig-broccoli-frame}
 ![](../art/lcd-broccoli.png){fig-alt="Uma tela preta com uma foto no meio: um brócolis feliz de capacete amarelo, segurando uma chave inglesa." width="240"}
 
-O primeiro convidado do nosso porta-retratos. A placa levou um terço de segundo para desembrulhar a foto.
+O primeiro convidado do nosso porta-retratos. A placa levou um terço de segundo para descompactar a foto.
 :::
 
 ::: {.mascot .broccoli}
@@ -214,6 +234,6 @@ No arquivo BMP, o azul vem primeiro. Então o vermelho e o azul trocaram de luga
 Este capítulo segue o capítulo 50 do guia original (páginas 751 a 768 do PDF), com algumas diferenças:
 
 - Lá, também se mostram GIFs e tipos mais antigos de BMP, com menos cores.
-- Lá, todos os campos da tabela do BMP são descritos. A gente usa os que precisa.
+- Lá, todos os campos do cabeçalho do BMP são descritos. A gente usa os que precisa.
 - Para pular até uma foto, lá eles mexem no FatFs. A gente percorre a pasta de novo, e o FatFs fica como está.
 - Lá também é preciso ter as fontes no chip de flash para escrever os nomes. A gente escreve na janela serial.

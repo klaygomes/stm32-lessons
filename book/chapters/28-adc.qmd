@@ -37,21 +37,21 @@ And how quick is it? It could be done in a bit more than a millionth of a second
 
 ## Don't be in too much of a hurry
 
-But before the guessing can start, the ADC has to get hold of the voltage. It has a tiny bucket inside, just like the one from @sec-touch-key. It connects it to the pin for a moment, lets it fill, and then closes the door. *Then* it plays its game, with what's in the bucket.
+But before the guessing can start, the ADC has to get hold of the voltage. It has a tiny capacitor inside. It connects it to the pin for a moment, lets it charge, and then disconnects it. *Then* it plays its game, with the voltage on that capacitor. That moment is the *sampling time*.
 
-If the voltage comes through a thin straw, the bucket needs longer to fill. If you close the door too early, you measure something wrong. So you can choose how long it stays open, from 1.5 beats of the ADC's clock up to 239.5. After the door has closed, the guessing takes another 12.5 beats. We're not in a hurry, so we leave the door open as long as we can.
+If the voltage comes through a big resistance, the capacitor needs longer to charge. If you disconnect it too early, you measure something wrong. So you can choose the sampling time, from 1.5 cycles of the ADC's clock up to 239.5. After that, the guessing takes another 12.5 cycles. We're not in a hurry, so we take the longest.
 
-We've seen how much that matters. When the cap on J8 still connected PA1 to the touch pad, we measured that. The pad goes to 3.3 V, through its one million ohms, so you'd expect the full number, 4095. We got 3728. Even 239.5 beats weren't enough for such a thin straw!
+We've seen how much that matters. When the jumper on J8 still connected PA1 to the touch pad, we measured that. The pad goes to 3.3 V, through its one million ohms, so you'd expect the full number, 4095. We got 3728. Even 239.5 cycles weren't enough for such a big resistance!
 
 ## Where can it look?
 
 The chip has three ADCs, and the first one can look at 16 different pins, one after the other. These are called *channels*. PA0 to PA7 are the channels 0 to 7, PB0 and PB1 are 8 and 9, and PC0 to PC5 are 10 to 15. If you can read one of them, you can read them all. Just check first that nothing else on the board is using that pin.
 
-There are two more channels that aren't pins at all. Number 16 is a small thermometer inside the chip, and number 17 is a reference voltage. We'll use that one in a minute.
+There are two more channels that aren't pins at all. Number 16 is a temperature sensor inside the chip, and number 17 is a reference voltage. We'll use that one in a minute.
 
 On your board, there's a blue knob next to J8. It's a resistor that you can turn, a *potentiometer*. One end is connected to 3.3 V, the other one to ground, and in the middle you can pick up anything in between. Perfect for playing!
 
-Switch the board off, and put the cap on J8 on the two lowest pins, **`ADC` and `RAD`**. (That's where it was when the board was new.) Now the knob is on PA1, and that's channel 1.
+Switch the board off, and put the jumper on J8 on the two lowest pins, **`ADC` and `RAD`**. (That's where it was when the board was new.) Now the knob is on PA1, and that's channel 1.
 
 ::: {.danger}
 Never put more than 3.3 V on a pin that you're measuring with. It can destroy the chip. And nothing below 0 V, either. If you want to measure a battery with 9 V, you have to make it smaller first, with two resistors.
@@ -71,7 +71,7 @@ Copy your project from @sec-printf and call it `adc`. The new files are `adc.h` 
 ```{.c include="../../examples/28-adc/adc.c" snippet="clock" dedent=4}
 ```
 
-Then the form. It looks like a lot, but nearly everything says "keep it simple":
+Then the struct. It looks like a lot, but nearly everything says "keep it simple":
 
 ```{.c include="../../examples/28-adc/adc.c" snippet="form" dedent=4}
 ```
@@ -83,10 +83,16 @@ Then the form. It looks like a lot, but nearly everything says "keep it simple":
 
 And now something that you haven't seen before. The ADC checks itself:
 
+:::: {.code-notes}
 ```{.c include="../../examples/28-adc/adc.c" snippet="calibrate" dedent=4}
 ```
 
-No two chips are exactly the same, and each ADC is a little bit off in its own way. So it measures its own mistake once and takes it into account from then on. That's called *calibration*. You have to ask for it, and then wait until it's done. (We wait 10 microseconds before that, because the ADC needs a moment to wake up.)
+1. `ADC_Cmd` Switches the ADC on. We give it 10 microseconds to wake up.
+2. `ADC_ResetCalibration` Clears the old correction, and the `while` waits until that's done.
+3. `ADC_StartCalibration` The ADC measures its own error and corrects for it from then on. Again we wait.
+::::
+
+No two ADCs are exactly alike, and each is a little bit off in its own way. That's why this is called *calibration*.
 
 ## Take a measurement
 
@@ -94,14 +100,15 @@ No two chips are exactly the same, and each ADC is a little bit off in its own w
 ```{.c include="../../examples/28-adc/adc.c" snippet="measure"}
 ```
 
-1. `ADC_RegularChannelConfig` Which channel, and how long the door stays open. The `1` means "first on the list". Such a list can have up to 16 entries, in any order you like. Ours has only one.
-2. `ADC_FLAG_EOC` We've said go, and now we wait for `EOC`, *end of conversion*.
-3. `ADC_GetConversionValue` Pick up the number. Reading it also takes the flag down.
-4. `sum / 16` Why measure 16 times? There's always some noise on a wire. We measured a perfectly steady voltage 2000 times, and the numbers danced between 2043 and 2056. The average hardly moves.
+1. `ADC_RegularChannelConfig` Which channel, and the longest sampling time. The `1` is its place in a list of up to 16; ours has only one.
+2. `ADC_SoftwareStartConvCmd` Go: one conversion, started by the program.
+3. `ADC_FLAG_EOC` We wait for `EOC`, *end of conversion*.
+4. `ADC_GetConversionValue` Picks up the number, and takes the flag down.
+5. `sum / 16` A wire always has some noise. A steady voltage, measured 2000 times, danced between 2043 and 2056. The average hardly moves.
 ::::
 
 ::: {.mascot .cauliflower}
-There's also a second list, for channels that are allowed to push in, like an interrupt. They're called *injected* channels. And there's a guard, the *analog watchdog*, who can call you when the voltage leaves a certain range. The ADC can even send an interrupt when it's done, so that you don't have to stand there and wait. You may never need any of this, but now you know that it exists.
+There's also a second list, for channels that are allowed to push in, like an interrupt. They're called *injected* channels. And there's the *analog watchdog*, which can tell you when the voltage leaves a certain range. The ADC can even send an interrupt when it's done, so that you don't have to stand there and wait. You may never need any of this, but now you know that it exists.
 :::
 
 ## Turn the knob
@@ -121,10 +128,10 @@ We tested the program with voltages that the chip made by itself. In the middle 
 :::
 
 ::: {.mascot .broccoli}
-Turning the knob doesn't change anything? Check the cap on J8, it's the two pins at the bottom. If you touch the touch key and the number moves, then the cap is still where it was two chapters ago.
+Turning the knob doesn't change anything? Check the jumper on J8, it's the two pins at the bottom. If you touch the touch key and the number moves, then the jumper is still where it was two chapters ago.
 :::
 
-## Is your ruler right?
+## Is your 3.3 V really 3.3 V?
 
 Here's something that surprised us. We've been saying "3.3 V" all the time, and our program believes it.
 
@@ -132,16 +139,16 @@ Here's something that surprised us. We've been saying "3.3 V" all the time, and 
 Suppose your supply is really only 3.0 V, and you measure exactly half of it. Which number comes out of the ADC? And what does our program print?
 :::
 
-The ADC can't tell that anything is wrong. For the ADC, 4095 simply means "as much as my own supply", whatever that is. It's like measuring with a ruler that somebody might have stretched.
+The ADC can't tell that anything is wrong. For the ADC, 4095 simply means "as much as my own supply", whatever that is. It's like measuring with a ruler that somebody might have stretched. The supply is the ADC's *reference voltage*.
 
-That's what channel 17 is for. Deep inside the chip there's a small voltage that's always the same, about 1.2 V, no matter how high the supply is. If you measure that, you can work out how long your ruler really is. Put these lines in `main`, right after `ADC1_Init();`:
+That's what channel 17 is for. Deep inside the chip there's a small voltage that's always the same, about 1.2 V, no matter how high the supply is. If you measure that, you can work out what your supply really is. Put these lines in `main`, right after `ADC1_Init();`:
 
 ```c
 ADC_TempSensorVrefintCmd(ENABLE);
 delay_ms(1);
 uint32_t reference = ADC1_Measure(ADC_Channel_17);
 float supply = 1.2f * 4096 / reference;
-printf("%lu, so my ruler is %.2f V long\r\n", reference, supply);
+printf("%lu, so my supply is %.2f V\r\n", reference, supply);
 ```
 
 We got 1556, and that makes **3.16 V**, not 3.3! So everything that our program prints is about 4 percent too high. For a knob, who cares. But if you want to measure a battery, that's the difference between "still fine" and "nearly empty". (To be fair, the 1.2 V aren't perfect either. ST promises something between 1.16 and 1.24.)
@@ -149,7 +156,7 @@ We got 1556, and that makes **3.16 V**, not 3.3! So everything that our program 
 ::: {.recap}
 - Twelve yes-or-no questions give a number from 0 to 4095.
 - Those 4096 steps stretch from ground to the supply voltage, whatever that really is.
-- The bucket inside needs time to fill, so we keep the door open for 239.5 beats.
+- The capacitor inside needs time to charge, so we use a sampling time of 239.5 cycles.
 - Let the ADC calibrate itself after you switch it on.
 - Nothing above 3.3 V on the pin, ever.
 :::
@@ -165,7 +172,7 @@ A quarter of 4096, so a quarter of 3.3 V. That's 0.825 V. And in binary it's `01
 ::: {.callout-tip collapse="true" icon="false"}
 ## How long does one single conversion take with our settings?
 
-21 microseconds. The door stays open for 239.5 beats, and the guessing takes 12.5 more. That's 252 beats, at 12 MHz. With the shortest setting it would be 14 beats, a bit more than one microsecond.
+21 microseconds. Sampling takes 239.5 cycles, and the guessing takes 12.5 more. That's 252 cycles, at 12 MHz. With the shortest setting it would be 14 cycles, a bit more than one microsecond.
 :::
 
 ## Can you spot the bug?
@@ -197,5 +204,5 @@ This chapter follows chapter 28 of the original guide (PDF pages 306 to 323), wi
 
 - It goes through the inside of the ADC in seven steps, with the names of all the registers. We tell the parts of the story that you need for a first measurement.
 - It starts a measurement at the end of the setup, and forgets to pick it up. So its first average has a wrong number in it.
-- It uses 3.3 V as the ruler. We checked it.
+- It takes 3.3 V as the supply voltage. We checked ours.
 - We tested it with the chip's own voltages.

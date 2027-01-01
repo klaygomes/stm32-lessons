@@ -4,7 +4,7 @@
     - goal: "Decodificar um arquivo BMP pelo cabeçalho e pelos dados dos pixels"
       where: "BMP, o honesto"
     - goal: "Mostrar imagens JPEG com a biblioteca TJpgDec"
-      where: "Deixe outra pessoa desembrulhar"
+      where: "Deixe outra pessoa descompactar"
     - goal: "Reconhecer o tipo de cada arquivo"
       where: "Isso é mesmo uma imagem?"
     - goal: "Passar pelas fotos de uma pasta, mostrando os nomes, com botões para trocar e pausar"

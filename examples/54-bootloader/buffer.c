@@ -1,9 +1,9 @@
 #include "delay.h"
-#include "mailbox.h"
+#include "buffer.h"
 #include "usart.h"
 
 // start snippet catch
-__attribute__((section(".room"))) uint8_t mailbox[MAILBOX_SIZE];
+__attribute__((section(".room"))) uint8_t buffer[BUFFER_SIZE];
 
 static volatile uint32_t came;
 static volatile int is_closed;
@@ -16,8 +16,8 @@ void USART1_IRQHandler(void)
         is_closed = 0;
         came = 0;
     }
-    if (came < MAILBOX_SIZE) {
-        mailbox[came] = byte;
+    if (came < BUFFER_SIZE) {
+        buffer[came] = byte;
     }
     came++;
 }
@@ -26,7 +26,7 @@ void USART1_IRQHandler(void)
 // start snippet size
 #define SILENCE_MS 200
 
-int Mailbox_has_news(void)
+int Buffer_has_file(void)
 {
     static uint32_t last;
 
@@ -41,12 +41,12 @@ int Mailbox_has_news(void)
     return 1;
 }
 
-uint32_t Mailbox_Size(void)
+uint32_t Buffer_Size(void)
 {
     return came;
 }
 
-void Mailbox_Forget(void)
+void Buffer_Clear(void)
 {
     came = 0;
 }

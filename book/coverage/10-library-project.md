@@ -41,7 +41,7 @@ Every point in the original, and where it went.
 | 105 | The project is named Template and saved directly in the top folder created at the start | kept | Moving in, our name is library-project |
 | 106 | Figure (Keil clicks): Project menu, New uVision Project | dropped | Keil settings; we use a Makefile |
 | 106 | Figure: Create New Project dialog in the template folder (showing Libraries, Obj, User), file name Template, Save | dropped | Keil settings; we use a Makefile |
-| 106 | 10.2.2: choose the CPU by the exact model on your board. The PZ6806L board uses the STM32F103ZET6 | kept | The shopping list for make, the first word |
+| 106 | 10.2.2: choose the CPU by the exact model on your board. The PZ6806L board uses the STM32F103ZET6 | kept | Telling make what to compile, the first word |
 | 106 | If the wanted CPU, or any CPU, is missing, the chip pack was not added when installing Keil 5 | dropped | Keil settings; we use a Makefile |
 | 106 | Keil 5, unlike Keil 4, does not ship with many MCU models; you add them yourself (see the vendor's Keil 5 installation video) | dropped | Keil settings; we use a Makefile |
 | 107 | Figure: Select Device dialog: STM32F1 Series, STM32F103, then STM32F103ZE (three numbered boxes), with the device description | dropped | Keil settings; we use a Makefile |
@@ -54,17 +54,17 @@ Every point in the original, and where it went.
 | 108 | Alternative: right-click Target 1 in the project list and choose Manage Project Items | dropped | Keil settings; we use a Makefile |
 | 108 | Figure: that right-click menu | dropped | Keil settings; we use a Makefile |
 | 108 | Create the groups User, Startup, StdPeriph_Driver and CMSIS | dropped | Keil settings; we use a Makefile |
-| 108 | User group: source files from the User folder. Startup group: the STM32 startup file. StdPeriph_Driver group: peripheral driver sources | kept | The shopping list for make, what each file is for |
-| 109 | CMSIS group: CMSIS standard files, such as the initialisation source for system and bus clocks | kept | The shopping list for make, what each file is for |
+| 108 | User group: source files from the User folder. Startup group: the STM32 startup file. StdPeriph_Driver group: peripheral driver sources | kept | Telling make what to compile, what each file is for |
+| 109 | CMSIS group: CMSIS standard files, such as the initialisation source for system and bus clocks | kept | Telling make what to compile, what each file is for |
 | 109 | Figure: project tree with the four empty groups | dropped | Keil settings; we use a Makefile |
-| 109 | Next, add files to the groups so the program can be developed | kept | The shopping list for make |
+| 109 | Next, add files to the groups so the program can be developed | kept | Telling make what to compile |
 | 109 | Figure (Keil clicks): Add Files dialog: icon (1), choose group (2), Add Files button (3), pick from folders (4), file type list (5), Add (6). The folder list shows Libraries, Listings, Obj, Objects, User | dropped | Keil settings; we use a Makefile |
 | 109 | Note: two extra folders, Objects and Listings, appear because Keil 5 creates them by default for listings, hex and similar. Move them into Obj or delete them | dropped | Keil settings; we use a Makefile |
 | 109 | The file type filter defaults to .c files | dropped | Keil settings; we use a Makefile |
 | 110 | The startup file is .s, so choose "All files (*.*)" to see it | dropped | We use our own startup file |
-| 110 | Figure: full tree. User: main.c, stm32f10x_it.c. Startup: startup_stm32f10x_hd.s. StdPeriph_Driver: stm32f10x_gpio.c, stm32f10x_rcc.c. CMSIS: system_stm32f10x.c, core_cm3.c | kept | The shopping list for make, our list; core_cm3.c is not needed to build |
-| 110 | Only 2 driver sources are added (GPIO and RCC); these two are usually needed by any STM32 program | kept | The shopping list for make |
-| 110 | Add other peripheral sources when the peripheral is used. Adding all of them also works, but compiling is slower | kept | The shopping list for make |
+| 110 | Figure: full tree. User: main.c, stm32f10x_it.c. Startup: startup_stm32f10x_hd.s. StdPeriph_Driver: stm32f10x_gpio.c, stm32f10x_rcc.c. CMSIS: system_stm32f10x.c, core_cm3.c | kept | Telling make what to compile, our list; core_cm3.c is not needed to build |
+| 110 | Only 2 driver sources are added (GPIO and RCC); these two are usually needed by any STM32 program | kept | Telling make what to compile |
+| 110 | Add other peripheral sources when the peripheral is used. Adding all of them also works, but compiling is slower | kept | Telling make what to compile |
 | 110 | 10.2.4: configuring the "magic wand" options is very important. Wrong settings explain a missing HEX file, or printf printing nothing in later experiments | dropped | Keil settings; we use a Makefile |
 | 110 | (1) Target tab: tick "Use MicroLIB", mainly for redirecting printf later, otherwise strange things happen. Leave the rest at defaults | moved | 22: printf |
 | 111 | Figure (Keil clicks): Target tab: STM32F103ZE, Xtal 12.0 MHz, latest ARM compiler, Use MicroLIB ticked, IROM1 0x8000000 size 0x80000, IRAM1 0x20000000 size 0x10000 | dropped | Keil settings; we use a Makefile |
@@ -72,13 +72,13 @@ Every point in the original, and where it went.
 | 111 | Figure: Output tab: Select Folder for Objects, Create HEX File ticked, executable named Template | dropped | make always writes main.elf and main.bin next to the code |
 | 111 | (3) Listing tab: also set the listing folder to Obj; other settings default | dropped | Keil settings; we use a Makefile |
 | 112 | Figure: Listing tab with Select Folder for Listings, paths under .\Obj\ | dropped | Keil settings; we use a Makefile |
-| 112 | (4) C/C++ tab: a library template needs macros for processor type and library. Copy into Define: USE_STDPERIPH_DRIVER,STM32F10X_HD | kept | The shopping list for make, DEFINES |
+| 112 | (4) C/C++ tab: a library template needs macros for processor type and library. Copy into Define: USE_STDPERIPH_DRIVER,STM32F10X_HD | kept | Telling make what to compile, DEFINES |
 | 112 | Warning (red): the separator is an English (ASCII) comma | dropped | We write -D for each word, no comma |
-| 112 | The library source supports many F1 chips; STM32F10X_HD selects which one. USE_STDPERIPH_DRIVER works on a similar principle; no need to dig deeper | kept | The shopping list for make, and explained |
+| 112 | The library source supports many F1 chips; STM32F10X_HD selects which one. USE_STDPERIPH_DRIVER works on a similar principle; no need to dig deeper | kept | Telling make what to compile, and explained |
 | 112 | Figure: C/C++ tab with the Define box filled, Optimization Level 0, One ELF Section per Function, All Warnings | dropped | Keil settings; we use a Makefile |
-| 112 | The paths of the files added to the groups must also be included, still on the C/C++ tab | kept | The shopping list for make, FOLDERS |
+| 112 | The paths of the files added to the groups must also be included, still on the C/C++ tab | kept | Telling make what to compile, FOLDERS |
 | 113 | Figure (Keil clicks): include path dialog: the "..." button (1), new entry (2), browse (3), pick folder (4), confirm (5), OK (6). Repeat for every header path | dropped | Keil settings; we use a Makefile |
-| 113 | Figure: finished include paths: .\User, .\Libraries\CMSIS, .\Libraries\STM32F10x_StdPeriph_Driver\inc | kept | The shopping list for make, FOLDERS, with the library's own folders |
+| 113 | Figure: finished include paths: .\User, .\Libraries\CMSIS, .\Libraries\STM32F10x_StdPeriph_Driver\inc | kept | Telling make what to compile, FOLDERS, with the library's own folders |
 | 113 | (5) ARM debug probe setup: possible only once the probe driver is installed and probe, computer and board are connected | moved | 7: the debugger is optional |
 | 113 | Note (red): assumes you bought the vendor's ARM probe | moved | 7: the debugger is optional |
 | 113 | The vendor's probe installs its driver automatically. USB goes to the computer, the other end to the board's JTAG port; this also powers the board. After Keil is configured you can download and debug | moved | 7: make flash uses CMSIS-DAP over SWD |
@@ -100,7 +100,7 @@ Every point in the original, and where it went.
 | 116 | Job 1: initialise the stack pointer, SP = __initial_sp | kept | What does ST's startup file look like?; first explained in 7 |
 | 116 | Job 2: initialise the program counter, PC = Reset_Handler | kept | What does ST's startup file look like?; first explained in 7 |
 | 116 | Job 3: initialise the interrupt vector table | kept | What does ST's startup file look like? |
-| 117 | Job 4: configure the system clock | kept | One more guest before main |
+| 117 | Job 4: configure the system clock | kept | Calling SystemInit before main |
 | 117 | Then call the C library function __main, which initialises the user stack and leads to the application's main | kept | What does ST's startup file look like? side-by-side view, corrected |
 | 117 | 10.3.1: the file looks baffling if you do not know assembly; its directives are explained in order of appearance | kept | What does ST's startup file look like? |
 | 117 | EQU: gives a numeric constant a symbolic name, like #define in C. Example: Stack_Size EQU 0x00000400 | kept | What does ST's startup file look like? dictionary |
@@ -145,6 +145,6 @@ Every point in the original, and where it went.
 | 122 | Heap and stack grow in opposite directions: heap low to high, stack high to low. Search Baidu if unfamiliar | kept | Two neighbors who share the RAM, diagram |
 | 122 | 10.3.3: what happens at reset. Code: the Reset_Handler listing | kept | What does ST's startup file look like? side-by-side view |
 | 122 | SystemInit and __main are external labels. __main is a standard C library function that initialises the user stack and finally enters main | kept | What does ST's startup file look like? side-by-side view |
-| 122 | Matching functions must be written in other files under these names, or the build fails: SystemInit() is in system_stm32f10x.c and main() is in main.c. This is why the main function is called main | kept | One more guest before main and Can you spot the bug? |
-| 122 | After reset, the reset function first calls SystemInit() to set up the system clock, then enters main() | kept | One more guest before main |
+| 122 | Matching functions must be written in other files under these names, or the build fails: SystemInit() is in system_stm32f10x.c and main() is in main.c. This is why the main function is called main | kept | Calling SystemInit before main and Can you spot the bug? |
+| 122 | After reset, the reset function first calls SystemInit() to set up the system clock, then enters main() | kept | Calling SystemInit before main |
 | 122 | Homework 1: create your own library function template by this method | kept | The whole chapter; Build it says to copy the folder |

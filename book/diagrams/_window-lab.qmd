@@ -11,6 +11,6 @@
     <text x="4" y="32">127</text><text x="12" y="170">63</text>
   </svg>
   <div class="code stacked"><figure><figcaption>In the program</figcaption><pre tabindex="0"><code><span class="line">WWDG_SetWindowValue(<i class="compare" data-shown="opens-code"></i>);</span></code></pre></figure></div>
-  <dl class="line-states"><div><dt>Opens after</dt><dd data-shown="from"></dd></div><div><dt>Closes after</dt><dd data-shown="to"></dd></div><div><dt>The dog</dt><dd data-shown="verdict"></dd></div></dl>
+  <dl class="line-states"><div><dt>Opens after</dt><dd data-shown="from"></dd></div><div><dt>Closes after</dt><dd data-shown="to"></dd></div><div><dt>The watchdog</dt><dd data-shown="verdict"></dd></div></dl>
 </window-lab>
 ```

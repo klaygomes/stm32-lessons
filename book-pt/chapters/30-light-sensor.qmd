@@ -1,16 +1,16 @@
 ---
-description: "A sua placa tem um olho. Não enxerga grande coisa, mas sabe quando alguém apaga a luz."
+description: "A sua placa tem um olho, um sensor de luz. Ele não enxerga grande coisa, mas sabe quando alguém apaga a luz."
 ---
 
-# Um olho para a sua placa {#sec-light-sensor}
+# O sensor de luz, um olho para a sua placa {#sec-light-sensor}
 
 A tela do celular escurece sozinha à noite. A lâmpada da rua acende quando o sol vai embora. Como é que eles sabem?
 
 Eles têm um olho. É um olho bem simplesinho, que não vê rosto, nem cor, nem a bagunça da sua mesa. Só sabe *o quanto está claro*, e muitas vezes é só disso que se precisa.
 
-A sua placa também tem um. E como você já sabe medir tensão, boa parte do serviço está feita.
+Esse olho é um *sensor de luz*, e a sua placa também tem um. E como você já sabe medir tensão, boa parte do serviço está feita.
 
-## Cadê o olho?
+## Cadê o sensor de luz?
 
 ::: {#fig-light-part}
 :::: {.board-photo show="2"}
@@ -38,7 +38,7 @@ Você aponta uma lanterna bem na cara do sensor. A tensão na linha sobe ou desc
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Os dois descem. Com mais luz, passa mais, e o sensor puxa com mais força para o terra. No escuro, ninguém aperta, e o R27 segura a tensão lá em cima.
+Os dois descem. Com mais luz, passa mais, e o sensor puxa com mais força para o terra. No escuro, o sensor quase não puxa, e o R27 segura a tensão lá em cima.
 ::::
 :::
 
@@ -69,7 +69,7 @@ E agora o `light.c`, que inclui o `delay.h` e o `light.h`. Compare com calma com
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="init"}
 ```
 
-Quase nada, né? Um 1 virou 3, e o pino agora é da porta F. O clock dividido por 6, a ficha, a calibração, todo o resto é igual. Essa é a parte boa desses periféricos: quem aprende um, conhece os irmãos.
+Quase nada, né? Um 1 virou 3, e o pino agora é da porta F. O clock dividido por 6, a struct, a calibração, todo o resto é igual. Essa é a parte boa desses periféricos: quem aprende um, conhece os irmãos.
 
 No final, já deixamos dito que queremos o canal 6. Nunca vamos pedir outro, então uma vez basta.
 
@@ -80,7 +80,7 @@ No final, já deixamos dito que queremos o canal 6. Nunca vamos pedir outro, ent
 ```
 
 1. `i < 20` Vinte medições desta vez, e no botão giratório foram 16.
-2. `delay_ms(1)` E isto é novidade. Por que alguém ia atrasar uma medição de propósito?
+2. `delay_ms(1)` Novidade: uma pausa de 1 ms depois de cada uma. Por que alguém ia atrasar uma medição de propósito?
 ::::
 
 Porque muita lâmpada treme! A eletricidade da tomada vai e volta 60 vezes por segundo (ou 50, dependendo do país), e a lâmpada pode ficar mais forte e mais fraca duas vezes em cada ida e volta. Você não vê, porque o olho é lento demais. Só que o ADC precisa de apenas 21 microssegundos. Se medir uma vez só, ele pode pegar a lâmpada num momento escuro, e na vez seguinte num momento claro.
@@ -89,10 +89,15 @@ Então a gente espalha as 20 medições, uma a cada milissegundo. Isso cobre cer
 
 ## Desvirando o número
 
-Ninguém quer ler "a luz está em 2703". Já uma escala de 0 (um breu) a 100 (claridade de sobra), isso sim dá para entender. Então a gente transforma em porcentagem, e tira de 100, porque a tensão vinha de ponta-cabeça:
+Ninguém quer ler "a luz está em 2703". Já uma escala de 0 (um breu) a 100 (claridade de sobra), isso sim dá para entender. Então a gente transforma em porcentagem:
 
+:::: {.code-notes}
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="level"}
 ```
+
+1. `Light_Measure() * 100 / 4095` O ADC vai de 0 a 4095 (12 bits), e esta conta leva isso para a escala de 0 a 100.
+2. `100 -` Desvira o número, porque a tensão vinha de ponta-cabeça: agora mais luz dá número maior.
+::::
 
 No `Makefile`, troque o `adc.c` pelo `light.c`. O `$(DRIVER)/src/stm32f10x_adc.c` tem que ficar, porque a gente continua usando a biblioteca. Depois, a `main`:
 

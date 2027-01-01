@@ -208,13 +208,17 @@ RCC_APB2ENR:
   kind: chip
   tip: "The clock switches for everything on the APB2 bus, including the GPIO ports."
   manual: "7.3.7"
+APB:
+  kind: chip
+  tip: "The buses APB1 and APB2, where most parts of the chip are connected."
+  manual: "3.1"
 APB2:
   kind: chip
-  tip: "The fast road inside the chip that the GPIO ports are connected to."
+  tip: "The fast bus inside the chip that the GPIO ports are connected to."
   manual: "3.1"
 AHB:
   kind: chip
-  tip: "The main road for peripherals inside the chip. RCC and the DMA are on it, and APB1 and APB2 branch off it."
+  tip: "The main bus for peripherals inside the chip. RCC and the DMA are on it, and APB1 and APB2 branch off it."
   manual: "3.1"
 ADC:
   kind: chip
@@ -261,7 +265,7 @@ R14:
   tip: "The 1K resistor that protects DS1 from too much current."
 APB1:
   kind: chip
-  tip: "The slower road inside the chip. TIM3 and TIM4 are connected to it."
+  tip: "The slower bus inside the chip. TIM3 and TIM4 are connected to it."
   manual: "3.1"
 LCKR:
   kind: chip
@@ -283,12 +287,18 @@ GPIOE_ODR:
   kind: chip
   tip: "The output register of port E."
   manual: "9.2.4"
+WHO_AM_I:
+  kind: chip
+  tip: "A register that says which chip you're talking to. The MPU6050 answers 0x68."
+NE3:
+  kind: chip
+  tip: "The FSMC's chip select for its third memory region. On your board, it's wired to the external SRAM."
 FSMC:
   kind: chip
   tip: "The part of the chip that connects extra memory or a screen."
 DMA:
   kind: chip
-  tip: "A helper that moves data around without bothering the processor."
+  tip: "Direct memory access: moves data between memory and the parts of the chip without bothering the processor."
 SDIO:
   kind: chip
   tip: "The part of the chip that talks to SD cards."
@@ -298,7 +308,7 @@ STM32:
   tip: "A large family of microcontrollers made by ST."
 CH340:
   kind: board
-  tip: "The translator between your computer's USB and the chip's serial port. It sits right behind USB2."
+  tip: "It turns your computer's USB into the serial that the chip understands. It sits right behind USB2."
 P4:
   kind: board
   tip: "The jumpers that connect the CH340 to the microcontroller. You'll find them above the CH340."
@@ -408,10 +418,10 @@ C27:
   tip: "One of the two small capacitors that help the watch crystal swing."
 BT0:
   kind: board
-  tip: "The label for BOOT0 next to the yellow caps."
+  tip: "The label for BOOT0 next to the yellow jumpers."
 BT1:
   kind: board
-  tip: "The label for BOOT1 next to the yellow caps."
+  tip: "The label for BOOT1 next to the yellow jumpers."
 CMSIS:
   kind: idea
   tip: "The agreement between ARM and the chip makers about names and basic functions, so programs look alike on all Cortex chips."
@@ -451,17 +461,17 @@ LSE:
   manual: "7.2.4"
 SYSCLK:
   kind: chip
-  tip: "The system clock. Nearly everything in the chip gets its beat from here."
+  tip: "The system clock. Nearly everything in the chip gets its clock from here."
   manual: "7.2.6"
 HCLK:
   kind: chip
-  tip: "The beat on the AHB road, and of the processor itself."
+  tip: "The clock of the AHB bus, and of the processor itself."
 PCLK1:
   kind: chip
-  tip: "The beat on APB1, the slow side road. 36 MHz at most."
+  tip: "The clock of APB1, the slow bus. 36 MHz at most."
 PCLK2:
   kind: chip
-  tip: "The beat on APB2, the fast side road. 72 MHz at most."
+  tip: "The clock of APB2, the fast bus. 72 MHz at most."
 MCO:
   kind: chip
   tip: "Lets the chip send one of its clocks out through pin PA8."
@@ -506,7 +516,7 @@ R38:
   tip: "A 10K resistor to ground. It keeps the buzzer quiet while PB8 hasn't been told what to do."
 transistor:
   kind: idea
-  tip: "A tiny electronic tap: a small current opens it, and a big one can flow."
+  tip: "A tiny electronic switch: a small current turns it on, and a big one can flow."
 PA5:
   kind: chip
   tip: "Pin 5 of port A."
@@ -546,9 +556,49 @@ EXTI0:
 EXTI1:
   kind: chip
   tip: "The interrupt that belongs to all the pins with the number 1."
+AFIO_EXTICR:
+  kind: chip
+  tip: "AFIO's registers that say which port feeds each EXTI line."
+  manual: "9.4.3"
+EXTI_IMR:
+  kind: chip
+  tip: "One bit per EXTI line: with a 1, that line may send an interrupt request."
+  manual: "10.3.1"
+EXTI_RTSR:
+  kind: chip
+  tip: "One bit per EXTI line: with a 1, a rising edge counts."
+  manual: "10.3.3"
+EXTI_FTSR:
+  kind: chip
+  tip: "One bit per EXTI line: with a 1, a falling edge counts."
+  manual: "10.3.4"
+EXTI_PR:
+  kind: chip
+  tip: "One flag per EXTI line that has seen its edge. Writing a 1 clears it."
+  manual: "10.3.6"
+TIM4_DIER:
+  kind: chip
+  tip: "Says which events of TIM4 may send an interrupt request."
+  manual: "15.4.4"
+TIM4_CR1:
+  kind: chip
+  tip: "TIM4's first control register. Bit 0 starts the counter."
+  manual: "15.4.1"
+USART1_DR:
+  kind: chip
+  tip: "USART1's data register: you write the byte to send, and read the byte received."
+  manual: "27.6.2"
+USART1_BRR:
+  kind: chip
+  tip: "The number that divides the clock of USART1 down to the baud rate."
+  manual: "27.6.3"
+USART1_CR1:
+  kind: chip
+  tip: "USART1's first control register: on switch, receiver, transmitter and interrupts."
+  manual: "27.6.4"
 EXTI:
   kind: chip
-  tip: "The part of the chip that watches the pins and rings when one of them changes."
+  tip: "The part of the chip that watches the pins and sends an interrupt request when one of them changes."
 EXTI9_5:
   kind: chip
   tip: "The interrupt that the pins with the numbers 5 to 9 share."
@@ -563,7 +613,7 @@ PC4:
   tip: "Pin 4 of port C."
 PSC:
   kind: chip
-  tip: "Prescaler: lets only every so-many-th beat through to the counter. It always divides by one more than its number."
+  tip: "Prescaler: lets only every so-many-th clock pulse through to the counter. It always divides by one more than its number."
   manual: "15.4.11"
 CNT:
   kind: chip
@@ -627,7 +677,10 @@ CCR1:
   manual: "15.4.13"
 CC1:
   kind: chip
-  tip: "Capture and compare on channel 1. The bell for a new note."
+  tip: "Capture and compare on channel 1. Its flag says there is a new capture."
+CC2:
+  kind: chip
+  tip: "The flag that says channel 2 of a timer has captured a value."
 GPIOA:
   kind: chip
   tip: "Port A: the block that controls pins PA0 to PA15."
@@ -637,7 +690,7 @@ SR:
   manual: "15.4.5"
 J8:
   kind: board
-  tip: "The row of five yellow pins next to the blue knob. A cap on it decides what gets connected to PA1: the knob or the touch pad."
+  tip: "The row of five yellow pins next to the blue knob. A jumper on it decides what gets connected to PA1: the knob or the touch pad."
 P_T:
   kind: board
   tip: "The pin on J8 that leads to the touch pad."
@@ -662,7 +715,7 @@ PC5:
   tip: "Pin 5 of port C."
 TSVREFE:
   kind: chip
-  tip: "The bit that wakes up channel 16 (the thermometer) and channel 17 (the reference voltage)."
+  tip: "The bit that wakes up channel 16 (the temperature sensor) and channel 17 (the reference voltage)."
   manual: "11.12.3"
 LS1:
   kind: board
@@ -718,9 +771,9 @@ M2M:
   manual: "13.3.3"
 BKP:
   kind: chip
-  tip: "The backup registers: 42 small boxes for notes that the coin battery keeps alive."
+  tip: "The backup registers: 42 small registers that the coin battery keeps alive."
   manual: "6.1"
-NOTE:
+MARKER:
   kind: chip
   tip: "The number that our program leaves in a backup register, to know next time that the clock is already running."
 EEPROM:
@@ -871,7 +924,7 @@ ASCII:
   tip: "The very old agreement on which number stands for which letter. 65 is an A."
 SCK:
   kind: idea
-  tip: "The beat of SPI."
+  tip: "The clock of SPI."
 MOSI:
   kind: idea
   tip: "Master out, slave in: the wire on which our chip talks."
@@ -883,7 +936,7 @@ PB12:
   tip: "Pin 12 of port B. On the Z500 it's the chip select of the flash chip."
 PB13:
   kind: chip
-  tip: "Pin 13 of port B, the beat of SPI2."
+  tip: "Pin 13 of port B, the clock of SPI2."
 PB14:
   kind: chip
   tip: "Pin 14 of port B, where SPI2 listens."
@@ -898,16 +951,19 @@ W25Q128:
   tip: "A flash chip with 16 MB from the company Winbond, the best known of its kind."
 CPOL:
   kind: idea
-  tip: "Where the beat of SPI rests: up or down."
+  tip: "Where the clock of SPI rests: up or down."
   manual: "25.3.1"
 CPHA:
   kind: idea
-  tip: "Whether SPI looks at the data on the first or on the second edge of a beat."
+  tip: "Whether SPI looks at the data on the first or on the second edge of a clock pulse."
   manual: "25.3.1"
 SPI2:
   kind: chip
   tip: "The second of the chip's three SPIs. On the Z500 it talks to the flash chip."
   manual: "25.1"
+PG12:
+  kind: chip
+  tip: "Pin 12 of port G. On the Z500 it's the chip select of the screen."
 PG7:
   kind: chip
   tip: "Pin 7 of port G. On the Z500 it's the chip select of the radio socket."
@@ -938,7 +994,7 @@ CCRCFAIL:
   manual: "22.9.11"
 RXOVERR:
   kind: chip
-  tip: "Says that the waiting room of the SDIO was full, and data got lost."
+  tip: "Says that the FIFO of the SDIO was full, and data got lost."
   manual: "22.9.11"
 FAT:
   kind: idea
@@ -980,6 +1036,9 @@ SPI1:
 XCS:
   kind: board
   tip: "The chip select of the music chip for orders and questions, on PF7."
+XRESET:
+  kind: board
+  tip: "The reset of the music chip, on PE6. While it's low, the chip sleeps."
 XDCS:
   kind: board
   tip: "The chip select of the music chip for the music itself, on PF6."
@@ -991,16 +1050,16 @@ PA6:
   tip: "Pin 6 of port A. On the Z500, the music chip talks to us here."
 PC13:
   kind: chip
-  tip: "Pin 13 of port C. On the Z500, the music chip says here that it's hungry."
+  tip: "Pin 13 of port C. On the Z500, the music chip asks here for more data (DREQ)."
 PE6:
   kind: chip
   tip: "Pin 6 of port E. On the Z500, it wakes up the music chip."
 PF6:
   kind: chip
-  tip: "Pin 6 of port F. On the Z500, it's the music chip's door for music."
+  tip: "Pin 6 of port F. On the Z500, it selects the music chip's data interface."
 PF7:
   kind: chip
-  tip: "Pin 7 of port F. On the Z500, it's the music chip's door for orders."
+  tip: "Pin 7 of port F. On the Z500, it selects the music chip's command interface."
 PCM:
   kind: idea
   tip: "Pulse code modulation: a long name for writing down a sound as plain numbers, one after the other."
@@ -1037,13 +1096,13 @@ SCSI:
   tip: "Say scuzzy. Very old commands for disks, and every USB stick still uses them."
 IP:
   kind: idea
-  tip: "Internet protocol: the envelope with the address that works all around the world."
+  tip: "Internet protocol: it carries the address that works all around the world."
 TCP:
   kind: idea
-  tip: "Like a phone call: first hello, then every byte is counted, and nothing gets lost."
+  tip: "A connection between two programs: every byte is counted, and what gets lost is sent again."
 UDP:
   kind: idea
-  tip: "Like a postcard: quick and simple, but nobody checks whether it arrives."
+  tip: "Sends single packets, called datagrams: quick and simple, but nobody checks whether they arrive."
 MAC:
   kind: idea
   tip: "The number of a network card, with six bytes. No two in the world should be the same."
@@ -1068,16 +1127,16 @@ GPIOD_CRH:
   manual: "9.2.2"
 PC8:
   kind: chip
-  tip: "Pin 8 of port C. Like every pin with an 8, it can only use EXTI wire 8."
+  tip: "Pin 8 of port C. Like every pin with an 8, it can only use EXTI line 8."
 PD8:
   kind: chip
-  tip: "Pin 8 of port D. It has to share EXTI wire 8 with all the other pins that have an 8."
+  tip: "Pin 8 of port D. It has to share EXTI line 8 with all the other pins that have an 8."
 PA2:
   kind: chip
-  tip: "Pin 2 of port A. Like every pin with a 2, it can only use EXTI wire 2."
+  tip: "Pin 2 of port A. Like every pin with a 2, it can only use EXTI line 2."
 PA3:
   kind: chip
-  tip: "Pin 3 of port A. Like every pin with a 3, it can only use EXTI wire 3."
+  tip: "Pin 3 of port A. Like every pin with a 3, it can only use EXTI line 3."
 FA_CREATE_ALWAYS:
   kind: idea
   tip: "Asks FatFs for a new, empty file. If there's one with that name already, it's thrown away."

@@ -3,7 +3,7 @@
   <form class="controls form-fields" onsubmit="return false">
     <label><span>Samples in a second <output data-shown="rate"></output></span><input type="range" data-choice="rate" min="0" max="3" value="0"></label>
     <label><span>Length <output data-shown="length"></output></span><input type="range" data-choice="length" min="0" max="60" value="7"></label>
-    <fieldset><legend>Ears</legend><label><input type="radio" name="ears" value="1" checked> one</label><label><input type="radio" name="ears" value="2"> two</label></fieldset>
+    <fieldset><legend>Channels</legend><label><input type="radio" name="ears" value="1" checked> one</label><label><input type="radio" name="ears" value="2"> two</label></fieldset>
     <label><span>Or your own WAV</span><input type="file" accept=".wav,audio/wav" data-choice="file"></label>
   </form>
   <div class="bytes" data-bytes role="group" aria-label="The first 44 bytes of the file"></div>

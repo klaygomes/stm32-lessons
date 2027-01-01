@@ -1,6 +1,6 @@
 ```{=html}
 <pin-inside class="lab">
-  <svg viewBox="0 0 600 330" role="img" aria-label="Inside one pin: an output side with two transistors, an input side with a cleaner and pull resistors, and a direct analog path. The part in use is highlighted.">
+  <svg viewBox="0 0 600 330" role="img" aria-label="Inside one pin: an output side with two transistors, an input side with a Schmitt trigger and pull resistors, and a direct analog path. The part in use is highlighted.">
     <text x="8" y="30">analog</text><text x="8" y="100">you read here</text><text x="8" y="217">you write here</text>
     <g data-part="pin"><path d="M500 165H545" /><rect x="545" y="145" width="50" height="40" rx="6" /><text x="570" y="170" text-anchor="middle">PB5</text></g>
     <g data-part="input"><path d="M500 165V95H380" /><path d="M380 75V115L342 95Z" /><path d="M342 95H290" /><rect x="190" y="75" width="100" height="40" rx="6" /><text x="240" y="100" text-anchor="middle">IDR</text></g>

@@ -24,20 +24,20 @@ Every point in the original, and where it went.
 | 706 | Config: _MAX_SS 512, _MULTI_PARTITION 0, _FS_EXFAT 1; other options in the FatFs documentation | kept | Get it, the lines that we change |
 | 706-707 | Port step 1: copy the SD project, add a Fatfs folder with the src contents and a fatfs_app folder with fatfs_app.c and .h; figures | kept | Get it |
 | 707 | Port step 2: in Keil add a Fatfs group (diskio.c, ff.c, cc936.c, fatfs_app.c) and include paths; figure | kept | Get it |
-| 707 | Port step 3: build errors are expected until diskio.c and ffconf.h are edited; six functions to write (figure); include the SD and flash headers | kept | Five answers |
-| 708 | Code: disk_initialize: SD calls SD_Init; flash calls EN25QXX_Init and sets the sector count to 2048*12; STA_NOINIT on failure | kept | Five answers |
-| 709 | Code: disk_status: always returns OK, unused | kept | Five answers |
-| 709-710 | Code: disk_read: reject count 0; SD reads, re-initializing and retrying until it succeeds; flash reads sector by sector; map to RES_OK or RES_ERROR | kept | Five answers |
-| 710 | The flash erases in 4 KB sectors but is declared as 512 bytes to keep things simple, which multiplies erases | kept | Five answers |
-| 710 | Warning: do not write to the external flash often or at all if possible, it wears out | kept | Five answers |
-| 710-711 | First 12 MB of the flash go to FatFs, the rest is reserved for fonts (3.09 MB) and the user | kept | Five answers |
-| 711 | Code: FLASH_SECTOR_SIZE 512, FLASH_SECTOR_COUNT 2048*12, FLASH_BLOCK_SIZE 8 | kept | Five answers |
-| 711-712 | Code: disk_write: like disk_read, with retry for SD and EN25QXX_Write for flash | kept | Five answers |
-| 712-714 | Code: disk_ioctl for SD: sync, sector size 512, block size from CardBlockSize, sector count capacity/512 | kept | Five answers |
-| 713-714 | Code: disk_ioctl for flash: sync, sector size, block size, sector count; other drives return error | kept | Five answers |
+| 707 | Port step 3: build errors are expected until diskio.c and ffconf.h are edited; six functions to write (figure); include the SD and flash headers | kept | The five disk functions |
+| 708 | Code: disk_initialize: SD calls SD_Init; flash calls EN25QXX_Init and sets the sector count to 2048*12; STA_NOINIT on failure | kept | The five disk functions |
+| 709 | Code: disk_status: always returns OK, unused | kept | The five disk functions |
+| 709-710 | Code: disk_read: reject count 0; SD reads, re-initializing and retrying until it succeeds; flash reads sector by sector; map to RES_OK or RES_ERROR | kept | The five disk functions |
+| 710 | The flash erases in 4 KB sectors but is declared as 512 bytes to keep things simple, which multiplies erases | kept | The five disk functions |
+| 710 | Warning: do not write to the external flash often or at all if possible, it wears out | kept | The five disk functions |
+| 710-711 | First 12 MB of the flash go to FatFs, the rest is reserved for fonts (3.09 MB) and the user | kept | The five disk functions |
+| 711 | Code: FLASH_SECTOR_SIZE 512, FLASH_SECTOR_COUNT 2048*12, FLASH_BLOCK_SIZE 8 | kept | The five disk functions |
+| 711-712 | Code: disk_write: like disk_read, with retry for SD and EN25QXX_Write for flash | kept | The five disk functions |
+| 712-714 | Code: disk_ioctl for SD: sync, sector size 512, block size from CardBlockSize, sector count capacity/512 | kept | The five disk functions |
+| 713-714 | Code: disk_ioctl for flash: sync, sector size, block size, sector count; other drives return error | kept | The five disk functions |
 | 714 | Code: get_fattime returns 0 (file times unused); bit layout in the comment | kept | Get it and Your turn |
 | 715 | Code: ff_memalloc and ff_memfree call mymalloc and myfree on internal SRAM | dropped | Our settings do not need it |
-| 715 | The port is then complete; remaining macros are in the project | kept | Five answers |
+| 715 | The port is then complete; remaining macros are in the project | kept | The five disk functions |
 | 715-716 | List of 33 API functions, f_mount to f_error, with one line each for the first 22 and the rest | kept | Dear diary, once more, the ones that we use |
 | 716 | Usage is explained in the FatFs doc folder with examples; f_mount must register a work area before any other call | kept | Dear diary, once more |
 | 716 | Hardware used: DS0, serial port 1, TFTLCD, EN25Q128, TF card; no circuit of its own | kept | Get it and Dear diary, once more |

@@ -14,7 +14,7 @@ Make a copy of your `library-project` from @sec-library-project and call it `lib
 
 We could write everything into `main.c`, just like last time. But think of the projects that are still to come. Nearly all of them will want a light to blink somewhere, and you don't want to write the same lines again and again. So the LEDs get two files of their own, `led.h` and `led.c`. The next time you need them, you copy those two, and you're done.
 
-It's the same idea as in the library: the `.h` file is the menu, and the `.c` file is the kitchen. Here's the menu:
+It's the same split as in the library: the `.h` file says what you can call, and the `.c` file does the work. Here's `led.h`:
 
 ```{.c include="../../examples/11-library-led/led.h"}
 ```
@@ -23,7 +23,7 @@ Which port, which pin, which clock: it's all in these few lines. Do you have a d
 
 (DS0 is LED0 and DS1 is LED1, by the way. These are the names on the wires in the schematic.)
 
-## Into the kitchen
+## Writing `led.c`
 
 Now make a file called `led.c`. There's only one function in it, and it gets both LEDs ready:
 
@@ -58,29 +58,35 @@ It looks strange, but there's a good reason. After a reset, all the bits in ODR 
 
 And third, we tell the pins what they should be:
 
+:::: {.code-notes}
 ```{.c include="../../examples/11-library-led/led.c" snippet="form" dedent=4}
 ```
 
-There it is, the little form from @sec-library. `GPIO_InitTypeDef` is the empty form, and `pin` is our copy of it. We fill in the lines, and then `GPIO_Init` takes it and does all the shifting and clearing for us. The `&` in front of `pin` means "the form is over here": the function gets the address, and has a look for itself. (`GPIOB` is an address as well. It leads to the struct with all the registers of port B, the one from @sec-registers.)
+1. `GPIO_InitTypeDef pin` The struct from @sec-library, so far only in RAM.
+2. `GPIO_Mode_Out_PP` A push-pull output, as we chose for the LEDs in @sec-first-led.
+3. `GPIO_Speed_50MHz` The fastest of the three output speeds, also as in @sec-first-led.
+4. `pin.GPIO_Pin = LED0_PIN` Which pin: `GPIO_Pin_5`, a 1 in bit 5.
+5. `GPIO_Init(LED0_PORT, &pin)` Only now does the chip change: PB5's four bits are written into `CRL`.
+::::
 
-And did you see that we only filled in the mode and the speed once? The second LED wants the same ones, so we just change the pin and hand in the form again.
+`GPIO_Init` does all the shifting and clearing for us. It wants the struct's address, and `GPIOB` is an address as well: it leads to the struct with all the registers of port B, the one from @sec-registers. The second LED wants the same mode and speed, so we just change the pin and call it again.
 
 Fill one in yourself, and look at what comes out at the other end:
 
 ::: {#fig-pin-form}
 {{< include ../diagrams/_pin-form.qmd >}}
 
-The form on top, and the settings of all 16 pins of port B below. They all start as 0100, a floating input.
+The struct on top, and the settings of all 16 pins of port B below. They all start as 0100, a floating input.
 :::
 
 Those are the four bits per pin that you worked out by hand in @sec-first-led, and the function even picks CRL or CRH for you. Try an input, and the speed disappears, because only an output has one. And pull-up and pull-down look exactly the same down there. The difference is in ODR, and `GPIO_Init` takes care of that one, too.
 
 ::: {.questions}
 Could we set up both LEDs with one single `GPIO_Init`?
-:   Not these two. A form can name several pins, joined with `|`, but you hand it in at one port at a time, and ours sit on port B and port E. If they were PB5 and PB6, once would do.
+:   Not these two. One struct can name several pins, joined with `|`, but each `GPIO_Init` call takes one port, and ours sit on port B and port E. If they were PB5 and PB6, one call would do.
 
 And if two pins on one port want different modes?
-:   Then you hand in the form twice. One form, one mode and one speed for every pin named on it.
+:   Then you call `GPIO_Init` twice. Each call gives every pin it names the same mode and speed.
 :::
 
 ## And main? Three lines
@@ -110,7 +116,7 @@ int main(void)
 }
 ```
 
-No `#include "stm32f10x.h"` this time, because `led.h` asks for it already. And it's `ResetBits` for *on*, you old hand.
+No `#include "stm32f10x.h"` this time, because `led.h` includes it already. And it's `ResetBits` for *on*, you old hand.
 ::::
 :::
 
@@ -129,7 +135,7 @@ Three million, and not 400,000 like last time? That's the faster clock from @sec
 Does it say "undefined reference to `LED_Init`"? Then make doesn't know about `led.c` yet. And if everything builds but the LED stays dark, check that `LED_Init()` really is the first line in `main`.
 :::
 
-## What else is on the menu?
+## What other GPIO functions are there?
 
 `GPIO_SetBits` and `GPIO_ResetBits` are the two you'll use all the time. There are a few more, and you can guess most of them from their names:
 
@@ -149,7 +155,7 @@ You'll rarely need `GPIO_WriteBit` and `GPIO_Write`. And be a bit careful with `
 ::: {.recap}
 - The LEDs live in `led.h` and `led.c`, and the next project just copies them.
 - Port, pin and clock have names in one place, so a new board means changing a few lines.
-- Clock first, then fill in the form, then hand it to `GPIO_Init`.
+- Clock first, then fill in the struct, then pass it to `GPIO_Init`.
 - An LED that's already "off" in ODR doesn't flash when its pin becomes an output.
 :::
 
@@ -194,7 +200,7 @@ void LED_Init(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-Look at the last line: the form for DS1 was handed in at the wrong counter. It says `LED0_PORT`, so port B gets set up twice, and port E never hears about it. That's what happens when you copy a line and change only half of it. We've all been there.
+Look at the last line: DS1's `GPIO_Init` call names the wrong port. It says `LED0_PORT`, so port B gets set up twice, and port E never hears about it. That's what happens when you copy a line and change only half of it. We've all been there.
 :::
 
 ## Your turn

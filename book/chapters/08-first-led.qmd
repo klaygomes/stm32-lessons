@@ -38,7 +38,7 @@ Let's start with the bottom half of @fig-pin-inside, the output side. We write a
 
 **Open-drain** is the odd one. Here the upper transistor never switches on, so the pin can pull down but it can't push up. Send a 1 and it simply lets go. Why would anyone want that? Because then several chips can share one wire: any of them can pull it low, and nobody fights. An outside resistor brings the wire back up. That's how I2C and SMBus work, two popular ways for chips to talk to each other. It's also a way to get 5 V out of a 3.3 V chip, by connecting that resistor to 5 V, as long as the pin is one that tolerates 5 V.
 
-And sometimes it isn't our program that should drive the pin, but another part of the chip, like a timer or the serial port. That's called an **alternate function**, and the little gate in the middle of the picture chooses who gets to talk. Somebody isn't happy about that:
+And sometimes it isn't our program that should drive the pin, but another part of the chip, like a timer or the serial port. That's called an **alternate function**, and a switch in the middle of the picture chooses who drives the pin. Somebody isn't happy about that:
 
 ::: {.talk}
 **ODR:** I wrote a 1. Why isn't the pin doing what I said?
@@ -99,8 +99,13 @@ If you have a different board, no problem. Find the LED in your schematic, chang
 
 Make a copy of the empty project from @sec-project-files and call it `first-led`. That's where we'll work. First come the addresses, worked out just like we did in @sec-registers. GPIOB is on the APB2 bus, and RCC, the part that hands out clocks, is on the AHB bus.
 
+:::: {.code-notes}
 ```{.c include="../../examples/08-first-led/registers.h" snippet="addresses"}
 ```
+
+1. `RCC_BASE` RCC starts `0x1000` after the AHB addresses begin, at `0x40021000`.
+2. `RCC_APB2ENR` The register that gives the APB2 peripherals their clock, at offset `0x18` in RCC.
+::::
 
 In `main.c` we also give our pin a name, so nobody has to remember that DS0 is on pin 5:
 
@@ -113,7 +118,7 @@ Now the first real line. It's small, and it's very easy to forget.
 ```{.c include="../../examples/08-first-led/main.c" snippet="clock" dedent=4}
 ```
 
-To save power, almost everything inside the chip is off until we give it a clock. Bit 3 of RCC_APB2ENR is the switch for port B. Forget it, and nothing happens: no error, no warning, just a dark LED and a confused programmer.
+To save power, almost everything inside the chip is off until we give it a clock. Bit 3 of RCC_APB2ENR is the switch for port B, and `|=` turns it on without touching the other clocks. Forget it, and nothing happens: no error, no warning, just a dark LED and a confused programmer.
 
 Next, we tell PB5 what it should be. Every pin gets four bits in a settings register. (Curious? They're all listed in [ST's manual]{manual="9.2.1"}.) CRL holds pins 0 to 7, and CRH holds pins 8 to 15. PB5 is in CRL, starting at bit 20, because 4 × 5 = 20. We first clear its four bits, so nothing old is left behind, and then write our choice. (Point at the lines with the dotted underline, or tap them, to see the bits move.)
 
@@ -148,7 +153,7 @@ A light that's just on is nice, but a blinking one proves that our program is al
 ```{.c include="../../examples/08-first-led/main.c" snippet="blink" dedent=4}
 ```
 
-The waiting matters. Without it, the LED would blink so fast that we'd only see it glow a bit dimmer. So here's the simplest delay there is: we keep the chip busy counting down.
+The waiting matters. Without it, the LED would blink so fast that we'd only see it glow a bit dimmer. So here's the simplest delay there is: we keep the chip busy counting down. The `400000` is just how far it counts, and at the chip's 8 MHz that makes each wait a bit under half a second.
 
 ```{.c include="../../examples/08-first-led/main.c" snippet="delay"}
 ```
@@ -174,7 +179,7 @@ You'll also see a line with sizes, something like this:
     232       0       0     232      e8 main.elf
 ```
 
-Our whole program fits in 232 bytes. (Remember the three groups from @sec-project-files? Flash holds `text` plus `data`, and RAM holds `data` plus `bss`. That's what a program really needs, no matter how big the file on your computer is.)
+Our whole program fits in 232 bytes. (Remember the three sections from @sec-project-files? Flash holds `text` plus `data`, and RAM holds `data` plus `bss`. That's what a program really needs, no matter how big the file on your computer is.)
 
 ::: {.mascot .broccoli}
 Nothing? First check that line with the clock. Then check that you used bit 16 + 5, not bit 5, to turn the light on. And if a debugger powers your board, plug in USB2 as well. Without it, ours didn't start the program after a reset.

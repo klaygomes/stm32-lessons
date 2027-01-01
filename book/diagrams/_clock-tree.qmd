@@ -6,7 +6,7 @@
     <label><span>and multiplies it by <output data-times></output></span><input type="range" data-choice="times" min="2" max="16" value="9"></label>
     <label><span>APB1 gets</span><select data-choice="slow"><option value="1">all of it</option><option value="2" selected>half</option><option value="4">a quarter</option></select></label>
   </form>
-  <svg viewBox="0 0 600 330" role="img" aria-label="The road of the clock: from the two sources through the PLL to the system clock, and from there to the three buses and the timers">
+  <svg viewBox="0 0 600 330" role="img" aria-label="The path of the clock: from the two sources through the PLL to the system clock, and from there to the three buses and the timers">
     <path data-road="HSI-sys" d="M120 40H400V85" /><path data-road="HSE-sys" d="M120 215H400V145" /><path data-road="HSI-pll" d="M120 50H150V105H180" /><path data-road="HSE-pll" d="M120 205H150V125H180" /><path data-road="pll-sys" d="M295 115H345" /><path data-road="out" d="M455 115H475V45H490M455 115H490M455 115H475V205H490M542 230V265" />
     <g data-stop="HSI"><rect x="10" y="20" width="110" height="50" rx="8" /><text x="65" y="42" text-anchor="middle">HSI</text><text x="65" y="62" text-anchor="middle">8 MHz</text></g>
     <g data-stop="HSE"><rect x="10" y="185" width="110" height="50" rx="8" /><text x="65" y="207" text-anchor="middle">HSE</text><text x="65" y="227" text-anchor="middle">8 MHz</text></g>

@@ -1,5 +1,5 @@
 ---
-description: "Every bit gets its own front door, and switching on an LED becomes LED0 = 0."
+description: "Every bit gets an address of its own, and switching on an LED becomes LED0 = 0."
 ---
 
 # One bit at a time, with bit-banding {#sec-bit-band}
@@ -8,44 +8,44 @@ Wouldn't it be nice if you could just write `LED0 = 0;`, and the light goes on? 
 
 The STM32 doesn't have that word. But it has something hidden in its memory map that's at least as good, and with a few lines we can have exactly the same. It's called *bit-banding*. The name sounds like a punk group, but it's a really clever trick.
 
-## A front door for every bit
+## An address for every bit
 
 Picture a register as a house with 32 rooms, one for each bit, and only one front door: its address. If you want to change something in room 5, you have to go in through that door, take note of what's in all the other rooms, change yours, and put everything back. That's what `|=` and `&= ~` really do.
 
-Now somebody at ARM had an idea. Remember the long street from @sec-registers, with all those empty lots? Why not use some of them, and give every single room a front door of its own?
+Now somebody at ARM had an idea. The memory map from @sec-registers has lots of unused addresses. Why not use some of them, and give every single room a front door of its own?
 
-And that's what they did. In another part of the city there's a long street where each door leads to exactly one bit. Open it, and you find a 1 or a 0. Put a 1 or a 0 in there, and only this one bit changes. The bit itself hasn't moved. There are just two ways to get to it now.
+And that's what they did. That extra door is the *bit-band address*: an address that leads to exactly one bit. Read it, and you get a 1 or a 0. Write a 1 or a 0 there, and only this one bit changes. The bit itself hasn't moved. There are just two ways to get to it now.
 
 ::: {#fig-bit-band}
 {{< include ../diagrams/_bit-band.qmd >}}
 
-Pick a bit, and find its door.
+Pick a bit, and find its bit-band address.
 :::
 
 ::: {.questions}
-Why are the doors 4 apart, when a bit is so small?
-:   Each bit gets a whole 32-bit word as its door, and a word is 4 bytes long. One byte has 8 bits, so its doors take 8 times 4, which is 32. That's all the math there is.
+Why are the bit-band addresses 4 apart, when a bit is so small?
+:   Each bit gets a whole 32-bit word, and a word is 4 bytes long. One byte has 8 bits, so its bits take 8 times 4, which is 32 bytes. That's all the math there is.
 
-All those new doors... don't they eat up my memory?
+All those new addresses... don't they eat up my memory?
 :   No. They're only addresses. Nobody has built 32 MB of anything, and you don't have that much anyway!
 :::
 
-We tried it on our board. We wrote a 1 to `0x42218194`, and bit 5 of ODR went up. Then we wrote a 1 to the door right next to it, `0x42218198`, and up went bit 6. The other bits didn't even notice.
+We tried it on our board. We wrote a 1 to `0x42218194`, and bit 5 of ODR went up. Then we wrote a 1 to the next bit-band address, `0x42218198`, and up went bit 6. The other bits didn't even notice.
 
-## Where can you find these doors?
+## Which bits have a bit-band address?
 
-Not everywhere. There are two areas where every bit has a door:
+Not all of them. There are two areas where every bit has one:
 
-| What's in there | The houses | The doors |
+| What's in there | Bit-band region | Alias region |
 |---|---|---|
 | The first 1 MB of RAM | `0x20000000` to `0x200FFFFF` | `0x22000000` to `0x23FFFFFF` |
 | The first 1 MB of the peripherals | `0x40000000` to `0x400FFFFF` | `0x42000000` to `0x43FFFFFF` |
 
-ST calls the houses the *bit-band region*, and the street with the doors the *alias region*. (There's [a page about it]{manual="3.3.2"} in the manual, with the same formula.) The second line is the interesting one for us. All the pins, timers, and clocks are in there. You'll hardly ever need the first one.
+The bits really live in the *bit-band region*, and their bit-band addresses make up the *alias region*. (There's [a page about it]{manual="3.3.2"} in the manual, with the same formula.) The second line is the interesting one for us. All the pins, timers, and clocks are in there. You'll hardly ever need the first one.
 
 ## Let the compiler do the math
 
-Nobody wants to work out `0x42218194` by hand each time. Copy your project from @sec-library-led, call it `bit-band`, and make a new file in it, `bits.h`. It starts and ends like every `.h` file, and asks for `stm32f10x.h`:
+Nobody wants to work out `0x42218194` by hand each time. Copy your project from @sec-library-led, call it `bit-band`, and make a new file in it, `bits.h`. It starts and ends like every `.h` file, and includes `stm32f10x.h`:
 
 ```c
 #ifndef BITS_H
@@ -62,10 +62,10 @@ In the middle comes the formula. Yes, it looks terrible. Take it one piece at a 
 ```{.c include="../../examples/13-bit-band/bits.h" snippet="alias"}
 ```
 
-1. `(address) & 0xF0000000` Keeps only the first digit, `0x40000000`, so the same line works for RAM too, which starts with a 2. Adding `0x02000000` then walks us over to the street with the doors.
-2. `(address) & 0x000FFFFF` The opposite: throw the beginning away. `0x10C0C` is left, the number of bytes before our register. Five hex digits are enough, because each area with doors is only 1 MB long.
-3. `<< 5` Times 32: every byte before us has 8 doors of 4 bytes each, and that makes 32 bytes. And `<< 2`, times 4, adds 4 more for every bit.
-4. `*(volatile uint32_t *)` An old friend from @sec-registers: "this number is an address, go there".
+1. `(address) & 0xF0000000` Keeps the first digit, `0x40000000`. Adding `0x02000000` gives `0x42000000`, where the alias region starts (for RAM the same line starts from a 2).
+2. `(address) & 0x000FFFFF` Keeps the rest, `0x10C0C`: how far into its 1 MB our register is, in bytes.
+3. `<< 5` Times 32: each of those bytes has 8 bits, and each bit gets 4 bytes. `<< 2`, times 4, then steps on to our bit.
+4. `*(volatile uint32_t *)` An old friend from @sec-registers: "this number is an address, go there". `&(reg)` takes the register's own address from ST's names.
 ::::
 
 ::: {.mascot .cauliflower}
@@ -85,7 +85,7 @@ Now it gets nice. We give every pin a short name, once for writing and once for 
 There are two names for one pin now, so watch out which one you take. Send with `out`, listen with `in`.
 :::
 
-One more step. In `led.h`, ask for `bits.h` instead of `stm32f10x.h` (it brings that one along), and add two lines above `LED_Init`:
+One more step. In `led.h`, include `bits.h` instead of `stm32f10x.h` (it brings that one along), and add two lines above `LED_Init`:
 
 ```c
 #define LED0  PBout(5)
@@ -96,7 +96,7 @@ And that's it! From now on, `LED0 = 0;` switches the light on, and `LED0 = 1;` s
 
 ## Blinking in one line
 
-You still have to call `LED_Init()` first. A door doesn't help you when there's no clock in the house. But look at what happens to the loop:
+You still have to call `LED_Init()` first. A bit-band address doesn't help while the port has no clock. But look at what happens to the loop:
 
 ```{.c include="../../examples/13-bit-band/main.c" snippet="blink" dedent=4}
 ```
@@ -110,18 +110,18 @@ Type `make flash-usb`, and DS0 blinks just like before. (There's nothing to chan
 It's better at some things:
 
 - **It's short.** `LED0 = 1` is hard to beat, and you can read it at a glance.
-- **It's good for wiggling pins.** Some chips, like the 74HC595 *shift register*, want to hear their data bit by bit, on one pin, while another pin gives the beat. You go high, low, high, low, hundreds of times, and there you'll be glad about every short line.
-- **It changes one bit, and only that.** You write a 1 or a 0 through the door, and the chip does the rest in one go. Your program never has to look at the other bits first.
+- **It's good for wiggling pins.** Some chips, like the 74HC595 *shift register*, want to hear their data bit by bit, on one pin, while another pin gives the clock. You go high, low, high, low, hundreds of times, and there you'll be glad about every short line.
+- **It changes one bit, and only that.** You write a 1 or a 0 to the bit-band address, and the chip does the rest in one go. Your program never has to look at the other bits first.
 
-For a single pin, BSRR can do the last one as well. But BSRR only exists for pins. The doors exist for nearly every register in the chip.
+For a single pin, BSRR can do the last one as well. But BSRR only exists for pins. Bit-band addresses exist for nearly every register in the chip.
 
-And when you want to change several pins at the same moment, the library is still the better choice. A door only leads to one room.
+And when you want to change several pins at the same moment, the library is still the better choice. One bit-band write reaches only one bit.
 
 ::: {.recap}
-- Every bit of the peripherals, and of the first MB of RAM, has a word of its own that leads to it.
-- A write through that door changes one bit and leaves the other 31 alone.
+- Every bit of the peripherals, and of the first MB of RAM, has a bit-band address: a 32-bit word of its own.
+- A write there changes one bit and leaves the other 31 alone.
 - The formula is the compiler's job. You just write `LED0`.
-- Doors are great for one pin. For several pins at the same moment, use the library.
+- Bit-banding is great for one pin. For several pins at the same moment, use the library.
 :::
 
 ## Before you go on, take a guess
@@ -129,13 +129,13 @@ And when you want to change several pins at the same moment, the library is stil
 ::: {.callout-tip collapse="true" icon="false"}
 ## What happens if you write `LED0 = 2;`?
 
-The LED goes on! There's only room for one bit behind that door, so the chip looks at the last bit of your number and ignores the rest. 2 is `10` in binary, so it ends in 0. We tried 3 as well. That one ends in 1, so it switches the LED off.
+The LED goes on! There's only one bit to write, so the chip looks at the last bit of your number and ignores the rest. 2 is `10` in binary, so it ends in 0. We tried 3 as well. That one ends in 1, so it switches the LED off.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## The door of bit 5 is `0x42218194`. Where's the one for bit 7?
+## The bit-band address of bit 5 is `0x42218194`. Where's the one for bit 7?
 
-At `0x4221819C`. It's two doors further, and each one is 4 wide, so that's 8 more. (In hex, 4 plus 8 is C.)
+At `0x4221819C`. It's two bits further, and each takes 4 bytes, so that's 8 more. (In hex, 4 plus 8 is C.)
 :::
 
 ## Can you spot the bug?
@@ -166,4 +166,4 @@ This chapter follows chapter 13 of the original guide (PDF pages 145 to 153), wi
 - It writes down the addresses of all 14 registers one by one. We let the compiler take them from ST's struct.
 - The comments next to its addresses are wrong for ports F and G. (The program itself is right.)
 - It puts everything into a file called `system.h`, in a folder for things that all projects share. Ours is called `bits.h`, because that's what's in it.
-- We tried two of the doors on the board, and also what happens with a 2 and a 3.
+- We tried two of the bit-band addresses on the board, and also what happens with a 2 and a 3.

@@ -5,6 +5,6 @@
     <div class="buttons"><button type="button" data-do="clear">New paper</button></div>
   </form>
   <canvas data-pad width="320" height="240" aria-label="A small touch screen. Draw on it with your finger or your mouse."></canvas>
-  <dl class="line-states"><div><dt>The glass says</dt><dd data-shown="glass"></dd></div><div><dt>We paint at</dt><dd data-shown="screen"></dd></div><div><dt>Your finger is at</dt><dd data-shown="finger"></dd></div></dl>
+  <dl class="line-states"><div><dt>The touch panel says</dt><dd data-shown="glass"></dd></div><div><dt>We paint at</dt><dd data-shown="screen"></dd></div><div><dt>Your finger is at</dt><dd data-shown="finger"></dd></div></dl>
 </glass-lab>
 ```

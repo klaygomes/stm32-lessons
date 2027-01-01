@@ -102,7 +102,7 @@ Use o que se fala em bancadas e cursos no Brasil. Se uma busca em português pel
 | to run | rodar | correr |
 | build, compile | compilar | construir |
 | flag | flag | bandeira (só na comparação) |
-| buffer, waiting room | buffer, sala de espera | |
+| buffer, waiting room | buffer (sala de espera só na apresentação) | |
 | rising / falling edge | borda de subida / de descida | |
 | serial port, serial window | porta serial, janela serial | |
 | debugger, debug | debugger, debugar | depurador, depuração |
@@ -115,14 +115,14 @@ Use o que se fala em bancadas e cursos no Brasil. Se uma busca em português pel
 | network socket | entrada de rede | |
 | adapter | adaptador | |
 | temperature / light sensor | sensor de temperatura / de luz | |
-| watchdog; feed the dog | watchdog, o cão de guarda; dar comida ao cachorro | |
+| watchdog; feed the watchdog | watchdog; alimentar o watchdog (o cachorro só na apresentação) | |
 | low-power, standby | baixo consumo, standby | |
 | remap | remapear, remapeamento | |
 | chapter, section | capítulo, seção | |
 | handler | handler (*interrupt handler* na primeira vez) | tratador |
 | main loop | loop principal | laço |
 | note (a flag's) | recado | |
-| tick, beat | tick, batida | |
+| clock cycle; tick (SysTick) | ciclo de clock; tick | |
 | knob | botão giratório | |
 | pad (touch) | área de toque | |
 | input capture | captura de entrada (*input capture*) | |
@@ -133,9 +133,9 @@ Use o que se fala em bancadas e cursos no Brasil. Se uma busca em português pel
 | offset | offset (deslocamento, na primeira vez) | |
 | crystal | cristal | |
 | form (init struct) | struct (ficha só na apresentação) | |
-| drawer, menu, kitchen | gaveta, cardápio (`.h`), cozinha (`.c`) | |
+| drawer, menu, kitchen | arquivo ou seção, arquivo `.h`, arquivo `.c` (gaveta, cardápio e cozinha só na apresentação) | |
 | bit-band door | bit-banding (portinha só na apresentação) | |
-| EXTI wire | fio (*Line* no código) | |
+| EXTI line | linha (*Line* no código) | |
 | bounce, debounce | bounce, debounce | quique, repique |
 | alternate function | função alternativa | |
 | delay | delay | espera (só o verbo, ou no sentido comum) |

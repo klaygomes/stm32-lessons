@@ -36,13 +36,13 @@ Every point in the original, and where it went.
 | 309 | Figure, ADC block diagram with 7 red numbered boxes: 1 reference and supply pins (VREF+, VREF-, VDDA, VSSA); 2 input pins ADCx_IN0 to IN15; 3 injected (up to 4) and regular (up to 16) channels; 5 ADCCLK from the ADC prescaler; 6 injected (4 x 16 bits) and regular (16 bits) data registers, DMA request; 7 EOC/JEOC/AWD flags and enables, analog watchdog thresholds (12 bits), interrupt to NVIC; also GPIO ports, analog multiplexer, temperature sensor, VREFINT | dropped | We tell the way of one measurement instead of the drawing, see What we changed |
 | 309 | Figure (continued, box 4): trigger sources for ADC1/ADC2 regular and injected groups (timer events, EXTI_11, EXTI_15, TIM8 with remap bits, EXTSEL, JEXTSEL, EXTTRIG, JEXTTRIG) and the separate list for ADC3 | dropped | We tell the way of one measurement instead of the drawing, see What we changed |
 | 309 | The diagram is split into 7 parts, introduced in order | dropped | We tell the way of one measurement instead of the drawing, see What we changed |
-| 309 | Part 1, voltage pins: input range VREF- <= VIN <= VREF+, set by the four pins VREF-, VREF+, VDDA, VSSA | kept | Where can it look? and Is your ruler right? |
-| 309 | Usually VSSA and VREF- go to ground and VREF+ and VDDA to 3.3 V, so the range is 0 to 3.3 V; that is the case on this board | kept | Where can it look? and Is your ruler right? |
+| 309 | Part 1, voltage pins: input range VREF- <= VIN <= VREF+, set by the four pins VREF-, VREF+, VDDA, VSSA | kept | Where can it look? and Is your 3.3 V really 3.3 V? |
+| 309 | Usually VSSA and VREF- go to ground and VREF+ and VDDA to 3.3 V, so the range is 0 to 3.3 V; that is the case on this board | kept | Where can it look? and Is your 3.3 V really 3.3 V? |
 | 309 | To measure negative or higher voltages, add an external conditioning circuit that shifts or divides them into 0 to 3.3 V | kept | Where can it look?, the warning |
 | 309 | Warning (red): never connect more than 3.3 V directly to an ADC pin, the chip may burn | kept | Where can it look?, the warning |
 | 309 | Part 2, input channels: up to 18; the 16 external ones are ADCx_IN0, IN1 ... "IN5" (x = 1/2/3, the ADC number) | kept | Where can it look? |
 | 309 | The 16 channels map to different I/O pins: look them up in the datasheet, the figure, or the board's chip schematic | kept | Where can it look? |
-| 309 | ADC1 has 2 internal channels: 16 is the internal temperature sensor, 17 the internal reference VREFINT | kept | Where can it look? and Is your ruler right? |
+| 309 | ADC1 has 2 internal channels: 16 is the internal temperature sensor, 17 the internal reference VREFINT | kept | Where can it look? and Is your 3.3 V really 3.3 V? |
 | 309 | ADC2 and ADC3 channels 16 and 17 are connected to internal VSS | dropped | We only use the first ADC |
 | 310 | Figure, channel to pin table. ADC1 and ADC2: ch0-7 = PA0-PA7, ch8-9 = PB0-PB1, ch10-15 = PC0-PC5. ADC3: ch0-3 = PA0-PA3, ch4-8 = PF6-PF10, ch9 empty, ch10-13 = PC0-PC3, ch14-15 empty. ADC1 ch16 temperature sensor, ch17 internal reference "VREF" | kept | Where can it look?, in words, for the first ADC |
 | 310 | Part 3, conversion order: the 16 external channels can form 2 groups, regular (up to 16) and injected (up to 4) | kept | Take a measurement, sleepy cauliflower |

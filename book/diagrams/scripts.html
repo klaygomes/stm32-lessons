@@ -329,7 +329,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       if (!found) {
         const item = document.createElement('li');
         item.className = 'here';
-        item.innerHTML = `<small>${spaced(address)}</small>Reserved: nobody lives here`;
+        item.innerHTML = `<small>${spaced(address)}</small>Reserved: nothing is here`;
         list.append(item);
       }
       inside.replaceChildren(list);
@@ -1029,7 +1029,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       const value = valueAt(beats);
       const [x, y] = place(beats);
       this.querySelector('[data-fall]').setAttribute('d', `M${[0, 1, ticks, ticks + 1, ticks * 2].map(place).join('L')}`);
-      const show = { beats, top: load, load, val: value, flag: beats >= ticks ? '1, time is up!' : '0, not yet', done: `${ticks} beats` };
+      const show = { beats, top: load, load, val: value, flag: beats >= ticks ? '1, time is up!' : '0, not yet', done: `${ticks} clock cycles` };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-${name}]`).textContent = text;
       this.querySelector('[data-dot]').setAttribute('cx', x);
       this.querySelector('[data-dot]').setAttribute('cy', y);
@@ -1082,7 +1082,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       const lets = (gives - (BASE / PULL_DOWN) * 1000) * GAIN;
       const isTooMuch = gives > PIN_LIMIT;
       const isWeak = lets < HUNGER;
-      const story = !isOn ? 'The tap is closed. Silence.' : !ohms ? 'Nothing holds the current back. The pin or the transistor gets hurt.' : isTooMuch ? 'It beeps, but PB8 is over its 25 mA.' : isWeak ? 'The tap may open only partway. Then it keeps some of the volts, and the beep is weak.' : 'The tap is wide open, with plenty to spare. Beep!';
+      const story = !isOn ? 'The transistor is off. Silence.' : !ohms ? 'Nothing holds the current back. The pin or the transistor gets hurt.' : isTooMuch ? 'It beeps, but PB8 is over its 25 mA.' : isWeak ? 'The transistor may switch on only partway. Then it keeps some of the volts, and the beep is weak.' : 'The transistor is fully on, with plenty to spare. Beep!';
       this.classList.toggle('sounding', isOn && ohms > 0);
       this.classList.toggle('weak', isWeak);
       this.classList.toggle('wired', !ohms);
@@ -1256,13 +1256,13 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       const edges = [[PRESS, pressed === HIGH ? 'Rising' : 'Falling'], [RELEASE, rest === HIGH ? 'Rising' : 'Falling']];
       this.querySelector('[data-rings]').innerHTML = edges
         .filter(([, direction]) => edge.split('_').includes(direction))
-        .map(([x]) => `<circle cx="${x}" cy="65" r="11" /><text x="${x + 20}" y="71">ring!</text>`)
+        .map(([x]) => `<circle cx="${x}" cy="65" r="11" /><text x="${x + 20}" y="71">interrupt!</text>`)
         .join('');
       this.querySelector('[data-wire-code]').textContent = [
         `GPIO_EXTILineConfig(GPIO_PortSourceGPIO${port}, GPIO_PinSource${line});`,
         `line.EXTI_Line    = EXTI_Line${line};`,
         `line.EXTI_Trigger = EXTI_Trigger_${edge};`,
-        `listen_to(${handlerOf(line)}_IRQn, 0);`,
+        `enable_interrupt(${handlerOf(line)}_IRQn, 0);`,
         '',
         `void ${handlerOf(line)}_IRQHandler(void)`,
       ].join('\n');
@@ -1426,7 +1426,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       this.querySelector('[data-patience]').setAttribute('d', line.join(''));
       this.querySelector('[data-marks]').innerHTML = marks.join('');
       const bites = marks.filter(Boolean).length;
-      const show = { reload, feed: `${feed} ms`, clock: `${clock} kHz`, patience: `${Math.round(patience)} ms`, bites: bites || 'none, good dog', prescaler: `IWDG_Prescaler_${divide}`, 'reload-code': reload };
+      const show = { reload, feed: `${feed} ms`, clock: `${clock} kHz`, patience: `${Math.round(patience)} ms`, bites: bites || 'none, well done', prescaler: `IWDG_Prescaler_${divide}`, 'reload-code': reload };
       for (const [name, text] of Object.entries(show)) this.querySelector(`[data-shown=${name}]`).textContent = text;
     }
   }
@@ -1452,7 +1452,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       const [feed, opens] = ['feed', 'opens'].map((name) => Number(this.querySelector(`[data-choice=${name}]`).value));
       const from = (FULL - opens) * MS_PER_STEP;
       const to = (FULL - BITES_AT) * MS_PER_STEP;
-      const verdict = feed < from ? 'bites, too early!' : feed >= to ? 'bites, too late!' : 'is happy';
+      const verdict = feed < from ? 'resets, too early!' : feed >= to ? 'resets, too late!' : 'is happy';
       const place = (selector, attributes) => {
         for (const [name, value] of Object.entries(attributes)) this.querySelector(selector).setAttribute(name, value);
       };
@@ -2481,7 +2481,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
     clear() {
       this.rooms = Array(ROOMS).fill(null);
       this.groups = 0;
-      this.draw('All the rooms are free. Take some, and then click on a group to send it home.');
+      this.draw('All the blocks are free. Allocate some, and then click on an allocation to free it.');
     }
     longestRow() {
       let row = 0;
@@ -2498,23 +2498,23 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       });
       if (last < 0) {
         const free = this.rooms.filter((room) => !room).length;
-        this.draw(free >= count ? `${free} rooms are free, but not ${count} next to each other!` : `Sorry, there aren't ${count} free rooms.`);
+        this.draw(free >= count ? `${free} blocks are free, but not ${count} next to each other!` : `Sorry, there aren't ${count} free blocks.`);
         return;
       }
       this.groups++;
       for (let i = last - count + 1; i <= last; i++) this.rooms[i] = { group: this.groups, count };
-      this.draw(`They got the rooms ${last - count + 1} to ${last}.`);
+      this.draw(`Allocated the blocks ${last - count + 1} to ${last}.`);
     }
     leave(group) {
       this.rooms = this.rooms.map((room) => (room?.group === group ? null : room));
-      this.draw('Their rooms are free again.');
+      this.draw('Those blocks are free again.');
     }
     draw(story) {
       this.querySelector('[data-rooms]').innerHTML = this.rooms
         .map((room, i) => {
           const x = 10 + i * WIDTH;
           const look = room ? `guest look-${room.group % LOOKS}` : 'free';
-          const click = room ? `data-group="${room.group}" tabindex="0" role="button" aria-label="Group ${room.group}, room ${i}"` : '';
+          const click = room ? `data-group="${room.group}" tabindex="0" role="button" aria-label="Allocation ${room.group}, block ${i}"` : '';
           return `<rect class="${look}" ${click} x="${x}" y="24" width="${WIDTH - 3}" height="50" rx="4" /><text class="number" x="${x + (WIDTH - 3) / 2}" y="56" text-anchor="middle">${room ? room.count : 0}</text><text x="${x + (WIDTH - 3) / 2}" y="100" text-anchor="middle">${i}</text>`;
         })
         .join('');
@@ -2527,7 +2527,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
 (() => {
   const STEPS = [
     { command: '0', us: 'Good morning! Everybody, start from the beginning.', big: '(It listens, but it never answers this one.)', old: '(It listens, but it never answers this one.)', known: { big: 'nothing yet', old: 'nothing yet' } },
-    { command: '8', us: "I'm running on 3.3 V. Is that all right with you?", big: 'Fine with me!', old: '(Silence. It has never heard of this question.)', known: { big: 'made after 2006', old: 'an old card' } },
+    { command: '8', us: "I'm running on 3.3 V. Is that all right with you?", big: 'Fine with me!', old: '(Silence. It has never heard of this command.)', known: { big: 'made after 2006', old: 'an old card' } },
     { command: '55, then 41', us: 'Are you awake?', big: "Just a moment... now I am. And I'm a big one!", old: 'Just a moment... now I am.', known: { big: "it's awake, and it counts in sectors", old: "it's awake, and it counts in bytes" } },
     { command: '2', us: "What's your name?", big: 'SanDisk, SU32G, made in May.', old: 'Some company that no longer exists.', known: { big: 'who made it', old: 'who made it' } },
     { command: '3', us: 'Take a number, please.', big: "I'm number 0xAAAA.", old: "I'm number 0x1234.", known: { big: 'how to call it', old: 'how to call it' } },
@@ -2598,7 +2598,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
       }
       let isSplit = false;
       for (let piece = this.start[name]; this.next[piece] !== END; piece = this.next[piece]) isSplit ||= this.next[piece] !== piece + 1;
-      this.draw(isSplit ? `${name} is in several places now. The numbers hold it together.` : `${name} got ${size === 1 ? `piece ${free[0]}` : `the pieces ${free.join(', ')}`}.`);
+      this.draw(isSplit ? `${name} is in several places now. The numbers hold it together.` : `${name} got ${size === 1 ? `cluster ${free[0]}` : `the clusters ${free.join(', ')}`}.`);
     }
     remove(name) {
       if (!(name in this.start)) {
@@ -2611,7 +2611,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
         this.owner[i] = null;
         this.next[i] = null;
       });
-      this.draw(`${name} is gone from the list. (The data itself is still there, until somebody writes over it!)`);
+      this.draw(`${name} is gone from the directory. (The data itself is still there, until somebody writes over it!)`);
     }
     draw(story) {
       this.querySelector('[data-pieces]').innerHTML = this.next
@@ -2872,15 +2872,15 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
   const number = (value) => value.toLocaleString(document.documentElement.lang);
   const fields = [
     { at: 0, size: 4, name: 'riff', say: (v, text) => `The letters "${text}". That's how the file introduces itself.` },
-    { at: 4, size: 4, name: 'rest', say: (v) => `${number(v)} more bytes are coming after this number.${v === HEADER - 8 ? ' So far, only the label itself!' : ''}` },
+    { at: 4, size: 4, name: 'rest', say: (v) => `${number(v)} more bytes are coming after this number.${v === HEADER - 8 ? ' So far, only the header itself!' : ''}` },
     { at: 8, size: 4, name: 'wave', say: (v, text) => `The letters "${text}". So it's sound, and not something else.` },
     { at: 12, size: 4, name: 'format', say: (v, text) => `The letters "${text}". Here begins the part that says how to read the numbers.` },
     { at: 16, size: 4, name: 'format_size', say: (v) => `This part has ${v} more bytes.` },
     { at: 20, size: 2, name: 'kind', say: (v) => (v === 1 ? '1 means plain numbers. Nothing is squeezed.' : `${v} means that the numbers are squeezed or special.`) },
-    { at: 22, size: 2, name: 'channels', say: (v) => (v === 1 ? 'One ear.' : `${v} ears: left and right take turns.`) },
-    { at: 24, size: 4, name: 'samples_per_second', say: (v) => `${number(v)} numbers in every second, for each ear.` },
+    { at: 22, size: 2, name: 'channels', say: (v) => (v === 1 ? 'One channel: mono.' : `${v} channels: left and right take turns.`) },
+    { at: 24, size: 4, name: 'samples_per_second', say: (v) => `${number(v)} numbers in every second, for each channel.` },
     { at: 28, size: 4, name: 'bytes_per_second', say: (v) => `${number(v)} bytes in every second.` },
-    { at: 32, size: 2, name: 'bytes_per_sample', say: (v) => `${v} bytes for one moment, all ears together.` },
+    { at: 32, size: 2, name: 'bytes_per_sample', say: (v) => `${v} bytes for one moment, all channels together.` },
     { at: 34, size: 2, name: 'bits_per_sample', say: (v) => `${v} bits for each number.` },
     { at: 36, size: 4, name: 'data', say: (v, text) => (text === 'data' ? 'The letters "data". From here on, it\'s only sound.' : `The letters "${text}". This file has something extra before the sound.`) },
     { at: 40, size: 4, name: 'data_size', say: (v) => (v ? `${number(v)} bytes of sound.` : "0. We come back and fill it in at the end.") },
@@ -3154,7 +3154,7 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
         block.classList.toggle('full', Boolean(program));
         block.classList.toggle('running', this.running === place);
         const label = block.querySelector('[data-name]');
-        if (label) label.textContent = program ? names[program] : place === 'ram' ? 'the mailbox' : visible('free');
+        if (label) label.textContent = program ? names[program] : place === 'ram' ? 'the buffer' : visible('free');
         block.querySelector('[data-table]').textContent = this.running === place ? visible('running') : '';
       }
       const show = { running: names[this.running], vtor: tables[this.running], message: this.message };
@@ -3171,9 +3171,9 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
     { computer: 'Reset!', story: 'Both wires are low for some milliseconds. Now everything starts from the beginning.', address: '0' },
     { computer: 'Who are you?', bytes: '80 06 00 01 00 00 12 00', us: "I'm 1209:0001, a serial port.", story: 'We send 18 bytes about ourselves. (The small numbers are what really goes through the wire.)', address: '0' },
     { computer: "From now on, you're number 7.", bytes: '00 05 07 00 00 00 00 00', us: 'OK.', story: 'Many things can be on the same cable, so everybody gets a number. The number is only an example.', address: '7' },
-    { computer: 'What have you got?', bytes: '80 06 00 02 00 00 43 00', us: 'Two parts and three mailboxes.', story: "That's the long list, with 67 bytes.", address: '7' },
+    { computer: 'What have you got?', bytes: '80 06 00 02 00 00 43 00', us: 'Two interfaces and three endpoints.', story: "That's the configuration descriptor, with 67 bytes.", address: '7' },
     { computer: "What's your name?", bytes: '80 06 02 03 09 04 FF 00', us: 'Pretend serial port', story: "It's also asked for our maker and our number.", address: '7' },
-    { computer: "Good. Let's start!", bytes: '00 09 01 00 00 00 00 00', us: 'OK.', story: 'Now the mailboxes are open, and DS1 goes on.', address: '7' },
+    { computer: "Good. Let's start!", bytes: '00 09 01 00 00 00 00 00', us: 'OK.', story: 'Now the endpoints are open, and DS1 goes on.', address: '7' },
     { computer: 'Somebody has opened the window.', bytes: '21 22 03 00 00 00 00 00', us: 'OK.', story: "This one is only for serial ports. That's how we know that somebody is listening.", address: '7' },
   ];
 
@@ -3291,8 +3291,8 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
   const OUR_ADDRESS = '192.168.1.77';
   const OUR_CARD = [0x02, 0x62, 0x8e, 0xeb, 0x03, 0x56];
   const THEIR_CARD = [0x3c, 0x22, 0xfb, 0x10, 0x20, 0x30];
-  const DOORS = { udp: 8089, tcp: 8088 };
-  const THEIR_DOOR = 51000;
+  const PORTS = { udp: 8089, tcp: 8088 };
+  const THEIR_PORT = 51000;
   const CHECK = 4;
   const SMALLEST = 60;
   const two = (value) => [value >> 8, value & 255];
@@ -3308,8 +3308,8 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
     const isCall = kind === 'tcp';
     const size = isCall ? 20 : 8;
     const inner = isCall
-      ? [...two(DOORS.tcp), ...two(THEIR_DOOR), 0, 0, 0, 1, 0, 0, 0, 1, 0x50, 0x18, ...two(2920), 0, 0, 0, 0]
-      : [...two(DOORS.udp), ...two(THEIR_DOOR), ...two(size + text.length), 0, 0];
+      ? [...two(PORTS.tcp), ...two(THEIR_PORT), 0, 0, 0, 1, 0, 0, 0, 1, 0x50, 0x18, ...two(2920), 0, 0, 0, 0]
+      : [...two(PORTS.udp), ...two(THEIR_PORT), ...two(size + text.length), 0, 0];
     const pretend = [...FROM, ...TO, 0, isCall ? 6 : 17, ...two(size + text.length)];
     inner.splice(isCall ? 16 : 6, 2, ...sum([...pretend, ...inner, ...text]));
     const ip = [0x45, 0, ...two(20 + size + text.length), 0, 1, 0, 0, 255, isCall ? 6 : 17, 0, 0, ...FROM, ...TO];
@@ -3318,10 +3318,10 @@ const decimal = (value, digits) => value.toLocaleString(document.documentElement
   }
 
   const stories = {
-    card: 'The envelope for the cable. It says which network card in this house should open it, and which one it comes from.',
-    ip: `The envelope for the whole world. From ${OUR_ADDRESS} to 192.168.1.20. The numbers are at the end: C0 A8 01 is 192.168.1.`,
-    udp: 'The postcard. Only two doors, a length, and a checksum. It may get lost, and nobody will tell you.',
-    tcp: 'The phone call. Two doors again, and counters for every byte. So if something gets lost, it can be sent again.',
+    card: 'The Ethernet header, for this cable. It says which network card in this house should receive the frame, and which one sent it.',
+    ip: `The IP header, for the whole world. From ${OUR_ADDRESS} to 192.168.1.20. The numbers are at the end: C0 A8 01 is 192.168.1.`,
+    udp: 'The UDP header. Only two port numbers, a length, and a checksum. The datagram may get lost, and nobody will tell you.',
+    tcp: 'The TCP header. Two ports again, and counters for every byte. So if something gets lost, it can be sent again.',
     text: "And that's what we really wanted to say.",
   };
 

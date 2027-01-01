@@ -31,9 +31,9 @@ Every point in the original, and where it went.
 | 300 | In stop mode part of the 1.8 V supply stays on and keeps the core registers and memory, so after waking and restarting the clocks the program continues where it stopped | kept | Light sleep, deep sleep, and nearly dead |
 | 300 | In standby all clocks are off and the 1.8 V domain supply is fully off | kept | Light sleep, deep sleep, and nearly dead |
 | 300 | After waking from standby there is no record of the earlier run: the chip can only reset, check the BOOT conditions again and run the program from the start | kept | Light sleep, deep sleep, and nearly dead |
-| 300 | How to enter standby: simply follow the steps in the figure | kept | The way into bed |
-| 300 | Figure, standby table, Entry: execute WFI or WFE with SLEEPDEEP set in the Cortex-M3 System Control register, PDDS set in PWR_CR, and the WUF bit in PWR_CSR cleared | kept | The way into bed, as one library function |
-| 300 | Figure, standby table, Exit: WKUP pin rising edge, RTC alarm rising edge, external reset on NRST, IWDG reset | kept | Light sleep, deep sleep, and nearly dead and The way into bed |
+| 300 | How to enter standby: simply follow the steps in the figure | kept | Going into standby |
+| 300 | Figure, standby table, Entry: execute WFI or WFE with SLEEPDEEP set in the Cortex-M3 System Control register, PDDS set in PWR_CR, and the WUF bit in PWR_CSR cleared | kept | Going into standby, as one library function |
+| 300 | Figure, standby table, Exit: WKUP pin rising edge, RTC alarm rising edge, external reset on NRST, IWDG reset | kept | Light sleep, deep sleep, and nearly dead and Going into standby |
 | 300 | Figure, standby table, Wake-up delay: the regulator start-up during the reset phase | dropped | The delay is far too short to notice |
 | 300 | The chip leaves standby on: external reset (NRST), IWDG reset, rising edge on WKUP, rising edge of an RTC alarm | kept | Light sleep, deep sleep, and nearly dead, picture |
 | 300 | This chapter leaves standby by a rising edge on WKUP (PA0); the reset pin NRST also works | kept | Light sleep, deep sleep, and nearly dead, picture |
@@ -43,17 +43,17 @@ Every point in the original, and where it went.
 | 300 | For reasons of space the registers are not described; see the reference manual, chapter 4. If hard to follow, skip for now, since we use library functions | kept | Your turn, link to the manual |
 | 300 | Section 27.2: how to enter and leave standby with the library; needed for writing the program | kept | Lullaby |
 | 301 | The power functions are in stm32f10x_pwr.c and stm32f10x_pwr.h | kept | Lullaby |
-| 301 | Step 1, enable the power clock, because low-power modes are managed by the PWR system | kept | The way into bed |
-| 301 | Code: RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR,ENABLE); | kept | The way into bed |
-| 301 | Step 2, make WK_UP the wake-up source: there are several ways to wake, we choose a rising edge on WK_UP (PA0) | kept | The way into bed |
-| 301 | Code: PWR_WakeUpPinCmd(ENABLE); | kept | The way into bed |
-| 301 | The KEY_UP button is on PA0 and is active high, so it can be used to leave standby | kept | The way into bed |
+| 301 | Step 1, enable the power clock, because low-power modes are managed by the PWR system | kept | Going into standby |
+| 301 | Code: RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR,ENABLE); | kept | Going into standby |
+| 301 | Step 2, make WK_UP the wake-up source: there are several ways to wake, we choose a rising edge on WK_UP (PA0) | kept | Going into standby |
+| 301 | Code: PWR_WakeUpPinCmd(ENABLE); | kept | Going into standby |
+| 301 | The KEY_UP button is on PA0 and is active high, so it can be used to leave standby | kept | Going into standby |
 | 301 | Step 3, enter standby: first set the SLEEPDEEP bit (see "The Definitive Guide to the Cortex-M3", chapter 13, power management) | dropped | All of that happens inside the one library function |
 | 301 | Then set PDDS in PWR_CR so that deep sleep means standby | dropped | All of that happens inside the one library function |
 | 301 | Finally execute WFI to enter standby and wait for the WK_UP "interrupt" | dropped | All of that happens inside the one library function |
-| 301 | One library function does all of it. Code: PWR_EnterSTANDBYMode(); | kept | The way into bed |
-| 301 | Usually the wake-up flag is cleared before entering standby, ready for next time. Code: PWR_ClearFlag(PWR_FLAG_WU); | kept | The way into bed |
-| 301 | After these steps the chip can enter standby and be woken by KEY_UP or the reset button | kept | The way into bed |
+| 301 | One library function does all of it. Code: PWR_EnterSTANDBYMode(); | kept | Going into standby |
+| 301 | Usually the wake-up flag is cleared before entering standby, ready for next time. Code: PWR_ClearFlag(PWR_FLAG_WU); | kept | Going into standby |
+| 301 | After these steps the chip can enter standby and be woken by KEY_UP or the reset button | kept | Going into standby |
 | 301 | Warning (red): in the later RTC experiment, if the RTC alarm interrupt is enabled, do the following before entering standby | dropped | Belongs to another family of chips, see What we changed |
 | 301 | Warning step 1: disable the RTC interrupts (ALRAIE, ALRBIE, WUTIE, TAMPIE, TSIE and so on) | dropped | Belongs to another family of chips, see What we changed |
 | 301 | Warning step 2: clear the matching interrupt flags | dropped | Belongs to another family of chips, see What we changed |
@@ -68,9 +68,9 @@ Every point in the original, and where it went.
 | 302 | The APP group has wkup.c (the standby driver); StdPeriph_Driver has stm32f10x_pwr.c | dropped | Our own files |
 | 302 | To use power management you must add stm32f10x_pwr.c and the header path | kept | Lullaby |
 | 302 | Only the important functions are analysed; see the project for the rest | dropped | We show the whole program |
-| 303 | Section 27.4.1: the chip must be configured to enter standby | kept | The way into bed |
-| 303 | Code listing: Enter_Standby_Mode() (enable PWR clock, PWR_ClearFlag(PWR_FLAG_WU), PWR_WakeUpPinCmd(ENABLE), PWR_EnterSTANDBYMode()) | kept | The way into bed |
-| 303 | Explanation: enable PWR clock, clear the wake-up flag, enable the WK_UP pin as wake-up, enter standby | kept | The way into bed |
+| 303 | Section 27.4.1: the chip must be configured to enter standby | kept | Going into standby |
+| 303 | Code listing: Enter_Standby_Mode() (enable PWR clock, PWR_ClearFlag(PWR_FLAG_WU), PWR_WakeUpPinCmd(ENABLE), PWR_EnterSTANDBYMode()) | kept | Going into standby |
+| 303 | Explanation: enable PWR clock, clear the wake-up flag, enable the WK_UP pin as wake-up, enter standby | kept | Going into standby |
 | 303 | Section 27.4.2, code listing: main (includes system.h, SysTick.h, led.h, usart.h, wkup.h) | kept | Lullaby |
 | 304 | Code listing, rest of main: SysTick_Init(72), priority group 2, LED_Init(), USART1_Init(115200) | kept | Lullaby |
 | 304 | Loop: print "time: 5" down to "time: 1", one per second, alternating LED1=0 and LED1=1 with delay_ms(1000) | kept | Lullaby |

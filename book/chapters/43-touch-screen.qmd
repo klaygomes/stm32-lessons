@@ -17,20 +17,20 @@ We still don't have one. So our program waits patiently on the board for a finge
 
 There are two kinds of touch screens. The one in your phone is *capacitive*: it feels the electricity of your skin, like our touch key. The other kind, *resistive*, is simpler, and that's the one on most of the small screens for boards like ours. (On the back, it often has a chip called **XPT2046**. If your screen has smooth, hard glass like a phone, it's the first kind, and this program won't work with it.)
 
-It's a sandwich. There's a sheet of glass and a sheet of plastic, and both are covered with something that you can see through, but that conducts electricity. Between them, there's a tiny bit of air. When you press, the two layers touch.
+It's a sandwich. There's a sheet of glass and a sheet of plastic, and both are covered with something that you can see through, but that conducts electricity. Between them, there's a tiny bit of air. When you press, the two layers touch. This see-through double sheet is the *touch panel*.
 
 ::: {.think}
 Two sheets that touch: that's a switch! But a switch only says *that* you press. How could this one ever say *where*?
 :::
 
-You know the blue knob on your board, don't you? One end is on 3.3 V, the other one on ground, and in the middle, you get anything in between. The touch layer is a knob, too, only flat! We put 3.3 V on the left edge and ground on the right edge. Where your finger presses, the other layer picks up the voltage. A little chip on the back measures it. It has an ADC with 12 bits, so it counts from 0 to 4095, and 4095 means 3.3 V.
+You know the potentiometer on your board, don't you? One end is on 3.3 V, the other one on ground, and in the middle, you get anything in between. The touch panel is a potentiometer, too, only flat! We put 3.3 V on the left edge and ground on the right edge. Where your finger presses, the other layer picks up the voltage. A little chip on the back measures it. It has an ADC with 12 bits, so it counts from 0 to 4095, and 4095 means 3.3 V.
 
 ::: {.pencil}
 You press a quarter of the way in from the left edge. Which voltage does the other layer pick up? And which number does the chip make of it?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
-About 2.5 volts, three quarters of 3.3 V, because you're still three quarters of the way from the ground side. That's a number around 3070. (A real glass doesn't use its whole range, so yours will be a bit different.)
+About 2.5 volts, three quarters of 3.3 V, because you're still three quarters of the way from the ground side. That's a number around 3070. (A real panel doesn't use its whole range, so yours will be a bit different.)
 ::::
 :::
 
@@ -38,9 +38,9 @@ Then we do the same from top to bottom, and we've got both numbers.
 
 You really have to *press* a bit, by the way. Use your fingernail, or a pencil without a tip.
 
-## The glass doesn't know the screen
+## The touch panel doesn't know the screen
 
-Here's the problem. The layer was glued on top of the picture by a machine that wasn't very careful. So the glass has its own idea of where things are. Its numbers don't start at 0. Maybe it counts from right to left. Maybe it's even turned by 90 degrees, and what it calls left is your top!
+Here's the problem. The panel was glued on top of the picture by a machine that wasn't very careful. So it has its own idea of where things are. Its numbers don't start at 0. Maybe it counts from right to left. Maybe it's even turned by 90 degrees, and what it calls left is your top!
 
 Try it. First without the crosses, and then with them:
 
@@ -50,7 +50,7 @@ Try it. First without the crosses, and then with them:
 Draw something with your finger or with the mouse. Where does the ink come out?
 :::
 
-Has a machine ever asked you to touch a little cross? Now you know why! You touch three points that the program knows. Then it has three pairs, "the glass says this, and the screen means that". And with three pairs, you can work out everything: how much it's shifted, how much it's stretched, and how it's turned. That's called *calibration*.
+Has a machine ever asked you to touch a little cross? Now you know why! You touch three points that the program knows. Then it has three pairs, "the panel says this, and the screen means that". And with three pairs, you can work out everything: how much it's shifted, how much it's stretched, and how it's turned. That's called *calibration*.
 
 ## The file with the school maths
 
@@ -61,12 +61,12 @@ The first new file is `calibration.h`:
 ```{.c include="../../examples/43-touch-screen/calibration.h"}
 ```
 
-These six numbers say how to get from the glass to the screen. The next two functions go into `calibration.c`, which asks for `calibration.h`. Using the numbers is easy:
+These six numbers say how to get from the panel's coordinates to the screen's. The next two functions go into `calibration.c`, which includes `calibration.h`. Using the numbers is easy:
 
 ```{.c include="../../examples/43-touch-screen/calibration.c" snippet="use"}
 ```
 
-Every number on the screen is made of three parts: a bit of the glass's `x`, a bit of its `y`, and a shift. If the glass isn't turned at all, one of the bits is simply 0.
+Every number on the screen is made of three parts: a bit of the panel's `x`, a bit of its `y`, and a shift. If the panel isn't turned at all, one of the bits is simply 0.
 
 To find the six numbers, you have to solve two little systems of equations. If you liked that at school, here you go. If not, just copy it, nobody will ask:
 
@@ -75,51 +75,58 @@ To find the six numbers, you have to solve two little systems of equations. If y
 
 Only one thing in there matters for us. If the three points are nearly in one line, you can't work out anything, because you don't know what's going on to the side of that line. In that case, `area` is close to 0, and the function says no.
 
-(Did we get it right? We made up three different sheets of glass: a normal one, a mirrored one, and one that's turned. After the three crosses, no point on the screen was off by more than 2 dots.)
+(Did we get it right? We made up three different touch panels: a normal one, a mirrored one, and one that's turned. After the three crosses, no point on the screen was off by more than 2 dots.)
 
-## Ask the glass
+## Reading the touch chip
 
-The chip on the glass speaks SPI. But its wires don't go to one of the SPIs in our chip, they go to normal pins. So we do it by hand, like we did with I2C. This is `touch.h`:
+The touch chip speaks SPI. But its wires don't go to one of the SPIs in our microcontroller, they go to normal pins. So we do it by hand, like we did with I2C. This is `touch.h`:
 
 ```{.c include="../../examples/43-touch-screen/touch.h"}
 ```
 
-`touch.c` asks for `bits.h`, `delay.h`, and `touch.h`, and gives everything a name:
+`touch.c` includes `bits.h`, `delay.h`, and `touch.h`, and gives everything a name:
 
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="names"}
 ```
 
-`PRESSED` is a wire of its own. The chip pulls it down as long as somebody's pressing, so we don't have to ask all the time.
+`PRESSED` is a wire of its own. The chip pulls it down as long as somebody's pressing, so we don't have to ask all the time. `TALK_TO_IT` is its chip select. The pins are set up as usual: `SCK`, `MOSI` and the chip select as outputs, the two we read as inputs with a pull-up.
 
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="init"}
 ```
 
-The swap is just like in @sec-spi-flash, only that we tap the beat ourselves:
+The swap is just like in @sec-spi-flash, only that we make the clock ourselves:
 
 :::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="ask"}
 ```
 
-1. `swap(question)` One byte asks the question. `WHERE_X` is "where from left to right?", and `WHERE_Y` is "where from top to bottom?".
-2. `swap(0) << 8` The answer is 16 bits, in two helpings. What we send meanwhile doesn't matter.
+1. `swap(question)` One command byte: `WHERE_X` asks for the position from left to right, `WHERE_Y` from top to bottom.
+2. `swap(0) << 8` The answer is 16 bits, in two bytes. What we send meanwhile doesn't matter.
 3. `>> 3` Our 12 bits sit in the middle, so we push the three on the right out.
 ::::
 
 But a finger isn't a needle. It trembles, and in the moment when you touch or let go, the numbers jump around wildly. So we ask five times, put the answers in order, and take the one in the *middle*. That's better than an average: a single crazy number can't spoil it, because it's always at the edge.
 
+:::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="read"}
 ```
+
+1. `sorted[place] = value` Every new answer slides into its place, so the array is always in order.
+2. `sorted[TRIES - 2] - sorted[1]` The *wobble*: how far apart the answers are, leaving out the smallest and the biggest.
+3. `sorted[TRIES / 2]` The middle one, number 2 of 0 to 4.
+4. `Touch_is_pressed() && wobble_x` 1 only if the finger is still there and both wobbles are below `MOST_WOBBLE`, 100 of the 4095.
+::::
 
 If the answers are still too far apart, or if the finger is gone at the end, we say that we don't know. That's better than a wrong answer.
 
 ## Touch the cross, please
 
-Now for `main.c`. It asks for quite a few files: `stdint.h`, `calibration.h`, `delay.h`, `draw.h`, `eeprom.h`, `i2c.h`, `key.h`, `lcd.h`, and `touch.h`. In `draw.h`, we need three more colors: `RED`, `ORANGE` and `BLUE`. (Choose them yourself!)
+Now for `main.c`. It includes quite a few files: `stdint.h`, `calibration.h`, `delay.h`, `draw.h`, `eeprom.h`, `i2c.h`, `key.h`, `lcd.h`, and `touch.h`. In `draw.h`, we need three more colors: `RED`, `ORANGE` and `BLUE`. (Choose them yourself!)
 
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="names"}
 ```
 
-You'd be annoyed if you had to touch the crosses every time you switch it on. So we keep the six numbers in the EEPROM, with a note next to them, like we did with the clock. We've chosen place 64, behind the secret, and far away from the numbers that the factory has written there.
+You'd be annoyed if you had to touch the crosses every time you switch it on. So we keep the six numbers in the EEPROM, with a marker number next to them, like we did with the clock. We've chosen address 64, behind the secret, and far away from the numbers that the factory has written there.
 
 This function shows one cross, and waits for a finger:
 
@@ -145,10 +152,15 @@ A line that's one dot thin is hard to see, so we need a brush. It simply paints 
 
 And finally, the whole thing:
 
+:::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="main"}
 ```
 
-As long as the finger stays on the glass, we draw from the last point to the new one. Otherwise, a quick line would just be a few dots with holes in between.
+1. `saved.marker != MARKER` No marker in the EEPROM means that nobody has calibrated yet.
+2. `KEY_Scan(0) == KEY_UP_PRESSED` KEY_UP calibrates again, whenever you like.
+3. `Touch_is_pressed() && is_drawing` A shaky reading with the finger still down doesn't end the line. Only lifting it does.
+4. `brush(is_drawing ? last : now` We draw from the last point to the new one, or a quick line would be dots with holes in between.
+::::
 
 In the `Makefile`, you need `key.c`, `i2c.c`, `eeprom.c`, `lcd.c`, `draw.c`, `font.c`, `touch.c`, and `calibration.c`. `make flash-usb`, touch the three crosses, and paint!
 
@@ -165,8 +177,8 @@ The first cross is there, but nothing happens? Press harder, with something thin
 :::
 
 ::: {.recap}
-- Two see-through layers touch where you press. In each direction, they work like the blue knob.
-- The glass has its own idea of where things are, so three crosses teach us how to translate.
+- Two see-through layers touch where you press. In each direction, they work like a potentiometer.
+- The touch panel has its own idea of where things are, so three crosses teach us how to translate.
 - We only believe a reading if the answers agree, and the finger is still there.
 - The six numbers stay in the EEPROM, so you don't have to do the crosses again.
 :::
@@ -176,7 +188,7 @@ The first cross is there, but nothing happens? Press harder, with something thin
 ::: {.callout-tip collapse="true" icon="false"}
 ## Can this screen feel two fingers at once?
 
-No. If you press in two places, the two layers touch twice, and the voltage is somewhere in between. The program thinks that there's one finger in the middle. Phones need the other kind of glass for that.
+No. If you press in two places, the two layers touch twice, and the voltage is somewhere in between. The program thinks that there's one finger in the middle. Phones need the capacitive kind for that.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -218,7 +230,7 @@ After switching, wait until the finger is gone: `while (Touch_is_pressed()) {}`.
 
 This chapter follows chapter 43 of the original guide (PDF pages 597 to 621), with a few differences:
 
-- It asks for four crosses, and only knows how to stretch and shift. When the glass is turned, it has to try again. Ours needs three crosses and handles everything.
-- It also has a driver for one kind of phone-like glass. We have neither that screen nor the other one, so we only wrote the simpler one.
+- It asks for four crosses, and only knows how to stretch and shift. When the panel is turned, it has to try again. Ours needs three crosses and handles everything.
+- It also has a driver for one kind of phone-like panel. We have neither that screen nor the other one, so we only wrote the simpler one.
 - It explains how phone screens work in much more detail.
 - If nobody touches the crosses for ten seconds, it saves numbers that don't make sense. We wait.

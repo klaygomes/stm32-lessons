@@ -9,14 +9,14 @@ void EXTI0_IRQHandler(void)
 // end snippet handler
 
 // start snippet init
-static void bell_init(void)
+static void exti0_init(void)
 {
-    NVIC_InitTypeDef bell;
-    bell.NVIC_IRQChannel = EXTI0_IRQn;
-    bell.NVIC_IRQChannelPreemptionPriority = 2;
-    bell.NVIC_IRQChannelSubPriority = 0;
-    bell.NVIC_IRQChannelCmd = ENABLE;
-    NVIC_Init(&bell);
+    NVIC_InitTypeDef nvic;
+    nvic.NVIC_IRQChannel = EXTI0_IRQn;
+    nvic.NVIC_IRQChannelPreemptionPriority = 2;
+    nvic.NVIC_IRQChannelSubPriority = 0;
+    nvic.NVIC_IRQChannelCmd = ENABLE;
+    NVIC_Init(&nvic);
 }
 // end snippet init
 
@@ -25,7 +25,7 @@ int main(void)
 {
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
     LED_Init();
-    bell_init();
+    exti0_init();
 
     while (1) {
         delay_ms(1000);

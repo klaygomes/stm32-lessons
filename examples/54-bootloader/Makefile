@@ -2,7 +2,7 @@ LIBRARY = ../library/Libraries
 DEVICE  = $(LIBRARY)/CMSIS/CM3/DeviceSupport/ST/STM32F10x
 DRIVER  = $(LIBRARY)/STM32F10x_StdPeriph_Driver
 
-SOURCES  = main.c startup.c led.c delay.c key.c mailbox.c launcher.c usart.c
+SOURCES  = main.c startup.c led.c delay.c key.c buffer.c launcher.c usart.c
 SOURCES += $(DEVICE)/system_stm32f10x.c
 SOURCES += $(DRIVER)/src/stm32f10x_rcc.c
 SOURCES += $(DRIVER)/src/misc.c

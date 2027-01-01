@@ -3,10 +3,10 @@
 #include "sound.h"
 
 // start snippet names
-#define TALK    PFout(7)
-#define FEED    PFout(6)
-#define AWAKE   PEout(6)
-#define HUNGRY  PCin(13)
+#define XCS     PFout(7)
+#define XDCS    PFout(6)
+#define XRESET  PEout(6)
+#define DREQ    PCin(13)
 
 #define WRITE   2
 #define READ    3
@@ -58,9 +58,9 @@ static void pins_init(void)
     // start snippet pins
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_SPI1 | RCC_APB2Periph_GPIOA | RCC_APB2Periph_GPIOC
                          | RCC_APB2Periph_GPIOE | RCC_APB2Periph_GPIOF, ENABLE);
-    TALK = 1;
-    FEED = 1;
-    AWAKE = 0;
+    XCS = 1;
+    XDCS = 1;
+    XRESET = 0;
 
     GPIO_InitTypeDef pins;
     pins.GPIO_Speed = GPIO_Speed_50MHz;
@@ -84,14 +84,14 @@ static void pins_init(void)
 }
 
 // start snippet registers
-int Sound_is_hungry(void)
+int Sound_wants_data(void)
 {
-    return HUNGRY;
+    return DREQ;
 }
 
 static void wait_until_ready(void)
 {
-    for (int tries = 0; tries < 1000000 && !HUNGRY; tries++) {
+    for (int tries = 0; tries < 1000000 && !DREQ; tries++) {
     }
 }
 
@@ -99,24 +99,24 @@ static void write(uint8_t number, uint16_t value)
 {
     wait_until_ready();
     set_speed(SLOW);
-    TALK = 0;
+    XCS = 0;
     swap(WRITE);
     swap(number);
     swap(value >> 8);
     swap(value);
-    TALK = 1;
+    XCS = 1;
 }
 
 static uint16_t read(uint8_t number)
 {
     wait_until_ready();
     set_speed(SLOW);
-    TALK = 0;
+    XCS = 0;
     swap(READ);
     swap(number);
     uint16_t value = swap(0xFF) << 8;
     value |= swap(0xFF);
-    TALK = 1;
+    XCS = 1;
     return value;
 }
 // end snippet registers
@@ -126,7 +126,7 @@ int Sound_Init(void)
 {
     pins_init();
     delay_ms(10);
-    AWAKE = 1;
+    XRESET = 1;
     delay_ms(10);
     Sound_Restart();
     return ((read(STATUS) >> 4) & 0xF) == VS1053;
@@ -152,14 +152,14 @@ void Sound_SetVolume(int percent)
 // end snippet volume
 
 // start snippet feed
-void Sound_Feed(const uint8_t *bytes, int count)
+void Sound_Send(const uint8_t *bytes, int count)
 {
     set_speed(FAST);
-    FEED = 0;
+    XDCS = 0;
     while (count--) {
         swap(*bytes++);
     }
-    FEED = 1;
+    XDCS = 1;
 }
 // end snippet feed
 
@@ -171,32 +171,32 @@ void Sound_Beep(int is_on)
 
     write(MODE, NEW_WAY | TESTS);
     wait_until_ready();
-    Sound_Feed(is_on ? start : stop, 8);
+    Sound_Send(is_on ? start : stop, 8);
 }
 // end snippet beep
 
 // start snippet finish
-static void feed_filler(int bites)
+static void send_filler(int chunks)
 {
-    uint8_t filler[SOUND_BITE];
+    uint8_t filler[SOUND_CHUNK];
 
     write(PLACE, FILLER_PLACE);
     uint8_t value = read(MEMORY);
-    for (int i = 0; i < SOUND_BITE; i++) {
+    for (int i = 0; i < SOUND_CHUNK; i++) {
         filler[i] = value;
     }
-    while (bites--) {
+    while (chunks--) {
         wait_until_ready();
-        Sound_Feed(filler, SOUND_BITE);
+        Sound_Send(filler, SOUND_CHUNK);
     }
 }
 
 void Sound_Finish(void)
 {
-    feed_filler(65);
+    send_filler(65);
     write(MODE, NEW_WAY | CANCEL);
     for (int i = 0; i < 64 && (read(MODE) & CANCEL); i++) {
-        feed_filler(1);
+        send_filler(1);
     }
     Sound_Restart();
 }

@@ -8,7 +8,7 @@ Have you ever tried to cook for twenty people in a tiny kitchen? You know what t
 
 Our chip has 64 KB of memory for its variables. That's a nice little kitchen, and most of our programs didn't even use a tenth of it. But a picture for the whole screen needs 300 KB. A few seconds of music need even more. And then you stand there, with a hot pot in your hands.
 
-So somebody has built a pantry next to the kitchen. Do you see the long black chip near the top of your board? That's an **IS62WV51216**, and it holds another *megabyte*. That's 16 times as much as we've got inside.
+So somebody has built a pantry next to the kitchen: more memory, outside the microcontroller. Do you see the long black chip near the top of your board? That's an **IS62WV51216**, our *external SRAM*, and it holds another *megabyte*. That's 16 times as much as we've got inside.
 
 It's the same kind of memory as the one in our chip, *SRAM*. You can write into it as often as you like, there's nothing to erase, and when the power is gone, it's empty.
 
@@ -16,7 +16,7 @@ It's the same kind of memory as the one in our chip, *SRAM*. You can write into 
 
 You already know how to talk to it, because we've cheated with it before. In @sec-lcd, we told the FSMC that there's a memory outside, and connected a screen. Now there really is a memory!
 
-It needs a lot of wires. 19 of them say which place we mean, and 16 carry the data. Then there's "I'm reading", "I'm writing", "I mean you", and two more to say "only the left half" or "only the right half", if we want to write a single byte. That's 40 pins for one chip. (Now you know why our microcontroller has 144 legs.)
+It needs a lot of wires. 19 of them say which place we mean, and 16 carry the data. Then there's read, write, chip select, and two more to pick the lower or the upper byte, if we want to write a single one. That's 40 pins for one chip. (Now you know why our microcontroller has 144 legs.)
 
 And the FSMC does all of that for us. The memory simply appears at the address **`0x68000000`**. From there on, it's a place like any other. You can point at it, write into it, and put variables there.
 
@@ -25,21 +25,26 @@ Copy your project from @sec-printf and call it `external-sram`. The new files ar
 ```{.c include="../../examples/45-external-sram/extra.h"}
 ```
 
-We'll come back to that strange line in the middle. In `extra.c`, ask for `extra.h` and `stm32f10x.h`. First, there's a very long list of pins, in a function called `pins_init`:
+We'll come back to that strange line in the middle. In `extra.c`, include `extra.h` and `stm32f10x.h`. First, the 40 pins become alternate-function outputs for the FSMC, as in @sec-lcd, in a function called `pins_init`:
 
 ```{.c include="../../examples/45-external-sram/extra.c" snippet="pins" dedent=4}
 ```
 
 And then we tell the FSMC what's out there:
 
+:::: {.code-notes}
 ```{.c include="../../examples/45-external-sram/extra.c" snippet="init"}
 ```
 
-It's a bit shorter than for the screen, because reading and writing are equally quick here. And it's number 3 of the four memories, not number 4, because it's connected to a different "I mean you".
+1. `FSMC_WriteTimingStruct     = &timing` Reading and writing share one timing, because they're equally quick here.
+2. `FSMC_DataSetupTime    = 5` How long the FSMC waits for the memory. More on that in a moment.
+3. `FSMC_Bank1_NORSRAM3` The third of four regions, because the memory's chip select is wired to NE3. Each region has 64 MB, so it starts at `0x60000000` + 2 × 64 MB = `0x68000000`.
+4. `FSMC_MemoryDataWidth_16b` The 16 data wires.
+::::
 
 ## How long do you have to wait?
 
-`FSMC_DataSetupTime` is the interesting one. Our chip says "I'd like to have number 4711", and then it has to give the memory some time to find it. How much? The datasheet of the memory says 55 billionths of a second.
+`FSMC_DataSetupTime` is the interesting one. Our chip says "I'd like to have number 4711", and then it has to give the memory some time to find it. How much? The datasheet of the memory says 55 billionths of a second. The setting counts clock cycles, 13.9 billionths of a second each, and the FSMC adds one more.
 
 ::: {.think}
 Suppose we wait far too little. Would everything fall apart at once, so that you'd notice right away? Or could it be sneakier than that?
@@ -57,13 +62,13 @@ Look at the 2. That's the really nasty one. The first 219 KB are perfect, so eve
 
 So you don't take the smallest value that works. You take one that the datasheet promises, with a bit of air. For us, that's 5.
 
-And did you see how much slower it is than the memory inside? More than three times. So keep the small things that you need all the time in the kitchen, and only put the big ones into the pantry.
+And did you see how much slower it is than the memory inside? More than three times. So keep the small things that you need all the time in internal RAM, and only put the big ones into external SRAM.
 
-## Put a variable in the pantry
+## Put a variable in external memory
 
-You could work with the address by hand. But it's much nicer if the compiler does it for us. That's what the strange line in `extra.h` is for. If you write `IN_EXTRA_MEMORY` in front of a variable, it gets a label with the word `.extra`.
+You could work with the address by hand. But it's much nicer if the compiler does it for us. That's what the strange line in `extra.h` is for. If you write `IN_EXTRA_MEMORY` in front of a variable, the compiler puts it into a *section* called `.extra`.
 
-And the one who sorts things by their labels is the linker. So we tell it two things in `linker.ld`. There's one more memory:
+And the one who decides where each section goes is the linker. So we tell it two things in `linker.ld`. There's one more memory:
 
 ```text
 RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
@@ -98,7 +103,7 @@ We'll use one byte for each number:
 ```{.c include="../../examples/45-external-sram/main.c" snippet="array"}
 ```
 
-That's one single array with a million places. Try that without the pantry, and the linker will laugh at you.
+That's one single array with a million places. Try that with internal RAM only, and the linker will laugh at you.
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="sieve"}
 ```
@@ -116,15 +121,19 @@ Not at all. You write, you read the same spot, it matches. The next round lands 
 
 So we fill *everything* first, with a different number in each place, and only then look at it again:
 
+:::: {.code-notes}
 ```{.c include="../../examples/45-external-sram/main.c" snippet="test"}
 ```
 
-(The big number only makes sure that the values look nicely mixed up.)
+1. `volatile uint32_t *words` We look at the array as 4-byte numbers. `volatile` makes the compiler really write and read each one.
+2. `i * 2654435761u` The big number only makes sure that the values look nicely mixed up.
+3. `return i * 4 / 1024` At the first wrong one, the answer is how many KB were good.
+::::
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="main"}
 ```
 
-In `main.c`, ask for `extra.h`. In the `Makefile`, add `extra.c`, and `stm32f10x_fsmc.c` from the library. `make flash-usb`, open the serial window, and wait for two seconds:
+In `main.c`, include `extra.h`. In the `Makefile`, add `extra.c`, and `stm32f10x_fsmc.c` from the library. `make flash-usb`, open the serial window, and wait for two seconds:
 
 ```text
 1024 KB are fine.
@@ -138,13 +147,13 @@ Only a few KB are fine, or none at all? Then make `FSMC_DataSetupTime` bigger fi
 :::
 
 ::: {.mascot .cauliflower}
-There's something funny in the circuit. Two of the address wires are swapped! Does that matter? Not at all. Every number still has its own place, it's just a different one than you'd think. It's like a street where two houses have swapped their numbers: the mail still arrives, as long as everybody uses the same ones.
+There's something funny in the circuit. Two of the address wires are swapped! Does that matter? Not at all. Every number still has its own place, it's just a different one than you'd think. Whatever we write to an address, we read back from the same address, because both go over the same wires.
 :::
 
 ::: {.recap}
 - The FSMC does all the wiring work, and the extra megabyte simply appears at `0x68000000`.
 - Too little waiting can look fine at first. So take a time that the datasheet promises, with a bit of air.
-- `IN_EXTRA_MEMORY` and a few lines in `linker.ld` move an array into the pantry, and nobody cleans it for you.
+- `IN_EXTRA_MEMORY` and a few lines in `linker.ld` move an array into external SRAM, and nobody cleans it for you.
 - To test a memory, fill all of it first, and only then check.
 :::
 
@@ -171,7 +180,7 @@ static IN_EXTRA_MEMORY char greeting[100];
 
 int main(void)
 {
-    strcpy(greeting, "Hello from the pantry!");
+    strcpy(greeting, "Hello from outside!");
     USART1_Init(115200);
     Extra_Init();
     printf("%s\r\n", greeting);
@@ -180,7 +189,7 @@ int main(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-It puts the greeting into the pantry before the door is open. We tried it on our board: before `Extra_Init`, a write to `0x68000000` is simply lost, without a word. So `printf` shows whatever was lying there.
+It writes the greeting into external SRAM before `Extra_Init` has set up the FSMC. We tried it on our board: before `Extra_Init`, a write to `0x68000000` is simply lost, without a word. So `printf` shows whatever was lying there.
 
 And here's the trap. A reset doesn't empty that memory, only switching off does. If you've just run a correct version, the old greeting is still there, and the broken program seems to work! Call `Extra_Init` first, before anything else.
 :::
@@ -188,7 +197,7 @@ And here's the trap. A reset doesn't empty that memory, only switching off does.
 ## Your turn
 
 1. The sieve wastes a lot of room. Use one *bit* for each number instead of a byte. How far do you get now?
-2. If you have a screen: paint your picture in the pantry, and then send it all at once. Can you still watch it being painted?
+2. If you have a screen: paint your picture in external SRAM, and then send it all at once. Can you still watch it being painted?
 3. Record the light sensor 100 times per second. How many hours fit in there?
 
 ## What we changed from the original {.unnumbered}

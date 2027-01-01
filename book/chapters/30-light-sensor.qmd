@@ -1,16 +1,16 @@
 ---
-description: "Your board has an eye. It can't see much, but it knows when somebody turns off the light."
+description: "Your board has an eye, a light sensor. It can't see much, but it knows when somebody turns off the light."
 ---
 
-# Give your board an eye {#sec-light-sensor}
+# A light sensor, or an eye for your board {#sec-light-sensor}
 
 Your phone gets darker at night, all by itself. The lamp in the street comes on when the sun goes down. How do they know?
 
 They have an eye. It's a very simple one that can't see faces, or colors, or your messy desk. It only knows *how bright* it is, and very often that's all you need.
 
-Your board has one, too. And because you know how to measure a voltage, you've already done most of the work.
+That eye is a *light sensor*, and your board has one, too. And because you know how to measure a voltage, you've already done most of the work.
 
-## Find the eye
+## Find the light sensor
 
 ::: {#fig-light-part}
 :::: {.board-photo show="2"}
@@ -38,7 +38,7 @@ You point a torch straight at the sensor. Does the voltage on the line go up or 
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
-Both go down. More light lets more through, so the sensor pulls harder towards ground. In the dark, nobody presses, and R27 keeps the voltage high.
+Both go down. More light lets more through, so the sensor pulls harder towards ground. In the dark, the sensor hardly pulls, and R27 keeps the voltage high.
 ::::
 :::
 
@@ -69,7 +69,7 @@ And now `light.c`, which asks for `delay.h` and `light.h`. Take your time and co
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="init"}
 ```
 
-Not much, right? A 1 has become a 3, and the pin is now on port F. The clock divided by 6, the form, the calibration, everything else is the same. That's the nice thing about these peripherals: learn one, and you know its brothers.
+Not much, right? A 1 has become a 3, and the pin is now on port F. The clock divided by 6, the struct, the calibration, everything else is the same. That's the nice thing about these peripherals: learn one, and you know its brothers.
 
 At the end, we already say that we want channel 6. We'll never ask for another one, so once is enough.
 
@@ -80,7 +80,7 @@ At the end, we already say that we want channel 6. We'll never ask for another o
 ```
 
 1. `i < 20` Twenty measurements this time, where the knob got 16.
-2. `delay_ms(1)` And this is new. Why would anybody slow a measurement down on purpose?
+2. `delay_ms(1)` New: a 1 ms pause after each one. Why would anybody slow a measurement down on purpose?
 ::::
 
 Because many lamps flicker! The electricity in your wall goes back and forth 50 times per second (or 60, depending on where you live), and a lamp may get brighter and darker twice each time. You don't see it, because your eyes are too slow. But the ADC only needs 21 microseconds. If you measure once, you may catch the lamp in a dark moment, and the next time in a bright one.
@@ -89,10 +89,15 @@ So we spread our 20 measurements out, one every millisecond. That covers about t
 
 ## Turn it around
 
-Nobody wants to read "the light is 2703". From 0 for pitch dark to 100 for very bright, that's something you can understand. So we make a percentage out of it, and take it away from 100, because the voltage was upside down:
+Nobody wants to read "the light is 2703". From 0 for pitch dark to 100 for very bright, that's something you can understand. So we make a percentage out of it:
 
+:::: {.code-notes}
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="level"}
 ```
+
+1. `Light_Measure() * 100 / 4095` The ADC gives 0 to 4095 (12 bits), and this stretches it to 0 to 100.
+2. `100 -` Turns it around, because the voltage was upside down: now more light means a bigger number.
+::::
 
 In the `Makefile`, replace `adc.c` with `light.c`. `$(DRIVER)/src/stm32f10x_adc.c` has to stay, because we still use the library. Then the `main`:
 

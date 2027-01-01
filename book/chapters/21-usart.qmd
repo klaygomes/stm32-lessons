@@ -77,11 +77,11 @@ Never connect an RS232 plug straight to a pin of the STM32. Its voltages would d
 
 The part of the chip that does all this is called **USART**. The long name is *universal synchronous asynchronous receiver transmitter*, and you may forget it right away. (*Asynchronous* is what we've just seen, everybody with their own watch. *Synchronous* would be with an extra wire for the clock. The simpler ones can't do that, so there the S is missing, and they're called UART.)
 
-Ours has five: USART1 to USART3, and UART4 and UART5. USART1 is the one that's connected to your cable. It also lives on the fast road, APB2, and the other four are on APB1. They can do [a lot more than we need]{manual="27.2"}. We only want to send and receive.
+Ours has five: USART1 to USART3, and UART4 and UART5. USART1 is the one that's connected to your cable. It also lives on the fast bus, APB2, and the other four are on APB1. They can do [a lot more than we need]{manual="27.2"}. We only want to send and receive.
 
 ## Setting it up
 
-Copy your project from @sec-interrupts and call it `serial`. The new files are `usart.h` and `usart.c`. We'll fill the header at the end, when we know what's on the menu. In `usart.c`, start with `#include "usart.h"` and an empty function:
+Copy your project from @sec-interrupts and call it `serial`. The new files are `usart.h` and `usart.c`. We'll fill the header file at the end, when we know what goes in it. In `usart.c`, start with `#include "usart.h"` and an empty function:
 
 ```c
 void USART1_Init(uint32_t baud_rate)
@@ -95,26 +95,44 @@ void USART1_Init(uint32_t baud_rate)
 ```{.c include="../../examples/21-usart/usart.c" snippet="pins" dedent=4}
 ```
 
-**Then the form.** Can you find the 8N1 in there?
+**Then the struct.** There's our 8N1 again:
 
+:::: {.code-notes}
 ```{.c include="../../examples/21-usart/usart.c" snippet="form" dedent=4}
 ```
 
-The library takes the baud rate, works out how to divide the 72 MHz for it, and writes the result into a register for us. For 115,200 that's exactly 625, without anything left over. *Flow control* would be two more wires to say "stop, I can't keep up", and we don't need those.
+1. `USART_InitTypeDef usart` The settings of the serial port, only in RAM so far.
+2. `USART_BaudRate` Bits per second. We'll pass in 115,200.
+3. `USART_WordLength_8b` Eight data bits.
+4. `USART_StopBits_1` One stop bit.
+5. `USART_Parity_No` No parity bit.
+6. `USART_HardwareFlowControl_None` No extra wires for "wait a moment".
+7. `USART_Mode_Rx | USART_Mode_Tx` Switches on both the receiver and the transmitter.
+8. `USART_Init` Writes it all into the registers of USART1.
+::::
 
-**And the bell.** We want to hear it every time a letter arrives. The name for that is `RXNE`, *read data register not empty*. (There's something in the letterbox!) Then we switch the whole thing on:
+The library takes the baud rate, works out how to divide the 72 MHz for it, and writes the result into a register for us. For 115,200 that's exactly 625, without anything left over, and it goes into `USART1_BRR`.
 
+**And the interrupt.** We want one every time a letter arrives. The name for that is `RXNE`, *read data register not empty*. (You've got mail!) Then we switch the whole thing on:
+
+:::: {.code-notes}
 ```{.c include="../../examples/21-usart/usart.c" snippet="bell" dedent=4}
 ```
 
+1. `USART_IT_RXNE` Lets a received byte send an interrupt request.
+2. `USART1_IRQn` USART1's interrupt, number 37 on ST's list.
+3. `PreemptionPriority = 3` The least urgent level of group 2, and so is sub-priority 3: this is our only interrupt here.
+4. `USART_Cmd` Only now is USART1 switched on, with one bit in `USART1_CR1`.
+::::
+
 ## Sending
 
-To send a letter, you put it into the letterbox, and the USART takes care of all the ups and downs. But it needs some time for that, about 87 microseconds. If you come with the next letter too early, you push the old one out. So we wait until the box is empty, and that flag is called `TXE`, *transmit register empty*:
+To send a letter, you write it into the data register, `USART1_DR`, and the USART takes care of all the ups and downs. But it needs some time for that, about 87 microseconds. If you come with the next letter too early, you push the old one out. So we wait until the register is free again, and the flag for that is called `TXE`, *transmit register empty*:
 
 ```{.c include="../../examples/21-usart/usart.c" snippet="send"}
 ```
 
-The second function does it for a whole text. It's been a while since you needed this kind of C, so slowly: a `char` holds one letter, and a text is just a row of them in memory, with a zero at the end. `text` is the address of the first one. `*text` is the letter that lives there, and `text++` walks on to the next house. When it finds the zero, it stops. (The `const` is a promise: we only look, we don't change anything.)
+The second function does it for a whole text. It's been a while since you needed this kind of C, so slowly: a `char` holds one letter, and a text is just a row of them in memory, with a zero at the end. `text` is the address of the first one. `*text` is the letter that lives there, and `text++` moves on to the next address. When it finds the zero, it stops. (The `const` is a promise: we only look, we don't change anything.)
 
 (If you'd like to know when the last bit has really left the wire, there's another flag, `TC`, *transmission complete*. You need it if you want to switch something off right after sending.)
 
@@ -126,7 +144,7 @@ Receiving is harder, because you never know when somebody will say something. Th
 ```{.c include="../../examples/21-usart/usart.c" snippet="receive"}
 ```
 
-1. `USART_ReceiveData` We empty the box even if there's no new letter. That crosses out the note, too. Why even then? The bell also rings when a letter got lost, and only stops once the box is empty.
+1. `USART_ReceiveData` We read the data register even if there's no new letter, and that clears the flag. Why even then? A lost letter fires the interrupt too, and it keeps firing until the register is read.
 2. `!is_new || line_is_ready` Main hasn't dealt with the last line yet? Then we let this letter go. Rude, but better than writing over a line that somebody's reading.
 3. `'\r' ||` Pressing Enter can send either of two invisible letters, `\r` or `\n`, or both. We take them all, and `length > 0` keeps the second one from counting as an empty line.
 4. `LINE_SIZE - 1` Any other letter goes to the end of the line. But if the line is full, we stop writing!
@@ -134,14 +152,14 @@ Receiving is harder, because you never know when somebody will say something. Th
 
 That last check is easy to forget. Without it, a very long line would run over the end of our array, into whatever comes next. That's the kind of bug that keeps people awake at night.
 
-Now we know what's on the menu, so here's `usart.h`:
+Now we know what goes into the header file, so here's `usart.h`:
 
 ```{.c include="../../examples/21-usart/usart.h"}
 ```
 
 ## Your board says hello
 
-Put `usart.c` on the list in your `Makefile`, and ST's drawer `$(DRIVER)/src/stm32f10x_usart.c` as well, in a line of its own. Then throw out everything in `main.c`, ask for `delay.h`, `led.h`, and `usart.h`, and write this:
+Put `usart.c` on the list in your `Makefile`, and ST's file `$(DRIVER)/src/stm32f10x_usart.c` as well, in a line of its own. Then throw out everything in `main.c`, ask for `delay.h`, `led.h`, and `usart.h`, and write this:
 
 ```{.c include="../../examples/21-usart/main.c" snippet="main"}
 ```
@@ -222,7 +240,7 @@ void USART1_IRQHandler(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-It hears the bell, but it never empties the letterbox. The USART rings as long as there's something in it. So as soon as the handler is done, it's called again, and again, and `main` never gets another turn. `USART_ReceiveData` has to be in there, even if you don't care about the letter.
+It answers the interrupt, but it never reads the data register. The USART keeps asking as long as there's a byte in it. So as soon as the handler is done, it's called again, and again, and `main` never gets another turn. `USART_ReceiveData` has to be in there, even if you don't care about the letter.
 :::
 
 ## Your turn

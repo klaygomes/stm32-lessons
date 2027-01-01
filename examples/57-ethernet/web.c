@@ -94,17 +94,17 @@ static err_t on_visit(void *nothing, struct tcp_pcb *visitor, err_t error)
 // end snippet visit
 
 // start snippet start
-#define WEB_DOOR 80
+#define WEB_PORT 80
 
 int Web_Start(void)
 {
-    struct tcp_pcb *door = tcp_new();
+    struct tcp_pcb *listener = tcp_new();
 
-    if (door == NULL || tcp_bind(door, IP_ADDR_ANY, WEB_DOOR) != ERR_OK) {
+    if (listener == NULL || tcp_bind(listener, IP_ADDR_ANY, WEB_PORT) != ERR_OK) {
         return 0;
     }
-    door = tcp_listen(door);
-    tcp_accept(door, on_visit);
-    return door != NULL;
+    listener = tcp_listen(listener);
+    tcp_accept(listener, on_visit);
+    return listener != NULL;
 }
 // end snippet start

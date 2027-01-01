@@ -8,13 +8,13 @@ Every oven has a clock, and after every power cut, it blinks 00:00. Your phone n
 
 It has a tiny clock inside that never stops. Your chip has one, too! It's called the **RTC**, the *real-time clock*. And next to it on the board, there's everything it needs to survive a long night.
 
-## A little island with its own battery
+## The backup domain has its own battery
 
-Imagine a small island inside the chip. When you pull the USB cable, everything else goes dark: the processor, the memory, all the timers. But the island has its own power, from the **coin battery** on your board.
+Imagine a small island inside the chip. When you pull the USB cable, everything else goes dark: the processor, the memory, all the timers. But the island has its own power, from the **coin battery** on your board. Its real name is the *backup domain*.
 
-There isn't much on that island. The RTC lives there, and 42 small boxes for notes, the *backup registers*. (So that's where the watchdog's victims can be counted, if you remember the puzzle in @sec-watchdog.) As long as there's power from one side or the other, nothing on the island gets lost.
+There isn't much in the backup domain: the RTC, and 42 small *backup registers*. (So that's where the watchdog's resets can be counted, if you remember the puzzle in @sec-watchdog.) As long as there's power from one side or the other, nothing in the backup domain gets lost.
 
-It also has its own crystal, **32,768** beats per second. What a strange number! But divide it by two, and again, and again, fifteen times, and you land on exactly 1. That's why you find the same crystal in nearly every wristwatch.
+The backup domain also has its own crystal, **32,768** cycles per second. What a strange number! But divide it by two, and again, and again, fifteen times, and you land on exactly 1. That's why you find the same crystal in nearly every wristwatch.
 
 You could also use the slow clock that's built into the chip, or a part of the fast crystal. But the first one isn't exact, and both of them stop when the cable is out.
 
@@ -36,14 +36,14 @@ The 2nd of January 1970, at one in the morning. A whole day takes 86,400 seconds
 ::: {#fig-calendar-lab}
 {{< include ../diagrams/_calendar-lab.qmd >}}
 
-Turn the big wheel for the days, and the small one for the time of day. Can you find your birthday?
+The first slider picks the day, and the second the time of day. Can you find your birthday?
 :::
 
 How long can that go on? 32 bits are enough for 136 years, so until 2106. That should do.
 
 ::: {.questions}
 Why not keep a year, a month and a day in variables, and count those up?
-:   Somebody has to do the counting. Pull the cable, and your program stops, variables and all. The counter on the island carries on by itself.
+:   Somebody has to do the counting. Pull the cable, and your program stops, variables and all. The RTC's counter carries on by itself.
 :::
 
 ## From seconds to a date
@@ -74,7 +74,7 @@ The other direction is even easier. We just add everything up:
 
 Dates are full of traps, so we didn't trust ourselves. We compared our results with those of a big computer, for every single day from 1970 to 2106. All 49,710 of them agree.
 
-## Wake the island
+## Start the clock
 
 Now to the clock itself. `rtc.h` gives us three possible answers when we start it, a flag for "a second has passed", and a way to set the time:
 
@@ -87,15 +87,15 @@ When your program starts, the clock might be running already, for weeks! You rea
 How could your program find out whether it's the very first start, or the hundredth? Remember what on the chip survives.
 :::
 
-In `rtc.c`, ask for `delay.h` and `rtc.h`. Below, we need two things: the flag, and a number for a note.
+In `rtc.c`, ask for `delay.h` and `rtc.h`. Below, we need two things: the flag, and a number that marks that the clock is set up.
 
 ```c
-#define NOTE 0xA0A0
+#define MARKER 0xA0A0
 
 volatile int second_has_passed;
 ```
 
-The first time, we leave that note on the island. When we start again and find it there, we keep our hands off.
+The first time, we write that number, `MARKER`, into a backup register. When we start again and find it there, we keep our hands off.
 
 The crystal is a slow starter. It may need a second or more to get going, so we give it up to five:
 
@@ -104,24 +104,28 @@ The crystal is a slow starter. It may need a second or more to get going, so we 
 
 And here's the whole start:
 
+:::: {.code-notes}
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="start"}
 ```
 
-You can read it like a story:
+1. `RCC_APB1Periph_PWR` Clocks for the power control and the backup registers. We need both to get into the backup domain.
+2. `PWR_BackupAccessCmd` The backup domain is write-protected after every reset, so that a crazy program can't destroy it. This unlocks it.
+3. `!= MARKER` If our number is there, the clock is still running, and we skip the setup.
+4. `BKP_DeInit()` If not, we reset the whole backup domain, and then start the crystal.
+5. `RCC_RTCCLKSource_LSE` The RTC counts with that crystal, the *LSE* (*low-speed external*).
+6. `32768 - 1` The *prescaler* divides the 32,768 cycles down to one per second. We write one less, as always.
+7. `BKP_WriteBackupRegister` Leaves our number, for next time.
+8. `RTC_IT_SEC` Asks for an interrupt every second. The NVIC lines below are the ones from @sec-interrupts.
+::::
 
-- The island is locked, so that a crazy program can't destroy anything on it. We need a clock for the door (`PWR` and `BKP`), and then we unlock it.
-- Is our note there? Then the clock is still running, and we don't set it up again.
-- If not, we clean up, start the crystal and connect it to the RTC. The *prescaler* divides the 32,768 beats down to one. (We write one less, as always.) Then we leave our note.
-- At the end, we ask for an interrupt every second.
+And why are there so many `WaitFor` lines? The RTC runs on its own slow clock. If the fast processor calls something over, it has to wait until it has arrived there. `WaitForLastTask` means "did you get that?". And `WaitForSynchro` waits until we can trust what we read, after each reset.
 
-And why are there so many `WaitFor` lines? The island has its own slow beat. If the fast processor calls something over, it has to wait until it has arrived there. `WaitForLastTask` means "did you get that?". And `WaitForSynchro` waits until we can trust what we read, after each reset.
-
-Setting the time is short, and so is the interrupt:
+Setting the time is short, and so is the interrupt handler. Like in @sec-interrupts, it checks what happened, clears that bit, and only sets our flag:
 
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="set"}
 ```
 
-```{.c include="../../examples/34-rtc/rtc.c" snippet="bell"}
+```{.c include="../../examples/34-rtc/rtc.c" snippet="interrupt"}
 ```
 
 ## Tell it the time
@@ -169,10 +173,10 @@ A coin battery lasts for years, but not forever. If your board has been in a dra
 :::
 
 ::: {.recap}
-- The RTC sits on a small island that runs from the coin battery when the cable is out.
+- The RTC sits in the backup domain, which runs from the coin battery when the cable is out.
 - It only counts seconds. Dates and weekdays are arithmetic in your program, counted from 1970.
-- A note in a backup register tells you that the clock is set up already.
-- The island is locked and slow, so unlock it first, and wait after you write.
+- A number in a backup register tells you that the clock is set up already.
+- The backup domain is locked and slow, so unlock it first, and wait after you write.
 :::
 
 ## Before you go on, take a guess
@@ -180,11 +184,11 @@ A coin battery lasts for years, but not forever. If your board has been in a dra
 ::: {.callout-tip collapse="true" icon="false"}
 ## Why does the interrupt only set a flag, and doesn't print the time itself?
 
-Because printing a line takes about two milliseconds, and an interrupt should be quick. It rings the bell, and `main` does the work, as soon as it has time.
+Because printing a line takes about two milliseconds, and an interrupt should be quick. It only sets the flag, and `main` does the work, as soon as it has time.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## A crystal is wrong by 20 beats in a million. How much is that in a month?
+## A crystal is wrong by 20 cycles in a million. How much is that in a month?
 
 About 52 seconds. A month has 2.6 million seconds, and 20 millionths of that are 52. That's quite normal for a crystal. (If yours is too fast, the chip can even slow it down a little. It's called *RTC calibration*.)
 :::

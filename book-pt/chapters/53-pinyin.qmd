@@ -145,15 +145,29 @@ Isto é o que ele precisa guardar na memória: as teclas até agora, o que a gen
 ```{.c include="../../examples/53-pinyin/main.c" snippet="names"}
 ```
 
-O que acontece quando você aperta uma tecla? A gente põe ela atrás das outras e olha na tabela. Se nada soa daquele jeito, você errou, e a gente apaga essa tecla:
+O que acontece quando você aperta uma tecla?
 
+:::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/main.c" snippet="press"}
 ```
 
-E quando você escolhe um caractere, a gente precisa recortar ele da linha. Não dá para pegar o terceiro byte e pronto, porque cada caractere tem três! Mas a `next_letter` do @sec-fonts sabe andar de um para o outro. Ela ainda anda um passo a mais, para medir o escolhido. Só se ele ainda couber é que a gente pega:
+1. `key != 1` As teclas de 2 a 9 têm letras, e a tecla 1 é "apagar".
+2. `length < MOST_DIGITS` No máximo 6 dígitos, porque as sílabas mais compridas, como *chuang*, têm 6 letras.
+3. `digits[length] = 0` Nada na tabela começa assim? Então a gente desfaz a tecla.
+4. `chosen = 0` Depois de cada tecla, voltamos a mostrar o primeiro som.
+::::
 
+E quando você escolhe um caractere, a gente precisa recortar ele da linha. Não dá para pegar o terceiro byte e pronto, porque cada caractere tem três!
+
+:::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/main.c" snippet="pick"}
 ```
+
+1. `number-- > 0` A `next_letter` do @sec-fonts passa por `number` caracteres, um de cada vez.
+2. `next_letter(&to)` Um passo a mais, então `to - from` é o tamanho em bytes do caractere escolhido.
+3. `>= sizeof(text)` Só pegamos se ainda couber, contando o 0 do final.
+4. `strncat(text, from, to - from)` Copia só esses bytes para o fim do seu texto.
+::::
 
 Agora a tela. A parte de cima é do texto e dos caracteres, em três fileiras de oito:
 
@@ -162,8 +176,13 @@ Agora a tela. A parte de cima é do texto e dos caracteres, em três fileiras de
 
 As letras saem do chip de flash como antes. Só que desta vez elas vão para a tela, e a gente pode deixar cada pontinho com o dobro do tamanho, para o seu dedo conseguir acertar:
 
+:::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/main.c" snippet="letter"}
 ```
+
+1. `LCD_Window` Um quadrado com 16 × `size` pontos de lado.
+2. `dots[2 * (column / size) + row / size / 8]` Acha o ponto como no @sec-fonts. Dividir por `size` faz cada ponto ocupar `size` × `size` na tela.
+::::
 
 ```{.c include="../../examples/53-pinyin/main.c" snippet="show"}
 ```

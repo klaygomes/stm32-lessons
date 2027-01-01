@@ -3,7 +3,7 @@
   <form class="controls" onsubmit="return false"><fieldset><legend>How deep does it sleep?</legend>
     <label><input type="radio" name="mode" value="run"> awake</label><label><input type="radio" name="mode" value="sleep"> sleep</label><label><input type="radio" name="mode" value="stop"> stop</label><label><input type="radio" name="mode" value="standby" checked> standby</label>
   </fieldset></form>
-  <div class="rooms" role="group" aria-label="Which parts of the chip still have the light on">
+  <div class="rooms" role="group" aria-label="Which parts of the chip keep working">
     <div data-room="processor"><b>the processor</b><span></span></div>
     <div data-room="parts"><b>timers, serial ports, and the rest</b><span></span></div>
     <div data-room="memory"><b>your variables in RAM</b><span></span></div>

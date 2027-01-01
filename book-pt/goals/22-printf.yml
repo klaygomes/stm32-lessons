@@ -4,6 +4,6 @@
     - goal: "Redirecionar a saída do printf para a USART1"
       where: "A biblioteca que ficou de fora"
     - goal: "Formatar números e textos com os especificadores de formato"
-      where: "Preenchendo as lacunas"
+      where: "Especificadores de formato, ou preenchendo as lacunas"
     - goal: "Imprimir mensagens na janela serial enquanto um LED mostra que o programa está rodando"
       where: "Testando"

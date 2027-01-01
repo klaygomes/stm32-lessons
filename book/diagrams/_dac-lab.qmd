@@ -2,7 +2,7 @@
 <dac-lab class="lab">
   <form class="controls" onsubmit="return false">
     <fieldset class="shares"><legend>What to add</legend></fieldset>
-    <fieldset><legend>The helper at the exit</legend><label><input type="radio" name="helper" value="off" checked> is off</label><label><input type="radio" name="helper" value="on"> is on</label></fieldset>
+    <fieldset><legend>The output buffer</legend><label><input type="radio" name="helper" value="off" checked> is off</label><label><input type="radio" name="helper" value="on"> is on</label></fieldset>
   </form>
   <svg viewBox="0 0 600 130" role="img" aria-label="A bar from 0 to 3.3 volts. Each switched on bit adds its share to the bar.">
     <rect class="scale" x="30" y="30" width="540" height="44" rx="6" /><g data-stack></g><path class="out" data-out />

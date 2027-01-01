@@ -1,5 +1,5 @@
 24-window-watchdog:
-  subject: "O watchdog de janela, que também castiga a comida que chega cedo"
+  subject: "O watchdog de janela, que também reseta quando é alimentado cedo demais"
   goals:
     - goal: "Explicar a janela e calcular os limites de tempo do contador"
       where: "Um contador com janela"
@@ -7,5 +7,5 @@
       where: "Últimas palavras"
     - goal: "Ajustar o clock, o prescaler e a janela com a biblioteca"
       where: "Arrumando tudo"
-    - goal: "Mostrar, com LEDs e mensagens, o que acontece quando a comida vem na hora, cedo ou tarde"
+    - goal: "Mostrar, com LEDs e mensagens, o que acontece quando o watchdog é alimentado na hora, cedo ou tarde"
       where: "Um programa com ritmo"

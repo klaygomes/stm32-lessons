@@ -33,7 +33,7 @@ void Capture_Init(void)
     TIM_ICInit(TIM5, &channel);
     // end snippet channel
 
-    // start snippet bell
+    // start snippet interrupt
     TIM_ClearITPendingBit(TIM5, TIM_IT_Update | TIM_IT_CC1);
     TIM_ITConfig(TIM5, TIM_IT_Update | TIM_IT_CC1, ENABLE);
 
@@ -45,7 +45,7 @@ void Capture_Init(void)
     NVIC_Init(&nvic);
 
     TIM_Cmd(TIM5, ENABLE);
-    // end snippet bell
+    // end snippet interrupt
 }
 
 // start snippet handler
@@ -57,9 +57,9 @@ void TIM5_IRQHandler(void)
     static uint32_t rounds, start;
     static int is_high;
 
-    uint16_t bells = TIM5->SR;
-    int new_round = bells & TIM_FLAG_Update;
-    int new_edge  = bells & TIM_FLAG_CC1;
+    uint16_t flags = TIM5->SR;
+    int new_round = flags & TIM_FLAG_Update;
+    int new_edge  = flags & TIM_FLAG_CC1;
 
     if (new_round) {
         TIM_ClearITPendingBit(TIM5, TIM_IT_Update);

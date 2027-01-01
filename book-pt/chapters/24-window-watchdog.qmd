@@ -1,37 +1,37 @@
 ---
-description: "Este cachorro não morde só quando a comida atrasa. Ele morde também quando ela chega cedo."
+description: "Este watchdog não reseta o chip só quando você o alimenta tarde. Alimentar cedo demais também reseta."
 ---
 
 # O outro watchdog, e a janela dele {#sec-window-watchdog}
 
-O cachorro do @sec-watchdog tem um ponto fraco. Ele só conhece o *muito tarde*. Se a comida chega, ele fica feliz, não importa o quanto, nem quantas vezes.
+O watchdog do @sec-watchdog tem um ponto fraco. Ele só conhece o *muito tarde*. Sendo alimentado, ele fica satisfeito, não importa quantas vezes.
 
-Agora pense num programa que deu errado para o outro lado. Ele pula metade do serviço e dispara pelo loop mil vezes mais rápido do que devia. Dá comida sem parar, e o cachorro pensa: que dia maravilhoso! Para a maioria dos projetos, tudo bem. Mas numa máquina que precisa fazer cada coisa na hora certa, rápido demais é tão errado quanto devagar demais.
+Agora pense num programa que deu errado para o outro lado. Ele pula metade do serviço e dispara pelo loop mil vezes mais rápido do que devia. Alimenta o watchdog sem parar, e o watchdog não vê nada de errado. Para a maioria dos projetos, tudo bem. Mas numa máquina que precisa fazer cada coisa na hora certa, rápido demais é tão errado quanto devagar demais.
 
-É para isso que existe o segundo watchdog. O nome dele é **watchdog de janela**, o **WWDG**, e ele é enjoado para comer. Quer a comida entre dois momentos. Nem depois, nem antes.
+É para isso que existe o segundo watchdog. O nome dele é **watchdog de janela**, o **WWDG**, e ele é enjoado. Quer ser alimentado entre dois momentos. Nem depois, nem antes.
 
 ## Um contador com janela
 
-É um contador outra vez, mas bem miudinho. Começa no máximo em 127 (`0x7F`) e vai descendo. No 64 ainda está tudo bem, e quando chega no 63, ele morde. Esse fim é fixo, não tem como mudar.
+É um contador outra vez, mas bem miudinho. Começa no máximo em 127 (`0x7F`) e vai descendo. No 64 ainda está tudo bem, e quando chega no 63, reseta o chip. Esse fim é fixo, não tem como mudar.
 
-E tem um número que você escolhe, em algum ponto no meio. Enquanto o contador está *acima* dele, a janela está fechada. Apareceu com comida agora, leva mordida. Abaixo dele, a janela está aberta, e pode entrar.
+E tem um número que você escolhe, em algum ponto no meio. Enquanto o contador está *acima* dele, a janela está fechada. Se você alimentar agora, o chip reseta. Abaixo dele, a janela está aberta, e pode entrar.
 
 ::: {#fig-window-lab}
 {{< include ../diagrams/_window-lab.qmd >}}
 
-Dê a comida dentro da janela verde. Os números são os do nosso programa.
+Alimente o watchdog dentro da janela verde. Os números são os do nosso programa.
 :::
 
-Quanto dura um passo? Este cachorro não tem clock próprio. Ele fica pendurado no APB1, o caminho lento, de 36 MHz. Primeiro o clock é dividido por 4096. (Sempre. A ST fez assim.) Depois dá para dividir mais uma vez, por 1, 2, 4 ou 8. Com o 8, cada passo leva 0,91 milissegundo, e descer de 127 até o fim leva cerca de 58. É o máximo de paciência dele, então é um cachorro para programas rápidos.
+Quanto dura um passo? Este watchdog não tem clock próprio. Ele usa o do APB1, o barramento lento, de 36 MHz. Primeiro o clock é dividido por 4096. (Sempre. A ST fez assim.) Depois dá para dividir mais uma vez, por 1, 2, 4 ou 8. Com o 8, cada passo leva 0,91 milissegundo, e descer de 127 até o fim leva cerca de 58. É o maior tempo limite dele, então é um watchdog para programas rápidos.
 
-Isso também quer dizer que o cristal e os clocks grandes têm que estar vivos. Se eles param, este cachorro dorme e nem vê. Para isso existe o outro, e os dois podem trabalhar juntos.
+Isso também quer dizer que o cristal e os clocks grandes têm que estar vivos. Se eles param, este watchdog para de contar e nem vê. Para isso existe o outro, e os dois podem trabalhar juntos.
 
 ## Últimas palavras
 
-Ele tem mais um truque, e é uma graça. Logo antes de morder, no último passo, ele toca uma campainha. A ST chama isso de *early wakeup interrupt*, a interrupção que avisa antes. Você tem menos de um milissegundo, e acabou.
+Ele tem mais um truque, e é uma graça. Logo antes do reset, no último passo, ele dispara uma interrupção. A ST chama isso de *early wakeup interrupt*, a interrupção que avisa antes. Você tem menos de um milissegundo, e acabou.
 
 ::: {.questions}
-Não dá para dar comida ali mesmo e seguir a vida?
+Não dá para alimentar ali mesmo e seguir a vida?
 :   Dá. Mas o capítulo passado já mostrou por que é má ideia: um handler continua rodando mesmo quando o resto do programa já morreu faz tempo.
 
 Então um milissegundo serve para quê?
@@ -40,7 +40,7 @@ Então um milissegundo serve para quê?
 
 ## Arrumando tudo
 
-Copie o projeto do @sec-watchdog e chame de `window-watchdog`. O cachorro antigo vai embora, então apague `watchdog.c` e `watchdog.h`, e o novo ganha `window.c` e `window.h`:
+Copie o projeto do @sec-watchdog e chame de `window-watchdog`. O watchdog antigo vai embora, então apague `watchdog.c` e `watchdog.h`, e o novo ganha `window.c` e `window.h`:
 
 ```{.c include="../../examples/24-window-watchdog/window.h"}
 ```
@@ -61,13 +61,15 @@ E esta é a função que põe tudo para andar:
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="start"}
 ```
 
-1. `RCC_APB1PeriphClockCmd` O outro cachorro tinha clock próprio. Este fica pendurado num barramento, então a gente precisa ligar o clock dele.
-2. `WWDG_Enable(FULL)` Contador lá no alto, e lá vai ele. Igual ao outro, só um reset faz parar.
-3. `WWDG_ClearFlag` Primeiro a gente risca algum recado velho. *Depois* libera a campainha.
-4. `PreemptionPriority = 0` A prioridade mais alta que existe. Quem só tem um milissegundo não pode pegar fila.
+1. `RCC_APB1PeriphClockCmd` Ao contrário do IWDG, este depende de um barramento, então a gente liga o clock dele.
+2. `WWDG_SetPrescaler` Divide mais uma vez, por 8: 0,91 milissegundo por passo.
+3. `WWDG_SetWindowValue` A janela abre quando o contador desce até `0x5F`, que é 95.
+4. `WWDG_Enable(FULL)` Carrega `0x7F`, que é 127, e dá a partida. Só um reset faz parar.
+5. `WWDG_ClearFlag` Primeiro abaixa alguma flag antiga. *Depois* a gente libera a interrupção.
+6. `PreemptionPriority = 0` A prioridade mais alta que existe. Com um milissegundo só, não dá para esperar outro handler.
 ::::
 
-Dar comida é levar o contador de volta para o alto:
+O resto liga a interrupção no NVIC, como no @sec-interrupts. Alimentar é levar o contador de volta para o alto:
 
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="feed"}
 ```
@@ -77,7 +79,7 @@ E as nossas últimas palavras:
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="last_words"}
 ```
 
-Repare que o handler não dá comida. Ele grita "Help!" (socorro!) e aceita o destino. (Por que `send_text`, e não `printf`? É simples, é rápido e não espera a linha acabar.)
+Repare que o handler não alimenta o watchdog. Ele grita "Help!" (socorro!) e aceita o destino. (Por que `send_text`, e não `printf`? É simples, é rápido e não espera a linha acabar.)
 
 ## Um programa com ritmo
 
@@ -86,7 +88,7 @@ No `Makefile`, troque `watchdog.c` por `window.c`, e `stm32f10x_iwdg.c` por `stm
 ```{.c include="../../examples/24-window-watchdog/main.c" snippet="main"}
 ```
 
-O programa finge que trabalha. A `KEY_Scan` leva 10 milissegundos, depois vêm mais 30, e aí ele dá a comida. São 40, bem no meio da janela. E é assim que se escolhe o número num programa seu: deixe a janela abrir um pouco *antes* de o serviço acabar.
+O programa finge que trabalha. A `KEY_Scan` leva 10 milissegundos, depois vêm mais 30, e aí alimenta o watchdog. São 40, bem no meio da janela. E é assim que se escolhe o número num programa seu: deixe a janela abrir um pouco *antes* de o serviço acabar.
 
 Com os botões, dá para estragar. O KEY_UP deixa uma volta curta demais, e o KEY1 deixa uma longa demais. `make flash-usb`, abra a janela serial e experimente os dois:
 
@@ -98,47 +100,47 @@ Help!
 The window dog bit me.
 ```
 
-"The window dog bit me" é o programa contando que o cachorro da janela mordeu.
+"The window dog bit me" (em português, "o cachorro da janela me mordeu") é o programa contando que o watchdog de janela resetou o chip.
 
 ::: {.pencil}
-Duas mordidas, e uma não é igual à outra. Qual botão a gente apertou primeiro, e qual depois?
+Dois resets, e um não é igual ao outro. Qual botão a gente apertou primeiro, e qual depois?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Primeiro o KEY_UP. Foi muito cedo, e ele mordeu direto, sem aviso nenhum. Depois o KEY1. Aí foi muito tarde: o contador teve tempo de descer até 64, a campainha tocou e saiu um último "Help!".
+Primeiro o KEY_UP. Foi muito cedo, e o chip resetou direto, sem aviso nenhum. Depois o KEY1. Aí foi muito tarde: o contador teve tempo de descer até 64, a interrupção disparou e saiu um último "Help!".
 ::::
 :::
 
-E o DS0 acende por meio segundo a cada partida, para você ver um reset do outro lado da sala, mesmo sem o cabo. O DS1 muda a cada comida. A cada 40 milissegundos é tão rápido que ele só fica tremelicando, todo nervoso.
+E o DS0 acende por meio segundo a cada partida, para você ver um reset do outro lado da sala, mesmo sem o cabo. O DS1 muda a cada alimentada. A cada 40 milissegundos é tão rápido que ele só fica tremelicando, todo nervoso.
 
 ::: {.mascot .broccoli}
-Morde o tempo todo, mesmo sem ninguém encostar em nada? Então alguma coisa no loop mudou o ritmo. Bastam uns `printf` compridos! Seis linhas de 40 letras levam 21 milissegundos, e 40 mais 21 é muito tarde. Faça a conta de quanto dura uma volta e olhe a figura de novo.
+Reseta o tempo todo, mesmo sem ninguém encostar em nada? Então alguma coisa no loop mudou o ritmo. Bastam uns `printf` compridos! Seis linhas de 40 letras levam 21 milissegundos, e 40 mais 21 é muito tarde. Faça a conta de quanto dura uma volta e olhe a figura de novo.
 :::
 
-## Qual cachorro eu levo?
+## Qual watchdog eu levo?
 
 | | Independente (IWDG) | De janela (WWDG) |
 |---|---|---|
 | Clock | O LSI, só dele, não muito preciso | Vem do APB1, preciso como o seu cristal |
-| Paciência máxima | Cerca de 26 segundos | Cerca de 58 milissegundos |
-| Morde quando a comida vem | Muito tarde | Muito tarde ou muito cedo |
-| Avisa antes de morder | Não | Sim, se você quiser |
+| Tempo limite máximo | Cerca de 26 segundos | Cerca de 58 milissegundos |
+| Reseta se você alimenta | Muito tarde | Muito tarde ou muito cedo |
+| Interrupção antes do reset | Não | Sim, se você quiser |
 
 Para quase tudo o que você montar, leve o independente. Ele é simples, e sobrevive quando o cristal não sobrevive. Fique com o de janela quando o *ritmo* importa, ou quando você precisa daquelas últimas palavras.
 
 ::: {.recap}
-- O contador começa no máximo em 127, e o cachorro morde no 63. Você escolhe o número em que a janela abre.
-- O clock vem do APB1, e cerca de 58 milissegundos é toda a paciência que ele tem.
-- Ele toca uma campainha logo antes de morrer de fome. Use para as últimas palavras, não para a comida.
-- Ele só conta enquanto os clocks grandes estão rodando. O cachorro simples tem clock próprio.
+- O contador começa no máximo em 127, e o chip reseta no 63. Você escolhe o número em que a janela abre.
+- O clock vem do APB1, e o maior tempo limite é de cerca de 58 milissegundos.
+- Ele pode disparar uma interrupção logo antes do reset. Use para as últimas palavras, não para alimentar.
+- Ele só conta enquanto os clocks grandes estão rodando. O watchdog independente tem clock próprio.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Você põe `WINDOW_OPENS` em 0x7F. O que o cachorro faz agora?
+## Você põe `WINDOW_OPENS` em 0x7F. O que o watchdog faz agora?
 
-Vira o cachorro simples. O contador começa em 0x7F, então a janela já nasce aberta, e não existe mais esse negócio de muito cedo.
+Vira o watchdog simples. O contador começa em 0x7F, então a janela já nasce aberta, e não existe mais esse negócio de muito cedo.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -149,7 +151,7 @@ Aí a janela fica aberta por um passo só, menos de um milissegundo, bem antes d
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Este programa começa e já leva uma mordida. Sempre. Mas tem uma `Window_Feed` no loop, e nada ali demora. O que está errado?
+Este programa começa e já reseta. Sempre. Mas tem uma `Window_Feed` no loop, e nada ali demora. O que está errado?
 
 ```c
 Window_Start();
@@ -163,19 +165,19 @@ while (1) {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-É *rápido demais*. O loop leva menos de um microssegundo, então a comida chega com a janela ainda fechada. O cachorro simples ia adorar. Este quer que você espere pelo menos 29 milissegundos.
+É *rápido demais*. O loop leva menos de um microssegundo, então o watchdog é alimentado com a janela ainda fechada. O simples ia adorar. Este quer que você espere pelo menos 29 milissegundos.
 :::
 
 ## Agora é com você {#your-turn}
 
-1. Calcule a janela em milissegundos com `WWDG_Prescaler_4`. Depois ajuste o `work` para o cachorro continuar contente.
-2. Passe a comida para o handler. Depois coloque um `while (1) { }` que dê para alcançar com um botão. Antes de apertar, escreva o que você acha que a janela serial vai mostrar.
-3. Dê últimas palavras melhores ao programa. Quantas letras saem antes da mordida?
+1. Calcule a janela em milissegundos com `WWDG_Prescaler_4`. Depois ajuste o `work` para o chip não resetar.
+2. Passe a alimentação do watchdog para o handler. Depois coloque um `while (1) { }` que dê para alcançar com um botão. Antes de apertar, escreva o que você acha que a janela serial vai mostrar.
+3. Dê últimas palavras melhores ao programa. Quantas letras saem antes do reset?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
 Este capítulo segue o capítulo 24 do guia original (páginas 263 a 272 do PDF), com algumas diferenças:
 
-- Lá, a comida é dada no handler da interrupção, e o programa principal não faz nada. A nossa vai no loop principal, porque do outro jeito ninguém percebe quando o loop trava.
+- Lá, o watchdog é alimentado no handler da interrupção, e o programa principal não faz nada. Aqui é no loop principal, porque do outro jeito ninguém percebe quando o loop trava.
 - A tabela de tempos de lá é para um clock de 54 MHz. O nosso roda a 36.
-- A gente testou o que acontece quando a comida chega muito cedo, e quando chega muito tarde.
+- A gente testou o que acontece quando se alimenta muito cedo, e muito tarde.

@@ -1,7 +1,7 @@
 ```{=html}
 <rooms-lab class="lab">
-  <div class="buttons"><button type="button" data-take="2">Take 2</button><button type="button" data-take="3">Take 3</button><button type="button" data-take="6">Take 6</button><button type="button" data-do="clear">Everybody out</button></div>
-  <svg viewBox="0 0 640 130" role="group" aria-label="Twenty rooms in a row. Click on an occupied room to let its guests leave."><g data-rooms></g></svg>
-  <dl class="line-states"><div><dt>Free rooms</dt><dd data-shown="free"></dd></div><div><dt>Longest free row</dt><dd data-shown="row"></dd></div><div><dt>What happened</dt><dd data-shown="story"></dd></div></dl>
+  <div class="buttons"><button type="button" data-take="2">Allocate 2</button><button type="button" data-take="3">Allocate 3</button><button type="button" data-take="6">Allocate 6</button><button type="button" data-do="clear">Free all</button></div>
+  <svg viewBox="0 0 640 130" role="group" aria-label="Twenty blocks in a row. Click on a used block to free its allocation."><g data-rooms></g></svg>
+  <dl class="line-states"><div><dt>Free blocks</dt><dd data-shown="free"></dd></div><div><dt>Longest free row</dt><dd data-shown="row"></dd></div><div><dt>What happened</dt><dd data-shown="story"></dd></div></dl>
 </rooms-lab>
 ```

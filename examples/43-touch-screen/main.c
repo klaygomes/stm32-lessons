@@ -11,12 +11,12 @@
 
 // start snippet names
 #define NOTE_PLACE  64
-#define NOTE        0x43414C31
+#define MARKER        0x43414C31
 #define COLOR_SIZE  40
 #define BRUSH_SIZE  3
 
 typedef struct {
-    uint32_t note;
+    uint32_t marker;
     calibration values;
 } saved_calibration;
 
@@ -47,7 +47,7 @@ static calibration calibrate(void)
     static const point crosses[3] = {
         {30, 30}, {LCD_WIDTH - 30, 60}, {60, LCD_HEIGHT - 30},
     };
-    saved_calibration saved = {.note = NOTE};
+    saved_calibration saved = {.marker = MARKER};
     point glass[3];
 
     do {
@@ -99,7 +99,7 @@ int main(void)
     I2C_Pins_Init();
 
     EEPROM_Read(NOTE_PLACE, &saved, sizeof(saved));
-    if (saved.note != NOTE) {
+    if (saved.marker != MARKER) {
         saved.values = calibrate();
     }
     new_paper();

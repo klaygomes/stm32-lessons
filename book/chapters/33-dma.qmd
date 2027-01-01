@@ -1,12 +1,12 @@
 ---
-description: "Your chip has a porter who carries data while the processor does something better. All it wants is a good delivery note."
+description: "Your chip has a porter, the DMA, who carries data while the processor does something better. Just tell it from where, to where, and how much."
 ---
 
 # DMA, or letting someone else carry the data {#sec-dma}
 
 Let's send a long letter from the board to your computer, 5000 characters. With `send_text`, that's one line of code. But have you ever thought about what the processor is doing in the meantime?
 
-It takes the first character, carries it to the serial port, and waits at the door. Then it takes the second one, carries it over, and waits again. 5000 times.
+It takes the first character, carries it to the serial port, and waits there. Then it takes the second one, carries it over, and waits again. 5000 times.
 
 ::: {.pencil}
 At 115200, each character takes ten bits on the wire. How long does the whole letter take?
@@ -17,20 +17,20 @@ About 434 milliseconds. That's 50,000 bits, divided by 115,200 bits per second.
 ::::
 :::
 
-We measured it too, and the arithmetic holds. For a processor that can do 72 million steps per second, that's an eternity, and it spends all of it standing at a door!
+We measured it too, and the arithmetic holds. For a processor that can do 72 million steps per second, that's an eternity, and it spends all of it waiting!
 
-There's a better way. The chip has a porter. Its name is **DMA**, *direct memory access*, and carrying things from A to B is all it does. You hand it a note, and it starts to walk. And the processor? It's free, and can do what it's good at.
+There's a better way. The chip has a porter. Its name is **DMA**, *direct memory access*, and carrying things from A to B is all it does. You tell it what to carry, and it gets going. And the processor? It's free, and can do what it's good at.
 
-## The delivery note
+## What the DMA needs to know
 
-What would you write on a note for a porter?
+What would you have to tell somebody who carries things for you?
 
 - **Where to pick it up.** That's the address of our letter in memory.
 - **Where to bring it.** To the serial port, more precisely to its data register, `USART1->DR`. That's the same place where `send_char` puts its letters.
-- **How many.** 5000. You can have up to 65,535 on one note.
+- **How many.** 5000. One transfer can have up to 65,535.
 - **How big one piece is.** One byte. It could also be two or four.
 
-And then there are two questions that you wouldn't ask a human porter, because it's obvious to us. After the first letter, should you take the *next* one? And when everything's delivered, are you done, or do you start again from the beginning?
+And then there are two questions that you wouldn't ask a person, because it's obvious to us. After the first letter, should you take the *next* one? And when everything's delivered, are you done, or do you start again from the beginning?
 
 ::: {#fig-porter-lab}
 {{< include ../diagrams/_porter-lab.qmd >}}
@@ -38,11 +38,11 @@ And then there are two questions that you wouldn't ask a human porter, because i
 Let the DMA carry a few letters. Then change its instructions, and see what arrives.
 :::
 
-"Move on" is right for the memory, where the letters lie side by side. But at the other end, the serial port has only one door, and there the DMA must always go to the same place.
+"Move on" is right for the memory, where the letters lie side by side. But at the other end, the serial port has only one data register, so there the DMA must always go to the same address.
 
-## Who calls the porter?
+## Who asks the DMA?
 
-How does the DMA know when to bring the next letter? Listen in at the door:
+How does the DMA know when to bring the next letter? Listen to the two:
 
 ::: {.talk}
 **DMA:** Delivery! I've got 5000 letters for you. Where do you want them?
@@ -51,7 +51,7 @@ How does the DMA know when to bring the next letter? Listen in at the door:
 
 **DMA:** But I'm so fast. It's a shame to stand around.
 
-**USART1:** Then don't stand in my doorway. Wait until I call you.
+**USART1:** Then don't push. Wait until I ask.
 
 **DMA:** And how will I know?
 
@@ -62,23 +62,29 @@ Nearly everybody in the chip can ask like that: the serial ports, the timers, th
 
 There are two DMA controllers. The first one has 7 channels, and the second one has 5, so up to twelve deliveries can be on their way at the same time. But you can't pick just any channel. The wires inside the chip are fixed, and ST has [a table]{manual="13.3.7"} that tells you who's connected to which channel. When USART1 wants to send, it's always **channel 4 of DMA1**.
 
-And if two channels want to go through the door at the same moment? Then the more important one goes first. You can choose between four levels, and if both are equal, the lower number wins.
+And if two channels want to transfer at the same moment? Then the more important one goes first. You can choose between four levels, and if both are equal, the lower number wins.
 
-## Write the note
+## Set up the transfer
 
 Copy your project from @sec-printf, call it `dma`, and bring `key.c` and `key.h` from @sec-buttons. This is `dma.h`:
 
 ```{.c include="../../examples/33-dma/dma.h"}
 ```
 
-`dma.c` asks for `dma.h`. The form is long, but you've already met every question on it:
+`dma.c` asks for `dma.h`. The struct is long, but it only answers the questions above:
 
+:::: {.code-notes}
 ```{.c include="../../examples/33-dma/dma.c" snippet="init"}
 ```
 
-*Peripheral* is always the side of the serial port, and *memory* is our side. `DIR_PeripheralDST` means that the peripheral is the *destination*. We leave the memory address and the number empty for now, because we'll fill them in for each letter. `M2M` would be for copying from memory to memory. There, nobody has to ask, and it runs as fast as it can.
-
-The last line is easy to forget. It tells the serial port that it's allowed to call the porter.
+1. `RCC_AHBPeriph_DMA1` DMA1 sits on the AHB bus, so its clock is switched on there.
+2. `&USART1->DR` *Peripheral* is the serial port's side, in this case the address of its data register.
+3. `DMA_MemoryBaseAddr` *Memory* is our side. It stays 0 for now, like the count, because we fill both in for each letter.
+4. `DMA_DIR_PeripheralDST` The peripheral is the *destination*, so bytes go from memory to USART1.
+5. `DMA_MemoryInc_Enable` After each byte, move on to the next address in memory. The serial port's address stays put.
+6. `DMA_M2M_Disable` *M2M* copies memory to memory as fast as it can, without being asked. We want one byte per request.
+7. `USART_DMACmd` Lets USART1 send a request to the DMA each time it has room. It's easy to forget!
+::::
 
 Now we can send something:
 
@@ -86,10 +92,10 @@ Now we can send something:
 ```{.c include="../../examples/33-dma/dma.c" snippet="send"}
 ```
 
-1. `DISABLE` You can only change the note while the channel is switched off.
-2. `CMAR` Where to pick it up, this time.
-3. `DMA_SetCurrDataCounter` And how many.
-4. `ENABLE` Now the porter starts walking, and our function is already finished.
+1. `DISABLE` The address and the count can only be changed while the channel is off.
+2. `CMAR` The channel's memory address register: where to read from, this time.
+3. `DMA_SetCurrDataCounter` How many bytes to carry.
+4. `ENABLE` The DMA starts, and our function returns right away.
 ::::
 
 Is it still on the way? The DMA counts down with each letter, so we just look at how many are left.
@@ -122,7 +128,7 @@ Nothing arrives? The three classics are: the clock for DMA1 (it's on the AHB bus
 
 And now for our favorite. In @sec-adc, we asked for one measurement at a time, and waited for it. What if you want to watch three voltages, all the time?
 
-The ADC can go through a whole list of channels by itself. But it has only one register for the result. If you don't pick up the first number quickly, the second one is written over it. That's a job for somebody quick who never sleeps, isn't it?
+The ADC can go through a whole list of channels by itself. But it has only one register for the result. If you don't pick up the first number quickly, the second one is written over it. That's a job for the DMA, which is quick and never sleeps, isn't it?
 
 So copy the `adc` project once more, call it `adc-dma`, and throw out `adc.c` and `adc.h`. The new files are `adc_dma.h` and `adc_dma.c`. The first one promises an array with three readings:
 
@@ -131,15 +137,22 @@ So copy the `adc` project once more, call it `adc-dma`, and throw out `adc.c` an
 
 They're `volatile`, because they change behind the compiler's back.
 
-`adc_dma.c` asks for `adc_dma.h` and `delay.h`, and makes the array with `volatile uint16_t readings[CHANNELS];`. In `ADC_DMA_Init`, the clocks and the pin are the same as before, plus the clock for DMA1. ADC1 isn't free to choose either: it calls on channel 1 of DMA1. And the note says something different now. We carry from the ADC to our array, two bytes at a time, and when the three are delivered, we start again:
+`adc_dma.c` asks for `adc_dma.h` and `delay.h`, and makes the array with `volatile uint16_t readings[CHANNELS];`. In `ADC_DMA_Init`, the clocks and the pin are the same as before, plus the clock for DMA1. ADC1 isn't free to choose either: it calls on channel 1 of DMA1. And the transfer is a different one now. It goes from the ADC to our array, two bytes (`HalfWord`) at a time, and after the three, `Circular` starts again:
 
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="dma" dedent=4}
 ```
 
-In the form of the ADC, `Scan` and `Continuous` are switched on this time. The list has three entries: the pin on J8, the thermometer and the reference voltage. And the ADC is allowed to call the porter:
+The ADC's struct is nearly the old one, but this time it goes round by itself:
 
+:::: {.code-notes}
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="adc" dedent=4}
 ```
+
+1. `ADC_ScanConvMode` *Scan*: one start goes through the whole list, one channel after the other.
+2. `ADC_ContinuousConvMode` *Continuous*: at the end of the list, it starts again without being asked.
+3. `ADC_Channel_1,` The list: channel 1 is the pin on J8, 16 the thermometer inside the chip, and 17 the reference voltage.
+4. `ADC_DMACmd` Lets ADC1 send a request to the DMA after each result.
+::::
 
 Then come the calibration that you know, and one single start:
 
@@ -162,16 +175,16 @@ knob 3675  thermometer 1823  reference 1554
 knob 3671  thermometer 1823  reference 1553
 ```
 
-The ADC measures, the DMA carries, more than 15,000 times per second. And the processor doesn't have to do anything for it. That's a little bit of magic, isn't it?
+The ADC measures, and the DMA carries all three readings, more than 15,000 times per second. And the processor doesn't have to do anything for it. That's a little bit of magic, isn't it?
 
 ::: {.mascot .cauliflower}
-The DMA can also ring a bell: when half of the load is delivered, when all of it is, or when something went wrong. With the bell for "half", you can already fill the first half with new data while it's still carrying the second one. That's how music players never run out of notes.
+The DMA can also send an interrupt request: when half of the data is delivered, when all of it is, or when something went wrong. With the half-transfer interrupt, you can already fill the first half with new data while it's still carrying the second one. That's how music players never run out of notes.
 :::
 
 ::: {.recap}
-- A DMA note says where from, where to, how many, how big, and what to do next.
+- A DMA transfer needs: where from, where to, how many, how big, and what to do next.
 - The channel isn't free to choose. For USART1 sending, it's channel 4 of DMA1.
-- The serial port asks for one letter at a time, and the processor doesn't have to wait at the door.
+- The serial port asks for one letter at a time, and the processor doesn't have to wait.
 - With `Circular` mode and a continuous ADC, an array stays fresh all by itself.
 :::
 
@@ -186,7 +199,7 @@ About 3850. At 115200, around 11,500 characters leave each second, so some 1150 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Would it be a good idea to send "Hello" with the DMA?
 
-It works, and you're free much sooner: the note takes about a microsecond, while `send_text` would keep you for about a quarter of a millisecond. For five letters, that's hardly worth the trouble. A porter pays off when there's a lot to carry, or when it never ends.
+It works, and you're free much sooner: setting up the transfer takes about a microsecond, while `send_text` would keep you for about a quarter of a millisecond. For five letters, that's hardly worth the trouble. The DMA pays off when there's a lot to carry, or when it never ends.
 :::
 
 ## Can you spot the bug?
@@ -207,9 +220,9 @@ printf("%d\r\n", 12345);
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-Nobody waited for the porter. `say_hello` is done long before he is. And `text` lives on the stack (remember @sec-library-project?), so when the function ends, its place is free again. `printf` comes along and uses it for its own things. The DMA doesn't know that. It still goes there, and carries whatever it finds. On top of that, `printf` pushes its own characters through the same door.
+Nobody waited for the DMA. `say_hello` is done long before it is. And `text` lives on the stack (remember @sec-library-project?), so when the function ends, its place is free again. `printf` comes along and uses it for its own things. The DMA doesn't know that. It still goes there, and carries whatever it finds. On top of that, `printf` pushes its own characters into the same serial port.
 
-So add `while (DMA_is_sending()) {}` at the end of `say_hello`. The text stays where it is until it's delivered, and `printf` gets the door to itself.
+So add `while (DMA_is_sending()) {}` at the end of `say_hello`. The text stays where it is until it's delivered, and `printf` gets the serial port to itself.
 :::
 
 ## Your turn
@@ -217,13 +230,13 @@ So add `while (DMA_is_sending()) {}` at the end of `say_hello`. The text stays w
 1. Let the letter go around forever, with `DMA_Mode_Circular`. How do you stop it?
 2. Turn the three readings into volts and degrees. You know all the formulas.
 3. Send your letter at 9600 instead of 115200. Before you try it: how many times will DS1 switch now?
-4. You want to *receive* with USART1, using `USART_DMAReq_Rx`. Which channel do you need? Look it up in [ST's table]{manual="13.3.7"}. What else in the note has to change?
+4. You want to *receive* with USART1, using `USART_DMAReq_Rx`. Which channel do you need? Look it up in [ST's table]{manual="13.3.7"}. What else in the struct has to change?
 
 ## What we changed from the original {.unnumbered}
 
 This chapter follows chapter 33 of the original guide (PDF pages 367 to 383), with a few differences:
 
-- It goes through the inside of the DMA and all of its registers. We write a delivery note.
+- It goes through the inside of the DMA and all of its registers. We set up one transfer.
 - It says that both sides must have the same width. They don't have to, the DMA can convert.
 - It blinks every 300 ms, so you'd only see DS1 change twice. Ours is quicker.
 - Using the DMA with the ADC is homework there. We did it together, because it's so useful.

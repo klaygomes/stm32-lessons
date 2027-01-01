@@ -8,13 +8,13 @@ Deite o celular de lado e a imagem vira junto. Levante, e ele acorda. Ele conta 
 
 Como é que ele sabe? Lá dentro tem um chip que sente movimento. E a sua placa também tem um, lá embaixo, do lado do soquete do sensor de temperatura. É o **MPU6050**. O mesmo tipo de sensor segura um drone no ar e não deixa um robozinho de duas rodas cair de cara.
 
-Lembra que tinha mais alguém na sala quando a gente conversou com o chip de memória pelo I2C? Era ele!
+Lembra que mais alguém respondeu quando a gente conversou com o chip de memória pelo I2C? Era ele!
 
 ## Dois sensores num chip só
 
 São dois sensores ali dentro, e cada um sente uma coisa.
 
-**O primeiro sente um puxão.** O nome dele é *acelerômetro*. Imagine um pesinho pendurado em molas. Quando você inclina o chip, o pesinho cai para um lado, e é isso que ele mede. A Terra puxa o tempo todo, então esse sensor sempre sabe onde é *embaixo*. Um puxão do tamanho do da gravidade se chama **1 g**.
+**O primeiro sente um puxão.** O nome dele é *acelerômetro*. Imagine um pesinho pendurado em molas. Quando você inclina o chip, o pesinho cai para um lado, e é isso que ele mede, na forma de uma *aceleração*. A Terra puxa o tempo todo, então esse sensor sempre sabe onde é *embaixo*. Um puxão do tamanho do da gravidade se chama **1 g**.
 
 **O segundo sente o giro.** Esse é o *giroscópio*. Ele não faz ideia de onde você está, só sabe com que rapidez você está virando naquele momento, em graus por segundo.
 
@@ -30,7 +30,7 @@ O sensor de movimento.
 E existem três palavras para inclinar, as mesmas que os pilotos usam: *pitch* (nariz para cima ou para baixo), *roll* (uma asa abaixada) e *yaw* (virar sem sair do plano). (Aqui, o nariz do avião é a borda direita da placa.)
 
 ::: {.think}
-Sua placa está deitada na mesa e você roda ela que nem um disco. O puxão sobre ela muda? Decida primeiro, depois vá lá arrastar o *yaw*.
+Sua placa está deitada na mesa e você roda ela que nem um disco. A aceleração muda? Decida primeiro, depois vá lá arrastar o *yaw*.
 :::
 
 Agora experimente os três:
@@ -38,24 +38,24 @@ Agora experimente os três:
 ::: {#fig-tilt-lab}
 {{< include ../diagrams/_tilt-lab.qmd >}}
 
-Incline a placa e fique de olho no puxão. (O botão fica para depois, quando o seu programa estiver rodando.)
+Incline a placa e fique de olho na aceleração. (O botão fica para depois, quando o seu programa estiver rodando.)
 :::
 
-Reparou numa coisa? *Pitch* e *roll* mudam o puxão. Já o *yaw*, não! Se a placa está deitada na mesa e você só gira, a gravidade continua puxando direto para baixo. O primeiro sensor não sente nada disso. Para isso a gente vai precisar do segundo.
+Reparou numa coisa? *Pitch* e *roll* mudam a aceleração. Já o *yaw*, não! Se a placa está deitada na mesa e você só gira, a gravidade continua puxando direto para baixo. O acelerômetro não sente nada disso. Para isso a gente vai precisar do giroscópio.
 
 ## Acorda!
 
-O sensor está nos mesmos dois fios da memória, e o endereço dele é `0x68`. Então faça uma cópia do seu projeto do @sec-printf, chame de `motion`, e traga o `i2c.c` e o `i2c.h` que você escreveu no @sec-i2c-eeprom. Este é o `motion.h`:
+O sensor está nos mesmos dois fios da memória, e o endereço dele é `0x68`. Então faça uma cópia do seu projeto do @sec-printf, chame de `motion`, e traga o `i2c.c` e o `i2c.h` que você escreveu no @sec-i2c-eeprom. Este é o `motion.h`. No código, `accel` é o acelerômetro e `gyro`, o giroscópio:
 
 ```{.c include="../../examples/44-mpu6050/motion.h"}
 ```
 
-O `motion.c` inclui o `delay.h`, o `i2c.h` e o `motion.h`. Dentro do sensor tem mais de cem gavetinhas numeradas. A gente só precisa de sete:
+O `motion.c` inclui o `delay.h`, o `i2c.h` e o `motion.h`. Dentro do sensor tem mais de cem registradores. A gente só precisa de sete. (O `0xD0` é o endereço `0x68` deslocado um bit para a esquerda, para abrir lugar para o bit de leitura.)
 
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="names"}
 ```
 
-Escrever numa gaveta e ler de lá funciona igual ao chip de memória. Você chama o sensor, diz qual é a gaveta e depois vêm os bytes:
+Escrever num registrador e ler de lá funciona igual ao chip de memória. Você manda o endereço do sensor, depois o número do registrador e depois os bytes:
 
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="talk"}
 ```
@@ -67,26 +67,30 @@ Quando a energia chega, o sensor está dormindo. Então a gente dá um reset, es
 
 E os outros números, o que são?
 
-- O `POWER` leva um 1, que de quebra escolhe um clock melhor, vindo do próprio giroscópio.
-- O `TURN_RANGE` diz até que velocidade ele pode girar antes de o número estourar. A gente fica com 500 graus por segundo. É mais de uma volta inteira por segundo, sobra para uma mão.
-- O `PULL_RANGE` continua em 2 g, a faixa mais fina.
+- O `POWER` leva `0x80`, o reset, e depois 1: acordado, e com um clock melhor, vindo do próprio giroscópio.
+- O `GYRO_RANGE` diz até que velocidade ele pode girar antes de o número estourar. A gente fica com 500 graus por segundo, o que sobra para uma mão. É `1 << 3` porque a escolha fica nos bits 3 e 4.
+- O `ACCEL_RANGE` continua em 2 g, a faixa mais fina.
 - O `SMOOTHING` tira as tremidinhas rápidas, tudo o que se repete mais de 42 vezes por segundo, mais ou menos.
-- O `SPEED` entrega números fresquinhos 200 vezes por segundo.
+- O `SPEED` divide as 1.000 medidas por segundo por 1 + 4, então chegam números fresquinhos 200 vezes por segundo.
 
-No fim, a gente pergunta o nome dele. A resposta deve ser `0x68`, igual ao endereço.
+No fim, a gente lê o registrador `WHO_ARE_YOU` (no datasheet, `WHO_AM_I`). A resposta deve ser `0x68`, igual ao endereço.
 
-Agora dá para buscar os resultados. Eles estão em 14 gavetas, uma atrás da outra, então pegamos tudo de uma vez:
+Agora dá para buscar os resultados. Eles estão em 14 registradores, um atrás do outro, então pegamos tudo de uma vez:
 
+:::: {.code-notes}
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="read"}
 ```
 
-Cada número tem dois bytes, a metade grande primeiro. Com as faixas que escolhemos, 16.384 quer dizer 1 g, e 65,5 quer dizer um grau por segundo. E no meio ainda vem um termômetro! Ele mede a temperatura do próprio sensor.
+1. `number(&b[0]) / 16384` Cada número tem dois bytes, a metade grande primeiro. Na nossa faixa, 16.384 quer dizer 1 g.
+2. `/ 340 + 36.53f` No meio vem o termômetro do próprio sensor. Essa fórmula do datasheet transforma o número dele em °C.
+3. `/ 65.5f` Com a faixa de 500 graus por segundo, 65,5 quer dizer um grau por segundo.
+::::
 
 ## Cada um erra do seu jeito
 
-Bom, temos um sensor que sabe onde é embaixo. Não basta? Vamos ver o que ele diz quando você *chacoalha* a placa. Cada empurrãozinho também é um puxão, e o sensor não sabe separar a sua mão do planeta. O ângulo pula feito doido.
+Bom, temos um sensor que sabe onde é embaixo. Não basta? Vamos ver o que ele diz quando você *chacoalha* a placa. Cada empurrãozinho também é uma aceleração, e o acelerômetro não sabe separar a sua mão do planeta. O ângulo pula feito doido.
 
-Então vamos pegar o outro! Ele sente a velocidade do giro. Se você gira a 10 graus por segundo durante 3 segundos, girou 30 graus. É só ir somando tudo. E chacoalhar quase não atrapalha.
+Então vamos pegar o giroscópio! Ele sente a velocidade do giro. Se você gira a 10 graus por segundo durante 3 segundos, girou 30 graus. É só ir somando tudo. E chacoalhar quase não atrapalha.
 
 Só que a gente deixou a nossa placa na mesa, sem encostar, e o sensor disse que ela estava girando, a **2,3 graus por segundo**. É um errinho de nada, não é?
 
@@ -102,36 +106,36 @@ Depois de um minuto, quase 140 graus. Depois de uma hora, 8.280 graus, o que dá
 E agora, em quem a gente confia? Vamos perguntar aos dois.
 
 ::: {.talk}
-**Puxão:** Em mim. Eu sempre sei onde é embaixo.
+**Acelerômetro:** Em mim. Eu sempre sei onde é embaixo.
 
-**Giro:** Até alguém chacoalhar a placa. Aí você jura que o chão é pro lado da chacoalhada.
+**Giroscópio:** Até alguém chacoalhar a placa. Aí você jura que o chão é pro lado da chacoalhada.
 
-**Puxão:** Falou quem deu 23 voltas numa mesa parada.
+**Acelerômetro:** Falou quem deu 23 voltas numa mesa parada.
 
-**Giro:** No próximo décimo de segundo, não tem pra ninguém.
+**Giroscópio:** No próximo décimo de segundo, não tem pra ninguém.
 
-**Puxão:** Pois na próxima hora, não tem pra ninguém.
+**Acelerômetro:** Pois na próxima hora, não tem pra ninguém.
 :::
 
-Então a gente mistura! Acreditamos 98 por cento no giro, que é ótimo nas coisas rápidas. E com os outros 2 por cento, o puxão vai trazendo a gente de volta para a verdade, de pouquinho em pouquinho. É só isso:
+Então a gente mistura! Acreditamos 98 por cento no giroscópio, que é ótimo nas coisas rápidas. E com os outros 2 por cento, o acelerômetro vai trazendo a gente de volta para a verdade, de pouquinho em pouquinho. É só isso:
 
 :::: {.code-notes}
 ```{.c include="../../examples/44-mpu6050/angles.c" snippet="update"}
 ```
 
-1. `remainderf(from_pull` Assim 179 e -179 graus continuam sendo vizinhos, e não dois mundos distantes.
-2. `(1 - TRUST_TURN)` Os 2 por cento gentis. A cada vez, só esse tantinho da discordância é corrigido.
-3. `atan2f(-m->pull.x` A `atan2f` transforma dois lados de um triângulo num ângulo. `DEGREES` é 57,3, porque o C conta ângulo em *radianos*, e um radiano vale 180 dividido por π graus.
-4. `a->yaw` Está vendo algum `mix` aqui? Não. Não tem com quem misturar.
+1. `remainderf(from_accel` Assim 179 e -179 graus continuam sendo vizinhos, e não dois mundos distantes.
+2. `(1 - TRUST_GYRO)` Os 2 por cento gentis: a cada vez, só esse tantinho da discordância é corrigido.
+3. `atan2f(-m->accel.x` A `atan2f` transforma dois lados de um triângulo num ângulo em *radianos*. `DEGREES` é 180 / π, mais ou menos 57,3.
+4. `a->yaw` Aqui não tem `mix`. Não há com quem misturar.
 ::::
 
 Esse truque todo se chama *filtro complementar*.
 
-E presta? Inventamos, num computador, uma placa que balança para lá e para cá enquanto alguém chacoalha, e testamos a conta nela. Só com o puxão, o ângulo chegou a errar 26 graus. Com a mistura, menos de 5.
+E presta? Inventamos, num computador, uma placa que balança para lá e para cá enquanto alguém chacoalha, e testamos a conta nela. Só com o acelerômetro, o ângulo chegou a errar 26 graus. Com a mistura, menos de 5.
 
-Para o yaw, então, a gente soma o giro e torce pelo melhor.
+Para o yaw, então, a gente soma o giroscópio e torce pelo melhor.
 
-Ponha isso no `angles.c`. Ele precisa do `math.h` e do `angles.h`, e de dois números: `#define DEGREES 57.29578f` e `#define TRUST_TURN 0.98f`. E este é o `angles.h`:
+Ponha isso no `angles.c`. Ele precisa do `math.h` e do `angles.h`, e de dois números: `#define DEGREES 57.29578f` e `#define TRUST_GYRO 0.98f`. E este é o `angles.h`:
 
 ```{.c include="../../examples/44-mpu6050/angles.h"}
 ```
@@ -187,16 +191,16 @@ O sensor tem um processadorzinho próprio que faz a mistura para você, o *DMP*.
 :::
 
 ::: {.recap}
-- Um sensor sente o puxão, por isso sabe onde é embaixo. Mas qualquer chacoalhada engana ele.
-- O outro sente a velocidade do giro. É rápido e tranquilo, mas o errinho dele vai se acumulando.
-- Misture os dois, 98 partes de giro e 2 de puxão, e um cobre o outro.
-- Meça o giro com a placa parada e, dali em diante, desconte.
+- O acelerômetro sente a gravidade, por isso sabe onde é embaixo. Mas qualquer chacoalhada engana ele.
+- O giroscópio sente a velocidade do giro. É rápido e tranquilo, mas o errinho dele vai se acumulando.
+- Misture os dois, 98 partes de giroscópio e 2 de acelerômetro, e um cobre o outro.
+- Meça o giroscópio com a placa parada e, dali em diante, desconte.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Você joga a placa para o alto. O que o puxão diz enquanto ela voa? (Por favor, só na sua cabeça!)
+## Você joga a placa para o alto. O que o acelerômetro diz enquanto ela voa? (Por favor, só na sua cabeça!)
 
 Nada. 0 g em todas as direções. Enquanto uma coisa está caindo, o pesinho cai junto e não fica pendurado nas molas. É assim que um notebook percebe que foi derrubado.
 :::
@@ -209,10 +213,10 @@ Ele tem um terceiro sensor, uma bússola. Ela faz pelo yaw o que a gravidade faz
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-A placa está deitada na mesa, então em x não devia ter puxão nenhum. Mas o número fica pulando entre 0 e 4 g. O que houve?
+A placa está deitada na mesa, então em x não devia ter aceleração nenhuma. Mas o número fica pulando entre 0 e 4 g. O que houve?
 
 ```c
-m->pull.x = (b[0] << 8 | b[1]) / 16384.0f;
+m->accel.x = (b[0] << 8 | b[1]) / 16384.0f;
 ```
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -226,7 +230,7 @@ Você tem que avisar que é um número de 16 bits com sinal: `(int16_t)(b[0] << 
 ## Agora é com você {#your-turn}
 
 1. Monte um nível de bolha: o DS0 acende quando a placa está nivelada, e o DS1 quando não está.
-2. Conte quantas vezes alguém chacoalha a placa. Que força o puxão precisa ter?
+2. Conte quantas vezes alguém chacoalha a placa. De quanto precisa ser a aceleração?
 3. Faça o buzzer ficar mais alto quando você gira a placa para a esquerda, e mais baixo quando gira para a direita. (Isso você sabe fazer com PWM. Mas o buzzer precisa do TIM4, que agora é o nosso cronômetro. Então primeiro arrume outro timer para o cronômetro.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
@@ -236,4 +240,4 @@ Este capítulo segue o capítulo 44 do guia original (páginas 622 a 646 do PDF)
 - Lá, carregam no sensor um programa fechado que calcula os ângulos. A gente mesmo calcula, em poucas linhas que dá para ler.
 - Lá, a placa aparece num programa para Windows de outra empresa. O nosso está nesta página.
 - Lá, são explicados muitos outros registradores do sensor, um por um.
-- A gente primeiro mede o giro com a placa parada, e desconta.
+- A gente primeiro mede o giroscópio com a placa parada, e desconta.

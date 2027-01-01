@@ -10,9 +10,9 @@ Every point in the original, and where it went.
 | 212 | Where PWM is used | kept | The trick is to be fast |
 | 212 | A pin only gives 3.3 V or 0 V | kept | Opening |
 | 212 | PWM can stand for a voltage in between, such as 1.5 V (sine wave figure) | moved | 32: that chapter builds a real voltage this way |
-| 213 | TIM6 and TIM7 cannot do PWM, the other timers can | kept | Let the timer do the flicking |
-| 213 | Four outputs per general-purpose timer, up to seven on TIM1 and TIM8 | kept | Let the timer do the flicking |
-| 213 | ARR sets the frequency, CCR sets the duty cycle | kept | Let the timer do the flicking |
+| 213 | TIM6 and TIM7 cannot do PWM, the other timers can | kept | Let the timer do the switching |
+| 213 | Four outputs per general-purpose timer, up to seven on TIM1 and TIM8 | kept | Let the timer do the switching |
+| 213 | ARR sets the frequency, CCR sets the duty cycle | kept | Let the timer do the switching |
 | 213 | Eight compare modes exist | dropped | Only PWM modes 1 and 2 matter here |
 | 213 | PWM mode 1 and mode 2 | kept | Writing the program |
 | 213-214 | Edge-aligned mode, counting up | kept | Figure fig-pwm |

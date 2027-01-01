@@ -4,7 +4,7 @@
     - goal: "Escrever um driver de LED em arquivos próprios, com macros que facilitam mudar de placa ou de pino"
       where: "Uma casinha para os LEDs"
     - goal: "Configurar o pino com o clock da porta e a GPIO_Init"
-      where: "Direto para a cozinha"
+      where: "Escrevendo o `led.c`"
     - goal: "Acender o LED a partir da main com uma chamada da biblioteca"
       where: "E a main? Três linhas"
     - goal: "Usar as funções de set e reset para fazer o LED piscar"

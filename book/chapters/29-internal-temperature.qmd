@@ -31,11 +31,11 @@ What you just did in your head looks like this, written down as a formula:
 temperature = 25 + (1.43 - voltage) / 0.0043
 ```
 
-The thermometer works from -40 degrees up to 125, and our chip itself shouldn't get hotter than 105. If your desk gets colder or warmer than that, you've got other problems.
+The sensor works from -40 degrees up to 125, and our chip itself shouldn't get hotter than 105. If your desk gets colder or warmer than that, you've got other problems.
 
 ## Wake it up
 
-The thermometer is on channel 16 of the first ADC. It's one of the two channels that don't have a pin. The other one is number 17, the reference voltage from @sec-adc, and both of them sleep until you switch them on.
+The temperature sensor is on channel 16 of the first ADC. It's one of the two channels that don't have a pin. The other one is number 17, the reference voltage from @sec-adc, and both of them are off until you switch them on.
 
 Copy your `adc` project and call it `temperature`. We make two new files. `temperature.h` tells the others what we have to offer:
 
@@ -47,24 +47,28 @@ And `temperature.c` asks for `adc.h`, `delay.h` and `temperature.h`, and starts 
 ```{.c include="../../examples/29-internal-temperature/temperature.c" snippet="init"}
 ```
 
-You already know `ADC1_Init`. It also sets up the pin for the knob, which we don't need today, but it does no harm. The line after it is the new one. It wakes up both channels with a single bit, `TSVREFE`. (ST tells the whole story in [its manual]{manual="11.10"}.) Then we give them 10 microseconds, because that's how long the thermometer may take to get going.
+You already know `ADC1_Init`. It also sets up the pin for the knob, which we don't need today, but it does no harm. The line after it is the new one. It wakes up both channels with a single bit, `TSVREFE`. (ST tells the whole story in [its manual]{manual="11.10"}.) Then we give them 10 microseconds, because that's how long the sensor may take to get going.
 
 ## Read it
 
+:::: {.code-notes}
 ```{.c include="../../examples/29-internal-temperature/temperature.c" snippet="read"}
 ```
 
-The first line is our trick from the last chapter: we ask channel 17 how long our ruler really is. Then we measure the thermometer with it, and the formula does the rest.
+1. `1.2f * 4096` Channel 17 has about 1.2 V. With a reading of 1556, the supply is 1.2 × 4096 / 1556 = 3.16 V, as in @sec-adc.
+2. `ADC_Channel_16` The sensor's reading, turned into volts with that supply.
+3. `return 25 +` The formula from above: 1.43 V at 25 degrees, and 0.0043 V for each degree.
+::::
 
 ::: {.questions}
 Why ask channel 17 every single time? Once would do, surely?
 :   Once would be fine if your supply never moved. Asking again is cheap, well under a millisecond, and then you never have to wonder.
 
 There are three ADCs. Can I ask the second or the third one?
-:   Not for this. The thermometer and the reference voltage are only wired to the first one.
+:   Not for this. The sensor and the reference voltage are only wired to the first one.
 :::
 
-There's one thing that you have to be careful with. This thermometer is one of those thin straws, and ST wants you to keep the door open for about 17 microseconds. Our `ADC1_Measure` uses the longest setting. At 12 MHz, 239.5 beats are 20 microseconds, so we're fine.
+There's one thing that you have to be careful with. This sensor charges the ADC's capacitor only slowly, and ST wants a sampling time of about 17 microseconds. Our `ADC1_Measure` uses the longest setting. At 12 MHz, 239.5 cycles are 20 microseconds, so we're fine.
 
 In the `Makefile`, add `temperature.c` to the list. In `main.c`, ask for `temperature.h` instead of `adc.h`. The new `main` prints the temperature twice per second:
 
@@ -96,7 +100,7 @@ So who's heating it? And if you had to cool it down again, with no fan and no fr
 
 It's the chip itself. It works, so it gets warm, just like you do when you run. We wanted to know if that's really true, so we tried it out. We let the chip run at 72 MHz for half a minute, and it settled at about 30 degrees. Then we slowed it down to 8 MHz for half a minute, and it had cooled down to 28.2. Back to 72 MHz, and four seconds later it was at 29.6 again.
 
-So that's the first thing to remember: this thermometer tells you how warm the *chip* is, not how warm your room is. The chip is always a bit warmer than the air around it.
+So that's the first thing to remember: this sensor tells you how warm the *chip* is, not how warm your room is. The chip is always a bit warmer than the air around it.
 
 ## Would you trust it?
 
@@ -110,7 +114,7 @@ It doesn't sound like much, does it? Move the second slider and see what it does
 How warm the chip is, and what our program would print.
 :::
 
-Your chip could say 46 degrees when it's really 25! That's a terrible thermometer. If it told you that you had a fever, you'd ask for another one.
+Your chip could say 46 degrees when it's really 25! That's terrible. If it told you that you had a fever, you'd ask for another one.
 
 But look again, and move only the first slider this time. The mistake stays the same. If the chip gets ten degrees warmer, the printed number goes up by ten, too (or nearly ten, because the 4.3 isn't perfect either). So it's bad at telling you *how warm* it is, but good at telling you *how much warmer it got*. And that's what it's for. You can notice that your chip is getting hotter than it was an hour ago, and do something about it.
 
@@ -119,7 +123,7 @@ Do you want it to be exact? Hold a real thermometer next to a cold board, switch
 :::
 
 ::: {.recap}
-- There's a thermometer inside the chip, on channel 16 of ADC1. One bit, `TSVREFE`, wakes it up together with channel 17.
+- There's a temperature sensor inside the chip, on channel 16 of ADC1. One bit, `TSVREFE`, wakes it up together with channel 17.
 - It answers in volts. Two numbers from the datasheet turn them into degrees: 1.43 V at 25 degrees, and 4.3 mV per degree.
 - It measures the chip, not your room.
 - Those two numbers are only typical. Trust the *change* much more than the number itself.
@@ -128,15 +132,15 @@ Do you want it to be exact? Hold a real thermometer next to a cold board, switch
 ## Before you go on, take a guess
 
 ::: {.callout-tip collapse="true" icon="false"}
-## The ADC's answer for the thermometer moves by one single step. How many degrees is that?
+## The ADC's answer for the sensor moves by one single step. How many degrees is that?
 
 About 0.2. One step is 3.16 V divided by 4096, or 0.00077 V, and a whole degree is 0.0043 V. So there are between five and six steps in every degree. Don't expect to see anything finer than that.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## What if we had simply used 3.3 V as our ruler?
+## What if we had simply taken 3.3 V as the supply?
 
-Then our board would have said 16 degrees instead of 30. We tried it. The ruler was only 4 percent too long, but with a whole degree squeezed into 0.0043 V, even that makes a big difference.
+Then our board would have said 16 degrees instead of 30. We tried it. The 3.3 V were only 4 percent too high, but with a whole degree squeezed into 0.0043 V, even that makes a big difference.
 :::
 
 ## Can you spot the bug?
@@ -166,6 +170,6 @@ The formula in the original guide has the same mistake, by the way. The program 
 This chapter follows chapter 29 of the original guide (PDF pages 324 to 332), with a few differences:
 
 - It promises that the thermometer is right to 1.5 degrees. The datasheet says that two chips can be much further apart than that.
-- It uses 3.3 V as the ruler. We ask channel 17 first.
+- It takes 3.3 V as the supply. We ask channel 17 first.
 - The two voltages in its formula are the wrong way round. (Its program is right.)
 - It returns the temperature times 100, as a whole number. We return a number with decimals.

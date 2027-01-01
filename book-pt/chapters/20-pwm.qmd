@@ -16,7 +16,7 @@ PWM é só isso. O nome completo, *pulse width modulation* (modulação por larg
 
 Vale muito a pena aprender, porque PWM aparece em todo canto: para regular lâmpada, controlar motor, em fonte de alimentação e até em alguns amplificadores de áudio.
 
-## Deixe o interruptor com o timer
+## Deixe o liga e desliga com o timer
 
 Claro que a gente não quer um programa que passe a vida mexendo num pino. Por sorte, os timers fazem isso por nós. Todo timer que tem canais sabe fazer isso, ou seja, todos menos o TIM6 e o TIM7. O TIM3 comanda quatro saídas ao mesmo tempo, e os avançados chegam a sete.
 
@@ -61,7 +61,7 @@ A que a gente quer é a do remapeamento parcial, porque leva o canal 2 até o PB
 
 ## Escrevendo o programa
 
-Desta vez voltamos aos registradores, na unha. Dá um pouco mais de trabalho, mas você vai ver cada chavinha que faz o LED respirar. (A biblioteca tem a vez dela no final.)
+Desta vez voltamos aos registradores, na unha. Dá um pouco mais de trabalho, mas você vai ver cada bit que faz o LED respirar. (A biblioteca tem a vez dela no final.)
 
 Faça uma cópia do `first-led` do @sec-first-led e chame de `breathe`. Precisamos de uns endereços a mais que da última vez, então troque tudo o que está no `registers.h` por isto:
 
@@ -73,7 +73,7 @@ Depois esvazie o `main.c` e comece com estas linhas:
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="top"}
 ```
 
-Na verdade, quase tudo o que vem agora é a configuração de timer que você já fez, só que sem a ficha. Só falta acrescentar o remapeamento, escolher um modo de PWM e depois ficar mudando o `CCR2`. Um pedaço de cada vez.
+Na verdade, quase tudo o que vem agora é a configuração de timer que você já fez, só que sem a struct. Só falta acrescentar o remapeamento, escolher um modo de PWM e depois ficar mudando o `CCR2`. Um pedaço de cada vez.
 
 Primeiro, os números. Este projeto não tem `SystemInit`, então o chip roda nos 8 MHz preguiçosos dele, e o TIM3 também. Dividindo por 8, cada tick vira um microssegundo, e 500 ticks dão um ciclo de 500 microssegundos. São as nossas 2.000 vezes por segundo.
 
@@ -99,6 +99,8 @@ Aí vem o PWM em si. Parece muita coisa, mas calma, metade você já conhece.
 1. `TIM3_PSC` Estas três primeiras linhas são os números da @fig-pwm.
 2. `TIM3_CCMR1` Escolhe o **modo PWM 1**: "fique ativo enquanto o contador estiver abaixo do `CCR2`". (O modo 2 faz exatamente o contrário.)
 3. `TIM3_CCER` Mas *ativo* quer dizer o quê? Quem decide é a gente. Para o nosso LED, é nível baixo, e assim um `CCR2` maior dá um brilho mais forte.
+4. `TIM3_EGR` Gera um update na mão, para o timer pegar o `PSC` e o `ARR` já.
+5. `TIM3_CR1` O bit 0 dá a partida no contador.
 ::::
 
 E aqueles bits marcados com "buffer" e "between cycles" (entre ciclos)? Eles fazem o timer terminar o ciclo atual antes de usar um valor novo, para nunca sair um pulso pela metade. O que vale a pena lembrar é o do `CCR2`, porque esse número a gente muda o tempo todo. O do `ARR` aqui é opcional, já que o nosso não muda.
@@ -134,7 +136,7 @@ Seria, e foi o que a gente tentou primeiro. Quando rodamos numa placa de verdade
 O mesmo LED, clareando e apagando de dois jeitos.
 :::
 
-Aperte Rodar na @fig-breath e alterne entre os dois. Depois mude a duração de uma respiração e repare que só o `delay` muda. É fácil confundir as duas velocidades aqui, então guarde isto: o `delay` diz com que ritmo o LED *respira*, e o timer diz com que rapidez ele *pisca*.
+Aperte Rodar na @fig-breath e alterne entre os dois. Depois mude a duração de uma respiração e repare que só o `delay` muda. É fácil confundir as duas velocidades aqui, então guarde isto: o `delay` diz com que ritmo o LED *respira*, e o timer diz com que rapidez ele *liga e desliga*.
 
 ## Agora na placa
 
@@ -150,25 +152,35 @@ Continua apagado, ou aceso e parado? Volte à parte em que ligamos o timer ao LE
 
 ## O mesmo com a biblioteca
 
-Agora que você viu cada chavinha, aqui vai o atalho. Numa cópia do projeto do @sec-timers, quase tudo é cara conhecida: os clocks, a ficha do pino (com `GPIO_Mode_AF_PP`, porque quem comanda é o timer) e a ficha do timer. Tem uma linha para o remapeamento:
+Agora que você viu cada bit, aqui vai o atalho. Numa cópia do projeto do @sec-timers, quase tudo é cara conhecida: os clocks, a struct do pino (com `GPIO_Mode_AF_PP`, porque quem comanda é o timer) e a struct do timer. Tem uma linha para o remapeamento:
 
 ```c
 GPIO_PinRemapConfig(GPIO_PartialRemap_TIM3, ENABLE);
 ```
 
-E tem uma ficha nova, para o canal:
+E tem uma struct nova, para o canal. Consegue achar todas as peças de novo?
 
+:::: {.code-notes}
 ```{.c include="../../examples/20-pwm-library/pwm.c" snippet="channel" dedent=4}
 ```
 
-Consegue achar todas as peças de novo? `TIM_OCMode_PWM1` é o nosso modo PWM 1, `TIM_OCPolarity_Low` diz que ativo é nível baixo, e `TIM_Pulse` é onde o `CCR2` começa. (A `TIM_OCStructInit` preenche as linhas que não nos interessam, para não ficar lixo nelas.) As duas linhas com `Preload` são os buffers.
+1. `TIM_OCInitTypeDef channel` A configuração de um canal. OC quer dizer *output compare*.
+2. `TIM_OCStructInit` Põe um valor padrão em todos os campos, para os que a gente não mexe não ficarem com lixo.
+3. `TIM_OCMode_PWM1` O nosso modo PWM 1.
+4. `TIM_OCPolarity_Low` Ativo é nível baixo, porque é isso que acende o DS0.
+5. `TIM_OutputState_Enable` Liga a saída do canal.
+6. `TIM_Pulse` Onde o `CCR2` começa: LED apagado.
+7. `TIM_OC2Init` Grava tudo no TIM3. O 2 é o canal.
+8. `TIM_OC2PreloadConfig` O buffer do `CCR2`.
+9. `TIM_ARRPreloadConfig` O buffer do `ARR`.
+::::
 
 No loop, `TIM_SetCompare2` ajusta o brilho, e `delay_ms` cuida da espera. Aqui o chip roda a 72 MHz, então você divide por 72 para ter os mesmos ticks de um microssegundo. O [programa completo](https://github.com/klaygomes/stm32-lessons/tree/main/examples/20-pwm-library) está junto com os nossos exemplos. Rodamos os dois na placa, e não dá para saber qual é qual.
 
 Só mais uma coisa antes de seguir. Se um dia você fizer isso com o TIM1 ou o TIM8, os timers avançados, eles exigem um bit a mais, o `MOE`, antes de sair qualquer PWM. É fácil deixar passar, e dá para perder uma tarde inteira nisso. Fora isso, quem faz PWM num canal de timer faz em todos. Quando bater a curiosidade pelo resto, o manual de referência da ST (RM0008) tem todos os detalhes: [este capítulo]{manual="15.1"} trata dos timers de uso geral, e [estas tabelas]{manual="9.3.7"} listam todos os remapeamentos.
 
 ::: {.recap}
-- PWM é piscar tão rápido que o olho só percebe quanto do tempo o LED fica aceso.
+- PWM é ligar e desligar tão rápido que o olho só percebe quanto do tempo o LED fica aceso.
 - O `ARR` diz quanto dura um ciclo, e o `CCR2` diz quanto dele fica aceso.
 - Um canal de timer pode mudar de pino. É assim que o canal 2 chega ao nosso LED.
 - O timer faz os pulsos sozinho. O loop só muda o `CCR2`.
@@ -179,13 +191,13 @@ Só mais uma coisa antes de seguir. Se um dia você fizer isso com o TIM1 ou o T
 ::: {.callout-tip collapse="true" icon="false"}
 ## E se o `PERIOD_TICKS` fosse 50 em vez de 500?
 
-O LED piscaria dez vezes mais rápido, 20.000 vezes por segundo, e isso você nem notaria. O que talvez desse para notar é o brilho subindo meio aos pulos na parte fraca, porque só teríamos 50 níveis de brilho para trabalhar.
+O LED ligaria e desligaria dez vezes mais rápido, 20.000 vezes por segundo, e isso você nem notaria. O que talvez desse para notar é o brilho subindo meio aos pulos na parte fraca, porque só teríamos 50 níveis de brilho para trabalhar.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## E se o `TIMER_PRESCALER` fosse 8000?
 
-Aí cada tick leva um milissegundo inteiro, um ciclo dura meio segundo e dá para ver cada piscada. O LED pisca mais ou menos duas vezes por segundo, cada piscada um pouco mais longa ou mais curta que a anterior, porque a respiração continua acontecendo por baixo.
+Aí cada tick leva um milissegundo inteiro, um ciclo dura meio segundo e dá para ver cada pulso. O LED pisca mais ou menos duas vezes por segundo, cada piscada um pouco mais longa ou mais curta que a anterior, porque a respiração continua acontecendo por baixo.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}

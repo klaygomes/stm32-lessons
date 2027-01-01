@@ -53,7 +53,7 @@ This is called *debouncing*. You can also do it in hardware, with two resistors 
 
 ## Two files for the buttons
 
-Copy your project from @sec-buzzer and call it `buttons`. You know the drill: a `key.h` and a `key.c`. In `key.h` we give everything a name. The first lines are the wiring, like in `led.h`. And the last four use the doors from @sec-bit-band. This time we want to listen, so it's `in`, and not `out`:
+Copy your project from @sec-buzzer and call it `buttons`. You know the drill: a `key.h` and a `key.c`. In `key.h` we give everything a name. The first lines are the wiring, like in `led.h`. And the last four use bit-banding from @sec-bit-band. This time we want to listen, so it's `in`, and not `out`:
 
 ```{.c include="../../examples/16-buttons/key.h" snippet="pins"}
 ```
@@ -75,14 +75,14 @@ Now `key.c`. It needs `key.h`, and `delay.h` too, because we'll have to wait. Fi
 ```{.c include="../../examples/16-buttons/key.c" snippet="init"}
 ```
 
-`IPD` is an input with pull-down, and `IPU` is one with pull-up. The three buttons on port E want the same thing, so they share one form.
+`IPD` is an input with pull-down, and `IPU` is one with pull-up. The three buttons on port E want the same thing, so they share one struct.
 
 Then a small helper that takes one quick look at all four and says which one is down:
 
 ```{.c include="../../examples/16-buttons/key.c" snippet="which"}
 ```
 
-It goes from top to bottom, and the first one wins. So if you press KEY_UP and KEY2 together, it only tells you about KEY_UP. (The word `static` in front means that this one stays in the kitchen. Nobody outside of `key.c` can see it.)
+It goes from top to bottom, and the first one wins. So if you press KEY_UP and KEY2 together, it only tells you about KEY_UP. (It's `static` because nobody outside of `key.c` needs it.)
 
 And here's the function that you'll really use:
 
@@ -90,7 +90,7 @@ And here's the function that you'll really use:
 ```{.c include="../../examples/16-buttons/key.c" snippet="scan"}
 ```
 
-1. `static int is_held` A variable inside a function is usually gone when the function ends. With `static` in front, it stays, and next time it still has its value. (Same word as above, different meaning. Whoever invented C must have been short of words.)
+1. `static int is_held` Remembers from one call to the next whether a button was already down. (Same word as above, different meaning. Whoever invented C must have been short of words.)
 2. `key != which_key()` Look, wait 10 ms, look again. Two different answers? That was a bounce, forget it.
 3. `key == NO_KEY` All buttons are up, so we're ready for a new press.
 4. `is_held && !repeat` "I've told you about this one already."

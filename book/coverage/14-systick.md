@@ -10,15 +10,15 @@ Every point in the original, and where it went.
 | 154 | Reading to refer to: "The Definitive Guide to the Cortex-M3 (Chinese)", chapter 13 (other Cortex-M3 features), or the library file core_cm3.h | dropped | Another book and a video; the chapter says what is needed |
 | 154 | Tip: studying together with the video course works better | dropped | Another book and a video; the chapter says what is needed |
 | 154 | Chapter map: 14.1 introduction to SysTick, 14.2 SysTick operation, 14.3 software design, 14.4 what you see | dropped | The sidebar shows the sections |
-| 155 | SysTick, also called the SysTick tick timer, is a peripheral of the Cortex-M3 core, embedded in the NVIC | kept | A kitchen timer in the processor; where exactly it sits in the processor is left out |
-| 155 | It is a 24-bit timer that counts down | kept | A kitchen timer in the processor and Four registers, and you can ignore one |
-| 155 | One count takes 1/SYSTICK, where SYSTICK is the system timer's clock | kept | A kitchen timer in the processor and Four registers, and you can ignore one |
+| 155 | SysTick, also called the SysTick tick timer, is a peripheral of the Cortex-M3 core, embedded in the NVIC | kept | A countdown timer in the processor; where exactly it sits in the processor is left out |
+| 155 | It is a 24-bit timer that counts down | kept | A countdown timer in the processor and Four registers, and you can ignore one |
+| 155 | One count takes 1/SYSTICK, where SYSTICK is the system timer's clock | kept | A countdown timer in the processor and Four registers, and you can ignore one |
 | 155 | That clock can be taken directly from the system clock, or from the system clock divided by 8 | kept | Four registers, and you can ignore one, and why we take the other clock |
 | 155 | These programs use the divided clock: one count takes 1/(72/8) us, so it counts 9 times in 1 us | kept | Four registers, and you can ignore one, with the reason why we take the other clock |
-| 155 | When the count reaches 0, the start value is reloaded from the LOAD register automatically and it counts down again, over and over | kept | A kitchen timer in the processor |
+| 155 | When the count reaches 0, the start value is reloaded from the LOAD register automatically and it counts down again, over and over | kept | A countdown timer in the processor |
 | 155 | If the SysTick interrupt is enabled, reaching 0 produces an interrupt signal | kept | Four registers, and you can ignore one, TICKINT |
-| 155 | So knowing the number of counts gives the delay time accurately | kept | A kitchen timer in the processor |
-| 155 | SysTick is usually used in operating systems, to give them their clock tick | kept | A kitchen timer in the processor |
+| 155 | So knowing the number of counts gives the delay time accurately | kept | A countdown timer in the processor |
+| 155 | SysTick is usually used in operating systems, to give them their clock tick | kept | A countdown timer in the processor |
 | 155 | The STM32F1 library provides no SysTick configuration function, so to use SysTick you need to know what its registers do | dropped | Not true, see errata |
 | 155 | SysTick is simple: only 4 registers, CTRL, LOAD, VAL and CALIB | kept | Four registers, and you can ignore one |
 | 155 | Reading: the registers are described in detail in the Definitive Guide, appendix D (NVIC register summary), or in core_cm3.h | dropped | Another book; the tables say what is needed |

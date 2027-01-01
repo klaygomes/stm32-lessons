@@ -4,10 +4,10 @@
 #include "led.h"
 
 // start snippet nvic
-static void listen_to(uint8_t bell, uint8_t sub_priority)
+static void enable_interrupt(uint8_t channel, uint8_t sub_priority)
 {
     NVIC_InitTypeDef nvic;
-    nvic.NVIC_IRQChannel = bell;
+    nvic.NVIC_IRQChannel = channel;
     nvic.NVIC_IRQChannelPreemptionPriority = 2;
     nvic.NVIC_IRQChannelSubPriority = sub_priority;
     nvic.NVIC_IRQChannelCmd = ENABLE;
@@ -15,7 +15,7 @@ static void listen_to(uint8_t bell, uint8_t sub_priority)
 }
 // end snippet nvic
 
-void Button_Bells_Init(void)
+void Button_Interrupts_Init(void)
 {
     // start snippet wire
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_AFIO, ENABLE);
@@ -40,10 +40,10 @@ void Button_Bells_Init(void)
     // end snippet edges
 
     // start snippet listen
-    listen_to(EXTI0_IRQn, 3);
-    listen_to(EXTI2_IRQn, 2);
-    listen_to(EXTI3_IRQn, 1);
-    listen_to(EXTI4_IRQn, 0);
+    enable_interrupt(EXTI0_IRQn, 3);
+    enable_interrupt(EXTI2_IRQn, 2);
+    enable_interrupt(EXTI3_IRQn, 1);
+    enable_interrupt(EXTI4_IRQn, 0);
     // end snippet listen
 }
 

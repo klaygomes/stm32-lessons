@@ -12,52 +12,60 @@ Bem que alguém podia apertar esse botão para você, né? Pois esse alguém exi
 
 A ideia é uma maravilha de tão simples. O watchdog tem uma certa paciência, e ela vai acabando. Se você dá comida a tempo, a paciência enche de novo e fica tudo bem. Se não dá, ele morde: reseta o chip inteiro, e o programa começa do começo.
 
-Então você põe a comida no loop principal. Enquanto o loop vai girando, o cachorro come. E se o programa empacar em algum canto, ninguém vem dar comida, e *é justamente essa a graça*. Daí a pouco ele morde, e a estufa acorda de novo.
+Agora com os nomes de verdade: a paciência é um contador, dar comida é *alimentar* (ou recarregar) o watchdog, e a mordida é um reset.
 
-Ele não quer saber o que deu errado. A única pergunta dele é "estou com fome?", e é impressionante como isso ajuda.
+Então você alimenta o watchdog no loop principal. Enquanto o loop vai girando, o contador é recarregado. E se o programa empacar em algum canto, ninguém recarrega, e *é justamente essa a graça*. Daí a pouco o chip reseta, e a estufa acorda de novo.
 
-O chip tem dois desses cachorros. O outro é um pouco mais complicado, então hoje a gente vai ficar com o **watchdog independente**, o **IWDG**. Independente por quê? Porque ele tem um clock só dele, o LSI, aquele lentinho de dentro do chip que você conheceu no @sec-clocks. O cristal pode quebrar e o resto todo parar, que esse cachorro continua ficando com fome.
+Ele não quer saber o que deu errado. A única pergunta dele é "me alimentaram a tempo?", e é impressionante como isso ajuda.
 
-## Quanta paciência ele tem?
+O chip tem dois watchdogs. O outro é um pouco mais complicado, então hoje a gente vai ficar com o **watchdog independente**, o **IWDG**. Independente por quê? Porque ele tem um clock só dele, o LSI, aquele lentinho de dentro do chip que você conheceu no @sec-clocks. O cristal pode quebrar e o resto todo parar, que esse watchdog continua contando.
 
-É um contador, mais uma vez, e ele conta para baixo. Ele recebe uma a cada 64 batidas do LSI (ou uma a cada 4, ou a cada 256, você escolhe) e parte do número que você deu. Quando chega em 0, morde. Dar comida é colocar o seu número de volta.
+## Quanto tempo ele espera?
 
-O LSI bate cerca de 40.000 vezes por segundo. Dividindo por 64 e contando a partir de 799, são 800 vezes 64 batidas, ou seja, 1,28 segundo.
+É um contador, mais uma vez, e ele conta para baixo. Ele recebe um a cada 64 pulsos do LSI (ou um a cada 4, ou a cada 256, você escolhe) e parte do número que você deu. Quando chega em 0, reseta o chip. Alimentar é colocar o seu número de volta.
+
+O LSI dá cerca de 40.000 pulsos por segundo. Dividindo por 64 e contando a partir de 799, são 800 vezes 64 pulsos, ou seja, 1,28 segundo.
 
 ::: {#fig-dog-lab}
 {{< include ../diagrams/_dog-lab.qmd >}}
 
-A linha é a paciência que ainda resta. Cada ponto vermelho é uma mordida.
+A linha é o tempo que ainda resta. Cada ponto vermelho é um reset.
 :::
 
-Mexeu no último controle? Aí está a pegadinha. O LSI não é um clock preciso, nem de longe. Ele *deveria* ter 40 kHz, mas pode ficar em qualquer lugar entre 30 e 60, e cada chip é de um jeito. A gente mediu o nosso: pedimos 1.280 milissegundos, e a mordida veio lá pelos 1.250. Em outra placa, podia vir com 900.
+Mexeu no último controle? Aí está a pegadinha. O LSI não é um clock preciso, nem de longe. Ele *deveria* ter 40 kHz, mas pode ficar em qualquer lugar entre 30 e 60, e cada chip é de um jeito. A gente mediu o nosso: pedimos 1.280 milissegundos, e o reset veio lá pelos 1.250. Em outra placa, podia vir com 900.
 
 ::: {.pencil}
-Você divide por 32 e conta a partir de 1249. No papel, qual é a paciência desse cachorro? E num chip com o LSI a 30 kHz, ou a 60?
+Você divide por 32 e conta a partir de 1249. No papel, quanto tempo esse watchdog espera? E num chip com o LSI a 30 kHz, ou a 60?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-1.250 vezes 32 batidas dá 40.000 batidas, então no papel é um segundo certinho. A 30 kHz vira 1,33 segundo, e a 60 kHz, só 0,67. Se a comida viesse a cada 900 milissegundos, o cachorro desse último chip ia te morder.
+1.250 vezes 32 pulsos dá 40.000 pulsos, então no papel é um segundo certinho. A 30 kHz vira 1,33 segundo, e a 60 kHz, só 0,67. Alimentando a cada 900 milissegundos, o watchdog desse último chip ia resetar.
 ::::
 :::
 
-Por isso, capriche na folga. Se uma volta do loop leva um segundo, não dê 1,1 segundo de paciência para o cachorro. Dê três.
+Por isso, capriche na folga. Se uma volta do loop leva um segundo, não dê 1,1 segundo para o watchdog. Dê três.
 
 O contador tem 12 bits, então o maior número é 4.095. Com o maior divisor, 256, isso dá 26 segundos, no papel. Um LSI lento estica para 35, um apressado encurta para 17.
 
 ## Cinco linhas curtinhas
 
-Copie o projeto do @sec-printf, chame de `watchdog` e traga o `key.c` e o `key.h` do @sec-buttons, porque vamos dar comida na mão. O cachorro ganha dois arquivos só dele. Este é o `watchdog.h`:
+Copie o projeto do @sec-printf, chame de `watchdog` e traga o `key.c` e o `key.h` do @sec-buttons, porque vamos alimentar na mão. O watchdog ganha dois arquivos só dele. Este é o `watchdog.h`:
 
 ```{.c include="../../examples/23-watchdog/watchdog.h"}
 ```
 
 E no `watchdog.c`, depois do `#include "watchdog.h"`, é só isto:
 
+:::: {.code-notes}
 ```{.c include="../../examples/23-watchdog/watchdog.c" snippet="start"}
 ```
 
-Os ajustes ficam trancados, para um programa que endoidou não mexer neles sem querer. A primeira linha abre o cadeado. Depois vêm o divisor e o número de onde começar a contar. (São 40 batidas em cada milissegundo, divididas por 64, menos um, porque o zero também conta.) Aí a gente enche a tigela pela primeira vez, e solta o bicho.
+1. `IWDG_WriteAccessCmd` Os ajustes são protegidos contra escrita, para um programa que endoidou não mexer neles. Esta linha destrava.
+2. `IWDG_SetPrescaler` Divide o LSI por 64.
+3. `milliseconds * 40 / 64 - 1` O LSI dá cerca de 40 pulsos por milissegundo, 64 pulsos são um passo, e o `- 1` é porque o 0 também conta.
+4. `IWDG_ReloadCounter` Carrega o nosso número no contador.
+5. `IWDG_Enable` Liga o watchdog.
+::::
 
 E essa última linha não tem volta. Talvez você queira perguntar sobre isso.
 
@@ -66,13 +74,13 @@ E como eu desligo ele de novo?
 :   Não desliga. Não tem função, nem registrador, nem nada. Só um reset se livra dele.
 
 E depois do reset?
-:   Ele some, até o programa chamar de novo. Então, se você não precisa de cachorro, não arranje um.
+:   Ele some, até o programa chamar de novo. Então, se você não precisa de watchdog, não ligue.
 
 Isso não é meio radical?
 :   Tem que ser assim. De que serve um watchdog que um programa com defeito consegue desligar?
 :::
 
-Dar comida é uma linha:
+Alimentar é uma linha:
 
 ```{.c include="../../examples/23-watchdog/watchdog.c" snippet="feed"}
 ```
@@ -84,9 +92,9 @@ Três arquivos entram na lista do `Makefile`: o `watchdog.c` e o `key.c`, que s�
 ```{.c include="../../examples/23-watchdog/main.c" snippet="main"}
 ```
 
-O cachorro só come quando você aperta o KEY_UP. É uma bobagem, claro. Num programa de verdade, a comida ficaria direto no loop. Mas assim quem faz o papel de programa travado é *você*.
+O watchdog só é alimentado quando você aperta o KEY_UP. É uma bobagem, claro. Num programa de verdade, isso ficaria direto no loop. Mas assim quem faz o papel de programa travado é *você*.
 
-Logo no começo, ele faz uma pergunta esperta. Depois de um reset, o chip ainda sabe por que ele aconteceu. A flag `RCC_FLAG_IWDGRST` está levantada se foi o cachorro. A gente imprime a resposta, e a `RCC_ClearFlag` limpa a lousa para a próxima.
+Logo no começo, ele faz uma pergunta esperta. Depois de um reset, o chip ainda sabe por que ele aconteceu. A flag `RCC_FLAG_IWDGRST` está levantada se foi o watchdog. A gente imprime a resposta, e a `RCC_ClearFlag` abaixa as flags para a próxima.
 
 Agora é `make flash-usb`, abrir a janela serial e só esperar. O DS0 pisca enquanto o loop vai girando, e então:
 
@@ -105,56 +113,56 @@ Yum.
 Yum.
 ```
 
-É o nosso "nhac". Enquanto você mantiver o ritmo, nada de mordida, e o DS1 fica aceso. Distraiu um instante, o DS1 apaga e começa tudo de novo.
+É o nosso "nhac". Enquanto você mantiver o ritmo, nada de reset, e o DS1 fica aceso. Distraiu um instante, o DS1 apaga e começa tudo de novo.
 
 ::: {.mascot .romanesco}
-E se você parar o programa com um debugger, para dar uma olhada? O chip consegue pôr o cachorro para dormir nesse meio-tempo, e o OpenOCD pede isso a ele. Outras ferramentas talvez não peçam, e aí ele morde no meio da sua espiada. Então só ligue o watchdog quando o resto do programa estiver funcionando.
+E se você parar o programa com um debugger, para dar uma olhada? O chip consegue congelar o watchdog nesse meio-tempo, e o OpenOCD pede isso a ele. Outras ferramentas talvez não peçam, e aí ele reseta o chip no meio da sua espiada. Então só ligue o watchdog quando o resto do programa estiver funcionando.
 :::
 
-## Onde fica a comida?
+## Onde alimentar o watchdog?
 
-Tem um erro facílimo de cometer. O programa já tem um timer que toca sozinho, pontual que só ele. Por que não deixar o *timer* dar a comida? Escute os dois.
+Tem um erro facílimo de cometer. O programa já tem um timer cuja interrupção dispara sozinha, pontual que só ela. Por que não deixar o *timer* alimentar o watchdog? Escute os dois.
 
 ::: {.talk}
-**Timer:** Passa a comida pra cá. Eu toco a cada 100 milissegundos, cravado. Você nunca mais esquece.
+**Timer:** Deixa que eu alimento. Eu disparo a cada 100 milissegundos, cravado. Você nunca mais esquece.
 
 **Loop principal:** E se eu travar?
 
 **Timer:** Travar? Eu nem ia notar. Te interrompo, faço o meu e caio fora.
 
-**Loop principal:** Então o que acontece com o cachorro?
+**Loop principal:** Então o que acontece com o watchdog?
 
-**Timer:** Gordo e feliz. Nunca esteve tão bem!
+**Timer:** Alimentado na hora certa. Nenhum reset!
 
 **Loop principal:** E eu aqui rodando em círculo, com os tomates cozinhando.
 :::
 
-Então a comida vai num lugar só, no loop principal, depois que todo o trabalho importante foi feito. Ela tem que ser a prova de que o programa está vivo de verdade.
+Então alimente num lugar só, no loop principal, depois que todo o trabalho importante foi feito. Cada alimentada tem que ser a prova de que o programa está vivo de verdade.
 
 ::: {.recap}
-- O watchdog conta para baixo, e no 0 reseta o chip. Dar comida devolve o seu número.
+- O watchdog conta para baixo, e no 0 reseta o chip. Alimentar recarrega o seu número.
 - Ele roda no LSI, que pode ficar entre 30 e 60 kHz. Dê folga.
 - Depois de ligado, só um reset faz ele parar.
-- A comida vai num lugar só, no loop principal, depois do trabalho de verdade.
+- Alimente num lugar só, no loop principal, depois do trabalho de verdade.
 :::
 
 ## Antes de seguir, dê um palpite {#before-you-go-on-take-a-guess}
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Você aperta o KEY_UP e não solta mais. O cachorro fica contente?
+## Você aperta o KEY_UP e não solta mais. Isso segura o reset?
 
-Não. Sai um "Yum." só, e logo depois vem a mordida do mesmo jeito. A `KEY_Scan(0)` avisa o aperto uma única vez, não importa quanto tempo você segure. Depois do reinício, o programa vê o dedo como um aperto novo, então lá vem outro "Yum.", e mais uma mordida.
+Não. Sai um "Yum." só, e logo depois o chip reseta do mesmo jeito. A `KEY_Scan(0)` avisa o aperto uma única vez, não importa quanto tempo você segure. Depois do reinício, o programa vê o dedo como um aperto novo, então lá vem outro "Yum.", e mais um reset.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## Ele morde enquanto o programa está parado num `delay_ms(2000)`?
+## Ele reseta enquanto o programa está parado num `delay_ms(2000)`?
 
-Morde, se a paciência for menor que isso. O cachorro não sabe se você está esperando de propósito. Ou dê mais paciência, ou quebre o delay longo em pedaços e dê comida entre eles.
+Reseta, se o tempo limite for menor que isso. O watchdog não sabe se você está esperando de propósito. Ou dê mais tempo, ou quebre o delay longo em pedaços e alimente entre eles.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
 
-Alguém queria um cachorro paciente, de 10 segundos. Mas ele morde com 3,4! Por quê?
+Alguém queria um watchdog que esperasse 10 segundos. Mas o chip reseta com 3,4! Por quê?
 
 ```c
 IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable);
@@ -172,9 +180,9 @@ IWDG_Enable();
 
 ## Agora é com você {#your-turn}
 
-1. Dê três segundos de paciência ao cachorro. Vá contando até ele morder. O LSI do *seu* chip é preciso?
-2. Deixe o loop dar comida em toda volta, como num programa de verdade. Depois arme um desastre: quando apertarem o KEY0, o programa fica preso num `while (1) { }`. Cronometre: quanto tempo depois do aperto a placa recomeça? É sempre igual?
-3. Conte as mordidas. (Uma variável normal esquece tudo a cada reset, porque o `startup.c` faz a faxina. Este é um quebra-cabeça dos bons! O chip tem uns [registradores de backup]{manual="6.1"} que lembram, mas eles ficam trancados, e a chave você vai ter que achar no manual.)
+1. Dê três segundos ao watchdog. Vá contando até ele resetar. O LSI do *seu* chip é preciso?
+2. Deixe o loop alimentar o watchdog em toda volta, como num programa de verdade. Depois arme um desastre: quando apertarem o KEY0, o programa fica preso num `while (1) { }`. Cronometre: quanto tempo depois do aperto a placa recomeça? É sempre igual?
+3. Conte os resets. (Uma variável normal esquece tudo a cada reset, porque o `startup.c` faz a faxina. Este é um quebra-cabeça dos bons! O chip tem uns [registradores de backup]{manual="6.1"} que lembram, mas eles ficam trancados, e a chave você vai ter que achar no manual.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
@@ -183,5 +191,5 @@ Este capítulo segue o capítulo 23 do guia original (páginas 254 a 262 do PDF)
 - Lá, o programa imprime "system reset" toda vez que começa. Aqui a gente pergunta ao chip se foi mesmo o watchdog.
 - Lá, os registradores são explicados um por um, com os números secretos de cada um. Deles quem cuida é a biblioteca.
 - A fórmula de lá esquece o último tick, então os 1.280 milissegundos são na verdade 1.281,6.
-- A gente mediu a paciência na placa.
-- Acrescentamos o aviso sobre dar comida a partir de um timer.
+- A gente mediu o tempo limite na placa.
+- Acrescentamos o aviso sobre alimentar o watchdog a partir de um timer.

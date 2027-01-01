@@ -87,7 +87,7 @@ typedef struct __attribute__((packed)) {
 static order now;
 static uint32_t left;
 
-static int wait_for_box(void)
+static int wait_for_endpoint(void)
 {
     do {
         if (!USB_is_connected() || must_stop) {
@@ -116,7 +116,7 @@ static int send(const void *data, uint32_t count)
     left -= count;
     while (count > 0) {
         uint32_t size = count < USB_PACKET ? count : USB_PACKET;
-        if (!wait_for_box()) {
+        if (!wait_for_endpoint()) {
             return 0;
         }
         give(bytes, size);
@@ -332,7 +332,7 @@ int Drive_Work(void)
         }
     }
     int is_last_full = (now.length - left) % USB_PACKET == 0;
-    if (left > 0 && is_last_full && wait_for_box()) {
+    if (left > 0 && is_last_full && wait_for_endpoint()) {
         USB_Refuse(TO_COMPUTER);
     }
 

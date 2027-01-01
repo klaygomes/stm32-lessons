@@ -60,7 +60,7 @@ Every point in the original, and where it went.
 | 470 | In the example unit 1 sends recessive where unit 2 sends dominant; unit 1 loses, switches to receiving, unit 2 keeps the bus | kept | What if two talk at once?, in the diagram |
 | 470 | STM32F1 has bxCAN (Basic Extended CAN), CAN 2.0A and B, built to handle many messages with little CPU load, priorities for sending, and time-triggered support for safety-critical use | kept | 500,000 bits, cut into slices and Say something |
 | 471 | bxCAN features: 2.0A and B active, up to 1 Mbps, time-triggered communication, 3 transmit mailboxes, 2 receive FIFOs 3 deep | dropped | We tell what our program uses |
-| 471 | Filter banks: 28 shared by CAN1 and CAN2 on connectivity line chips, 14 on other STM32F103 | kept | Who's allowed in?, the 14 doormen |
+| 471 | Filter banks: 28 shared by CAN1 and CAN2 on connectivity line chips, 14 on other STM32F103 | kept | Who's allowed in?, the 14 filters |
 | 471 | The STM32F103ZET6 has one CAN controller; STM32F105/107 have two | dropped | About other chips |
 | 471 | Figure: dual bxCAN block diagram with numbered regions 1 to 5 | dropped | A detail of the registers, the library takes care of it |
 | 471-472 | CAN1 is master and CAN2 slave; only CAN1 controls the storage access controller, so CAN1's clock must be on to use CAN2 | dropped | A detail of the registers, the library takes care of it |

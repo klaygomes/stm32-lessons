@@ -1,7 +1,7 @@
 #include "delay.h"
 #include "rtc.h"
 
-#define NOTE 0xA0A0
+#define MARKER 0xA0A0
 
 volatile int second_has_passed;
 
@@ -27,7 +27,7 @@ rtc_start RTC_Start(void)
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR | RCC_APB1Periph_BKP, ENABLE);
     PWR_BackupAccessCmd(ENABLE);
 
-    if (BKP_ReadBackupRegister(BKP_DR1) != NOTE) {
+    if (BKP_ReadBackupRegister(BKP_DR1) != MARKER) {
         BKP_DeInit();
         if (!crystal_starts()) {
             return NO_CRYSTAL;
@@ -38,7 +38,7 @@ rtc_start RTC_Start(void)
         RTC_WaitForLastTask();
         RTC_SetPrescaler(32768 - 1);
         RTC_WaitForLastTask();
-        BKP_WriteBackupRegister(BKP_DR1, NOTE);
+        BKP_WriteBackupRegister(BKP_DR1, MARKER);
         result = STARTED_NEW;
     }
 
@@ -67,7 +67,7 @@ void RTC_SetTime(uint32_t seconds)
 }
 // end snippet set
 
-// start snippet bell
+// start snippet interrupt
 void RTC_IRQHandler(void)
 {
     if (RTC_GetITStatus(RTC_IT_SEC) != RESET) {
@@ -75,4 +75,4 @@ void RTC_IRQHandler(void)
         second_has_passed = 1;
     }
 }
-// end snippet bell
+// end snippet interrupt

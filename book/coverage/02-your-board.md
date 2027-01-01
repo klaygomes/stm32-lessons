@@ -64,9 +64,9 @@ Every point in the original, and where it went.
 | 21 | Check: open `\5--开发工具\3-程序下载软件\PZ-ISP.exe` (program download software) and see whether a serial port with "CH340" in its name is listed. If so the driver installed, if not it failed | kept | Plug it in, with a table for each system |
 | 21 | Figure: PZ-ISP **V1.88** window, tabs "MCU program download" (selected) and "Serial debug assistant". Chip type `STM32Fxxx Series`; serial port `COM3 USB-SERIAL CH340` (boxed in red), Scan button greyed; double speed 12T greyed; baud rate 128000; "erase by file" selected (other choice "erase all"); CodeSize 3.996KB; buttons Device Manager, Prechin forum, Program download, Open file, Open folder; progress 0%; "notify when download completes" and "English/Chinese" unticked; list of earlier hex paths; dated 2018-11-17 | dropped | Screenshot of PZ-ISP, which we do not use |
 | 21 | Section 2.2.2, programming (downloading): possible once the CH340 driver is installed | kept | Load a program |
-| 21 | Before downloading, check the jumper caps on terminal P4 of the USB to TTL serial module: PA9T joined to URXD and PA10R joined to UTXD | kept | Check the little yellow caps |
-| 21 | Also check the BOOT terminal: BT0 jumpered to the GND side and BT1 jumpered to the GND side | kept | Check the little yellow caps |
-| 21 | The jumpers are already fitted this way at the factory, as shown below | kept | Check the little yellow caps |
+| 21 | Before downloading, check the jumper caps on terminal P4 of the USB to TTL serial module: PA9T joined to URXD and PA10R joined to UTXD | kept | Check the jumpers |
+| 21 | Also check the BOOT terminal: BT0 jumpered to the GND side and BT1 jumpered to the GND side | kept | Check the jumpers |
+| 21 | The jumpers are already fitted this way at the factory, as shown below | kept | Check the jumpers |
 | 22 | Figure: board photo with two red boxes: the P4 jumpers (two caps, PA9T to URXD and PA10R to UTXD) at lower left next to the JTAG connector, and the BOOT jumpers (BT0 and BT1 both capped to GND, the other side of each being 3.3V) at the bottom of the right header row | kept | Figure fig-jumpers |
 | 22 | You can use Prechin's own automatic download software in the CD folder `\5--开发工具\3-程序下载软件`; open it, choose the matching STM32 type and download the program | kept | Load a program, with stm32flash |
 | 22 | Step 1: open `\5--开发工具\3-程序下载软件` | dropped | Steps inside PZ-ISP, which we do not use |

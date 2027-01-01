@@ -1,12 +1,12 @@
 ```{=html}
 <div class="lab jumpers">
   <figure>
-    <svg viewBox="92 676 122 82" role="img" aria-label="Close-up of P4. One cap joins PA9T and URXD, the other joins PA10R and UTXD."><image href="../art/z500.webp" width="1267" height="994" /></svg>
-    <figcaption><b>P4:</b> two caps, standing up. One joins PA9T and URXD, the other joins PA10R and UTXD.</figcaption>
+    <svg viewBox="92 676 122 82" role="img" aria-label="Close-up of P4. One jumper joins PA9T and URXD, the other joins PA10R and UTXD."><image href="../art/z500.webp" width="1267" height="994" /></svg>
+    <figcaption><b>P4:</b> two jumpers, standing up. One joins PA9T and URXD, the other joins PA10R and UTXD.</figcaption>
   </figure>
   <figure>
-    <svg viewBox="736 762 122 82" role="img" aria-label="Close-up of BOOT. Both caps join the middle row and GND."><image href="../art/z500.webp" width="1267" height="994" /></svg>
-    <figcaption><b>BOOT:</b> two caps on the lower rows, so BT0 and BT1 are both joined to GND.</figcaption>
+    <svg viewBox="736 762 122 82" role="img" aria-label="Close-up of BOOT. Both jumpers join the middle row and GND."><image href="../art/z500.webp" width="1267" height="994" /></svg>
+    <figcaption><b>BOOT:</b> two jumpers on the lower rows, so BT0 and BT1 are both joined to GND.</figcaption>
   </figure>
 </div>
 ```

@@ -58,14 +58,14 @@ Antes de gravar um programa, procure dois grupos de pinos com umas pecinhas amar
 É assim que os dois grupos de jumpers devem estar.
 :::
 
-O **P4** liga o intérprete ao microcontrolador. O **BOOT** decide o que o microcontrolador faz quando começa, e com os dois jumpers no GND (o 0 V da placa, também chamado de *terra*), ele roda o seu programa. A placa já vem assim de fábrica, então quase sempre não há nada para fazer. Mas, se alguém andou brincando com a sua, compare com a @fig-jumpers.
+O **P4** liga o CH340 ao microcontrolador. O **BOOT** decide o que o microcontrolador faz quando começa, e com os dois jumpers no GND (o 0 V da placa, também chamado de *terra*), ele roda o seu programa. A placa já vem assim de fábrica, então quase sempre não há nada para fazer. Mas, se alguém andou brincando com a sua, compare com a @fig-jumpers.
 
 ::: {.pencil}
 Um amigo pega a sua placa emprestada e arranca os dois jumpers do P4. Você conecta o cabo e liga a chave. O computador ainda vai achar a porta? E um programa novo consegue chegar ao chip?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-Sim e não. O intérprete fica do lado da USB, antes dos jumpers, então o computador acha a porta como sempre. Só que o caminho do intérprete até o microcontrolador está cortado, e tudo o que você mandar fica pelo caminho.
+Sim e não. O CH340 fica do lado da USB, antes dos jumpers, então o computador acha a porta como sempre. Só que o caminho do CH340 até o microcontrolador está cortado, e tudo o que você mandar fica pelo caminho.
 ::::
 :::
 
@@ -130,7 +130,7 @@ Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não
 
 ::: {.recap}
 - Três coisas para saber hoje: o microcontrolador, a USB2 e a chave liga/desliga.
-- A USB2 passa por um intérprete, o CH340, e o computador enxerga uma porta serial. Anote o nome dela.
+- A USB2 passa pelo CH340, e o computador enxerga uma porta serial. Anote o nome dela.
 - Dois jumpers no P4, e os dois do BOOT no GND.
 - O `stm32flash` com `-w` grava um programa, e com `-v` confere se ele chegou direito.
 :::
@@ -139,7 +139,7 @@ Dá para fazer o curso inteiro sem um. Mas, se tiver um dando sopa por aí, não
 
 1. Jogue "Consegue achar?" na @fig-board-map. Quantas você acerta de primeira? (Uma dica de amigo: muitas partes têm o nome impresso do lado.)
 2. Aperte o botão branco. O que acontece com o LED, e por que você acha que é assim?
-3. Com o DS0 piscando, bata na porta de novo, com o comando sem o `-w`. Fique de olho no LED. O que acontece com ele, e por quê?
+3. Com o DS0 piscando, rode de novo o comando sem o `-w`. Fique de olho no LED. O que acontece com ele, e por quê?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

@@ -4,17 +4,17 @@ description: "Meio segundo tem que ser meio segundo, não importa a que velocida
 
 # SysTick, ou como esperar direito {#sec-systick}
 
-`delay(3000000)`. Quanto tempo é isso? Sinceramente, só testando para saber. A gente vem mandando o chip contar carneirinhos e torcendo para demorar mais ou menos o que queria. Aí mudamos o clock no @sec-clocks, e de repente os mesmos carneirinhos levaram o dobro do tempo.
+`delay(3000000)`. Quanto tempo é isso? Sinceramente, só testando para saber. A gente vem mandando o chip contar carneirinhos e torcendo para demorar mais ou menos o que queria. Aí mudamos o clock no @sec-clocks, e de repente o mesmo loop levou o dobro do tempo.
 
 Para um LED piscando, tudo bem. Mas muita peça que um dia você vai ligar é enjoada. O termômetro DS18B20, por exemplo, diz "segure este pino em 0 por 480 microssegundos", e está falando sério. Então chegou a hora de arrumar um timer de verdade. A boa notícia: já tem um dentro do chip, e é o timer mais simples que você vai conhecer na vida.
 
-## Um timer de cozinha dentro do processador
+## Um contador regressivo dentro do processador
 
-Ele se chama *SysTick*, o tick do sistema. Sabe aquele timer de cozinha que você gira até os cinco minutos, e ele vai voltando, tick por tick, até apitar? É só isso que ele faz. Você dá um número, e ele conta para baixo, um passo a cada batida do clock. Quando chega a zero, levanta uma flag, pula de volta para o seu número e começa outra vez.
+Ele se chama *SysTick*, o tick do sistema. Sabe aquele timer de cozinha que você gira até os cinco minutos, e ele vai voltando, tick por tick, até apitar? É só isso que ele faz. Você dá um número, e ele conta para baixo, um passo a cada ciclo de clock. Quando chega a zero, levanta uma flag, pula de volta para o seu número e começa outra vez.
 
 O SysTick não é invenção da ST. Ele faz parte do processador, quem fez foi a ARM, e você vai achar o mesmo em quase todo chip Cortex-M do mundo. Ele foi pensado para sistemas operacionais, que precisam de um tick certinho para repartir o tempo entre vários programas. A gente não tem sistema operacional, então ele é todo nosso.
 
-E como a gente sabe exatamente a que velocidade o clock bate, sabe exatamente quanto tempo cada contagem leva. A 72 MHz, cabem 72 batidas em um microssegundo:
+E como a gente sabe exatamente a velocidade do clock, sabe exatamente quanto tempo cada contagem leva. A 72 MHz, cabem 72 ciclos de clock em um microssegundo:
 
 ::: {#fig-countdown}
 {{< include ../diagrams/_countdown.qmd >}}
@@ -22,14 +22,14 @@ E como a gente sabe exatamente a que velocidade o clock bate, sabe exatamente qu
 Mova o último controle para o tempo passar. A linha mostra em que número o SysTick está.
 :::
 
-Viu que o LOAD é sempre um a menos que o número de batidas? É que a largada também gasta uma batida. A primeira só coloca 143 no contador, e aí são mais 143 para descer até 0. Se você esquecer o menos um, nada quebra. Só sobra uma batida de atraso, toda vez.
+Viu que o LOAD é sempre um a menos que o número de ciclos? É que a largada também gasta um ciclo. A primeira só coloca 143 no contador, e aí são mais 143 para descer até 0. Se você esquecer o menos um, nada quebra. Só sobra um ciclo de atraso, toda vez.
 
 ::: {.pencil}
 Hoje o chip roda a 24 MHz, e você quer esperar 10 microssegundos. O que vai no LOAD?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Confira
-São 24 batidas em cada microssegundo, vezes 10, dá 240. Tire um: 239. Parou no 240? Então vai sobrar uma batida de atraso.
+São 24 ciclos em cada microssegundo, vezes 10, dá 240. Tire um: 239. Parou no 240? Então vai sobrar um ciclo de atraso.
 ::::
 :::
 
@@ -46,27 +46,33 @@ Você deve estar esperando agora uma lista enorme de ajustes. Não tem:
 
 Tem uma coisa para saber sobre o LOAD: só cabem 24 bits nele. O maior número é 16.777.215, e a 72 MHz isso acaba depois de cerca de 0,23 segundo. Para delays maiores, a gente só liga o timer várias vezes.
 
-E o CTRL? Cabem 32 interruptores, e ele usa quatro. O bit 0, `ENABLE`, liga e desliga. O bit 1, `TICKINT`, poderia chamar uma função sua toda vez que o timer chega a zero, e a gente deixa desligado. O bit 2, `CLKSOURCE`, escolhe a batida: com 1, ele conta todas as batidas do HCLK, e com 0, só uma a cada oito. E o bit 16, `COUNTFLAG`, é a flag. Ela levanta quando o tempo acaba e abaixa assim que você olha.
+E o CTRL? Cabem 32 interruptores, e ele usa quatro. O bit 0, `ENABLE`, liga e desliga. O bit 1, `TICKINT`, poderia chamar uma função sua toda vez que o timer chega a zero, e a gente deixa desligado. O bit 2, `CLKSOURCE`, escolhe o que contar: com 1, todos os ciclos do HCLK, e com 0, só um a cada oito. E o bit 16, `COUNTFLAG`, é a flag. Ela levanta quando o tempo acaba e abaixa assim que você olha.
 
-No código dos outros, muitas vezes aparece o clock mais lento, com `CLKSOURCE` em 0. Assim dá para esperar oito vezes mais numa tacada só. Mas, a 36 MHz, um microssegundo daria 36 dividido por 8, ou seja, 4,5 batidas, e ninguém conta meia batida. Então a gente fica com o rápido. Ele funciona em qualquer velocidade.
+No código dos outros, muitas vezes aparece o clock mais lento, com `CLKSOURCE` em 0. Assim dá para esperar oito vezes mais numa tacada só. Mas, a 36 MHz, um microssegundo daria 36 dividido por 8, ou seja, 4,5 ciclos, e ninguém conta meio ciclo. Então a gente fica com o rápido. Ele funciona em qualquer velocidade.
 
 ## Duas funções para todo projeto
 
-Copie o projeto do @sec-bit-band e chame de `systick`. De agora em diante você vai querer esperar em quase todo projeto, então, igualzinho aos LEDs, isso ganha dois arquivos próprios. O cardápio, `delay.h`, é curtinho:
+Copie o projeto do @sec-bit-band e chame de `systick`. De agora em diante você vai querer esperar em quase todo projeto, então, igualzinho aos LEDs, isso ganha dois arquivos próprios. O arquivo `delay.h` é curtinho:
 
 ```{.c include="../../examples/14-systick/delay.h"}
 ```
 
 No `delay.c`, depois do `#include "delay.h"`, vem a função que pega no pesado:
 
+:::: {.code-notes}
 ```{.c include="../../examples/14-systick/delay.c" snippet="us"}
 ```
 
-Leia sem pressa, é o timer de cozinha outra vez. A gente gira até o número certo (menos um, não esqueça), limpa o que sobrou da última vez e liga, contando todas as batidas. Aí fica do lado dele, de olho grudado na flag. Quando ela levanta, desliga o timer.
+1. `SysTick->LOAD =` Quantos ciclos de clock cabem em um microssegundo (72, a 72 MHz), vezes `us`, menos um.
+2. `SysTick->VAL  = 0` Limpa o que sobrou da última vez, o contador e a flag.
+3. `SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk` Liga o bit 2, contar todos os ciclos, e o bit 0, `ENABLE`: começou a contar.
+4. `SysTick_CTRL_COUNTFLAG_Msk` A gente fica lendo o `CTRL` até o bit 16, a flag, levantar.
+5. `SysTick->CTRL = 0` Desliga o timer.
+::::
 
 Os nomes compridos do final vêm do arquivo da ARM. `SysTick_CTRL_ENABLE_Msk` é só um número com um único 1, no lugar do bit `ENABLE`. (*Msk* é a abreviação de *mask*, máscara.)
 
-O pulo do gato é o `SystemCoreClock / 1000000`. Essa variável você conheceu no @sec-clocks: ela guarda a velocidade do chip, e a `run_from_crystal` mantém o valor em dia. Então, se um dia você mudar o clock desse jeito, todos os delays continuam certos. Chega de contar carneirinhos!
+O pulo do gato é o `SystemCoreClock / 1000000`. Essa variável você conheceu no @sec-clocks: ela guarda a velocidade do chip, e a `run_from_crystal` mantém o valor em dia. Então, se um dia você mudar o clock desse jeito, todos os delays continuam certos. Chega de chute!
 
 E para os delays mais longos:
 
@@ -105,12 +111,12 @@ A gente não quis só prometer, então medimos os delays, com o *contador de cic
 Sempre passa um pouquinho do tempo, porque chamar a `delay_us` e arrumar tudo também leva tempo, um pouco menos de um microssegundo por vez. (A `delay_ms(500)` chama a função 500 vezes, e é daí que vêm os 0,45 milissegundo a mais.) Em meio segundo, isso não é nada. Já num único microssegundo, é quase o dobro! Então, para delays muito curtos, não confie demais.
 
 ::: {.mascot .romanesco}
-Enquanto espera desse jeito, o chip não faz mais nada. Fica plantado na frente do forno, olhando. Para os nossos LEDs está ótimo, só lembre disso quando os programas crescerem.
+Enquanto espera desse jeito, o chip não faz mais nada. Só fica lendo a flag, sem parar. Para os nossos LEDs está ótimo, só lembre disso quando os programas crescerem.
 :::
 
 ::: {.recap}
-- O SysTick conta para baixo a partir do LOAD, um passo por batida, e levanta uma flag quando chega a zero.
-- LOAD é o número de batidas menos um.
+- O SysTick conta para baixo a partir do LOAD, um passo por ciclo de clock, e levanta uma flag quando chega a zero.
+- LOAD é o número de ciclos menos um.
 - É pelo `SystemCoreClock` que os delays sabem a que velocidade o chip anda.
 - Enquanto espera, o chip não faz mais nada.
 :::
@@ -120,13 +126,13 @@ Enquanto espera desse jeito, o chip não faz mais nada. Fica plantado na frente 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você baixa o clock do chip para 36 MHz, mas o `SystemCoreClock` continua dizendo 72000000. Quanto dura um `delay_ms(500)`?
 
-Um segundo inteiro. A `delay_us` continua contando 72 batidas para cada microssegundo, só que agora cada batida leva o dobro do tempo.
+Um segundo inteiro. A `delay_us` continua contando 72 ciclos para cada microssegundo, só que agora cada ciclo leva o dobro do tempo.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
 ## Por que a `delay_us` começa testando se é zero?
 
-Por causa do menos um. Zero batidas menos um daria -1, e num número sem sinal isso vira um número gigantesco. Você pede um delay de zero e ganha o mais longo que existe.
+Por causa do menos um. Zero ciclos menos um daria -1, e num número sem sinal isso vira um número gigantesco. Você pede um delay de zero e ganha o mais longo que existe.
 :::
 
 ## Achou o bug? {#can-you-spot-the-bug}
@@ -142,7 +148,7 @@ LED0 = 1;
 ::: {.callout-tip collapse="true" icon="false"}
 ## Mostra aí
 
-Um milhão de microssegundos pede 72 milhões de batidas, e isso não cabe em 24 bits. O LOAD joga fora tudo o que passa do topo, e o que sobra é um número pequeno que não quer dizer nada. Ninguém avisa. A `delay_ms(1000)` faz do jeito certo.
+Um milhão de microssegundos pede 72 milhões de ciclos, e isso não cabe em 24 bits. O LOAD joga fora tudo o que passa do topo, e o que sobra é um número pequeno que não quer dizer nada. Ninguém avisa. A `delay_ms(1000)` faz do jeito certo.
 :::
 
 ## Agora é com você {#your-turn}
@@ -155,8 +161,8 @@ Um milhão de microssegundos pede 72 milhões de batidas, e isso não cabe em 24
 
 Este capítulo segue o capítulo 14 do guia original (páginas 154 a 160 do PDF), com algumas diferenças:
 
-- Ele conta uma batida a cada oito. A gente conta todas, e assim também funciona em velocidades como 36 MHz, que não se dividem redondinho por 8.
+- Ele conta um ciclo de clock a cada oito. A gente conta todos, e assim também funciona em velocidades como 36 MHz, que não se dividem redondinho por 8.
 - Nas funções do original, é você que informa a velocidade do chip. As nossas descobrem sozinhas.
 - A `delay_ms` do original não consegue esperar mais que 1,86 segundo. A nossa consegue.
-- Ele conta uma batida a mais. A gente tirou.
+- Ele conta um ciclo a mais. A gente tirou.
 - Medimos os delays na placa.

@@ -6,11 +6,11 @@ description: "How does a line of C reach out and touch real hardware? It all com
 
 If you've played with other small chips before, you've probably used registers. But could you explain to a friend what a register actually *is*? Don't worry if you can't. Keep the question in mind while you read, and I'm pretty sure you'll have the answer by the end.
 
-## One long street
+## Everything has an address
 
 Imagine a very long street with a little more than four billion houses. Each house has a number, and in each one lives a single byte. That's how the chip sees the world. Our program, our variables, and every bit of hardware live on the same street, and the house numbers are called **addresses**.
 
-Memory doesn't come with addresses by itself. The people who design the chip decide what gets which number, and that's called a **memory map**. ARM, who designed the processor, divided the street into eight blocks of 512 MB and said what each one is for. ST then decided what to build in them. As you'd guess, most of the street is empty, because memory costs money and a small chip needs very little of it.
+Memory doesn't come with addresses by itself. The people who design the chip decide what gets which number, and that's called a **memory map**. ARM, who designed the processor, divided the addresses into eight blocks of 512 MB and said what each one is for. ST then decided what to build in them. As you'd guess, most addresses have nothing behind them, because memory costs money and a small chip needs very little of it.
 
 ::: {#fig-memory-map}
 {{< include ../diagrams/_memory-map.qmd >}}
@@ -26,7 +26,7 @@ Take a walk around in @fig-memory-map. Three blocks matter to us:
 
 Now pick the block at the bottom and look at address 0. That's a mirror: it gives memory that already has an address a second one, which is called [*remapping*]{.plain}. The processor always starts reading at 0, and the BOOT pins decide what it finds there. That's the trick behind the boot modes in @sec-minimal-system.
 
-The peripherals aren't all in one heap. Each one lives along one of the three roads we saw in @sec-the-chip: APB1, APB2, or AHB. You'll need to know which road a peripheral is on when you give it a clock, and [this table]{manual="3.3"} in ST's manual tells you.
+The peripherals aren't all in one heap. Each one hangs on one of the three buses we saw in @sec-the-chip: APB1, APB2, or AHB. You'll need to know which bus a peripheral is on when you give it a clock, and [this table]{manual="3.3"} in ST's manual tells you.
 
 The chip's pins come in groups of 16 called **ports**, named A to G. PB5 is pin 5 of port B. The hardware that runs them is called GPIO, short for *general purpose input/output*.
 
@@ -36,7 +36,7 @@ Write a number into RAM, and a number in memory changes. Nothing else happens. S
 
 ## So, what is a register?
 
-Here comes the answer. In the peripheral block, the houses don't store ordinary data. Behind each one there's a piece of hardware, listening. Write a number to `0x40010C10`, for example, and you can make a pin change its voltage.
+Here comes the answer. In the peripheral block, the addresses don't hold ordinary data. Behind each one there's a piece of hardware. Write a number to `0x40010C10`, for example, and you can make a pin change its voltage.
 
 A place like that is called a **register**: a piece of memory, four bytes long, that's wired to hardware.
 
@@ -83,7 +83,7 @@ Take your time with this one. Once you can read one register page, you can read 
 
 ## Talking to it in C
 
-Let's say we want pin 5 of port B to go low. We have the address, and from the manual we know we need a 1 in bit 16 + 5. In C, that looks like this:
+Let's say we want pin 5 of port B to go low. We have the address, and from the manual we know we need a 1 in bit 16 + 5: the BR bits, which make a pin low, start at bit 16, and ours is pin 5. In C, that looks like this:
 
 ```c
 *(volatile unsigned int *)0x40010C10 = 1u << (16 + 5);
@@ -93,9 +93,9 @@ What a mouthful! Let's read it slowly. To the compiler, `0x40010C10` is just a n
 
 And `volatile`? It tells the compiler that this isn't ordinary memory, and that every single read and write counts.
 
-A small confession: on its own, this line won't move the pin yet. Port B is still asleep, and pin 5 doesn't know that it's supposed to be an output. Both are a matter of writing to a few more registers, in exactly the same way.
+A small confession: on its own, this line won't move the pin yet. Port B still has no clock, and pin 5 doesn't know that it's supposed to be an output. Both are a matter of writing to a few more registers, in exactly the same way.
 
-Reading works the same way. Once the port is awake, this tells us what its pins are doing:
+Reading works the same way. Once the port has its clock, this tells us what its pins are doing. The address is port B's start plus `0x08`, the offset of IDR:
 
 ```c
 unsigned int pins = *(volatile unsigned int *)0x40010C08;
@@ -106,13 +106,14 @@ Why would the compiler skip anything that I wrote?
 :   To save work. If you write to an ordinary variable twice, without looking in between, nobody can tell that the first write happened. So it may drop it. With a pin, that first write might have been a blink!
 
 So is a register just a variable with a funny address?
-:   In C, it looks like one. But the hardware behind it decides what happens. BSRR only listens, for example: you can write to it, but don't count on reading anything back.
+:   In C, it looks like one. But the hardware behind it decides what happens. BSRR is write-only, for example: you can write to it, but don't count on reading anything back.
 :::
 
 ## Giving things names
 
 Nobody wants to write that every time, so we let the preprocessor do it. We build the address up in steps, exactly as in @fig-address:
 
+:::: {.code-notes}
 ```c
 #define REGISTER(address) (*(volatile unsigned int *)(address))
 
@@ -124,6 +125,13 @@ Nobody wants to write that every time, so we let the preprocessor do it. We buil
 #define GPIOB_IDR  REGISTER(GPIOB_BASE + 0x08u)
 #define GPIOB_BSRR REGISTER(GPIOB_BASE + 0x10u)
 ```
+
+1. `REGISTER(address)` Turns a plain number into the register at that address, ready to read or write.
+2. `PERIPH_BASE` Where the peripheral block starts.
+3. `APB2PERIPH_BASE` APB2 starts `0x10000` further on.
+4. `GPIOB_BASE` Port B is `0x0C00` into APB2: port A is at `0x0800`, and each port takes `0x400`.
+5. `GPIOB_CRL` Port start plus offset: `0x00`, `0x08` and `0x10` for CRL, IDR and BSRR.
+::::
 
 We only named the three we need for now; the others work the same way. Now look at the same line again:
 
@@ -151,7 +159,7 @@ typedef struct {
 } GPIO_TypeDef;
 ```
 
-Each member is four bytes, so the offsets come out right all by themselves. Then we lay this struct over the start of each port:
+Each member is four bytes, so the offsets come out right all by themselves. Then we lay this struct over the start of each port. Port A starts at `0x40010800`, and port B `0x400` later:
 
 ```c
 #define GPIOA ((GPIO_TypeDef *)0x40010800u)
@@ -173,8 +181,8 @@ Structs and pointers still a bit foggy? That's fine. The simple names do the sam
 So, can you explain to your friend what a register is now?
 
 ::: {.recap}
-- Flash, RAM and hardware all have addresses on the same long street.
-- A register is four bytes of that street with hardware behind them.
+- Flash, RAM and hardware all have addresses in the same memory map.
+- A register is four bytes of that map with hardware behind them.
 - Its address is a sum: start of the bus, plus the port, plus the offset.
 - `volatile` keeps the compiler from skipping a read or a write.
 - In C, you can give a register a name, or lay a struct over a whole port.
@@ -189,9 +197,9 @@ It's GPIOC_BSRR. The bus starts at `0x40010000`, port C is `0x1000` further, and
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
-## What happens if you write to an address where nobody lives?
+## What happens if you write to an address with nothing behind it?
 
-Often, the processor notices that nobody answers and stops your program with a *hard fault*. It's a very common way to crash a small chip, and usually it means there's a typo in an address. And sometimes nothing happens at all, which is even harder to find.
+Often, the processor notices that nothing answers and stops your program with a *hard fault*. It's a very common way to crash a small chip, and usually it means there's a typo in an address. And sometimes nothing happens at all, which is even harder to find.
 :::
 
 ## Can you spot the bug?
@@ -210,7 +218,7 @@ typedef struct {
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-ODR is missing. BSRR should be at `0x10`, but here it ends up at `0x0C`, which is where ODR lives. Every write to BSRR goes to the wrong house.
+ODR is missing. BSRR should be at `0x10`, but here it ends up at `0x0C`, which is where ODR lives. Every write to BSRR goes to the wrong register.
 :::
 
 ## Your turn
