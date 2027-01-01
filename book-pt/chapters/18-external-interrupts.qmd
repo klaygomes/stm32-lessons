@@ -38,7 +38,7 @@ Escolha um botão e uma borda e veja quando a interrupção dispara. Não ligue 
 
 Pegue o KEY_UP e escolha *descer*. Continua funcionando, só que agora a interrupção dispara quando você solta. Às vezes é exatamente isso que você quer!
 
-Os 16 pinos têm 16 linhas, mas não 16 interrupções. São só sete: as linhas 0 a 4 têm uma cada, e as outras dividem duas. O handler leva o nome da interrupção mais `_IRQHandler`, como a `EXTI9_5_IRQHandler`.
+Os pinos têm 16 linhas, mas não 16 interrupções. São apenas sete: as linhas de 0 a 4 possuem uma cada, porém as outras onze dividem as duas que sobram. O handler leva o nome da interrupção mais `_IRQHandler`, como a `EXTI9_5_IRQHandler`.
 
 | Linhas | Interrupção | Número |
 |---|---|---|
