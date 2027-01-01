@@ -101,7 +101,7 @@ Step 2 is the function `exti0_init`. It fills in an `NVIC_InitTypeDef` struct, a
 4. `PreemptionPriority = 2` The preemption, from 0 to 3 in group 2. It's a plain number because you're the one who picks it.
 5. `SubPriority = 0` The place in the line, also from 0 to 3.
 6. `NVIC_IRQChannelCmd = ENABLE` Switches the interrupt on. `DISABLE` switches it off.
-7. `NVIC_Init(&nvic)` Only now does the chip change: the NVIC gets the priority, and a 1 in bit 6 of the register `ISER`, which switches interrupt 6 on.
+7. `NVIC_Init(&nvic)` Only now does the chip change: the NVIC gets the priority, and a 1 in bit 6 of the register `ISER`, which switches the interrupt `EXTI0_IRQn` on (6 is its number).
 ::::
 
 Step 3 is the handler, `EXTI0_IRQHandler`:
@@ -171,7 +171,7 @@ static const void *const vectors[16 + 60] = {
 4. `EXTI0_IRQHandler,` The address of the handler. The 6 is the number behind `EXTI0_IRQn`.
 ::::
 
-When interrupt 6 arrives, the chip only does a sum: 16 places of the processor + 6 = place 22, counting from zero. At 4 bytes per place, that's byte 88, or `0x58`. It reads the address stored at `0x08000058` in the flash, and jumps to the handler.
+When the interrupt `EXTI0_IRQn` arrives, which is number 6, the chip only does a sum: 16 places of the processor + 6 = place 22, counting from zero. At 4 bytes per place, that's byte 88, or `0x58`. It reads the address stored at `0x08000058` in the flash, and jumps to the handler.
 
 That's why the order matters so much. If one name is missing in the middle, every interrupt after it ends up in the wrong handler. The table has 69 names, and typing them one by one is a lot of work that teaches you nothing new. So this time, [download the finished `startup.c`](../downloads/startup.c) and put it into your project. Then open it and have a look: you already know every part of it.
 
@@ -194,13 +194,13 @@ Everything is ready: the struct is filled in, the handler is written, and the ta
 2. `LED_Init` Gets the LED ready, as in @sec-library-led, before the handler needs it.
 3. `exti0_init` Sets up EXTI0 in the NVIC.
 4. `delay_ms(1000)` Waits for a second.
-5. `NVIC_SetPendingIRQ` Triggers interrupt 6: it writes a 1 into bit 6 of the register `ISPR`, and the interrupt is *pending*, waiting for its turn. Calling the handler is the chip's job.
+5. `NVIC_SetPendingIRQ` Triggers the interrupt `EXTI0_IRQn`: it writes a 1 into bit 6 of the register `ISPR`, and the interrupt is *pending*, waiting for its turn. Calling the handler is the chip's job.
 ::::
 
 Run `make flash-usb`, and DS1 changes once per second. But the loop doesn't say a word about an LED! So let's follow one single interrupt, from the request to the LED:
 
-1. `NVIC_SetPendingIRQ` marks interrupt 6 as pending.
-2. The NVIC checks two things. Is interrupt 6 switched on? Yes, `exti0_init` took care of that. Is it more important than what's running right now? Yes again, because every interrupt is more important than `main`.
+1. `NVIC_SetPendingIRQ` marks the interrupt `EXTI0_IRQn` as pending.
+2. The NVIC checks two things. Is `EXTI0_IRQn` switched on? Yes, `exti0_init` took care of that. Is it more important than what's running right now? Yes again, because every interrupt is more important than `main`.
 3. The processor puts the numbers it's working with on the stack, and the address in `main` where it has to go on later.
 4. It reads the address at place 22 of the table and jumps there. The interrupt is no longer pending, because the handler is taking care of it now.
 5. `EXTI0_IRQHandler` turns DS1 around and ends.

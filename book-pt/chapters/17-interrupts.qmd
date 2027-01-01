@@ -101,7 +101,7 @@ O passo 2 é a função `exti0_init`. Ela preenche uma struct `NVIC_InitTypeDef`
 4. `PreemptionPriority = 2` A preempção, de 0 a 3 no grupo 2. O número vai direto porque é você que escolhe.
 5. `SubPriority = 0` O lugar na fila, também de 0 a 3.
 6. `NVIC_IRQChannelCmd = ENABLE` Liga a interrupção. `DISABLE` desliga.
-7. `NVIC_Init(&nvic)` Só aqui o chip muda: o NVIC recebe a prioridade e um 1 no bit 6 do registrador `ISER`, que liga a interrupção 6.
+7. `NVIC_Init(&nvic)` Só aqui o chip muda: o NVIC recebe a prioridade e um 1 no bit 6 do registrador `ISER`, que liga a interrupção `EXTI0_IRQn` (o 6 é o número dela).
 ::::
 
 O passo 3 é o handler, a `EXTI0_IRQHandler`:
@@ -171,7 +171,7 @@ static const void *const vectors[16 + 60] = {
 4. `EXTI0_IRQHandler,` O endereço do handler. O 6 é o número do `EXTI0_IRQn`.
 ::::
 
-Quando chega a interrupção 6, o chip só faz uma conta: 16 lugares do processador + 6 = lugar 22, contando do zero. Com 4 bytes por lugar, isso dá o byte 88, ou `0x58`. Ele lê o endereço guardado em `0x08000058`, na flash, e pula para o handler.
+Quando chega a interrupção `EXTI0_IRQn`, que é a número 6, o chip só faz uma conta: 16 lugares do processador + 6 = lugar 22, contando do zero. Com 4 bytes por lugar, isso dá o byte 88, ou `0x58`. Ele lê o endereço guardado em `0x08000058`, na flash, e pula para o handler.
 
 É por isso que a ordem importa tanto. Se faltar um nome no meio, todas as interrupções depois dele vão parar no handler errado. A tabela tem 69 nomes, e digitar um por um dá trabalho e não ensina nada de novo. Por isso, desta vez, [baixe o `startup.c` pronto](../downloads/startup.c) e coloque no projeto. Depois abra o arquivo e dê uma olhada: você já conhece cada parte dele.
 
@@ -194,13 +194,13 @@ O `main.c` começou com o `delay.h` e o `led.h`, depois vieram o handler e a `ex
 2. `LED_Init` Prepara o LED, como no @sec-library-led, antes que o handler precise dele.
 3. `exti0_init` Configura a EXTI0 no NVIC.
 4. `delay_ms(1000)` Espera um segundo.
-5. `NVIC_SetPendingIRQ` Dispara a interrupção 6: escreve um 1 no bit 6 do registrador `ISPR`, e ela fica *pending* (pendente), esperando ser atendida. O handler quem chama é o chip.
+5. `NVIC_SetPendingIRQ` Dispara a interrupção `EXTI0_IRQn`: escreve um 1 no bit 6 do registrador `ISPR`, e ela fica *pending* (pendente), esperando ser atendida. O handler quem chama é o chip.
 ::::
 
 Rode `make flash-usb`, e o DS1 muda uma vez por segundo. Mas o loop não fala de LED em lugar nenhum! Então vamos seguir uma única interrupção, do pedido até o LED:
 
-1. A `NVIC_SetPendingIRQ` marca a interrupção 6 como pendente.
-2. O NVIC confere duas coisas. A interrupção 6 está ligada? Está, a `exti0_init` cuidou disso. Ela é mais importante do que o que está rodando agora? Também é, porque qualquer interrupção é mais importante que a `main`.
+1. A `NVIC_SetPendingIRQ` marca a interrupção `EXTI0_IRQn` como pendente.
+2. O NVIC confere duas coisas. A `EXTI0_IRQn` está ligada? Está, a `exti0_init` cuidou disso. Ela é mais importante do que o que está rodando agora? Também é, porque qualquer interrupção é mais importante que a `main`.
 3. O processador guarda na pilha os números com que estava trabalhando e o ponto da `main` em que vai continuar depois.
 4. Ele lê o endereço que está no lugar 22 da tabela e pula para lá. A interrupção deixa de estar pendente, porque o handler já está cuidando dela.
 5. A `EXTI0_IRQHandler` inverte o DS1 e termina.

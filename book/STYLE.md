@@ -87,6 +87,8 @@ Go from broad to narrow, like a news story: a scene from everyday life, then the
 
 When the text mentions a function, a macro, a struct, a register, a file, or a pin, its name comes in the same sentence: "`NVIC_SetPendingIRQ` triggers an interrupt from your program", not "there's a function that triggers an interrupt". Without the name, the reader has to stop and search the code for it. The sentence before a code block names what the block defines and says what it's for.
 
+An interrupt goes by its name from ST's list, too: "the interrupt `EXTI0_IRQn`", not "interrupt 6". The number only appears where the text calculates with it or where it picks a bit, next to the name.
+
 ## Put the term next to what it names
 
 Give a technical term in parentheses right where its meaning is explained, not in a sentence of its own afterwards. Then say what the reader does with it.
