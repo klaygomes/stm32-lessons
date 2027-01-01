@@ -31,7 +31,7 @@ If we saved only the numbers, nobody would know what to do with them. So we put 
 Click on the bytes to see what they mean. When you've made your first recording, open it here!
 :::
 
-Did you try the length "just started"? That's our little problem.
+At the length "just started", the size fields of the header don't know yet how much sound is coming. That's our little problem.
 
 ::: {.think}
 The header comes first in the file, and it has to say how long the recording is. You've just pressed the button. What on earth do you write there?

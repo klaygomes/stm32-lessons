@@ -22,7 +22,7 @@ And because we know exactly how fast the clock runs, we know exactly how long it
 Move the last slider to let the time pass. The line shows the number SysTick is at.
 :::
 
-Did you see that LOAD is always one less than the number of cycles? That's because the start needs a cycle, too. The first one only puts 143 into the counter, and then it takes 143 more to get down to 0. If you forget the minus one, nothing breaks. You're only one cycle late, every time.
+LOAD is always one less than the number of cycles, because the start needs a cycle, too. The first one only puts 143 into the counter, and then it takes 143 more to get down to 0. If you forget the minus one, nothing breaks. You're only one cycle late, every time.
 
 ::: {.pencil}
 Your chip runs at 24 MHz today, and you want to wait 10 microseconds. What goes into LOAD?

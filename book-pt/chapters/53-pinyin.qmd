@@ -42,7 +42,7 @@ Aí alguém teve uma ideia muito melhor: aperte cada tecla *uma vez só* e deixe
 Experimente 6, 4 e escolha o primeiro. Depois 4, 2, 6 e o primeiro de novo. Parabéns, você acabou de dizer olá!
 :::
 
-Reparou que a cada tecla ele sabe um pouco mais? Depois de um 9, tem uma multidão de possibilidades. Depois de cinco teclas, sobram duas.
+A cada tecla, ele sabe um pouco mais. Depois de um 9, tem uma multidão de possibilidades. Depois de cinco teclas, sobram duas.
 
 ## A tabelona
 

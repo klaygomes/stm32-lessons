@@ -22,7 +22,7 @@ E como a gente sabe exatamente a velocidade do clock, sabe exatamente quanto tem
 Mova o último controle para o tempo passar. A linha mostra em que número o SysTick está.
 :::
 
-Viu que o LOAD é sempre um a menos que o número de ciclos? É que a largada também gasta um ciclo. A primeira só coloca 143 no contador, e aí são mais 143 para descer até 0. Se você esquecer o menos um, nada quebra. Só sobra um ciclo de atraso, toda vez.
+O LOAD é sempre um a menos que o número de ciclos, porque a largada também gasta um ciclo. A primeira só coloca 143 no contador, e aí são mais 143 para descer até 0. Se você esquecer o menos um, nada quebra. Só sobra um ciclo de atraso, toda vez.
 
 ::: {.pencil}
 Hoje o chip roda a 24 MHz, e você quer esperar 10 microssegundos. O que vai no LOAD?

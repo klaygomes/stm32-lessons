@@ -38,7 +38,31 @@ Pick a button and an edge, and see when the interrupt fires. Don't mind the code
 
 Take KEY_UP and choose *down*. It still works, but now the interrupt fires when you let go. Sometimes that's just what you want!
 
-Did you try the last two pins in the list? Look at the names of their handlers. Lines 0 to 4 have an interrupt each. But lines 5 to 9 share a single one, `EXTI9_5`, and 10 to 15 share `EXTI15_10`. So if two buttons end up on the same interrupt, your handler has to ask first who it was. That's what `EXTI_GetITStatus(EXTI_Line7)` is for. (In other people's code you'll see it in every handler, even where there's only one line. It doesn't hurt.)
+The pins have 16 lines, but not 16 interrupts. There are only seven: lines 0 to 4 have one each, and the others share two.
+
+| Lines | Interrupt | Number | Handler |
+|---|---|---|---|
+| 0 to 4, one for each | `EXTI0` to `EXTI4` | 6 to 10 | `EXTI0_IRQHandler` to `EXTI4_IRQHandler` |
+| 5 to 9 | `EXTI9_5` | 23 | `EXTI9_5_IRQHandler` |
+| 10 to 15 | `EXTI15_10` | 40 | `EXTI15_10_IRQHandler` |
+
+Why share? ST's manual doesn't say, but you can see what it saves. Each interrupt takes up a channel of the NVIC and a place in the vector table (@sec-interrupts), and this way the EXTI needs 7 places instead of 16.
+
+The price is that a shared handler doesn't know which line it was. Imagine one button on PC7 and another one on PB9. Both of them call the same `EXTI9_5_IRQHandler`, so it has to ask for one line at a time, with `EXTI_GetITStatus`:
+
+```c
+void EXTI9_5_IRQHandler(void)
+{
+    if (EXTI_GetITStatus(EXTI_Line7) != RESET) {
+        /* it was the button on PC7 */
+    }
+    if (EXTI_GetITStatus(EXTI_Line9) != RESET) {
+        /* it was the button on PB9 */
+    }
+}
+```
+
+Our four buttons are on lines 0, 2, 3, and 4, each with its own handler, so we don't have to ask here. (In other people's code you'll see this question in every handler, even where there's only one line. It doesn't hurt.)
 
 ::: {.pencil}
 You design your own board, with buttons on PB6, PC8, and PA12. How many handlers do you have to write, and what are they called? And could you add a fourth button on PD8?

@@ -40,7 +40,7 @@ O SYSCLK, o *clock do sistema*, é o principal. Ele pode vir de três lugares: d
 
 Depois ele segue pelos três barramentos do @sec-the-chip. Dois recebem a velocidade toda, mas o APB1 só vai até 36 MHz, então fica com a metade. (Qual era o lento mesmo? Um truquezinho: 2 é maior que 1, então o APB2 é mais rápido que o APB1.)
 
-Viu o que fazem os timers do barramento lento? Continuam recebendo 72 MHz. Não é engano. Quando um barramento APB anda mais devagar, os timers dele ganham o dobro da velocidade do barramento. Presente da ST, e um presente bem confuso.
+Já os timers do barramento lento, o APB1, continuam recebendo 72 MHz. Não é engano. Quando um barramento APB anda mais devagar, os timers dele ganham o dobro da velocidade do barramento. Presente da ST, e um presente bem confuso.
 
 ## Quem mais está ouvindo?
 

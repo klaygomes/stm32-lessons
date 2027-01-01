@@ -38,7 +38,31 @@ Escolha um botão e uma borda e veja quando a interrupção dispara. Não ligue 
 
 Pegue o KEY_UP e escolha *descer*. Continua funcionando, só que agora a interrupção dispara quando você solta. Às vezes é exatamente isso que você quer!
 
-Experimentou os dois últimos pinos da lista? Olhe o nome dos handlers deles. As linhas 0 a 4 têm uma interrupção cada. Já as linhas 5 a 9 dividem uma só, a `EXTI9_5`, e as de 10 a 15 dividem a `EXTI15_10`. Então, se dois botões caem na mesma interrupção, o handler tem que perguntar primeiro quem foi. É para isso que serve `EXTI_GetITStatus(EXTI_Line7)`. (No código dos outros você vai ver essa pergunta em todo handler, até onde só tem uma linha. Mal não faz.)
+Os 16 pinos têm 16 linhas, mas não 16 interrupções. São só sete: as linhas 0 a 4 têm uma cada, e as outras dividem duas.
+
+| Linhas | Interrupção | Número | Handler |
+|---|---|---|---|
+| 0 a 4, uma para cada | `EXTI0` a `EXTI4` | 6 a 10 | `EXTI0_IRQHandler` a `EXTI4_IRQHandler` |
+| 5 a 9 | `EXTI9_5` | 23 | `EXTI9_5_IRQHandler` |
+| 10 a 15 | `EXTI15_10` | 40 | `EXTI15_10_IRQHandler` |
+
+Por que dividir? O manual da ST não explica, mas dá para ver o que se ganha. Cada interrupção ocupa um canal do NVIC e um lugar na tabela de vetores (@sec-interrupts), e assim a EXTI gasta 7 lugares em vez de 16.
+
+O preço é que um handler dividido não sabe qual linha disparou. Imagine um botão no PC7 e outro no PB9. Os dois chamam a mesma `EXTI9_5_IRQHandler`, então ela precisa perguntar por uma linha de cada vez, com a `EXTI_GetITStatus`:
+
+```c
+void EXTI9_5_IRQHandler(void)
+{
+    if (EXTI_GetITStatus(EXTI_Line7) != RESET) {
+        /* foi o botão do PC7 */
+    }
+    if (EXTI_GetITStatus(EXTI_Line9) != RESET) {
+        /* foi o botão do PB9 */
+    }
+}
+```
+
+Os nossos quatro botões estão nas linhas 0, 2, 3 e 4, cada uma com o seu handler, então aqui a gente não precisa perguntar. (No código dos outros você vai ver essa pergunta em todo handler, até onde só tem uma linha. Mal não faz.)
 
 ::: {.pencil}
 Você desenha uma placa, com botões no PB6, no PC8 e no PA12. Quantos handlers vai ter que escrever, e como se chamam? E daria para colocar um quarto botão no PD8?

@@ -44,7 +44,7 @@ First listen directly at PA8, then after one filter, then after both. What happe
 
 ## Fast or exact, pick one
 
-Did you try the slower PWM? The capacitor has more time to follow, and the voltage starts to dance. So for a good DAC, the PWM has to be *fast*.
+With a PWM ten times slower, the capacitor has more time to fill and empty in each cycle, and the voltage at the output swings along with it. So for a good DAC, the PWM has to be *fast*.
 
 But it should also have many steps, because each step is one voltage that you can choose. And here's the problem. The timer counts with 72 MHz, and that's as fast as it gets. If you give each round 256 steps, you get 72,000,000 / 256 = 281,250 rounds per second. With 4096 steps, like the real DAC, you'd be down to 17,578. That's 16 times slower, and the filter couldn't hide it anymore.
 

@@ -44,7 +44,7 @@ Primeiro escute direto no PA8, depois de um filtro, depois dos dois. O que acont
 
 ## Rápido ou preciso, escolha um
 
-Testou o PWM mais lento? O capacitor tem mais tempo para acompanhar, e a tensão começa a dançar. Então, para um DAC dos bons, o PWM tem que ser *rápido*.
+Com um PWM dez vezes mais lento, o capacitor tem mais tempo para encher e esvaziar em cada ciclo, e a tensão na saída balança junto. Então, para um DAC dos bons, o PWM tem que ser *rápido*.
 
 Só que ele também deveria ter muitos degraus, porque cada degrau é uma tensão que dá para escolher. E aí está o problema. O timer conta a 72 MHz, e mais que isso não vai. Com 256 degraus por volta, dá 72.000.000 / 256 = 281.250 voltas por segundo. Com 4.096 degraus, como no DAC de verdade, você cairia para 17.578. É 16 vezes mais lento, e o filtro não daria mais conta de esconder.
 

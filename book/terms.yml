@@ -766,6 +766,11 @@ EXTI:
   tip: "The part of the chip that watches the pins and sends an interrupt request when one of them changes."
   formal: "External interrupt/event controller, APB2, base 0x40010400: 19 edge detectors on this chip, each with its own mask and trigger."
   manual: "10.2"
+EXTI4:
+  kind: chip
+  tip: "The interrupt that belongs to all the pins with the number 4."
+  formal: "Interrupt of EXTI line 4: IRQ 10, vector at 0x00000068, handler EXTI4_IRQHandler."
+  manual: "10.1.2"
 EXTI9_5:
   kind: chip
   tip: "The interrupt that the pins with the numbers 5 to 9 share."

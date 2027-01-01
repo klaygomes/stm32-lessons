@@ -28,7 +28,7 @@ Agora os nomes de verdade. Um quarto é um *bloco*: um número fixo de bytes. O 
 Aloque uns blocos. Clique numa alocação e ela é liberada. Consegue ficar com seis blocos livres e nenhum lugar para seis?
 :::
 
-Conseguiu? Esse é o grande problema de todo pool desse tipo. Bloco livre tem de sobra, mas está tudo espalhado (é a *fragmentação*), e é por causa disso que programas que ficam meses rodando tentam alocar e liberar o mínimo possível.
+Um jeito é alocar três, dois, três, dois, até encher, e depois liberar só os de dois: ficam oito blocos livres, mas nunca mais de dois juntos. Esse é o grande problema de todo pool desse tipo. Bloco livre tem de sobra, mas está tudo espalhado (é a *fragmentação*), e é por causa disso que programas que ficam meses rodando tentam alocar e liberar o mínimo possível.
 
 ## O pool e seus blocos
 

@@ -40,7 +40,7 @@ SYSCLK, the *system clock*, is the main one. It can come from three places: stra
 
 Then it goes out to the three buses from @sec-the-chip. Two of them get the full speed, but APB1 only goes up to 36 MHz, so it gets half. (Which one was the slow one again? Here's a little trick: 2 is more than 1, so APB2 is faster than APB1.)
 
-Did you see what the timers on the slow bus do? They still get 72 MHz. That's not a mistake. When an APB bus is slowed down, its timers get double the speed of the bus. It's a gift from ST, and a confusing one.
+But the timers on the slow bus, APB1, still get 72 MHz. That's not a mistake. When an APB bus is slowed down, its timers get double the speed of the bus. It's a gift from ST, and a confusing one.
 
 ## Who else is listening?
 

@@ -32,7 +32,7 @@ O LSI dá cerca de 40.000 pulsos por segundo. Dividindo por 64 e contando a part
 A linha é o tempo que ainda resta. Cada ponto vermelho é um reset.
 :::
 
-Mexeu no último controle? Aí está a pegadinha. O LSI não é um clock preciso, nem de longe. Ele *deveria* ter 40 kHz, mas pode ficar em qualquer lugar entre 30 e 60, e cada chip é de um jeito. A gente mediu o nosso: pedimos 1.280 milissegundos, e o reset veio lá pelos 1.250. Em outra placa, podia vir com 900.
+O último controle muda o clock do watchdog, e aí está a pegadinha. O LSI não é um clock preciso, nem de longe. Ele *deveria* ter 40 kHz, mas pode ficar em qualquer lugar entre 30 e 60, e cada chip é de um jeito. A gente mediu o nosso: pedimos 1.280 milissegundos, e o reset veio lá pelos 1.250. Em outra placa, podia vir com 900.
 
 ::: {.pencil}
 Você divide por 32 e conta a partir de 1249. No papel, quanto tempo esse watchdog espera? E num chip com o LSI a 30 kHz, ou a 60?

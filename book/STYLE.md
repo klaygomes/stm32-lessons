@@ -101,6 +101,10 @@ A sentence of its own is right when the name is the surprise or the joke ("It's 
 
 Describe a circuit or a chip by what you could measure: the voltage of the pin, in volts, and which way it goes. Not "the button brings ground", but "the button pulls the pin down to nearly 0 V". When the text asks a question, the next sentences answer it with the real term: "so that's the falling edge".
 
+## The text stands without the drawing
+
+An interactive drawing lets the reader try something, but many only read. Never start a passage with "Did you try the last two pins?" or "Did you play with the slider?" and build on the answer. Say what happens, show it (a table, a few lines of code, real numbers), and say why it was made that way. If ST doesn't give the reason, say so, and describe only the effect that can be counted or measured.
+
 ## New code gets a real explanation
 
 The owner of this course found a chapter that showed six pieces of new code and hardly said what the lines do. Code that appears for the first time gets all of this:

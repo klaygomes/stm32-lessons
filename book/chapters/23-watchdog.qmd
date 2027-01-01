@@ -32,7 +32,7 @@ LSI makes about 40,000 cycles per second. If you divide by 64 and count from 799
 The line is the time it has left. Every red dot is a reset.
 :::
 
-Did you play with the last slider? That's the catch. LSI isn't a precise clock at all. It *should* be 40 kHz, but it can be anything between 30 and 60, and it's different on every chip. We measured ours: we asked for 1280 milliseconds, and the reset came after about 1250. On another board, it could be 900.
+The last slider changes the watchdog's clock, and that's the catch. LSI isn't a precise clock at all. It *should* be 40 kHz, but it can be anything between 30 and 60, and it's different on every chip. We measured ours: we asked for 1280 milliseconds, and the reset came after about 1250. On another board, it could be 900.
 
 ::: {.pencil}
 You divide by 32 and count from 1249. On paper, how long does that watchdog wait? And how long on a chip where LSI runs at 30 kHz, or at 60?

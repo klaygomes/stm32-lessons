@@ -31,7 +31,7 @@ Se a gente guardasse só os números, ninguém ia saber o que fazer com eles. En
 Clique nos bytes para ver o que querem dizer. Quando fizer a sua primeira gravação, abra aqui!
 :::
 
-Experimentou a duração "acabou de começar"? Olhe aí o nosso probleminha.
+Na duração "acabou de começar", os campos de tamanho do cabeçalho ainda não sabem quanto som vem pela frente. Aí está o nosso probleminha.
 
 ::: {.think}
 O cabeçalho vem primeiro no arquivo, e precisa dizer o tamanho da gravação. Você acabou de apertar o botão. Que raios você escreve ali?

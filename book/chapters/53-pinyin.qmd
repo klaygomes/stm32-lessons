@@ -42,7 +42,7 @@ Then somebody had a much better idea: press every key only *once*, and let the m
 Try 6, 4 and pick the first one. Then 4, 2, 6, and the first one again. Congratulations, you've just said hello!
 :::
 
-Do you notice how it always knows a bit more with each key? After a 9, there's a crowd of possibilities. After five keys, there are only two left.
+With each key, it knows a bit more. After a 9, there's a crowd of possibilities. After five keys, there are only two left.
 
 ## The big table
 

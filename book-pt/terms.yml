@@ -761,6 +761,11 @@ EXTI:
   tip: "A parte do chip que fica de olho nos pinos e manda um pedido de interrupção quando um deles muda."
   formal: "External interrupt/event controller, APB2, base 0x40010400: 19 detectores de borda neste chip, cada um com máscara e disparo próprios."
   manual: "10.2"
+EXTI4:
+  kind: chip
+  tip: "A interrupção de todos os pinos que têm o número 4."
+  formal: "Interrupção da linha 4 da EXTI: IRQ 10, vetor em 0x00000068, função EXTI4_IRQHandler."
+  manual: "10.1.2"
 EXTI9_5:
   kind: chip
   tip: "A interrupção que os pinos de número 5 a 9 dividem."
