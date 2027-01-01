@@ -38,13 +38,13 @@ Escolha um botão e uma borda e veja quando a interrupção dispara. Não ligue 
 
 Pegue o KEY_UP e escolha *descer*. Continua funcionando, só que agora a interrupção dispara quando você solta. Às vezes é exatamente isso que você quer!
 
-Os 16 pinos têm 16 linhas, mas não 16 interrupções. São só sete: as linhas 0 a 4 têm uma cada, e as outras dividem duas.
+Os 16 pinos têm 16 linhas, mas não 16 interrupções. São só sete: as linhas 0 a 4 têm uma cada, e as outras dividem duas. O handler leva o nome da interrupção mais `_IRQHandler`, como a `EXTI9_5_IRQHandler`.
 
-| Linhas | Interrupção | Número | Handler |
-|---|---|---|---|
-| 0 a 4, uma para cada | `EXTI0` a `EXTI4` | 6 a 10 | `EXTI0_IRQHandler` a `EXTI4_IRQHandler` |
-| 5 a 9 | `EXTI9_5` | 23 | `EXTI9_5_IRQHandler` |
-| 10 a 15 | `EXTI15_10` | 40 | `EXTI15_10_IRQHandler` |
+| Linhas | Interrupção | Número |
+|---|---|---|
+| 0 a 4, uma para cada | `EXTI0` a `EXTI4` | 6 a 10 |
+| 5 a 9 | `EXTI9_5` | 23 |
+| 10 a 15 | `EXTI15_10` | 40 |
 
 Por que dividir? O manual da ST não explica, mas dá para ver o que se ganha. Cada interrupção ocupa um canal do NVIC e um lugar na tabela de vetores (@sec-interrupts), e assim a EXTI gasta 7 lugares em vez de 16.
 

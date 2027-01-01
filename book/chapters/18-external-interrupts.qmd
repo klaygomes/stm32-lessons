@@ -38,13 +38,13 @@ Pick a button and an edge, and see when the interrupt fires. Don't mind the code
 
 Take KEY_UP and choose *down*. It still works, but now the interrupt fires when you let go. Sometimes that's just what you want!
 
-The pins have 16 lines, but not 16 interrupts. There are only seven: lines 0 to 4 have one each, and the others share two.
+The pins have 16 lines, but not 16 interrupts. There are only seven: lines 0 to 4 have one each, and the others share two. The handler is called like the interrupt, plus `_IRQHandler`, for example `EXTI9_5_IRQHandler`.
 
-| Lines | Interrupt | Number | Handler |
-|---|---|---|---|
-| 0 to 4, one for each | `EXTI0` to `EXTI4` | 6 to 10 | `EXTI0_IRQHandler` to `EXTI4_IRQHandler` |
-| 5 to 9 | `EXTI9_5` | 23 | `EXTI9_5_IRQHandler` |
-| 10 to 15 | `EXTI15_10` | 40 | `EXTI15_10_IRQHandler` |
+| Lines | Interrupt | Number |
+|---|---|---|
+| 0 to 4, one for each | `EXTI0` to `EXTI4` | 6 to 10 |
+| 5 to 9 | `EXTI9_5` | 23 |
+| 10 to 15 | `EXTI15_10` | 40 |
 
 Why share? ST's manual doesn't say, but you can see what it saves. Each interrupt takes up a channel of the NVIC and a place in the vector table (@sec-interrupts), and this way the EXTI needs 7 places instead of 16.
 
