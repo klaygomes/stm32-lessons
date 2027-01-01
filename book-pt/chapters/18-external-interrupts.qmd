@@ -20,7 +20,7 @@ Ela tem 16 entradas para os pinos, que se chamam *linhas* (no código, *Line*) e
 Sete portas, lado a lado. Os pinos de cada fileira dividem uma linha, que só se liga a um deles de cada vez.
 :::
 
-Isso quer dizer que não dá para escutar o PA0 e o PB0 ao mesmo tempo. Bom saber antes de desenhar a própria placa! Com os nossos quatro botões a gente deu sorte: eles estão no 0, 2, 3 e 4, e cada um fica com uma linha só sua.
+Isso quer dizer que não dá para escutar o PA0 e o PB0 ao mesmo tempo. Bom saber antes de desenhar a própria placa! A PRECHIN pensou nisso quando desenhou a Z500: os quatro botões estão em pinos de números diferentes, 0, 2, 3 e 4, então cada um fica com uma linha só sua.
 
 (Existem mais três linhas, para coisas que não são pinos: uma para quando a alimentação cai demais, uma para o alarme do calendário e uma para o USB. Estão todas [no manual]{manual="10.2.5"}.)
 

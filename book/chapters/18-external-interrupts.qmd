@@ -20,7 +20,7 @@ It has 16 inputs for the pins, called *lines* and numbered 0 to 15. With 112 pin
 Seven ports, side by side. The pins in each row share one line, and it connects to only one of them at a time.
 :::
 
-That means that you can't listen to PA0 and PB0 at the same time. It's a good thing to know before you design your own board! With our four buttons we're lucky: they're on 0, 2, 3, and 4, so each one gets a line of its own.
+That means that you can't listen to PA0 and PB0 at the same time. It's a good thing to know before you design your own board! PRECHIN thought of that when they designed the Z500: the four buttons are on pins with different numbers, 0, 2, 3, and 4, so each of them has a line of its own.
 
 (There are three more lines, for things that aren't pins: one for when the power gets too low, one for the alarm of the calendar, and one for USB. They're all [in the manual]{manual="10.2.5"}.)
 
