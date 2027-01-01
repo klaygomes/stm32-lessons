@@ -32,10 +32,11 @@ for chapter in written:
     coverage = BOOK / "coverage" / f"{chapter.stem}.md"
     waiting = [row[1] for row in rows(coverage) if len(row) == 4 and row[2] == "pending"] if coverage.exists() else []
     print("\n".join(f"Reminder, {coverage.name}: still to do: {point}" for point in waiting), end="\n" if waiting else "")
+ANNOUNCED_LATER = {"18-external-interrupts": {"adc", "dac", "dma"}}
 numbers = {c.stem[3:]: int(c.stem[:2]) for c in (BOOK / "chapters").glob("*.qmd")}
 for chapter in written:
     lesson = chapter.read_text().split("## What we changed")[0]
-    ahead = sorted({name for name in re.findall(r"@sec-([\w-]+)", lesson) if numbers.get(name, 0) > int(chapter.stem[:2])})
+    ahead = sorted({name for name in re.findall(r"@sec-([\w-]+)", lesson) if numbers.get(name, 0) > int(chapter.stem[:2])} - ANNOUNCED_LATER.get(chapter.stem, set()))
     if ahead:
         found.append(chapter.name)
         print(f"{chapter.name}: looks ahead to chapters the reader has not reached: {', '.join(ahead)}")

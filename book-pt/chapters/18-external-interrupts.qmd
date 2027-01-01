@@ -111,7 +111,9 @@ No `exti.c`, inclua o `exti.h`, o `beep.h`, o `key.h` e o `led.h`. E agora preci
 8. `EXTI_Trigger_Falling` Estes botões vão para o terra: borda de descida, guardada no `EXTI_FTSR`.
 ::::
 
-(No lugar de `EXTI_Mode_Interrupt` você também pode escolher `EXTI_Mode_Event`. Aí o processador não recebe interrupção nenhuma. Em vez disso, a EXTI dá um tapinha no ombro de outra parte do chip, para começar uma medição, por exemplo, e o programa nem precisa ficar sabendo.)
+No modo `EXTI_Mode_Interrupt`, o processador larga o programa principal e vai rodar o handler. Mas a EXTI também pode avisar outro periférico direto, sem interromper o programa. Esse é o modo `EXTI_Mode_Event`: a borda no pino vira um pulso dentro do chip, um *evento*, e nenhum handler roda.
+
+Quem recebe o evento depende da linha. O da linha 11 pode mandar o ADC, o periférico que mede tensões, começar uma medição. O da linha 9 pode mandar o DAC, que faz o contrário e gera tensões, mudar a saída. O DMA, que copia dados sem ocupar o processador, não escuta a EXTI, mas pode entrar depois: o pino dispara o ADC, o ADC mede, e o DMA leva o resultado para a memória. Cada um deles tem a sua aula mais adiante: o ADC no @sec-adc, o DAC no @sec-dac e o DMA no @sec-dma. Aqui, com os botões, a gente quer rodar código, então ficamos com a interrupção.
 
 **Terceiro, o NVIC tem que aceitar o pedido.** Essa struct, a `NVIC_InitTypeDef`, você conhece do @sec-interrupts. Precisamos dela quatro vezes, e só mudam a interrupção e a subprioridade, então essas duas viram os parâmetros da `enable_interrupt`, uma funçãozinha acima da `Button_Interrupts_Init` que liga uma interrupção. As quatro ganham preempção 2: qualquer um dos quatro níveis servia, desde que seja o mesmo.
 

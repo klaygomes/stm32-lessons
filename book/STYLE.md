@@ -16,7 +16,7 @@ The original author sounds like a teacher sitting next to you. Keep that voice.
 
 The reader has finished every earlier chapter and none of the later ones, whatever order we wrote them in.
 
-- Never point ahead to a later chapter, and never use its examples. "Later on" is enough when the reader would otherwise wonder. `make check` fails on an `@sec-` that looks ahead.
+- Never point ahead to a later chapter, and never use its examples. "Later on" is enough when the reader would otherwise wonder. `make check` fails on an `@sec-` that looks ahead. The exception: when a chapter has to name a part that gets its own lesson later, say in a few words what it does, and then say which chapter teaches it (chapter 18 does this for the ADC, the DAC, and the DMA). List the chapter in `ANNOUNCED_LATER` in `tools/check_coverage.py`.
 - Don't say what a chapter doesn't have.
 - Before writing, look at what the original has told the reader by that page, not at what we have already written.
 

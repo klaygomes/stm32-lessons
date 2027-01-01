@@ -111,7 +111,9 @@ In `exti.c`, include `exti.h`, `beep.h`, `key.h`, and `led.h`. And now we need t
 8. `EXTI_Trigger_Falling` These buttons go to ground: falling edge, kept in `EXTI_FTSR`.
 ::::
 
-(Instead of `EXTI_Mode_Interrupt` you can also choose `EXTI_Mode_Event`. Then the processor gets no interrupt at all. EXTI taps another part of the chip on the shoulder instead, for example to start a measurement, and your program doesn't even have to know.)
+In the mode `EXTI_Mode_Interrupt`, the processor leaves the main program and runs the handler. But EXTI can also signal another peripheral directly, without interrupting your program. That's the mode `EXTI_Mode_Event`: the edge on the pin becomes a pulse inside the chip, an *event*, and no handler runs.
+
+Who gets the event depends on the line. The one from line 11 can tell the ADC, the peripheral that measures voltages, to start a measurement. The one from line 9 can tell the DAC, which does the opposite and makes voltages, to change its output. The DMA, which copies data without keeping the processor busy, doesn't listen to EXTI, but it can join in afterwards: the pin triggers the ADC, the ADC measures, and the DMA takes the result to memory. Each of them gets its own lesson later: the ADC in @sec-adc, the DAC in @sec-dac, and the DMA in @sec-dma. Here, with the buttons, we want to run code, so we stay with the interrupt.
 
 **Third, the NVIC has to accept it.** You know this struct, `NVIC_InitTypeDef`, from @sec-interrupts. We need it four times, and only the interrupt and the sub-priority change, so those two are the parameters of `enable_interrupt`, a small function above `Button_Interrupts_Init` that switches one interrupt on. All four get preemption 2: any of the four levels would do, as long as it's the same one.
 
