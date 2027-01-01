@@ -97,7 +97,7 @@ A sua placa é outra? Sem problema. Procure o LED no esquemático dela, troque o
 
 ## Mãos à obra
 
-Faça uma cópia do projeto vazio do @sec-project-files e chame de `first-led`. É nele que a gente vai trabalhar. Primeiro vêm os endereços, calculados do mesmo jeito que no @sec-registers. O GPIOB fica no barramento APB2, e o RCC, a peça que distribui os clocks, fica no AHB.
+Faça uma cópia do projeto vazio do @sec-project-files e chame de `first-led`. É nele que a gente vai trabalhar. Primeiro vêm os endereços, para o `registers.h`, calculados do mesmo jeito que no @sec-registers. O GPIOB fica no barramento APB2, e o RCC, a peça que distribui os clocks, fica no AHB.
 
 :::: {.code-notes}
 ```{.c include="../../examples/08-first-led/registers.h" snippet="addresses"}
@@ -153,7 +153,7 @@ LED aceso é legal, mas LED piscando prova que o programa está vivo. Acende, es
 ```{.c include="../../examples/08-first-led/main.c" snippet="blink" dedent=4}
 ```
 
-Essa pausa, o *delay*, faz diferença. Sem ela, o LED piscaria tão depressa que a gente só veria um brilho meio fraco. Aqui vai o delay mais simples que existe: deixar o chip ocupado fazendo contagem regressiva. O `400000` é só até onde ele conta, e nos 8 MHz do chip isso dá um pouco menos de meio segundo em cada pausa.
+Essa pausa, o *delay*, faz diferença. Sem ela, o LED piscaria tão depressa que a gente só veria um brilho meio fraco. Aqui vai o `delay` mais simples que existe: deixar o chip ocupado fazendo contagem regressiva. O `400000` é só até onde ele conta, e nos 8 MHz do chip isso dá um pouco menos de meio segundo em cada pausa.
 
 ```{.c include="../../examples/08-first-led/main.c" snippet="delay"}
 ```

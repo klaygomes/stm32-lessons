@@ -48,7 +48,7 @@ Oito bits de uma tecla. Nível baixo quer dizer luz. O bit menor vem primeiro, e
 
 ## Uma interrupção e um timer
 
-Como medir todas essas pausas? Dava para ficar num loop contando, mas a gente tem coisa muito melhor. Todo pulso começa quando o fio *desce*. Então pedimos uma interrupção na borda de descida, como no @sec-external-interrupts. Cada vez que ela dispara, a gente lê um timer e zera ele de novo.
+Como medir todas essas pausas? Dava para ficar num loop contando, mas a gente tem coisa muito melhor. Todo pulso começa quando o fio *desce*. Então pedimos uma interrupção na borda de descida, como no @sec-external-interrupts. Cada vez que ela dispara, a gente lê um timer, o TIM4, e zera ele de novo.
 
 De uma interrupção até a outra, só existem quatro tempos possíveis:
 
@@ -66,7 +66,7 @@ Copie o projeto do @sec-printf e chame de `infrared`. Este é o `remote.h`:
 ```{.c include="../../examples/37-infrared/remote.h"}
 ```
 
-O receptor está no **PB9**. No `remote.c`, inclua o `remote.h`. Precisamos das duas flags que estão lá e de um lugar para ir juntando os 32 bits:
+O receptor está no **PB9**. No `remote.c`, inclua o `remote.h`. Precisamos das duas flags que estão lá, `key_has_come` e `key_is_held`, e da `code`, para ir juntando os 32 bits:
 
 ```c
 volatile int key_has_come;
@@ -75,7 +75,7 @@ volatile int key_is_held;
 static volatile uint32_t code;
 ```
 
-A preparação não tem nenhuma novidade para você: um pino com pull-up, o TIM4 do @sec-timers e uma interrupção externa na linha 9 (@sec-external-interrupts). O prescaler de 72 transforma os 72 MHz do timer em uma contagem por microssegundo, e 65535 é até onde ele consegue contar.
+A preparação, a `Remote_Init`, não tem nenhuma novidade para você: um pino com pull-up, o TIM4 do @sec-timers e uma interrupção externa na linha 9 (@sec-external-interrupts). O prescaler de 72 transforma os 72 MHz do timer em uma contagem por microssegundo, e 65535 é até onde ele consegue contar.
 
 ```{.c include="../../examples/37-infrared/remote.c" snippet="init"}
 ```
@@ -93,7 +93,7 @@ Lá em cima. Um "Atenção!" curto poderia ter 10.125, e um "Continuo aqui" comp
 ::::
 :::
 
-E este é o handler:
+E este é o handler, com a ajudante `is_about`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/37-infrared/remote.c" snippet="bell"}
@@ -106,7 +106,7 @@ E este é o handler:
 5. `bits_missing = 0` Apareceu algo esquisito? A gente esquece tudo e espera o próximo "Atenção!".
 ::::
 
-Depois alguém precisa conferir o resultado e desmontar:
+Depois a `Remote_Key` precisa conferir o resultado e desmontar:
 
 :::: {.code-notes}
 ```{.c include="../../examples/37-infrared/remote.c" snippet="key"}

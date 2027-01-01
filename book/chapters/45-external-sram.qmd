@@ -25,12 +25,12 @@ Copy your project from @sec-printf and call it `external-sram`. The new files ar
 ```{.c include="../../examples/45-external-sram/extra.h"}
 ```
 
-We'll come back to that strange line in the middle. In `extra.c`, include `extra.h` and `stm32f10x.h`. First, the 40 pins become alternate-function outputs for the FSMC, as in @sec-lcd, in a function called `pins_init`:
+We'll come back to that strange line in the middle, `IN_EXTRA_MEMORY`. In `extra.c`, include `extra.h` and `stm32f10x.h`. First, the 40 pins become alternate-function outputs for the FSMC, as in @sec-lcd, in a function called `pins_init`:
 
 ```{.c include="../../examples/45-external-sram/extra.c" snippet="pins" dedent=4}
 ```
 
-And then we tell the FSMC what's out there:
+And then `Extra_Init` tells the FSMC what's out there:
 
 :::: {.code-notes}
 ```{.c include="../../examples/45-external-sram/extra.c" snippet="init"}
@@ -98,12 +98,12 @@ Can a variable inside a function live there, too?
 
 What do you do with a megabyte? We'll do something that's more than 2000 years old. A Greek called Eratosthenes had a beautiful idea for finding prime numbers. Write down all the numbers. Take the first one, 2, and cross out all of its multiples. Then the next one that isn't crossed out, that's 3, and cross out all of *its* multiples. And so on. What's left in the end can't be divided by anything. Those are the primes.
 
-We'll use one byte for each number:
+We'll use one byte for each number, in an array called `is_crossed_out`:
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="array"}
 ```
 
-That's one single array with a million places. Try that with internal RAM only, and the linker will laugh at you.
+That's one single array with a million places. Try that with internal RAM only, and the linker will laugh at you. The crossing out is done by `count_primes`:
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="sieve"}
 ```
@@ -119,7 +119,7 @@ Not at all. You write, you read the same spot, it matches. The next round lands 
 ::::
 :::
 
-So we fill *everything* first, with a different number in each place, and only then look at it again:
+So `test_memory` fills *everything* first, with a different number in each place, and only then looks at it again:
 
 :::: {.code-notes}
 ```{.c include="../../examples/45-external-sram/main.c" snippet="test"}

@@ -93,7 +93,7 @@ What a mouthful! Let's read it slowly. To the compiler, `0x40010C10` is just a n
 
 And `volatile`? It tells the compiler that this isn't ordinary memory, and that every single read and write counts.
 
-A small confession: on its own, this line won't move the pin yet. Port B still has no clock, and pin 5 doesn't know that it's supposed to be an output. Both are a matter of writing to a few more registers, in exactly the same way.
+A small confession: on its own, this line won't move the pin yet. Port B still has no clock, and pin 5 doesn't know that it's supposed to be an output. Both are a matter of writing to two more registers, RCC_APB2ENR for the clock and GPIOB_CRL for the pin, in exactly the same way.
 
 Reading works the same way. Once the port has its clock, this tells us what its pins are doing. The address is port B's start plus `0x08`, the offset of IDR:
 
@@ -111,7 +111,7 @@ So is a register just a variable with a funny address?
 
 ## Giving things names
 
-Nobody wants to write that every time, so we let the preprocessor do it. We build the address up in steps, exactly as in @fig-address:
+Nobody wants to write that every time, so we let the preprocessor do it, with a macro we call `REGISTER`. We build the address up in steps, exactly as in @fig-address:
 
 :::: {.code-notes}
 ```c
@@ -145,7 +145,7 @@ Much better! It does exactly the same thing, but now you can read it. And to mak
 
 There are seven ports with seven registers each. Do we really have to write 49 of those lines?
 
-Luckily not. In C, the members of a struct sit next to each other in memory, in the order we write them. And the registers of a port sit next to each other too. So we can describe a port once:
+Luckily not. In C, the members of a struct sit next to each other in memory, in the order we write them. And the registers of a port sit next to each other too. So we can describe a port once, in a struct called `GPIO_TypeDef`:
 
 ```c
 typedef struct {
@@ -159,7 +159,7 @@ typedef struct {
 } GPIO_TypeDef;
 ```
 
-Each member is four bytes, so the offsets come out right all by themselves. Then we lay this struct over the start of each port. Port A starts at `0x40010800`, and port B `0x400` later:
+Each member is four bytes, so the offsets come out right all by themselves. Then we lay this struct over the start of each port, and call them `GPIOA` and `GPIOB`. Port A starts at `0x40010800`, and port B `0x400` later:
 
 ```c
 #define GPIOA ((GPIO_TypeDef *)0x40010800u)

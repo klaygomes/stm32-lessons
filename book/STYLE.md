@@ -83,6 +83,10 @@ Go from broad to narrow, like a news story: a scene from everyday life, then the
 - Never let a comparison promise something else. "Now we'd like to hear something" in a chapter about interrupts made a reader wait for the buzzer.
 - Before the program of a chapter, say in one sentence what it will do and what the reader will see.
 
+## Say the name right away
+
+When the text mentions a function, a macro, a struct, a register, a file, or a pin, its name comes in the same sentence: "`NVIC_SetPendingIRQ` triggers an interrupt from your program", not "there's a function that triggers an interrupt". Without the name, the reader has to stop and search the code for it. The sentence before a code block names what the block defines and says what it's for.
+
 ## New code gets a real explanation
 
 The owner of this course found a chapter that showed six pieces of new code and hardly said what the lines do. Code that appears for the first time gets all of this:

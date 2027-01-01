@@ -47,7 +47,7 @@ Copy your project from @sec-printf and call it `ds18b20`. This is `ds18b20.h`:
 ```{.c include="../../examples/36-ds18b20/ds18b20.h"}
 ```
 
-In `ds18b20.c`, ask for `bits.h`, `delay.h` and `ds18b20.h`. Then we give the line a name, and we also need a few numbers later:
+In `ds18b20.c`, include `bits.h`, `delay.h` and `ds18b20.h`. Then we give the line two names, `WIRE` and `WIRE_IN`, and we also need a few numbers later:
 
 ```c
 #define WIRE     PGout(11)
@@ -59,8 +59,12 @@ In `ds18b20.c`, ask for `bits.h`, `delay.h` and `ds18b20.h`. Then we give the li
 #define ANSWER_SIZE   9
 ```
 
+`DS18B20_Init` sets up PG11 as open-drain:
+
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="init"}
 ```
+
+`DS18B20_is_there` does the knocking:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="there"}
 ```
@@ -79,7 +83,7 @@ Reading is the clever part. The sensor never starts by itself, so *we* have to p
 Look at the wire at different times. When is the answer right, and when is it wrong?
 :::
 
-15 microseconds, that's all the sensor promises. In our program, we look after about 10:
+15 microseconds, that's all the sensor promises. In our program, `read_bit` looks after about 10. This is it, next to `write_bit`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bits"}
@@ -101,14 +105,14 @@ A 0! We meant to let go after 5 microseconds, but the line stayed down for more 
 ::::
 :::
 
-And eight bits are a byte again. Watch out, this time the *smallest* bit comes first:
+And eight bits are a byte again, in `write_byte` and `read_byte`. Watch out, this time the *smallest* bit comes first:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bytes"}
 ```
 
 ## Ask for the temperature
 
-What do we say to the sensor? First who we're talking to, and then what we want. `0xCC`, `0x44` and `0xBE` are command numbers from its datasheet:
+What do we say to the sensor? `DS18B20_Start` says first who we're talking to, and then what we want. `0xCC`, `0x44` and `0xBE` are command numbers from its datasheet:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="start"}
 ```
@@ -121,12 +125,12 @@ Can't I have the temperature right away?
 :   No, the sensor has only just started. Out of the box, it uses 12 bits, steps of a sixteenth of a degree, and needs up to 750 milliseconds for that. You can ask for less, down to 9 bits. That's only half degrees, but it's done in 94 milliseconds.
 :::
 
-When it's done, we say `TELL_ME`, and it answers with nine bytes. The first two are the temperature, the lower half first, in sixteenths of a degree. So you just divide by 16. And if it's freezing? Then the number is negative. An `int16_t` is like a `uint16_t` without the `u`, so it can be less than zero, and the sensor writes such numbers in just the same way. We don't have to do anything special.
+When it's done, we say `TELL_ME`, and it answers with nine bytes. The first two are the temperature, the lower half first, in sixteenths of a degree. So you just divide by 16. And if it's freezing? Then the number is negative. An `int16_t` is like a `uint16_t` without the `u`, so it can be less than zero, and the sensor writes such numbers in just the same way. We don't have to do anything special. All this is in `DS18B20_Read`.
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
 ```
 
-The last of the nine bytes is a *checksum*, of the kind called CRC-8/MAXIM. The sensor calculates it from the other eight, and we do the same. If we don't get the same result, something went wrong on the way, and we throw everything away. The calculation looks a bit like magic, and you don't have to understand it. (`0x8C` is the recipe's fixed number, its *polynomial*, written backwards.)
+The last of the nine bytes is a *checksum*, of the kind called CRC-8/MAXIM. The sensor calculates it from the other eight, and we do the same. If we don't get the same result, something went wrong on the way, and we throw everything away. Our `checksum` function does the calculation. It looks a bit like magic, and you don't have to understand it. (`0x8C` is the recipe's fixed number, its *polynomial*, written backwards.)
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="crc"}
 ```
@@ -136,7 +140,7 @@ The last of the nine bytes is a *checksum*, of the kind called CRC-8/MAXIM. The 
 ```{.c include="../../examples/36-ds18b20/main.c" snippet="main"}
 ```
 
-In `main.c`, ask for `ds18b20.h`, and in the `Makefile`, add `ds18b20.c`. `make flash-usb`, open the serial window, and then hold the sensor between two fingers. The number should climb quite quickly.
+In `main.c`, include `ds18b20.h`, and in the `Makefile`, add `ds18b20.c`. `make flash-usb`, open the serial window, and then hold the sensor between two fingers. The number should climb quite quickly.
 
 ::: {.mascot .broccoli}
 "I can't hear the sensor"? Switch off the board and check the socket: the three holes on the left, and the round side towards the edge. If you always get exactly 85 degrees, then nobody has asked it to measure yet. That's the number it starts with.

@@ -88,9 +88,9 @@ Depois copie o projeto do @sec-printf e chame de `lcd`. Desta vez são vários a
 ```{.c include="../../examples/40-lcd/lcd.h"}
 ```
 
-A sua é menor, de 240 por 320, por exemplo? Então mude os dois números. O pôster mais abaixo foi desenhado para uma tela alta, então você vai ter que aproximar as partes dele também.
+A sua é menor, de 240 por 320, por exemplo? Então mude `LCD_WIDTH` e `LCD_HEIGHT`. O pôster mais abaixo foi desenhado para uma tela alta, então você vai ter que aproximar as partes dele também.
 
-O `lcd.c` inclui `bits.h`, `delay.h` e `lcd.h`. Depois vêm os dois endereços lá de cima e um `#define LIGHT PBout(0)`, para a luz atrás da tela. (Algumas telas não ligam para esse pino e ficam sempre acesas.) E então uma ajudante que manda um comando junto com os dados dele:
+O `lcd.c` inclui `bits.h`, `delay.h` e `lcd.h`. Depois vêm os dois endereços lá de cima, `COMMAND` e `DATA`, e um `#define LIGHT PBout(0)`, para a luz atrás da tela. (Algumas telas não ligam para esse pino e ficam sempre acesas.) E então a `send`, uma ajudante que manda um comando junto com os dados dele, e a macro `SEND`, que chama essa função:
 
 :::: {.code-notes}
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="send"}
@@ -126,19 +126,19 @@ E a `bus_init` diz ao FSMC que tipo de memória ele tem pela frente:
 A tela é lenta quando a gente lê e rápida quando a gente escreve. Por isso são dois conjuntos de tempos, e é para isso que existe o `ExtendedMode`. Os números são ciclos do clock de 72 MHz. Na escrita, o WR fica embaixo por cinco deles, o que dá 69 bilionésimos de segundo. Se a imagem sair com uns pontos esquisitos, aumente esses números e dê mais tempo à tela.
 
 ::: {.mascot .romanesco}
-Reparou na ordem? Os dois ponteiros recebem os valores *antes* da `FSMC_NORSRAMStructInit`. Essa função escreve através deles. Na primeira vez, a gente fez na ordem inversa, e o chip travou na hora.
+Reparou na ordem? Os dois ponteiros, `FSMC_ReadWriteTimingStruct` e `FSMC_WriteTimingStruct`, recebem os valores *antes* da `FSMC_NORSRAMStructInit`. Essa função escreve através deles. Na primeira vez, a gente fez na ordem inversa, e o chip travou na hora.
 :::
 
 ## Quem é você?
 
-Existem muitos controladores diferentes, cada um com as suas manias. O nome costuma vir impresso nas costas da tela, como `ILI9481` ou `HX8357`. Mas também dá para perguntar:
+Existem muitos controladores diferentes, cada um com as suas manias. O nome costuma vir impresso nas costas da tela, como `ILI9481` ou `HX8357`. Mas também dá para perguntar, e é o que faz a `LCD_ReadName`, com a ajuda da `read_name`:
 
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="name"}
 ```
 
 O ILI9481 responde ao comando `0xBF`, e muitos outros ao `0xD3`. Eles mandam primeiro uns outros bytes e depois o nome.
 
-Agora a gente acorda a tela. É mais ou menos como acordar um adolescente: chama, espera, chama de novo, espera.
+Agora a `LCD_Init` acorda a tela. É mais ou menos como acordar um adolescente: chama, espera, chama de novo, espera.
 
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="init"}
 ```
@@ -149,7 +149,7 @@ E o que tem dentro de `settings`? Uma lista comprida de números da empresa que 
 
 ## Uma janela, e depois cor atrás de cor
 
-E como se pinta? Você escolhe uma janela na tela, um retângulo. Depois manda uma cor atrás da outra. O controlador vai colocando uma do lado da outra e, no fim da linha, passa para a seguinte sem ninguém pedir.
+E como se pinta? Você escolhe uma janela na tela, um retângulo, com a `LCD_Window`. Depois manda uma cor atrás da outra, com a `LCD_Color`. O controlador vai colocando uma do lado da outra e, no fim da linha, passa para a seguinte sem ninguém pedir.
 
 :::: {.code-notes}
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="window"}
@@ -176,19 +176,19 @@ void draw_text(int x, int y, const char *text, int size, uint16_t color, uint16_
 void draw_picture(int x, int y, int width, int height, const uint16_t *picture);
 ```
 
-Uma caixa é uma janela preenchida com uma cor. A maior parte da função serve para a gente não pintar fora da tela. E um ponto não passa de uma caixa bem pequena:
+Uma caixa é uma janela preenchida com uma cor. A maior parte da `draw_box` serve para a gente não pintar fora da tela. E um ponto, a `draw_dot`, não passa de uma caixa bem pequena:
 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="box"}
 ```
 
 (O `x` vai da esquerda para a direita, e o `y`, de cima para *baixo*. O canto de cima à esquerda é o 0, 0.)
 
-Para uma linha, a gente dá tantos passos quanto ela tem de comprimento e põe um ponto em cada um:
+Para uma linha, a `draw_line` dá tantos passos quanto ela tem de comprimento e põe um ponto em cada um:
 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="line"}
 ```
 
-E o círculo? A gente só calcula um oitavo dele. Os outros sete são imagens no espelho!
+E o círculo? A `draw_circle` só calcula um oitavo dele. Os outros sete são imagens no espelho!
 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="circle"}
 ```
@@ -205,7 +205,7 @@ A gente fez isso no `font.c`, com 5 por 7 pontos para cada uma. São cinco colun
 Este é o nosso C. Clique nos pontos e faça a sua própria letra! O que quiser: um coração, uma carinha, um ü.
 :::
 
-São 95 letras e sinais, do espaço até o `~`, na mesma ordem da tabela ASCII. Então, para achar uma letra, é só tirar o número do espaço. Depois a gente percorre os pontos e pinta uma caixinha para cada um. Se as caixinhas são maiores, o texto também fica maior:
+São 95 letras e sinais, do espaço até o `~`, na mesma ordem da tabela ASCII. Então, para achar uma letra, a `draw_letter` só tira o número do espaço. Depois percorre os pontos e pinta uma caixinha para cada um, e a `draw_text` chama essa função letra por letra. Se as caixinhas são maiores, o texto também fica maior:
 
 :::: {.code-notes}
 ```{.c include="../../examples/40-lcd/draw.c" snippet="text"}
@@ -220,7 +220,7 @@ O `font.h` inclui o `stdint.h` e depois só diz `extern const uint8_t font[95][5
 
 ## E agora, uma imagem de verdade
 
-Uma imagem é ainda mais simples que uma letra. É uma lista comprida de cores, uma para cada pixel. A gente abre uma janela e despeja tudo lá dentro:
+Uma imagem é ainda mais simples que uma letra. É uma lista comprida de cores, uma para cada pixel. A `draw_picture` abre uma janela e despeja tudo lá dentro:
 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="picture"}
 ```
@@ -236,6 +236,8 @@ Transforme uma imagem sua em `picture.c` e `picture.h`. Para o nosso pôster, el
 Fique de olho na memória. Cada pixel ocupa dois bytes. Uma imagem para a tela inteira pediria 300 KB, mais da metade de tudo o que você tem.
 
 ## A grande estreia
+
+A `poster`, no `main.c`, usa quase tudo o que a gente construiu:
 
 ```{.c include="../../examples/40-lcd/main.c" snippet="poster"}
 ```

@@ -73,7 +73,7 @@ git clone --depth 1 --branch R0.16 https://github.com/abbrev/fatfs.git fatfs-r01
 #define FF_NORTC_YEAR     2026
 ```
 
-The first one lets us prepare a new disk, and the second one gives us something like `printf` for files. `LFN` stands for *long file names*. Then we say that there are two disks, and give them names that a human can remember. The last two mean that we don't have a clock, so every file will be from 2026.
+`FF_USE_MKFS` lets us prepare a new disk, and `FF_USE_STRFUNC` gives us something like `printf` for files. The `LFN` in `FF_USE_LFN` stands for *long file names*. With `FF_VOLUMES` and `FF_VOLUME_STRS`, we say that there are two disks, and give them names that a human can remember. The last two, `FF_FS_NORTC` and `FF_NORTC_YEAR`, mean that we don't have a clock, so every file will be from 2026.
 
 (Cards with 64 GB and more usually come with a newer system called exFAT. For those, you'd also set `FF_FS_EXFAT` to 1. We haven't tried that.)
 
@@ -102,7 +102,7 @@ Writing on the card is just as easy. But the flash chip is a problem! FatFs writ
 You're holding 512 new bytes, and they belong somewhere in the middle of a flash sector. How do you get them in there without losing the other 3584?
 :::
 
-We copy the flash sector into RAM, change our part, and write everything back:
+`write_flash` copies the flash sector into RAM, changes our part, and writes everything back:
 
 :::: {.code-notes}
 ```{.c include="../../examples/48-file-system/disk.c" snippet="flash"}
@@ -114,7 +114,7 @@ We copy the flash sector into RAM, change our part, and write everything back:
 4. `memcmp(place, data, SMALL) == 0` Nothing changed? Then we don't erase, because the chip wears out.
 ::::
 
-(So don't let a program write to it all the time. For that, take a card.)
+(So don't let a program write to it all the time. For that, take a card.) *Write* itself is `disk_write`:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="write"}
 ```
@@ -133,27 +133,27 @@ In `main.c`, include `fatfs/ff.h` and `key.h`. We've got a diary on the flash ch
 ```{.c include="../../examples/48-file-system/main.c" snippet="names"}
 ```
 
-To write something, you open the file, write, and close it again. Just like a real book. `FA_OPEN_APPEND` means "open it at the end, and if it doesn't exist, make a new one":
+To write something, `write_diary` opens the file, writes, and closes it again. Just like a real book. `FA_OPEN_APPEND` means "open it at the end, and if it doesn't exist, make a new one":
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="append"}
 ```
 
-To read it, we go through it line by line:
+To read it, `show_diary` goes through it line by line:
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="show"}
 ```
 
-Do you want to know which files there are? You can open a folder, too, and ask for one entry after the other:
+Do you want to know which files there are? `list_files` opens a folder, and asks for one entry after the other:
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="list"}
 ```
 
-And how do you copy a file? Read a piece here, write it there, and go on until nothing's left. The function doesn't know that these are two completely different chips! It only sees two names:
+And how do you copy a file? `copy_file` reads a piece here, writes it there, and goes on until nothing's left. The function doesn't know that these are two completely different chips! It only sees two names:
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="copy"}
 ```
 
-Now everything together:
+Now everything together, in `main`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/48-file-system/main.c" snippet="main"}

@@ -41,7 +41,7 @@ USB2, USB1, or the round socket for a 5 V power supply: pick whichever plug you 
 The round socket needs exactly 5 V, with plus on the inside of the plug. Many power supplies with the same plug give 9 or 12 V, and that goes straight to the USB ports too, even with the switch off. It can destroy the board, and perhaps the computer connected to it. If you're not sure, just use USB.
 :::
 
-Did you notice something in @fig-power? The USB to serial chip gets its power *before* the switch. Hold on to that thought.
+Did you notice something in @fig-power? The USB to serial chip, the CH340, gets its power *before* the switch. Hold on to that thought.
 
 ## A heartbeat: the clock
 
@@ -131,7 +131,7 @@ On our board, both jumpers are on GND from the factory. So BOOT0 is low, and the
 
 Wait a moment. If the jumpers are on GND, how did we ever get into the bootloader? We never moved them!
 
-Here's the trick. The USB to serial chip has two spare lines, RTS and DTR, and the designers connected them to BOOT0 and to the reset line, each through a tiny electronic switch. So the computer can do what you'd otherwise do by hand: pull BOOT0 up, press reset, load the program, let go, and press reset again.
+Here's the trick. The CH340 has two spare lines, RTS and DTR, and the designers connected them to BOOT0 and to the reset line, each through a tiny electronic switch. So the computer can do what you'd otherwise do by hand: pull BOOT0 up, press reset, load the program, let go, and press reset again.
 
 And that's what the strange part of our command was for. Do you remember it? It wasn't a cat after all:
 

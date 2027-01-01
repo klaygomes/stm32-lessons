@@ -77,12 +77,12 @@ Faça uma cópia do seu projeto do @sec-printf e chame de `rs485`. Este é o `rs
 ```{.c include="../../examples/38-rs485/rs485.h"}
 ```
 
-O `rs485.c` começa incluindo o `bits.h` e o `rs485.h`, e dá um nome para o PD7 (`TALK` é "falar" em inglês):
+O `rs485.c` começa incluindo o `bits.h` e o `rs485.h`, e dá um nome para o PD7, `TALK` ("falar" em inglês):
 
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="talk"}
 ```
 
-Logo abaixo, crie as duas variáveis, do jeitinho que você fez com a `line` lá no @sec-usart. Aí vem a `RS485_Init`, que começa pelos pinos:
+Logo abaixo, crie as duas variáveis, `message` e `message_is_ready`, do jeitinho que você fez com a `line` lá no @sec-usart. Aí vem a `RS485_Init`, que começa pelos pinos:
 
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="pins" dedent=4}
 ```
@@ -91,7 +91,7 @@ A USART2 mora no APB1, e não no APB2 como a irmã mais velha. O PA2 transmite, 
 
 O resto da `RS485_Init` é cópia da `USART1_Init`. Onde estiver `USART1`, escreva `USART2`, e use `USART2_IRQn` para a interrupção. (Se quiser comparar, o arquivo inteiro está [junto com os nossos exemplos](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
 
-Agora vem o mais importante: passar para transmissão, mandar a frase e voltar.
+Agora vem o mais importante: a `RS485_Send` passa para transmissão, manda a frase e volta.
 
 :::: {.code-notes}
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="send"}
@@ -121,7 +121,7 @@ Duas flags que parecem fazer o mesmo serviço. Vamos ver o que elas acham disso:
 
 (A propósito, `TC` vem de *transmission complete*, transmissão completa.)
 
-Para escutar, é igualzinho ao que a gente fez no @sec-usart, agora com o 2:
+Para escutar, é igualzinho ao que a gente fez no @sec-usart, agora com o 2, no `USART2_IRQHandler`:
 
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="listen"}
 ```

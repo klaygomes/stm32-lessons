@@ -54,7 +54,7 @@ Copie o projeto do @sec-printf, chame de `watchdog` e traga o `key.c` e o `key.h
 ```{.c include="../../examples/23-watchdog/watchdog.h"}
 ```
 
-E no `watchdog.c`, depois do `#include "watchdog.h"`, é só isto:
+E no `watchdog.c`, depois do `#include "watchdog.h"`, a `Watchdog_Start`, que dá a paciência ao cão e o solta, é só isto:
 
 :::: {.code-notes}
 ```{.c include="../../examples/23-watchdog/watchdog.c" snippet="start"}
@@ -80,14 +80,14 @@ Isso não é meio radical?
 :   Tem que ser assim. De que serve um watchdog que um programa com defeito consegue desligar?
 :::
 
-Alimentar é uma linha:
+Alimentar é uma linha, na `Watchdog_Feed`:
 
 ```{.c include="../../examples/23-watchdog/watchdog.c" snippet="feed"}
 ```
 
 ## Testando
 
-Três arquivos entram na lista do `Makefile`: o `watchdog.c` e o `key.c`, que são seus, e o `$(DRIVER)/src/stm32f10x_iwdg.c` numa linha só dele. E no `main.c`, embaixo dos includes (os antigos, mais `key.h` e `watchdog.h`), vai isto:
+Três arquivos entram na lista do `Makefile`: o `watchdog.c` e o `key.c`, que são seus, e o `$(DRIVER)/src/stm32f10x_iwdg.c` numa linha só dele. E no `main.c`, embaixo dos includes (os antigos, mais `key.h` e `watchdog.h`), vai a nova `main`:
 
 ```{.c include="../../examples/23-watchdog/main.c" snippet="main"}
 ```

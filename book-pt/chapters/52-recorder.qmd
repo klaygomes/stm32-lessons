@@ -44,10 +44,12 @@ Faça uma cópia do seu projeto do @sec-music e chame de `recorder`. Do `tune.c`
 ```{.c include="../../examples/52-recorder/wav.h"}
 ```
 
-E o `wav.c`, com `stdint.h` e `wav.h`. Desta vez usamos uma `struct`, assim dá para ler o que tem dentro:
+E o `wav.c`, com `stdint.h` e `wav.h`. Desta vez usamos uma `struct`, assim dá para ler o que tem dentro. É a `wav_header`:
 
 ```{.c include="../../examples/52-recorder/wav.c" snippet="header"}
 ```
+
+A `Wav_WriteHeader` preenche a struct e grava no arquivo:
 
 :::: {.code-notes}
 ```{.c include="../../examples/52-recorder/wav.c" snippet="write"}
@@ -59,16 +61,18 @@ E o `wav.c`, com `stdint.h` e `wav.h`. Desta vez usamos uma `struct`, assim dá 
 4. `.bytes_per_second` Dois bytes por amostra, então 16.000 na nossa taxa.
 ::::
 
-O `f_lseek(file, 0)` volta para o começo. Assim a mesma função serve para as duas vezes.
+O `f_lseek(file, 0)` volta para o começo. Assim a `Wav_WriteHeader` serve para as duas vezes.
 
 ## "Escute!"
 
-Agora vamos ensinar o `sound.c` a escutar. Para isso entram mais uns registradores. Um deles a gente já usou. Só que, durante uma gravação, ele passa a significar uma coisa completamente diferente:
+Agora vamos ensinar o `sound.c` a escutar. Para isso entram mais uns registradores. Um deles, o `HOW_MANY`, é o número 9, que a gente já usou. Só que, durante uma gravação, ele passa a significar uma coisa completamente diferente:
 
 ```{.c include="../../examples/52-recorder/sound.c" snippet="listen-names"}
 ```
 
-O `HOW_MANY` diz quantos números estão esperando por nós, e no `HEARD` a gente pega o próximo. (É o registrador 9, o mesmo que antes contava "é um MP3".)
+Agora o `HOW_MANY` diz quantos números estão esperando por nós, e no `HEARD` a gente pega o próximo. (Antes, ele contava "é um MP3".)
+
+A `Sound_Listen` liga a gravação, e a `Sound_SetGain` ajusta o ganho:
 
 :::: {.code-notes}
 ```{.c include="../../examples/52-recorder/sound.c" snippet="start-listening"}
@@ -97,6 +101,8 @@ Consegue ler? Nem eu. É um programa para o processador que mora dentro do chip 
 Aliás, isso acontece mais do que se imagina. Um chip pronto não dá para mudar, então, quando tem um erro lá dentro, o fabricante ensina como contornar. A ST também tem uma lista de erros assim para o nosso chip. É a *errata sheet*, a folha de erratas.
 
 ## Buscando os números
+
+Quem busca é a `Sound_Heard`:
 
 ```{.c include="../../examples/52-recorder/sound.c" snippet="heard"}
 ```
@@ -158,7 +164,7 @@ E o `listener.c`, com `listener.h`, `sound.h` e `timer.h`:
 3. `ring[filled % SLOTS]` Com o `%`, depois do espaço 31 vem o 0 de novo. É um *buffer circular*.
 ::::
 
-Do outro lado, a `main` pede o próximo:
+Do outro lado, a `main` pede o próximo, com a `Listener_Next`:
 
 ```{.c include="../../examples/52-recorder/listener.c" snippet="next"}
 ```
@@ -179,7 +185,7 @@ Viu que o `emptied` não anda na mesma hora? A interrupção tem uma opinião so
 **main:** Quando eu voltar pra buscar o próximo. Aí você sabe que terminei.
 :::
 
-E, por fim, começar, parar e o ganho:
+E, por fim, começar, parar e o ganho: `Listener_Start`, `Listener_Stop` e `Listener_SetGain`.
 
 :::: {.code-notes}
 ```{.c include="../../examples/52-recorder/listener.c" snippet="start"}
@@ -205,7 +211,7 @@ A `Card_Read` ganha a mesma coisa. Nela, desligue as interrupções lá no topo,
 
 Se você grava no chip de flash, tem mais um serviço. No @sec-file-system, a gente foi preguiçoso. O FatFs entregava 512 bytes, e a gente apagava e reescrevia um setor inteiro da flash, de 4096 bytes. Para encher um setor, a gente fazia isso oito vezes!
 
-É muito melhor manter na RAM uma cópia desse setor (`sector_buffer` no código) e só gravar de volta quando a gente passa para outro:
+É muito melhor manter na RAM uma cópia desse setor (`sector_buffer` no código) e só gravar de volta quando a gente passa para outro. A `write_buffer_back` salva a cópia, e a `write_flash` mexe nela:
 
 :::: {.code-notes}
 ```{.c include="../../examples/52-recorder/disk.c" snippet="flash"}
@@ -236,37 +242,39 @@ O `main.c` precisa de `stdio.h`, `stdlib.h`, `fatfs/ff.h`, `delay.h`, `key.h`, `
 ```{.c include="../../examples/52-recorder/main.c" snippet="names"}
 ```
 
-Quando você aperta o botão, a gente procura um nome que ainda esteja livre: `REC00001.wav`, `REC00002.wav`, e assim por diante. Assim você nunca grava por cima de uma gravação antiga.
+Quando você aperta o botão, a gente procura um nome que ainda esteja livre: `REC00001.wav`, `REC00002.wav`, e assim por diante. Assim você nunca grava por cima de uma gravação antiga. É o serviço da `start_recording`:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="start"}
 ```
 
 A `f_stat` pergunta se um arquivo existe. E o primeiro cabeçalho diz "0 bytes", como o combinado.
 
-Cada pedaço que sai do buffer vai para o arquivo. Uma vez por segundo, a gente imprime o som mais alto:
+Cada pedaço que sai do buffer vai para o arquivo. A `save` faz isso. Uma vez por segundo, a gente imprime o som mais alto, que a `loudest_in` descobre:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="save"}
 ```
 
-Quando você termina, ainda pode haver uns pedaços no buffer. A gente salva esses também e só então escreve o cabeçalho de verdade. E não esqueça o `f_close`! Antes dele, nada está garantido.
+Quando você termina, ainda pode haver uns pedaços no buffer. A gente salva esses também e só então escreve o cabeçalho de verdade. E não esqueça o `f_close`! Antes dele, nada está garantido. Tudo isso é a `stop_recording`:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="stop"}
 ```
 
-Tocar é quase igual ao que a gente fez no capítulo anterior. Mas o chip não faz as duas coisas ao mesmo tempo, então primeiro ele precisa parar de escutar:
+Tocar é quase igual ao que a gente fez no capítulo anterior. Mas o chip não faz as duas coisas ao mesmo tempo, então primeiro ele precisa parar de escutar. A `listen` liga a escuta de novo:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="listen"}
 ```
 
+E a `play_recording` toca:
+
 ```{.c include="../../examples/52-recorder/main.c" snippet="play"}
 ```
 
-O ganho vai de 0 a 15:
+A `change_gain` leva o ganho de 0 a 15:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="gain"}
 ```
 
-E agora, tudo junto:
+E agora, tudo junto, na `main`:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="main"}
 ```

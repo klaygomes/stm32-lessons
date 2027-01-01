@@ -47,7 +47,7 @@ Copie o projeto do @sec-printf e chame de `ds18b20`. Este é o `ds18b20.h`:
 ```{.c include="../../examples/36-ds18b20/ds18b20.h"}
 ```
 
-No `ds18b20.c`, inclua `bits.h`, `delay.h` e `ds18b20.h`. Depois a gente dá um nome para o fio, e já deixa anotados uns números que vai usar mais adiante:
+No `ds18b20.c`, inclua `bits.h`, `delay.h` e `ds18b20.h`. Depois a gente dá dois nomes para o fio, `WIRE` e `WIRE_IN`, e já deixa anotados uns números que vai usar mais adiante:
 
 ```c
 #define WIRE     PGout(11)
@@ -59,8 +59,12 @@ No `ds18b20.c`, inclua `bits.h`, `delay.h` e `ds18b20.h`. Depois a gente dá um 
 #define ANSWER_SIZE   9
 ```
 
+A `DS18B20_Init` deixa o PG11 em open-drain:
+
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="init"}
 ```
+
+Quem bate na porta é a `DS18B20_is_there`:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="there"}
 ```
@@ -79,7 +83,7 @@ A parte esperta é a leitura. O sensor nunca começa sozinho, então *a gente* t
 Olhe o fio em momentos diferentes. Quando a resposta sai certa, e quando sai errada?
 :::
 
-15 microssegundos, é só isso que o sensor promete. No nosso programa, a gente olha depois de cerca de 10:
+15 microssegundos, é só isso que o sensor promete. No nosso programa, a `read_bit` olha depois de cerca de 10. Aqui está ela, junto com a `write_bit`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bits"}
@@ -101,14 +105,14 @@ Um 0! A ideia era soltar depois de 5 microssegundos, mas o fio ficou embaixo por
 ::::
 :::
 
-E oito bits formam um byte, como sempre. Só atenção: aqui o bit *menor* vem primeiro.
+E oito bits formam um byte, como sempre, na `write_byte` e na `read_byte`. Só atenção: aqui o bit *menor* vem primeiro.
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="bytes"}
 ```
 
 ## Qual é a temperatura?
 
-E o que se diz a um sensor? Primeiro, com quem a gente está falando, e depois o que quer. `0xCC`, `0x44` e `0xBE` são números de comando do datasheet dele:
+E o que se diz a um sensor? A `DS18B20_Start` diz primeiro com quem a gente está falando, e depois o que quer. `0xCC`, `0x44` e `0xBE` são números de comando do datasheet dele:
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="start"}
 ```
@@ -121,12 +125,12 @@ Não dá para receber a temperatura na hora?
 :   Não, o sensor acabou de começar a medir. De fábrica, ele usa 12 bits, degraus de um dezesseis avos de grau, e para isso leva até 750 milissegundos. Dá para pedir menos, até 9 bits. Aí os degraus são de meio grau, mas em 94 milissegundos está pronto.
 :::
 
-Quando ele termina, a gente diz `TELL_ME` ("me conta"), e ele responde com nove bytes. Os dois primeiros são a temperatura, a metade de baixo primeiro, contada em dezesseis avos de grau. É só dividir por 16. E se estiver gelando? Aí o número é negativo. Um `int16_t` é um `uint16_t` sem o `u`, ou seja, ele pode ser menor que zero, e o sensor escreve esses números exatamente do mesmo jeito. Não precisa fazer nada de especial.
+Quando ele termina, a gente diz `TELL_ME` ("me conta"), e ele responde com nove bytes. Os dois primeiros são a temperatura, a metade de baixo primeiro, contada em dezesseis avos de grau. É só dividir por 16. E se estiver gelando? Aí o número é negativo. Um `int16_t` é um `uint16_t` sem o `u`, ou seja, ele pode ser menor que zero, e o sensor escreve esses números exatamente do mesmo jeito. Não precisa fazer nada de especial. Tudo isso está na `DS18B20_Read`.
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="read"}
 ```
 
-O último dos nove bytes é o *checksum*, do tipo chamado CRC-8/MAXIM. O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. A conta parece meio mágica, e você não precisa entender. (O `0x8C` é o número fixo da receita, o *polinômio*, escrito de trás para a frente.)
+O último dos nove bytes é o *checksum*, do tipo chamado CRC-8/MAXIM. O sensor calcula esse byte a partir dos outros oito, e a gente faz a mesma conta. Se os resultados não batem, alguma coisa deu errado no caminho, e a gente joga tudo fora. Quem faz a conta é a nossa `checksum`. Ela parece meio mágica, e você não precisa entender. (O `0x8C` é o número fixo da receita, o *polinômio*, escrito de trás para a frente.)
 
 ```{.c include="../../examples/36-ds18b20/ds18b20.c" snippet="crc"}
 ```

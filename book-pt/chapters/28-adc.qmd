@@ -71,7 +71,7 @@ O `adc.c` inclui o `adc.h` e o `delay.h`, e começa pela `ADC1_Init`. Primeiro o
 ```{.c include="../../examples/28-adc/adc.c" snippet="clock" dedent=4}
 ```
 
-Depois a struct. Parece muita coisa, mas quase tudo ali diz "sem complicar":
+Depois a struct, `ADC_InitTypeDef`. Parece muita coisa, mas quase tudo ali diz "sem complicar":
 
 ```{.c include="../../examples/28-adc/adc.c" snippet="form" dedent=4}
 ```
@@ -95,6 +95,8 @@ E agora uma coisa que você ainda não viu. O ADC faz um exame em si mesmo:
 Não existem dois ADCs idênticos, e cada um erra um pouquinho do seu jeito. Por isso o nome disso é *calibração*.
 
 ## Fazendo uma medição
+
+A `ADC1_Measure` recebe um canal e devolve o número dele:
 
 :::: {.code-notes}
 ```{.c include="../../examples/28-adc/adc.c" snippet="measure"}

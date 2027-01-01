@@ -97,7 +97,7 @@ If you have a different board, no problem. Find the LED in your schematic, chang
 
 ## Let's write it
 
-Make a copy of the empty project from @sec-project-files and call it `first-led`. That's where we'll work. First come the addresses, worked out just like we did in @sec-registers. GPIOB is on the APB2 bus, and RCC, the part that hands out clocks, is on the AHB bus.
+Make a copy of the empty project from @sec-project-files and call it `first-led`. That's where we'll work. First come the addresses, for `registers.h`, worked out just like we did in @sec-registers. GPIOB is on the APB2 bus, and RCC, the part that hands out clocks, is on the AHB bus.
 
 :::: {.code-notes}
 ```{.c include="../../examples/08-first-led/registers.h" snippet="addresses"}
@@ -153,7 +153,7 @@ A light that's just on is nice, but a blinking one proves that our program is al
 ```{.c include="../../examples/08-first-led/main.c" snippet="blink" dedent=4}
 ```
 
-The waiting matters. Without it, the LED would blink so fast that we'd only see it glow a bit dimmer. So here's the simplest delay there is: we keep the chip busy counting down. The `400000` is just how far it counts, and at the chip's 8 MHz that makes each wait a bit under half a second.
+The waiting matters. Without it, the LED would blink so fast that we'd only see it glow a bit dimmer. So here's the simplest `delay` there is: we keep the chip busy counting down. The `400000` is just how far it counts, and at the chip's 8 MHz that makes each wait a bit under half a second.
 
 ```{.c include="../../examples/08-first-led/main.c" snippet="delay"}
 ```

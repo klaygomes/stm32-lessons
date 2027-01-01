@@ -54,7 +54,7 @@ Este é o `disks.h`:
 ```{.c include="../../examples/56-usb-storage/disks.h"}
 ```
 
-O `disks.c` inclui `string.h`, `card.h`, `disks.h` e `storage.h`. E, sem cartão, o disco é um só:
+O `disks.c` inclui `string.h`, `card.h`, `disks.h` e `storage.h`. E, sem cartão, o disco é um só. Primeiro, uns nomes:
 
 ```c
 #define FLASH_DISK     0
@@ -63,15 +63,19 @@ O `disks.c` inclui `string.h`, `card.h`, `disks.h` e `storage.h`. E, sem cartão
 #define NO_SECTOR         0xFFFFFFFF
 ```
 
+A `Disks_Init`, a `Disks_Count` e a `Disk_Size` cuidam dos dois discos:
+
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="init"}
 ```
 
-Lembra, lá do @sec-file-system, que o chip de flash só apaga 4.096 bytes de uma vez, um setor da flash, onde cabem oito setores do disco? Então de novo a gente guarda um setor da flash inteiro num buffer na RAM, e desta vez lê dele também:
+Lembra, lá do @sec-file-system, que o chip de flash só apaga 4.096 bytes de uma vez, um setor da flash, onde cabem oito setores do disco? Então de novo a gente guarda um setor da flash inteiro num buffer na RAM, e desta vez lê dele também. A `place_in_buffer` acha o lugar, e a `Disks_Finish` grava o buffer de volta:
 
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="buffer"}
 ```
 
 `sector / PER_FLASH_SECTOR` diz qual é o setor da flash, e `%` qual dos oito lugares do buffer.
+
+E estas são a `Disk_Read` e a `Disk_Write`:
 
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="use"}
 ```
@@ -80,7 +84,7 @@ Isso faz diferença? No nosso teste, copiar um arquivo mudou 31 setores. Para es
 
 ## "Sou um disco, juro"
 
-O `usb.c` precisa de mais uma função. Quando não temos nada para dar, a gente trava o endpoint (*stall*), e o computador que destrave:
+O `usb.c` precisa de mais uma função, a `USB_Refuse`. Quando não temos nada para dar, a gente trava o endpoint (*stall*), e o computador que destrave:
 
 ```c
 void USB_Refuse(int number)
@@ -100,14 +104,14 @@ Os nossos descritores novos ficam no `usb_drive.c`, com `string.h`, `disks.h`, `
 
 `8, 6, 0x50` é a palavra mágica. 8 é um disco, 6 são os comandos antigos, e `0x50` quer dizer que tudo passa pelos dois endpoints.
 
-Perguntas especiais, há só duas. Quantos discos você tem? (Ele quer saber qual é o *último*, então, com dois discos, a resposta é 1.) E: "Deu alguma coisa errada, comece de novo, por favor."
+Perguntas especiais, há só duas. Quantos discos você tem? (Ele quer saber qual é o *último*, então, com dois discos, a resposta é 1.) E: "Deu alguma coisa errada, comece de novo, por favor." A `ask` responde à primeira, a `tell` recebe a segunda, e a `forget` roda depois de um reset:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="special"}
 ```
 
 ## Mandar e buscar
 
-O pedido e o relatório, com todos os campos no lugar certo:
+O pedido e o relatório, as structs `order` e `report`, com todos os campos no lugar certo:
 
 :::: {.code-notes}
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="order"}
@@ -119,10 +123,12 @@ O pedido e o relatório, com todos os campos no lugar certo:
 4. `uint32_t number` O computador numera os pedidos, e a gente devolve o número.
 ::::
 
-E agora duas funções. Uma manda quantos bytes você quiser, pacote por pacote. A outra vai buscar:
+E agora duas funções. Uma é a `send`, que manda quantos bytes você quiser, pacote por pacote, com a `wait_for_endpoint` e a `give`.
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="send"}
 ```
+
+A outra é a `fetch`:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="fetch"}
 ```
@@ -133,7 +139,7 @@ E no `left`, a gente conta quantos bytes o computador ainda está esperando. É 
 
 ## O que deu errado?
 
-Quando um comando falha, o computador só recebe um "não". Aí ele pergunta: "E qual foi o problema?" Então a gente precisa guardar isso:
+Quando um comando falha, o computador só recebe um "não". Aí ele pergunta: "E qual foi o problema?" Então a `complain` guarda isso:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="complain"}
 ```
@@ -142,12 +148,12 @@ Os dois primeiros dígitos são o tipo de problema, e os dois últimos, os detal
 
 ## Ler e escrever
 
-Nos comandos, os números vêm com o byte mais alto na frente, então a gente vira:
+Nos comandos, os números vêm com o byte mais alto na frente, então a `big_number` e a `put_big` viram os bytes:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="big"}
 ```
 
-Agora o serviço de verdade. O setor existe no disco? Então lá vai ele:
+Agora o serviço de verdade. O setor existe no disco? A `is_inside` confere, e aí a `read_sectors` ou a `write_sectors` põe a mão na massa:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="sectors"}
 ```
@@ -155,6 +161,8 @@ Agora o serviço de verdade. O setor existe no disco? Então lá vai ele:
 Viu que beleza o computador ter que esperar por nós? Enquanto apagamos um setor da flash, ninguém vai buscar o próximo pacote, e o endpoint simplesmente continua cheio. A gente não precisa fazer nada para isso.
 
 ## Quem é você, e de que tamanho?
+
+Quem responde são a `say_who`, a `say_size` e a `say_problem`:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="describe"}
 ```
@@ -170,7 +178,7 @@ O nosso disco de flash tem 12 vezes 1.024 vezes 2 setores, e o primeiro é o nú
 ::::
 :::
 
-E aqui tudo se junta:
+E aqui tudo se junta, na `obey`, com a `start_or_stop` para um dos comandos:
 
 :::: {.code-notes}
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="obey"}
@@ -185,7 +193,7 @@ E aqui tudo se junta:
 
 Nos livros de regras do SCSI há mais de cem comandos. A gente conhece uma dúzia, e é o bastante. Para os outros, dizemos "sei lá", e o computador dá outro jeito.
 
-`0x1B`, `0x1E` e `0x35` são interessantes. O computador manda esses quando quer ter certeza de que está tudo salvo. Então é a hora de gravar o nosso buffer de volta! E com o `0x1B`, ele pode dizer "Ejetar". Aí a gente tem que se fingir de morto até o cabo ser ligado de novo. Senão o disco voltava na mesma hora.
+`0x1B`, `0x1E` e `0x35` são interessantes. O computador manda esses quando quer ter certeza de que está tudo salvo. Então é a hora da `Disks_Finish`! E com o `0x1B`, ele pode dizer "Ejetar". Aí a gente tem que se fingir de morto até o cabo ser ligado de novo. Senão o disco voltava na mesma hora.
 
 ## Trabalho, trabalho, trabalho
 
@@ -201,7 +209,7 @@ A `main` atende um pedido atrás do outro. Esta é a `Drive_Work`, do `usb_drive
 4. `report done` Os 13 bytes do final: deu certo, e quanto ficou faltando?
 ::::
 
-E a largada:
+E a largada, a `Drive_Start`:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="start"}
 ```

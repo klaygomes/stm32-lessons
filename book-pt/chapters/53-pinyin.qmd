@@ -46,7 +46,7 @@ Reparou que a cada tecla ele sabe um pouco mais? Depois de um 9, tem uma multid�
 
 ## A tabelona
 
-Então a gente só precisa de uma tabela. Cada linha tem três coisas: as teclas, o som e todos os caracteres que soam assim:
+Então a gente só precisa de uma tabela, a `syllables`. Cada linha, um `syllable`, tem três coisas: as teclas, o som e todos os caracteres que soam assim:
 
 ```{.c include="../../examples/53-pinyin/pinyin.h"}
 ```
@@ -67,7 +67,7 @@ E de onde foi que *a gente* tirou a tabela? Lembra do pessoal que deu um número
 
 ## Procure
 
-Agora é difícil acreditar como o resto é curto. Isto é o `pinyin.c` inteiro, com `string.h` e `pinyin.h`:
+Agora é difícil acreditar como o resto é curto. Isto é o `pinyin.c` inteiro, com `string.h` e `pinyin.h`. É só a `Pinyin_Find`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/pinyin.c" snippet="find"}
@@ -94,12 +94,14 @@ O teclado ganha um arquivo só dele, o `keypad.c`, com `draw.h` e `keypad.h`:
 ```{.c include="../../examples/53-pinyin/keypad.c" snippet="names"}
 ```
 
+A `Keypad_DrawKey` pinta uma tecla, e a `Keypad_Draw`, as nove:
+
 ```{.c include="../../examples/53-pinyin/keypad.c" snippet="draw"}
 ```
 
 A tecla é roxa e, quando você aperta, fica amarela por um instante. Não é só enfeite. No vidro, o dedo não sente se acertou alguma coisa, então os olhos precisam ajudar.
 
-E qual tecla está debaixo do seu dedo? A gente divide, e pronto:
+E qual tecla está debaixo do seu dedo? A `Keypad_KeyAt` divide, e pronto:
 
 ```{.c include="../../examples/53-pinyin/keypad.c" snippet="where"}
 ```
@@ -145,7 +147,7 @@ Isto é o que ele precisa guardar na memória: as teclas até agora, o que a gen
 ```{.c include="../../examples/53-pinyin/main.c" snippet="names"}
 ```
 
-O que acontece quando você aperta uma tecla?
+O que acontece quando você aperta uma tecla? Quem cuida é a `press`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/main.c" snippet="press"}
@@ -157,7 +159,7 @@ O que acontece quando você aperta uma tecla?
 4. `chosen = 0` Depois de cada tecla, voltamos a mostrar o primeiro som.
 ::::
 
-E quando você escolhe um caractere, a gente precisa recortar ele da linha. Não dá para pegar o terceiro byte e pronto, porque cada caractere tem três!
+E quando você escolhe um caractere, a gente precisa recortar ele da linha. Não dá para pegar o terceiro byte e pronto, porque cada caractere tem três! Então quem recorta é a `pick`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/main.c" snippet="pick"}
@@ -174,7 +176,7 @@ Agora a tela. A parte de cima é do texto e dos caracteres, em três fileiras de
 ```{.c include="../../examples/53-pinyin/main.c" snippet="layout"}
 ```
 
-As letras saem do chip de flash como antes. Só que desta vez elas vão para a tela, e a gente pode deixar cada pontinho com o dobro do tamanho, para o seu dedo conseguir acertar:
+As letras saem do chip de flash como antes. Só que desta vez elas vão para a tela, e a gente pode deixar cada pontinho com o dobro do tamanho, para o seu dedo conseguir acertar. É a `draw_letter`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/53-pinyin/main.c" snippet="letter"}
@@ -184,20 +186,22 @@ As letras saem do chip de flash como antes. Só que desta vez elas vão para a t
 2. `dots[2 * (column / size) + row / size / 8]` Acha o ponto como no @sec-fonts. Dividir por `size` faz cada ponto ocupar `size` × `size` na tela.
 ::::
 
+A `show` atualiza a tela:
+
 ```{.c include="../../examples/53-pinyin/main.c" snippet="show"}
 ```
 
-Repare que a gente também imprime tudo na janela serial. É para todo mundo que não tem tela. E no outro sentido dá para digitar ali também: `64` aperta duas teclas, e `=1` escolhe o primeiro caractere.
+Repare que a gente também imprime tudo na janela serial. É para todo mundo que não tem tela. E no outro sentido dá para digitar ali também: `64` aperta duas teclas, e `=1` escolhe o primeiro caractere. Quem lê isso é a `read_line`:
 
 ```{.c include="../../examples/53-pinyin/main.c" snippet="line"}
 ```
 
-A calibração vem do @sec-touch-screen, quase sem mudança:
+A calibração, `ask_for_cross` e `calibrate`, vem do @sec-touch-screen, quase sem mudança:
 
 ```{.c include="../../examples/53-pinyin/main.c" snippet="calibrate"}
 ```
 
-E isto é o que a gente faz com um dedo. Ele conta uma vez só, até você tirar o dedo da tela. Senão cada toque ia escrever vinte letras!
+E isto é o que a gente faz com um dedo, na `read_finger`. Ele conta uma vez só, até você tirar o dedo da tela. Senão cada toque ia escrever vinte letras!
 
 ```{.c include="../../examples/53-pinyin/main.c" snippet="finger"}
 ```

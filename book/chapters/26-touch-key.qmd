@@ -50,7 +50,7 @@ You've got a capacitor that you can't see, and you want to know how long it take
 
 With an empty one! The pin becomes an output and goes low, and the pad discharges. Then you let go. The pin becomes a floating input, so it only listens, and now the resistor charges the pad, all alone. And the timer captures the moment when the pin goes from low to high.
 
-So the pin changes its job all the time, and that gets a small function. `touch.c` starts like this:
+So the pin changes its job all the time. `touch.c` starts like this:
 
 ```c
 #include "touch.h"
@@ -59,10 +59,12 @@ So the pin changes its job all the time, and that gets a small function. `touch.
 uint32_t touch_untouched;
 ```
 
+Changing the job gets a small function, `set_pin`:
+
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="pin"}
 ```
 
-And here's the measuring itself. You can read it like a recipe:
+And here's the measuring itself, `Touch_Measure`. You can read it like a recipe:
 
 :::: {.code-notes}
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="measure"}
@@ -104,7 +106,7 @@ And if I'm touching the pad while it starts?
 
 ## Is that a finger?
 
-Now it's easy. We measure, and compare:
+Now it's easy. `Touch_Scan` measures, and compares:
 
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="scan"}
 ```
@@ -134,7 +136,7 @@ And when you hold your finger just *above* the pad? Nothing. We tried that too, 
 
 ## Try it out
 
-In the `Makefile`, change `capture.c` to `touch.c`. And in `main.c`, ask for `touch.h` instead of `capture.h`, and write this:
+In the `Makefile`, change `capture.c` to `touch.c`. And in `main.c`, include `touch.h` instead of `capture.h`, and write the new `main`:
 
 ```{.c include="../../examples/26-touch-key/main.c" snippet="main"}
 ```

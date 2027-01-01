@@ -58,33 +58,33 @@ Copie o projeto do @sec-buzzer e chame de `buttons`. Você já conhece o esquema
 ```{.c include="../../examples/16-buttons/key.h" snippet="pins"}
 ```
 
-Depois, um nome para cada resposta que a nossa função pode dar. `KEY1_PRESSED` é muito mais gostoso de ler que um 3:
+Depois, um nome para cada resposta que a nossa função, a `KEY_Scan`, vai dar. `KEY1_PRESSED` é muito mais gostoso de ler que um 3:
 
 ```{.c include="../../examples/16-buttons/key.h" snippet="names"}
 ```
 
-Embaixo vêm as duas funções, e em volta de tudo as três linhas de sempre e o `#include "bits.h"`, como no `beep.h`:
+Embaixo vêm a `KEY_Init` e a `KEY_Scan`, e em volta de tudo as três linhas de sempre e o `#include "bits.h"`, como no `beep.h`:
 
 ```c
 void KEY_Init(void);
 int KEY_Scan(int repeat);
 ```
 
-Agora o `key.c`. Ele precisa do `key.h` e também do `delay.h`, porque vamos ter que esperar. Primeiro, deixar os pinos prontos:
+Agora o `key.c`. Ele precisa do `key.h` e também do `delay.h`, porque vamos ter que esperar. Primeiro, a `KEY_Init` deixa os pinos prontos:
 
 ```{.c include="../../examples/16-buttons/key.c" snippet="init"}
 ```
 
 `IPD` é entrada com pull-down, e `IPU` é entrada com pull-up. Os três botões da porta E querem a mesma coisa, então dividem uma struct só.
 
-Depois, uma ajudante pequena que dá uma espiada rápida nos quatro e diz qual está apertado:
+Depois, uma ajudante pequena, a `which_key`, que dá uma espiada rápida nos quatro e diz qual está apertado:
 
 ```{.c include="../../examples/16-buttons/key.c" snippet="which"}
 ```
 
 Ela vai de cima para baixo, e o primeiro ganha. Então, se você apertar KEY_UP e KEY2 juntos, só vai saber do KEY_UP. (Ela é `static` porque ninguém fora do `key.c` precisa dela.)
 
-E esta é a função que você vai usar de verdade:
+E esta é a `KEY_Scan`, a função que você vai usar de verdade. Ela avisa de um aperto depois que o bounce passa:
 
 :::: {.code-notes}
 ```{.c include="../../examples/16-buttons/key.c" snippet="scan"}
@@ -183,7 +183,7 @@ O programa está dormindo. Ele olha os botões por 10 milissegundos e depois fic
 Este capítulo segue o capítulo 16 do guia original (páginas 167 a 174 do PDF), com algumas diferenças:
 
 - Lá está escrito que apertar o botão separa as pernas que estão ligadas. Elas continuam ligadas.
-- A função do guia olha duas vezes quando você aperta, mas uma só quando solta. A nossa olha duas vezes nos dois casos.
+- A `KEY_Scan` do guia olha duas vezes quando você aperta, mas uma só quando solta. A nossa olha duas vezes nos dois casos.
 - A lição de casa de lá muda o som do buzzer com os botões. Na nossa, eles mudam a velocidade com que o LED pisca.
 - O guia diz que todos os botões ficam com a mesma prioridade se forem só `if`s simples. Como cada um dá `return`, o primeiro continua ganhando.
 - Testamos o programa sem encostar na placa: o debugger apertou os botões por nós. Ele apertou o KEY2 60 vezes, com bounce e tudo, e o chip contou 60.

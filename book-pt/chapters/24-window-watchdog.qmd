@@ -45,7 +45,7 @@ Copie o projeto do @sec-watchdog e chame de `window-watchdog`. O watchdog antigo
 ```{.c include="../../examples/24-window-watchdog/window.h"}
 ```
 
-O `window.c` começa com os dois números, para ninguém ter que sair procurando:
+O `window.c` começa com os dois números, `FULL` e `WINDOW_OPENS`, para ninguém ter que sair procurando:
 
 ```c
 #include "window.h"
@@ -55,7 +55,7 @@ O `window.c` começa com os dois números, para ninguém ter que sair procurando
 #define WINDOW_OPENS 0x5F
 ```
 
-E esta é a função que põe tudo para andar:
+E esta é a `Window_Start`, que põe tudo para andar:
 
 :::: {.code-notes}
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="start"}
@@ -69,12 +69,12 @@ E esta é a função que põe tudo para andar:
 6. `PreemptionPriority = 0` A prioridade mais alta que existe. Com um milissegundo só, não dá para esperar outro handler.
 ::::
 
-O resto liga a interrupção no NVIC, como no @sec-interrupts. Alimentar é levar o contador de volta para o alto:
+O resto liga a interrupção no NVIC, como no @sec-interrupts. Alimentar, na `Window_Feed`, é levar o contador de volta para o alto:
 
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="feed"}
 ```
 
-E as nossas últimas palavras:
+E as nossas últimas palavras, no `WWDG_IRQHandler`:
 
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="last_words"}
 ```

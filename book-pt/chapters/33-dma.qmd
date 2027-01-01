@@ -71,7 +71,7 @@ Copie o seu projeto do @sec-printf, chame de `dma`, e traga o `key.c` e o `key.h
 ```{.c include="../../examples/33-dma/dma.h"}
 ```
 
-O `dma.c` inclui o `dma.h`. A struct é comprida, mas só responde às perguntas lá de cima:
+O `dma.c` inclui o `dma.h`. Na `DMA_Send_Init`, a struct, `DMA_InitTypeDef`, é comprida, mas só responde às perguntas lá de cima:
 
 :::: {.code-notes}
 ```{.c include="../../examples/33-dma/dma.c" snippet="init"}
@@ -86,7 +86,7 @@ O `dma.c` inclui o `dma.h`. A struct é comprida, mas só responde às perguntas
 7. `USART_DMACmd` Deixa a USART1 mandar um pedido ao DMA sempre que tiver lugar. É fácil esquecer!
 ::::
 
-Agora dá para mandar alguma coisa:
+Agora a `DMA_Send` pode mandar alguma coisa, e a `DMA_is_sending` diz se ainda está a caminho:
 
 :::: {.code-notes}
 ```{.c include="../../examples/33-dma/dma.c" snippet="send"}
@@ -102,12 +102,12 @@ Ele ainda está a caminho? O DMA vai contando para baixo a cada letra, então ba
 
 ## Enquanto isso, faça outra coisa
 
-Para a nossa carta, ninguém quer digitar 5.000 caracteres. Então o programa escreve 100 linhas cheias de dígitos:
+Para a nossa carta, ninguém quer digitar 5.000 caracteres. Então a `write_letter` escreve 100 linhas cheias de dígitos:
 
 ```{.c include="../../examples/33-dma/main.c" snippet="letter"}
 ```
 
-Coloque isso no `main.c`, abaixo dos includes. Ali também precisam entrar o `dma.h` e o `key.h`. E aqui está o resto. Quando você aperta o KEY_UP, o DMA começa a carregar, e a gente deixa o DS1 piscando até ele terminar:
+Coloque isso no `main.c`, abaixo dos includes. Ali também precisam entrar o `dma.h` e o `key.h`. E aqui está a `main`. Quando você aperta o KEY_UP, o DMA começa a carregar, e a gente deixa o DS1 piscando até ele terminar:
 
 ```{.c include="../../examples/33-dma/main.c" snippet="main"}
 ```
@@ -128,7 +128,7 @@ Não chega nada? Os três clássicos são: esquecer o clock do DMA1 (ele está n
 
 E agora o nosso preferido. No @sec-adc, a gente pedia uma medição por vez e esperava. E se você quiser ficar de olho em três tensões, o tempo todo?
 
-O ADC sabe percorrer uma lista inteira de canais sem ninguém empurrar. Só que ele tem um único registrador para o resultado. Se ninguém buscar o primeiro número depressa, o segundo é escrito por cima. É serviço para o DMA, que é rápido e nunca dorme, não é?
+O ADC sabe percorrer uma lista inteira de canais sem ninguém empurrar. Só que ele tem um único registrador para o resultado, o `ADC1->DR`. Se ninguém buscar o primeiro número depressa, o segundo é escrito por cima. É serviço para o DMA, que é rápido e nunca dorme, não é?
 
 Então copie o projeto `adc` mais uma vez, chame de `adc-dma`, e jogue fora o `adc.c` e o `adc.h`. Os arquivos novos são o `adc_dma.h` e o `adc_dma.c`. O primeiro promete um vetor com três leituras:
 
@@ -142,7 +142,7 @@ O `adc_dma.c` inclui o `adc_dma.h` e o `delay.h`, e cria o vetor com `volatile u
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="dma" dedent=4}
 ```
 
-A struct do ADC é quase a de antes, mas desta vez ele roda sozinho:
+A struct do ADC, `ADC_InitTypeDef`, é quase a de antes, mas desta vez ele roda sozinho:
 
 :::: {.code-notes}
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="adc" dedent=4}
@@ -154,7 +154,7 @@ A struct do ADC é quase a de antes, mas desta vez ele roda sozinho:
 4. `ADC_DMACmd` Deixa o ADC1 mandar um pedido ao DMA depois de cada resultado.
 ::::
 
-Depois vêm a calibração que você já conhece e uma largada só:
+Depois vêm a calibração que você já conhece e uma largada só, a `ADC_SoftwareStartConvCmd`:
 
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="go" dedent=4}
 ```
@@ -163,7 +163,7 @@ Depois vêm a calibração que você já conhece e uma largada só:
 
 No `Makefile`, o `adc_dma.c` entra no lugar do `adc.c`, e o `$(DRIVER)/src/stm32f10x_dma.c` também precisa entrar. No `main.c`, inclua o `adc_dma.h`.
 
-E agora olhe a `main`. Ela nunca pede uma medição. Nunca espera por uma. Só lê três variáveis, e elas estão sempre fresquinhas:
+E agora olhe a `main`. Ela nunca pede uma medição. Nunca espera por uma. Só lê os três valores de `readings`, e eles estão sempre fresquinhos:
 
 ```{.c include="../../examples/33-dma-adc/main.c" snippet="main"}
 ```

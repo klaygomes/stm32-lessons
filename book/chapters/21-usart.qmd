@@ -81,7 +81,7 @@ Ours has five: USART1 to USART3, and UART4 and UART5. USART1 is the one that's c
 
 ## Setting it up
 
-Copy your project from @sec-interrupts and call it `serial`. The new files are `usart.h` and `usart.c`. We'll fill the header file at the end, when we know what goes in it. In `usart.c`, start with `#include "usart.h"` and an empty function:
+Copy your project from @sec-interrupts and call it `serial`. The new files are `usart.h` and `usart.c`. We'll fill the header file at the end, when we know what goes in it. In `usart.c`, start with `#include "usart.h"` and an empty `USART1_Init`, which will set up the serial port:
 
 ```c
 void USART1_Init(uint32_t baud_rate)
@@ -95,7 +95,7 @@ void USART1_Init(uint32_t baud_rate)
 ```{.c include="../../examples/21-usart/usart.c" snippet="pins" dedent=4}
 ```
 
-**Then the struct.** There's our 8N1 again:
+**Then the struct,** `USART_InitTypeDef`. There's our 8N1 again:
 
 :::: {.code-notes}
 ```{.c include="../../examples/21-usart/usart.c" snippet="form" dedent=4}
@@ -111,7 +111,7 @@ void USART1_Init(uint32_t baud_rate)
 8. `USART_Init` Writes it all into the registers of USART1.
 ::::
 
-The library takes the baud rate, works out how to divide the 72 MHz for it, and writes the result into a register for us. For 115,200 that's exactly 625, without anything left over, and it goes into `USART1_BRR`.
+The library takes the baud rate, works out how to divide the 72 MHz for it, and writes the result into `USART1_BRR` for us. For 115,200 that's exactly 625, without anything left over.
 
 **And the interrupt.** We want one every time a letter arrives. The name for that is `RXNE`, *read data register not empty*. (You've got mail!) Then we switch the whole thing on:
 
@@ -127,18 +127,18 @@ The library takes the baud rate, works out how to divide the 72 MHz for it, and 
 
 ## Sending
 
-To send a letter, you write it into the data register, `USART1_DR`, and the USART takes care of all the ups and downs. But it needs some time for that, about 87 microseconds. If you come with the next letter too early, you push the old one out. So we wait until the register is free again, and the flag for that is called `TXE`, *transmit register empty*:
+To send a letter, you write it into the data register, `USART1_DR`, and the USART takes care of all the ups and downs. But it needs some time for that, about 87 microseconds. If you come with the next letter too early, you push the old one out. So we wait until the register is free again, and the flag for that is called `TXE`, *transmit register empty*. `send_char` waits for it and sends one letter, and `send_text` sends a whole text:
 
 ```{.c include="../../examples/21-usart/usart.c" snippet="send"}
 ```
 
-The second function does it for a whole text. It's been a while since you needed this kind of C, so slowly: a `char` holds one letter, and a text is just a row of them in memory, with a zero at the end. `text` is the address of the first one. `*text` is the letter that lives there, and `text++` moves on to the next address. When it finds the zero, it stops. (The `const` is a promise: we only look, we don't change anything.)
+It's been a while since you needed the kind of C in `send_text`, so slowly: a `char` holds one letter, and a text is just a row of them in memory, with a zero at the end. `text` is the address of the first one. `*text` is the letter that lives there, and `text++` moves on to the next address. When it finds the zero, it stops. (The `const` is a promise: we only look, we don't change anything.)
 
 (If you'd like to know when the last bit has really left the wire, there's another flag, `TC`, *transmission complete*. You need it if you want to switch something off right after sending.)
 
 ## Listening
 
-Receiving is harder, because you never know when somebody will say something. That's a job for an interrupt. The handler collects the letters, one after another, and when you press Enter, it raises a flag and says: here's a whole line.
+Receiving is harder, because you never know when somebody will say something. That's a job for an interrupt. `USART1_IRQHandler` collects the letters, one after another, and when you press Enter, it raises a flag, `line_is_ready`, and says: here's a whole line.
 
 :::: {.code-notes}
 ```{.c include="../../examples/21-usart/usart.c" snippet="receive"}
@@ -159,12 +159,12 @@ Now we know what goes into the header file, so here's `usart.h`:
 
 ## Your board says hello
 
-Put `usart.c` on the list in your `Makefile`, and ST's file `$(DRIVER)/src/stm32f10x_usart.c` as well, in a line of its own. Then throw out everything in `main.c`, ask for `delay.h`, `led.h`, and `usart.h`, and write this:
+Put `usart.c` on the list in your `Makefile`, and ST's file `$(DRIVER)/src/stm32f10x_usart.c` as well, in a line of its own. Then throw out everything in `main.c`, include `delay.h`, `led.h`, and `usart.h`, and write the new `main`:
 
 ```{.c include="../../examples/21-usart/main.c" snippet="main"}
 ```
 
-The loop looks at the flag a hundred times per second. If there's a line, it sends it back, with "You said" in front. And DS0 blinks, so we can see that it's alive.
+The loop looks at `line_is_ready` a hundred times per second. If there's a line, it sends it back, with "You said" in front. And DS0 blinks, so we can see that it's alive.
 
 Type `make flash-usb`. And now you need a program that can talk to a serial port. Your port is the same one that you use for flashing:
 

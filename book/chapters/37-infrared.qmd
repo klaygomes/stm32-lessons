@@ -48,7 +48,7 @@ Eight bits of a key. Down means light. The smallest bit comes first, so be caref
 
 ## An interrupt and a timer
 
-How do we measure all these breaks? We could sit in a loop and count, but we've got something much better than that. Each flash starts when the line goes *down*. So we ask for an interrupt on a falling edge, like in @sec-external-interrupts. Each time it fires, we read a timer, and start it again from 0.
+How do we measure all these breaks? We could sit in a loop and count, but we've got something much better than that. Each flash starts when the line goes *down*. So we ask for an interrupt on a falling edge, like in @sec-external-interrupts. Each time it fires, we read a timer, TIM4, and start it again from 0.
 
 From one interrupt to the next, there are only four possible times:
 
@@ -66,7 +66,7 @@ Copy your project from @sec-printf and call it `infrared`. This is `remote.h`:
 ```{.c include="../../examples/37-infrared/remote.h"}
 ```
 
-The receiver is on **PB9**. In `remote.c`, ask for `remote.h`. We need the two flags from there, and a place to collect the 32 bits:
+The receiver is on **PB9**. In `remote.c`, include `remote.h`. We need the two flags from there, `key_has_come` and `key_is_held`, and `code`, to collect the 32 bits:
 
 ```c
 volatile int key_has_come;
@@ -75,7 +75,7 @@ volatile int key_is_held;
 static volatile uint32_t code;
 ```
 
-The setup has nothing new for you: a pin with a pull-up, TIM4 from @sec-timers, and an external interrupt on line 9 (@sec-external-interrupts). The prescaler of 72 turns the timer's 72 MHz into one count per microsecond, and 65535 is as far as it can count.
+The setup, `Remote_Init`, has nothing new for you: a pin with a pull-up, TIM4 from @sec-timers, and an external interrupt on line 9 (@sec-external-interrupts). The prescaler of 72 turns the timer's 72 MHz into one count per microsecond, and 65535 is as far as it can count.
 
 ```{.c include="../../examples/37-infrared/remote.c" snippet="init"}
 ```
@@ -93,7 +93,7 @@ At the top. A short "Attention!" could now be 10,125, and a long "I'm still here
 ::::
 :::
 
-And here's the handler:
+And here's the handler, with its little helper `is_about`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/37-infrared/remote.c" snippet="bell"}
@@ -106,7 +106,7 @@ And here's the handler:
 5. `bits_missing = 0` Anything strange, and we forget it all and wait for the next "Attention!"
 ::::
 
-Then somebody has to check the result, and take it apart:
+Then `Remote_Key` has to check the result, and take it apart:
 
 :::: {.code-notes}
 ```{.c include="../../examples/37-infrared/remote.c" snippet="key"}
@@ -123,7 +123,7 @@ Then somebody has to check the result, and take it apart:
 ```{.c include="../../examples/37-infrared/main.c" snippet="main"}
 ```
 
-In `main.c`, ask for `remote.h`. In the `Makefile`, add `remote.c`, and `stm32f10x_exti.c` and `stm32f10x_tim.c` from the library. `make flash-usb`, open the serial window, take the remote control that came with your board, and press a few buttons. You should see something like this:
+In `main.c`, include `remote.h`. In the `Makefile`, add `remote.c`, and `stm32f10x_exti.c` and `stm32f10x_tim.c` from the library. `make flash-usb`, open the serial window, take the remote control that came with your board, and press a few buttons. You should see something like this:
 
 ```text
 remote 0, key 25

@@ -44,7 +44,7 @@ Then make a new file, `printf.c`. It starts with `#include <sys/stat.h>` and `#i
 
 We're not quite done. The library believes that it's running on a real computer, with files, a keyboard, and other programs around. So it has a few more questions, and it won't build until somebody answers them.
 
-The only interesting one is about memory. `printf` needs some room to put its sentences together, and it asks for it with `malloc`. In @sec-library-project we said that our projects have no heap. Well, now they get one:
+The only interesting one is about memory. `printf` needs some room to put its sentences together, and it asks for it with `malloc`. In @sec-library-project we said that our projects have no heap. Well, now they get one, and `_sbrk` is the function that hands out its room, piece by piece:
 
 :::: {.code-notes}
 ```{.c include="../../examples/22-printf/printf.c" snippet="memory"}
@@ -56,12 +56,12 @@ The only interesting one is about memory. `printf` needs some room to put its se
 4. `(void *)-1` The library's way of hearing "sorry, there's nothing left".
 ::::
 
-The other questions are a bit silly on a board like ours. "Is this a screen?" Yes, why not. "Could you read something from it?" No. "What's the number of this program?" Well... one?
+The other questions are a bit silly on a board like ours. "Is this a screen?" That's `_isatty`, and yes, why not. "Could you read something from it?" (`_read`) No. "What's the number of this program?" (`_getpid`) Well... one?
 
 ```{.c include="../../examples/22-printf/printf.c" snippet="questions"}
 ```
 
-The first one is worth remembering. Because we say yes to `_isatty` ("is it a screen?"), the library sends a line as soon as it's finished. If we said no, it would collect a thousand letters before it sends anything, and you'd be sitting there wondering why your board is silent.
+The first one is worth remembering. Because we say yes to "is this a screen?", the library sends a line as soon as it's finished. If we said no, it would collect a thousand letters before it sends anything, and you'd be sitting there wondering why your board is silent.
 
 ::: {.mascot .cauliflower}
 You'll never have to touch these lines again. Copy `printf.c` into any project that wants to talk, and forget about them.
@@ -94,7 +94,7 @@ You'll use `%d` for whole numbers all the time, and `%.2f` for things like a vol
 
 ## Try it out
 
-In `main.c`, ask for `<stdio.h>` on top. That's the header file that declares `printf`. (The pointed brackets mean that this file belongs to the compiler, not to you.) Below your other includes, throw out the old `main` and write this one:
+In `main.c`, include `<stdio.h>` on top. That's the header file that declares `printf`. (The pointed brackets mean that this file belongs to the compiler, not to you.) Below your other includes, throw out the old `main` and write this one:
 
 ```{.c include="../../examples/22-printf/main.c" snippet="main"}
 ```

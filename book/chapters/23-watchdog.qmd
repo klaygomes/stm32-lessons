@@ -54,7 +54,7 @@ Copy your project from @sec-printf, call it `watchdog`, and bring `key.c` and `k
 ```{.c include="../../examples/23-watchdog/watchdog.h"}
 ```
 
-And in `watchdog.c`, after its `#include "watchdog.h"`, this is all there is:
+And in `watchdog.c`, after its `#include "watchdog.h"`, this is all there is to `Watchdog_Start`, which sets the patience and starts the dog:
 
 :::: {.code-notes}
 ```{.c include="../../examples/23-watchdog/watchdog.c" snippet="start"}
@@ -80,14 +80,14 @@ Isn't that a bit harsh?
 :   It has to be like that. What good is a watchdog that a broken program can switch off?
 :::
 
-Feeding it is one line:
+Feeding it is one line, in `Watchdog_Feed`:
 
 ```{.c include="../../examples/23-watchdog/watchdog.c" snippet="feed"}
 ```
 
 ## Try it out
 
-Three files go on the list in your `Makefile`: your own `watchdog.c` and `key.c`, and `$(DRIVER)/src/stm32f10x_iwdg.c` in a line of its own. And in `main.c`, below the includes (the old ones, and `key.h` and `watchdog.h`), comes this:
+Three files go on the list in your `Makefile`: your own `watchdog.c` and `key.c`, and `$(DRIVER)/src/stm32f10x_iwdg.c` in a line of its own. And in `main.c`, below the includes (the old ones, and `key.h` and `watchdog.h`), comes the new `main`:
 
 ```{.c include="../../examples/23-watchdog/main.c" snippet="main"}
 ```

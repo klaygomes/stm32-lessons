@@ -64,7 +64,7 @@ Copy your `adc` project and call it `light-sensor`. This time we don't need `adc
 ```{.c include="../../examples/30-light-sensor/light.h"}
 ```
 
-And now `light.c`, which asks for `delay.h` and `light.h`. Take your time and compare it with `ADC1_Init` from @sec-adc. What's different?
+And now `light.c`, which includes `delay.h` and `light.h`. Take your time and compare its `Light_Init` with `ADC1_Init` from @sec-adc. What's different?
 
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="init"}
 ```
@@ -74,6 +74,8 @@ Not much, right? A 1 has become a 3, and the pin is now on port F. The clock div
 At the end, we already say that we want channel 6. We'll never ask for another one, so once is enough.
 
 ## Lamps are nervous
+
+`Light_Measure` asks many times and takes the average:
 
 :::: {.code-notes}
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="measure"}
@@ -89,7 +91,7 @@ So we spread our 20 measurements out, one every millisecond. That covers about t
 
 ## Turn it around
 
-Nobody wants to read "the light is 2703". From 0 for pitch dark to 100 for very bright, that's something you can understand. So we make a percentage out of it:
+Nobody wants to read "the light is 2703". From 0 for pitch dark to 100 for very bright, that's something you can understand. So `Light_Level` makes a percentage out of it:
 
 :::: {.code-notes}
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="level"}

@@ -58,33 +58,33 @@ Copy your project from @sec-buzzer and call it `buttons`. You know the drill: a 
 ```{.c include="../../examples/16-buttons/key.h" snippet="pins"}
 ```
 
-Then a name for each answer that our function can give. `KEY1_PRESSED` is so much nicer to read than a 3:
+Then a name for each answer that our function, `KEY_Scan`, will give. `KEY1_PRESSED` is so much nicer to read than a 3:
 
 ```{.c include="../../examples/16-buttons/key.h" snippet="names"}
 ```
 
-Below that come the two functions, and around everything the usual three lines and `#include "bits.h"`, like in `beep.h`:
+Below that come `KEY_Init` and `KEY_Scan`, and around everything the usual three lines and `#include "bits.h"`, like in `beep.h`:
 
 ```c
 void KEY_Init(void);
 int KEY_Scan(int repeat);
 ```
 
-Now `key.c`. It needs `key.h`, and `delay.h` too, because we'll have to wait. First we get the pins ready:
+Now `key.c`. It needs `key.h`, and `delay.h` too, because we'll have to wait. First, `KEY_Init` gets the pins ready:
 
 ```{.c include="../../examples/16-buttons/key.c" snippet="init"}
 ```
 
 `IPD` is an input with pull-down, and `IPU` is one with pull-up. The three buttons on port E want the same thing, so they share one struct.
 
-Then a small helper that takes one quick look at all four and says which one is down:
+Then a small helper, `which_key`, that takes one quick look at all four and says which one is down:
 
 ```{.c include="../../examples/16-buttons/key.c" snippet="which"}
 ```
 
 It goes from top to bottom, and the first one wins. So if you press KEY_UP and KEY2 together, it only tells you about KEY_UP. (It's `static` because nobody outside of `key.c` needs it.)
 
-And here's the function that you'll really use:
+And here's `KEY_Scan`, the function that you'll really use. It tells you about a press once the bouncing is over:
 
 :::: {.code-notes}
 ```{.c include="../../examples/16-buttons/key.c" snippet="scan"}
@@ -116,7 +116,7 @@ Put `key.c` on the list in your `Makefile`:
 ```{.makefile include="../../examples/16-buttons/Makefile" start-line=5 end-line=5}
 ```
 
-In `main.c`, ask for `key.h`, call `KEY_Init()` below the other two, and put this in the place of the old loop:
+In `main.c`, include `key.h`, call `KEY_Init()` below the other two, and put this in the place of the old loop:
 
 ```{.c include="../../examples/16-buttons/main.c" snippet="loop" dedent=4}
 ```
@@ -183,7 +183,7 @@ The program is asleep. It looks at the buttons for 10 milliseconds, and then it 
 This chapter follows chapter 16 of the original guide (PDF pages 167 to 174), with a few differences:
 
 - It says that pressing a button separates the legs that are connected. They stay connected.
-- Its function looks twice when you press, but only once when you let go. Ours looks twice both times.
+- Its version of `KEY_Scan` looks twice when you press, but only once when you let go. Ours looks twice both times.
 - Its homework changes the sound of the buzzer with the buttons. In ours, they change the speed of the light.
 - It says that all buttons get the same priority with plain `if`s. As long as each one returns, the first one still wins.
 - We tested the program without touching the board: the debugger pressed the buttons for us. It pressed KEY2 60 times, with bounces, and the chip counted 60.

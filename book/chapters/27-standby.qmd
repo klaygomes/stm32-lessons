@@ -26,7 +26,7 @@ In **sleep mode**, only the processor takes a nap. Everything else goes on worki
 
 In **stop mode**, all the fast clocks stop, and with them nearly everything in the chip. But the RAM keeps its power, so nothing is forgotten. When somebody wakes it, your program goes on right where it was. (Only the crystal and the PLL have to be started again, so it's running at 8 MHz at first.)
 
-And in **standby**, nearly everything is switched off. Even the power for the RAM is cut. When it wakes up, it has forgotten everything, and starts at the beginning, like after a reset. Only a few things keep their power: the calendar, the independent watchdog, and one pin that listens.
+And in **standby**, nearly everything is switched off. Even the power for the RAM is cut. When it wakes up, it has forgotten everything, and starts at the beginning, like after a reset. Only a few things keep their power: the calendar, the independent watchdog, and one pin, PA0, that listens.
 
 ::: {.mascot .romanesco}
 The independent watchdog never sleeps. If you've started it, it goes on counting in standby, and its reset will wake the chip.
@@ -54,7 +54,7 @@ Copy your project from @sec-printf and call it `standby`. We need two new files 
 ```{.c include="../../examples/27-standby/standby.h"}
 ```
 
-And in `standby.c`, after `#include "standby.h"`, there's the function that sends the chip to sleep. It's really short:
+And in `standby.c`, after `#include "standby.h"`, there's `Standby_Enter`, which sends the chip to sleep. It's really short:
 
 :::: {.code-notes}
 ```{.c include="../../examples/27-standby/standby.c" snippet="enter"}
@@ -74,7 +74,7 @@ When the chip wakes up, it has forgotten everything. It starts at `Reset_Handler
 Every variable is gone. So how could your program ever know that it was asleep, and not just switched on?
 :::
 
-PWR keeps its power in standby, and it keeps two flags for us. `PWR_FLAG_SB` says "you were in standby", and `PWR_FLAG_WU` says "it was the pin that woke you". This function goes into `standby.c`, too:
+PWR keeps its power in standby, and it keeps two flags for us. `PWR_FLAG_SB` says "you were in standby", and `PWR_FLAG_WU` says "it was the pin that woke you". `Standby_WhatHappened`, which goes into `standby.c` too, asks them:
 
 ```{.c include="../../examples/27-standby/standby.c" snippet="what"}
 ```

@@ -71,7 +71,7 @@ Copy your project from @sec-printf, call it `dma`, and bring `key.c` and `key.h`
 ```{.c include="../../examples/33-dma/dma.h"}
 ```
 
-`dma.c` asks for `dma.h`. The struct is long, but it only answers the questions above:
+`dma.c` includes `dma.h`. In `DMA_Send_Init`, the struct, `DMA_InitTypeDef`, is long, but it only answers the questions above:
 
 :::: {.code-notes}
 ```{.c include="../../examples/33-dma/dma.c" snippet="init"}
@@ -86,7 +86,7 @@ Copy your project from @sec-printf, call it `dma`, and bring `key.c` and `key.h`
 7. `USART_DMACmd` Lets USART1 send a request to the DMA each time it has room. It's easy to forget!
 ::::
 
-Now we can send something:
+Now `DMA_Send` can send something, and `DMA_is_sending` tells us whether it's still busy:
 
 :::: {.code-notes}
 ```{.c include="../../examples/33-dma/dma.c" snippet="send"}
@@ -102,12 +102,12 @@ Is it still on the way? The DMA counts down with each letter, so we just look at
 
 ## Do something else in the meantime
 
-For our letter, we don't want to type 5000 characters. So we let the program write 100 lines full of digits:
+For our letter, we don't want to type 5000 characters. So we let `write_letter` write 100 lines full of digits:
 
 ```{.c include="../../examples/33-dma/main.c" snippet="letter"}
 ```
 
-Put this in `main.c`, below the includes. You need `dma.h` and `key.h` there, too. And here's the rest. When you press KEY_UP, the DMA starts to carry, and we let DS1 blink until it's done:
+Put this in `main.c`, below the includes. You need `dma.h` and `key.h` there, too. And here's `main`. When you press KEY_UP, the DMA starts to carry, and we let DS1 blink until it's done:
 
 ```{.c include="../../examples/33-dma/main.c" snippet="main"}
 ```
@@ -128,21 +128,21 @@ Nothing arrives? The three classics are: the clock for DMA1 (it's on the AHB bus
 
 And now for our favorite. In @sec-adc, we asked for one measurement at a time, and waited for it. What if you want to watch three voltages, all the time?
 
-The ADC can go through a whole list of channels by itself. But it has only one register for the result. If you don't pick up the first number quickly, the second one is written over it. That's a job for the DMA, which is quick and never sleeps, isn't it?
+The ADC can go through a whole list of channels by itself. But it has only one register for the result, `ADC1->DR`. If you don't pick up the first number quickly, the second one is written over it. That's a job for the DMA, which is quick and never sleeps, isn't it?
 
-So copy the `adc` project once more, call it `adc-dma`, and throw out `adc.c` and `adc.h`. The new files are `adc_dma.h` and `adc_dma.c`. The first one promises an array with three readings:
+So copy the `adc` project once more, call it `adc-dma`, and throw out `adc.c` and `adc.h`. The new files are `adc_dma.h` and `adc_dma.c`. The first one promises an array with three readings, `readings`:
 
 ```{.c include="../../examples/33-dma-adc/adc_dma.h"}
 ```
 
 They're `volatile`, because they change behind the compiler's back.
 
-`adc_dma.c` asks for `adc_dma.h` and `delay.h`, and makes the array with `volatile uint16_t readings[CHANNELS];`. In `ADC_DMA_Init`, the clocks and the pin are the same as before, plus the clock for DMA1. ADC1 isn't free to choose either: it calls on channel 1 of DMA1. And the transfer is a different one now. It goes from the ADC to our array, two bytes (`HalfWord`) at a time, and after the three, `Circular` starts again:
+`adc_dma.c` includes `adc_dma.h` and `delay.h`, and makes the array with `volatile uint16_t readings[CHANNELS];`. In `ADC_DMA_Init`, the clocks and the pin are the same as before, plus the clock for DMA1. ADC1 isn't free to choose either: it calls on channel 1 of DMA1. And the transfer is a different one now. It goes from the ADC to our array, two bytes (`HalfWord`) at a time, and after the three, `Circular` starts again:
 
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="dma" dedent=4}
 ```
 
-The ADC's struct is nearly the old one, but this time it goes round by itself:
+The ADC's struct, `ADC_InitTypeDef`, is nearly the old one, but this time it goes round by itself:
 
 :::: {.code-notes}
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="adc" dedent=4}
@@ -154,16 +154,16 @@ The ADC's struct is nearly the old one, but this time it goes round by itself:
 4. `ADC_DMACmd` Lets ADC1 send a request to the DMA after each result.
 ::::
 
-Then come the calibration that you know, and one single start:
+Then come the calibration that you know, and one single start, `ADC_SoftwareStartConvCmd`:
 
 ```{.c include="../../examples/33-dma-adc/adc_dma.c" snippet="go" dedent=4}
 ```
 
 (The whole file is [with our examples](https://github.com/klaygomes/stm32-lessons/tree/main/examples/33-dma-adc).)
 
-In the `Makefile`, `adc_dma.c` takes the place of `adc.c`, and you need `$(DRIVER)/src/stm32f10x_dma.c`, too. In `main.c`, ask for `adc_dma.h`.
+In the `Makefile`, `adc_dma.c` takes the place of `adc.c`, and you need `$(DRIVER)/src/stm32f10x_dma.c`, too. In `main.c`, include `adc_dma.h`.
 
-And now look at `main`. It never asks for a measurement. It never waits for one. It just reads three variables, and they're always fresh:
+And now look at `main`. It never asks for a measurement. It never waits for one. It just reads the three values in `readings`, and they're always fresh:
 
 ```{.c include="../../examples/33-dma-adc/main.c" snippet="main"}
 ```

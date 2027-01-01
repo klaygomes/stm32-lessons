@@ -44,10 +44,12 @@ Copy your project from @sec-music and call it `recorder`. You don't need `tune.c
 ```{.c include="../../examples/52-recorder/wav.h"}
 ```
 
-And `wav.c`, with `stdint.h` and `wav.h`. This time, we use a `struct`, so you can read what's in it:
+And `wav.c`, with `stdint.h` and `wav.h`. This time, we use a `struct`, so you can read what's in it. It's `wav_header`:
 
 ```{.c include="../../examples/52-recorder/wav.c" snippet="header"}
 ```
+
+`Wav_WriteHeader` fills it in and writes it into the file:
 
 :::: {.code-notes}
 ```{.c include="../../examples/52-recorder/wav.c" snippet="write"}
@@ -59,16 +61,18 @@ And `wav.c`, with `stdint.h` and `wav.h`. This time, we use a `struct`, so you c
 4. `.bytes_per_second` Two bytes for each sample, so 16,000 at our rate.
 ::::
 
-`f_lseek(file, 0)` goes back to the front. So the same function works for both times.
+`f_lseek(file, 0)` goes back to the front. So `Wav_WriteHeader` works for both times.
 
 ## "Listen!"
 
-Now we teach `sound.c` to listen. There are a few more registers for that. One of them, we've already used. But while it's recording, it gets a completely different meaning:
+Now we teach `sound.c` to listen. There are a few more registers for that. One of them, `HOW_MANY`, is number 9, and we've already used it. But while it's recording, it gets a completely different meaning:
 
 ```{.c include="../../examples/52-recorder/sound.c" snippet="listen-names"}
 ```
 
-`HOW_MANY` says how many numbers are waiting for us, and with `HEARD`, we fetch the next one. (It's register 9, that's the one that told us "it's an MP3" before.)
+`HOW_MANY` now says how many numbers are waiting for us, and with `HEARD`, we fetch the next one. (Before, it told us "it's an MP3".)
+
+`Sound_Listen` switches the recording on, and `Sound_SetGain` sets the gain:
 
 :::: {.code-notes}
 ```{.c include="../../examples/52-recorder/sound.c" snippet="start-listening"}
@@ -97,6 +101,8 @@ Can you read that? Me neither. It's a program for the processor inside the music
 This happens more often than you'd think, by the way. A finished chip can't be changed, so if there's a mistake in it, the maker tells you how to get around it. ST has such a list for our chip as well. It's called an *errata sheet*.
 
 ## Fetching the numbers
+
+`Sound_Heard` fetches them:
 
 ```{.c include="../../examples/52-recorder/sound.c" snippet="heard"}
 ```
@@ -158,7 +164,7 @@ And `listener.c`, with `listener.h`, `sound.h`, and `timer.h`:
 3. `ring[filled % SLOTS]` With `%`, slot 0 comes again after slot 31. That's a *ring buffer*.
 ::::
 
-On the other side, `main` asks for the next one:
+On the other side, `main` asks for the next one, with `Listener_Next`:
 
 ```{.c include="../../examples/52-recorder/listener.c" snippet="next"}
 ```
@@ -179,7 +185,7 @@ See that `emptied` doesn't move right away? The interrupt has something to say a
 **main:** When I come back for the next one. Then you know that I'm done.
 :::
 
-And at last, start, stop, and the gain:
+And at last, start, stop, and the gain: `Listener_Start`, `Listener_Stop`, and `Listener_SetGain`.
 
 :::: {.code-notes}
 ```{.c include="../../examples/52-recorder/listener.c" snippet="start"}
@@ -205,7 +211,7 @@ We had no card, so these new lines have never run with one. Do you see that inte
 
 If you record on the flash chip, there's something else to do. In @sec-file-system, we were lazy. FatFs gave us 512 bytes, and we erased and wrote a whole flash sector of 4096 bytes. For one sector, we did that eight times!
 
-It's much better to keep a copy of that sector in RAM (`sector_buffer` in the code), and to write it back only when we move to another one:
+It's much better to keep a copy of that sector in RAM (`sector_buffer` in the code), and to write it back only when we move to another one. `write_buffer_back` saves the copy, and `write_flash` changes it:
 
 :::: {.code-notes}
 ```{.c include="../../examples/52-recorder/disk.c" snippet="flash"}
@@ -236,37 +242,39 @@ After that, we recorded for seven seconds again. And we got seven!
 ```{.c include="../../examples/52-recorder/main.c" snippet="names"}
 ```
 
-When you press the button, we look for a name that's still free: `REC00001.wav`, `REC00002.wav`, and so on. So you'll never record over an old one.
+When you press the button, we look for a name that's still free: `REC00001.wav`, `REC00002.wav`, and so on. So you'll never record over an old one. `start_recording` does that:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="start"}
 ```
 
 `f_stat` asks whether a file is there. And the first header says "0 bytes", as we planned.
 
-Every piece that comes out of the buffer goes into the file. Once per second, we print how loud it was:
+Every piece that comes out of the buffer goes into the file. `save` does that. Once per second, we print how loud it was, and `loudest_in` finds that out:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="save"}
 ```
 
-When you're done, there may still be a few pieces in the buffer. We save them too, and only then we write the real header. And don't forget `f_close`! Before that, nothing is safe.
+When you're done, there may still be a few pieces in the buffer. We save them too, and only then we write the real header. And don't forget `f_close`! Before that, nothing is safe. All of that is `stop_recording`:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="stop"}
 ```
 
-Playing is almost the same as in the last chapter. But the chip can't do both at once, so it has to stop listening first:
+Playing is almost the same as in the last chapter. But the chip can't do both at once, so it has to stop listening first. `listen` switches the listening on again:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="listen"}
 ```
 
+And `play_recording` plays:
+
 ```{.c include="../../examples/52-recorder/main.c" snippet="play"}
 ```
 
-The gain goes from 0 to 15:
+`change_gain` moves the gain from 0 to 15:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="gain"}
 ```
 
-And now, all together:
+And now, all together, in `main`:
 
 ```{.c include="../../examples/52-recorder/main.c" snippet="main"}
 ```

@@ -87,9 +87,9 @@ It's always the same three steps, whichever interrupt you want to use:
 2. Tell the NVIC to accept this interrupt, and which priority it has.
 3. Write the handler.
 
-(Today our own program sends the request, so we can skip the first one.)
+(Today our own program sends the request, with `NVIC_SetPendingIRQ`, so we can skip the first one.)
 
-For step 2 there's a struct to fill in, like the one for the pins:
+Step 2 is the function `exti0_init`. It fills in an `NVIC_InitTypeDef` struct, as we did with the one for the pins, and hands it to `NVIC_Init`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/main.c" snippet="init"}
@@ -104,7 +104,7 @@ For step 2 there's a struct to fill in, like the one for the pins:
 7. `NVIC_Init(&nvic)` Only now does the chip change: the NVIC gets the priority, and a 1 in bit 6 of the register `ISER`, which switches interrupt 6 on.
 ::::
 
-Step 3 is the handler:
+Step 3 is the handler, `EXTI0_IRQHandler`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/main.c" snippet="handler"}
@@ -126,7 +126,7 @@ Copy your project from @sec-systick and call it `interrupts`. Then open its `sta
 
 Our compiler has a trick for that, and it takes two words. `weak` is the polite one: "if anybody else has a function with this name, take theirs". And `alias` says what counts as long as nobody has written that function: this name is just another name for `Default_Handler`.
 
-Both words belong to a function's *declaration*. We need 69 of these declarations: 60 for ST's interrupts, and 9 for the processor. (Of its 16 places, five are empty, one is the address of the stack, and one is `Reset_Handler`, which we already have.) Only the name is different each time. So instead of writing them all out, we make a macro that writes the declaration for us:
+Both words belong to a function's *declaration*. We need 69 of these declarations: 60 for ST's interrupts, and 9 for the processor. (Of its 16 places, five are empty, one is the address of the stack, and one is `Reset_Handler`, which we already have.) Only the name is different each time. So instead of writing them all out, we make a macro, `HANDLER`, that writes the declaration for us:
 
 :::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/startup.c" snippet="weak"}
@@ -182,9 +182,9 @@ One more file has to go on the list in your `Makefile`. `NVIC_Init` and `NVIC_Pr
 
 ## Trigger one yourself
 
-Everything is ready: the struct is filled in, the handler is written, and the table is complete. Now somebody has to send the request. Usually that's a part of the chip, but there's also a function that triggers an interrupt from your program, and that's perfect for a first try. Here's the plan: the loop triggers EXTI0 once per second, and its handler changes DS1. (EXTI0 belongs to the pins with the number 0, but nobody is using it right now.)
+Everything is ready: the struct is filled in, the handler is written, and the table is complete. Now somebody has to send the request. Usually that's a part of the chip, but the function `NVIC_SetPendingIRQ` can trigger an interrupt from your program, too, and that's perfect for a first try. Here's the plan: once per second, the loop calls `NVIC_SetPendingIRQ` to trigger EXTI0, and its handler, `EXTI0_IRQHandler`, changes DS1. (EXTI0 belongs to the pins with the number 0, but nobody is using it right now.)
 
-`main.c` starts with `delay.h` and `led.h`, as usual. Then come the handler and `exti0_init` from above, and then this:
+`main.c` started with `delay.h` and `led.h`, then came the handler and `exti0_init`, which you've already seen, and now `main`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/main.c" snippet="main"}
@@ -255,7 +255,7 @@ Look very closely at the name. It says EXTI**O**, with the letter O, and not EXT
 ## Your turn
 
 1. Open `stm32f10x.h` and find the list with `EXTI0_IRQn`. Then find the same interrupt in your `startup.c`. Do the numbers match?
-2. Trigger the interrupt twice in the loop, two times `NVIC_SetPendingIRQ` directly after each other. What do you expect DS1 to do? Try it. It looks as if nothing had happened at all! But we counted on our board, and the function ran both times. So why does DS1 stay the way it was? And how could you make both times visible?
+2. Trigger the interrupt twice in the loop, two times `NVIC_SetPendingIRQ` directly after each other. What do you expect DS1 to do? Try it. It looks as if nothing had happened at all! But we counted on our board, and `EXTI0_IRQHandler` ran both times. So why does DS1 stay the way it was? And how could you make both times visible?
 3. Have a look into `misc.c`. It's short, and you'll find `NVIC_PriorityGroupConfig` and `NVIC_Init` in there.
 
 ## What we changed from the original {.unnumbered}

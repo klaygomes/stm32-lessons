@@ -35,7 +35,7 @@ Dê oito pulsos de clock e veja o que acontece com os dois bytes. (A nossa filei
 
 Eles *trocam* de lugar. Não dá para mandar sem receber alguma coisa de volta, e não dá para receber sem mandar. Se você só quer falar, joga fora o que voltar. E se só quer ouvir, manda qualquer coisa, tanto faz, em geral `0xFF`.
 
-Então uma função só resolve tudo. Mas primeiro, a preparação. Copie o projeto do @sec-printf, chame de `spi-flash` e crie o `spi.h`:
+Então uma função só, a `SPI2_Swap`, resolve tudo. Mas primeiro, a preparação. Copie o projeto do @sec-printf, chame de `spi-flash` e crie o `spi.h`:
 
 ```{.c include="../../examples/41-spi-flash/spi.h"}
 ```
@@ -47,7 +47,7 @@ O nosso chip tem três SPIs. A flash está ligada no segundo, que fica no PB13, 
 
 Quem comanda o SCK e o MOSI é o próprio SPI, como a porta serial comanda o TX no @sec-usart. O MISO é uma entrada com pull-up, para não ficar no ar quando nenhum chip está falando.
 
-E depois vem a struct com os ajustes:
+E depois vem a struct com os ajustes, a `SPI_InitTypeDef`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/spi.c" snippet="form" dedent=4}
@@ -65,7 +65,7 @@ E depois vem a struct com os ajustes:
 
 E a velocidade? O SPI2 mora no APB1, com 36 MHz. Dividindo por esse 2, são 18 milhões de bits por segundo. Lembra do I2C? Ele andava por volta de 80.000 bits por segundo.
 
-E esta é a função que faz tudo:
+E esta é a `SPI2_Swap`, a função que faz tudo:
 
 :::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/spi.c" snippet="swap"}
@@ -89,12 +89,12 @@ O `storage.c` inclui `bits.h`, `spi.h` e `storage.h`. O chip entende cerca de tr
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="names"}
 ```
 
-O `TALK_TO_IT` é o nosso CS, no PB12. Ele tem que estar em nível alto desde o comecinho, por isso recebe o 1 antes de o pino virar saída. E fazemos o mesmo com o do rádio, no PG7, para o caso de ter um no soquete. Ele que fique quieto:
+O `TALK_TO_IT` é o nosso CS, no PB12. Ele tem que estar em nível alto desde o comecinho, por isso a `Storage_Init` põe 1 nele antes de o pino virar saída. E faz o mesmo com o do rádio, no PG7, para o caso de ter um no soquete. Ele que fique quieto:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="init"}
 ```
 
-Por educação, vamos primeiro perguntar o nome dele. A gente puxa o CS para baixo, manda o comando e depois troca mais três bytes, só para ouvir a resposta:
+Por educação, vamos primeiro perguntar o nome dele. A `Storage_Name` puxa o CS para baixo, manda o comando e depois troca mais três bytes, só para ouvir a resposta:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="ask-name"}
 ```
@@ -103,7 +103,7 @@ O primeiro byte é a empresa, e o último indica o tamanho. O nosso diz `684018`
 
 ## Leia de onde quiser
 
-Ler é uma maravilha de simples. Diga o comando, diga o lugar e depois troque quantos bytes quiser. O lugar tem 24 bits, então vai em três pedaços. O chip anda para a frente sozinho depois de cada byte:
+Ler é uma maravilha de simples. A `Storage_Read` diz o comando, diz o lugar e depois troca quantos bytes você quiser. O lugar tem 24 bits, então a `send_place` manda em três pedaços. O chip anda para a frente sozinho depois de cada byte:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="read"}
 ```
@@ -143,7 +143,7 @@ E como eu sei que ele terminou?
 :   Perguntando. Apagar e gravar demoram um pouco, e o chip conta se ainda está ocupado.
 :::
 
-Aqui estão as duas:
+Aqui estão as duas, a `allow_changes` e a `wait_until_done`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="wait"}
@@ -154,14 +154,14 @@ Aqui estão as duas:
 3. `& 1` O bit mais baixo fica em 1 enquanto o chip ainda está apagando ou gravando.
 ::::
 
-Com elas, apagar fica fácil. O chip começa quando o CS sobe:
+Com elas, a `Storage_Erase` fica fácil. O chip começa quando o CS sobe:
 
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="erase"}
 ```
 
 O nosso levou 39 milissegundos. Depois disso, os 4.096 bytes são todos `0xFF`.
 
-E gravar? Essa você já conhece da EEPROM. Tem um buffer de novo, só que maior, de 256 bytes. Se você mandar mais, ela volta para o começo e escreve por cima de si mesma. Então a gente para no fim de cada *página*, espera e continua:
+E a `Storage_Write`, que grava? Essa você já conhece da EEPROM. Tem um buffer de novo, só que maior, de 256 bytes. Se você mandar mais, ela volta para o começo e escreve por cima de si mesma. Então a gente para no fim de cada *página*, espera e continua:
 
 :::: {.code-notes}
 ```{.c include="../../examples/41-spi-flash/storage.c" snippet="write"}
@@ -184,7 +184,7 @@ O último setor começa em `0xFFF000`. No `main.c`, inclua `string.h`, `key.h` e
 ```{.c include="../../examples/41-spi-flash/main.c" snippet="place"}
 ```
 
-Como saber quanta coisa já está no diário? É só ir lendo, até chegar num lugar que nunca foi usado:
+Como saber quanta coisa já está no diário? A `show_diary` só vai lendo, até chegar num lugar que nunca foi usado:
 
 ```{.c include="../../examples/41-spi-flash/main.c" snippet="show"}
 ```

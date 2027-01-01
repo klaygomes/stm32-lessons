@@ -55,12 +55,12 @@ O `motion.c` inclui o `delay.h`, o `i2c.h` e o `motion.h`. Dentro do sensor tem 
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="names"}
 ```
 
-Escrever num registrador e ler de lá funciona igual ao chip de memória. Você manda o endereço do sensor, depois o número do registrador e depois os bytes:
+A `write` escreve num registrador e a `read` lê de lá, igual ao chip de memória. Você manda o endereço do sensor, depois o número do registrador e depois os bytes:
 
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="talk"}
 ```
 
-Quando a energia chega, o sensor está dormindo. Então a gente dá um reset, espera um pouco e acorda o coitado:
+Quando a energia chega, o sensor está dormindo. Então a `Motion_Init` dá um reset, espera um pouco e acorda o coitado:
 
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="init"}
 ```
@@ -75,7 +75,7 @@ E os outros números, o que são?
 
 No fim, a gente lê o registrador `WHO_ARE_YOU` (no datasheet, `WHO_AM_I`). A resposta deve ser `0x68`, igual ao endereço.
 
-Agora dá para buscar os resultados. Eles estão em 14 registradores, um atrás do outro, então pegamos tudo de uma vez:
+Agora a `Motion_Read` busca os resultados. Eles estão em 14 registradores, um atrás do outro, então ela pega tudo de uma vez, e a `number` junta cada par de bytes:
 
 :::: {.code-notes}
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="read"}
@@ -117,7 +117,7 @@ E agora, em quem a gente confia? Vamos perguntar aos dois.
 **Acelerômetro:** Pois na próxima hora, não tem pra ninguém.
 :::
 
-Então a gente mistura! Acreditamos 98 por cento no giroscópio, que é ótimo nas coisas rápidas. E com os outros 2 por cento, o acelerômetro vai trazendo a gente de volta para a verdade, de pouquinho em pouquinho. É só isso:
+Então a gente mistura! Acreditamos 98 por cento no giroscópio, que é ótimo nas coisas rápidas. E com os outros 2 por cento, o acelerômetro vai trazendo a gente de volta para a verdade, de pouquinho em pouquinho. É só isso, na `mix`, que a `Angles_Update` usa para o pitch e o roll:
 
 :::: {.code-notes}
 ```{.c include="../../examples/44-mpu6050/angles.c" snippet="update"}
@@ -144,7 +144,7 @@ Ponha isso no `angles.c`. Ele precisa do `math.h` e do `angles.h`, e de dois nú
 
 Para somar o giro, é preciso saber quanto tempo passou. Para isso o TIM4 vira cronômetro, do mesmo jeito que no controle remoto. Colocamos tudo em dois arquivinhos, [`stopwatch.c`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.c) e [`stopwatch.h`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.h). Não tem novidade neles, então pode pegar os nossos. A `Stopwatch_Lap` diz quantos segundos passaram desde a última vez que você perguntou.
 
-E aqueles 2,3 graus que não existem? Esse erro fica quase sempre igual. Então, logo no começo, a gente pede que você deixe a placa em paz por um segundo, mede quanto ela "gira" parada e, dali em diante, desconta:
+E aqueles 2,3 graus que não existem? Esse erro fica quase sempre igual. Então, logo no começo, a gente pede que você deixe a placa em paz por um segundo, a `gyro_at_rest` mede quanto ela "gira" parada e, dali em diante, a gente desconta:
 
 ```{.c include="../../examples/44-mpu6050/main.c" snippet="rest"}
 ```
@@ -183,7 +183,7 @@ Ninguém aqui conseguiu inclinar a nossa placa. Medimos o sensor numa placa para
 :::
 
 ::: {.mascot .broccoli}
-Apareceu "The motion sensor doesn't answer"? Então teste o `i2c.c` primeiro, com o chip de memória que você já conhece. Se o `0x68` estava na sua lista de endereços, o sensor está bem. Se o nome que ele diz é outro, a sua placa pode ter um parente próximo. Tire essa verificação e tente assim mesmo.
+Apareceu "The motion sensor doesn't answer"? Então teste o `i2c.c` primeiro, com o chip de memória que você já conhece. Se o `0x68` estava na sua lista de endereços, o sensor está bem. Se o `WHO_ARE_YOU` diz outra coisa, a sua placa pode ter um parente próximo. Tire essa verificação da `Motion_Init` e tente assim mesmo.
 :::
 
 ::: {.mascot .cauliflower}

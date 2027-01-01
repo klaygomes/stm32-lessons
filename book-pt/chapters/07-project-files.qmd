@@ -68,7 +68,7 @@ Esse alguém é este arquivo. Ele arruma a casa, para a `main` poder entrar e en
 O que acontece entre o reset e a main, num programa com duas variáveis: lives, que começa em 3, e score, a pontuação.
 :::
 
-O arquivo começa apresentando uns nomes. São nomes de endereços que outra pessoa vai preencher, e essa pessoa a gente vai conhecer daqui a pouco. O que interessa neles é só o endereço, por isso mais adiante aparece um `&` na frente:
+O arquivo começa apresentando uns nomes. São nomes de endereços que o script do linker, o `linker.ld`, vai preencher, e ele a gente vai conhecer daqui a pouco. O que interessa neles é só o endereço, por isso mais adiante aparece um `&` na frente:
 
 :::: {.code-notes}
 ```{.c include="../../examples/07-empty-project/startup.c" snippet="names"}
@@ -92,12 +92,12 @@ E aqui está a função que faz todo o trabalho, a `Reset_Handler`. É mais curt
 4. `main();` Só agora chegou a sua vez. E, se um dia a `main` voltar, o loop sem fim ali embaixo segura.
 ::::
 
-Mas como o chip sabe que é para começar *aqui*? É surpreendentemente simples. No @sec-minimal-system, a gente viu que o chip começa na flash. Lá, ele sempre lê dois números: o primeiro diz onde começa a *pilha* (em inglês, *stack*), o bloquinho de rascunho que o programa usa enquanto trabalha. O segundo é o endereço onde começa o código. Então é só colocar os dois números certos bem no comecinho:
+Mas como o chip sabe que é para começar *aqui*? É surpreendentemente simples. No @sec-minimal-system, a gente viu que o chip começa na flash. Lá, ele sempre lê dois números: o primeiro diz onde começa a *pilha* (em inglês, *stack*), o bloquinho de rascunho que o programa usa enquanto trabalha. O segundo é o endereço onde começa o código. Então é só colocar os dois números certos bem no comecinho, numa lista chamada `vectors`, logo abaixo de uma funçãozinha chamada `Default_Handler`:
 
 ```{.c include="../../examples/07-empty-project/startup.c" snippet="vectors"}
 ```
 
-Lá estão eles, logo no topo: `_stack_top` e `Reset_Handler`. A lista inteira se chama *tabela de vetores*. As outras entradas são para ocasiões especiais, quase todas para quando alguma coisa dá muito errado. Por enquanto, todas levam a uma função que simplesmente para.
+Lá estão eles, logo no topo: `_stack_top` e `Reset_Handler`. A lista inteira se chama *tabela de vetores*. As outras entradas são para ocasiões especiais, quase todas para quando alguma coisa dá muito errado. Por enquanto, todas levam ao `Default_Handler`, que simplesmente para.
 
 E por que `vectors[16]`? São os 16 lugares que a ARM definiu para o processador, iguais em todo Cortex-M3: o endereço da pilha e as *exceções* (*exceptions*), como o reset, as falhas e o SysTick, com cinco deles vazios.
 
@@ -153,7 +153,7 @@ Lembra do comando do compilador no @sec-tools? O de verdade é mais comprido ain
 
 - `-Og -g` deixa o programa fácil de acompanhar com um debugger.
 - `-Wall -Wextra` quer dizer "reclame de tudo o que parecer suspeito". É irritante, e quase sempre tem razão.
-- `-ffreestanding` avisa que não tem sistema operacional por perto para ajudar. A opção comprida depois dele impede o compilador de dar uma de esperto: ele adoraria trocar os nossos dois loops por funções prontas, e a gente não tem essas funções.
+- `-ffreestanding` avisa que não tem sistema operacional por perto para ajudar. O `-fno-tree-loop-distribute-patterns` impede o compilador de dar uma de esperto: ele adoraria trocar os nossos dois loops pelas funções prontas `memcpy` e `memset`, e a gente não tem essas funções.
 - `-nostdlib` deixa de fora as bibliotecas de sempre, e `-T linker.ld` entrega o nosso linker script.
 
 Depois vem um trecho que descobre em qual sistema você está. O Windows chama as portas de `COM3` e apaga arquivos do jeito dele, e isto resolve:
@@ -178,7 +178,7 @@ E aí vem o coração do arquivo, as *regras*. Elas produzem dois arquivos: o `m
 3. `arm-none-eabi-size` Mostra o tamanho do programa.
 ::::
 
-Uma regra é como uma receita de livro de cozinha. Antes dos dois-pontos está o que você quer fazer, depois deles os ingredientes, e embaixo o modo de preparo. Então, quando você pede o `main.bin`, o make vê que primeiro precisa do `main.elf`, e para esse precisa dos nossos quatro arquivos. E, se nenhum deles mudou desde a última vez, ele não faz absolutamente nada. (Quando um dia você acrescentar um arquivo `.c` seu, ponha o nome dele nessa regra, nas duas linhas.)
+Uma regra é como uma receita de livro de cozinha. Antes dos dois-pontos está o que você quer fazer, depois deles os ingredientes, e embaixo o modo de preparo. Então, quando você pede o `main.bin`, o make vê que primeiro precisa do `main.elf`, e para esse precisa do `main.c`, do `startup.c`, do `registers.h` e do `linker.ld`. E, se nenhum deles mudou desde a última vez, ele não faz absolutamente nada. (Quando um dia você acrescentar um arquivo `.c` seu, ponha o nome dele nessa regra, nas duas linhas.)
 
 ::: {.pencil}
 Você compilou o projeto. Depois abre o `Makefile`, troca `-Og` por `-Os`, salva e digita `make`. O que acontece?
@@ -194,7 +194,7 @@ As últimas regras servem para mandar o programa para a placa e para fazer faxin
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=21 end-line=30}
 ```
 
-Ali está o comando comprido do @sec-your-board, e você nunca mais vai ter que digitar aquilo. Basta `make flash-usb`. A última linha do arquivo avisa o make que `flash-usb`, `flash` e `clean` são tarefas, e não arquivos para procurar.
+Ali está o comando comprido do @sec-your-board, e você nunca mais vai ter que digitar aquilo. Basta `make flash-usb`. A última linha, a `.PHONY`, avisa o make que `flash-usb`, `flash` e `clean` são tarefas, e não arquivos para procurar.
 
 ::: {.mascot .broccoli}
 Cuidado com os espaços neste arquivo. As linhas embaixo de uma regra precisam começar com um *tab* de verdade, não com espaços. Se o make disser "missing separator" (falta um separador), foi isso, e o número mostra a linha. É um erro traiçoeiro, porque não dá para ver a diferença.

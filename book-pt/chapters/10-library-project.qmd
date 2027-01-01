@@ -14,7 +14,7 @@ Faça uma cópia do `empty-project` do @sec-project-files e chame de `library-pr
 
 Depois, duas mudancinhas nos arquivos:
 
-- Apague o `registers.h`. O arquivão da ST já conhece todos os registradores do chip. Ele só escreve um pouco diferente, tipo `GPIOB->BSRR`.
+- Apague o `registers.h`. O `stm32f10x.h` da ST já conhece todos os registradores do chip. Ele só escreve um pouco diferente, tipo `GPIOB->BSRR`.
 - Copie para o projeto o `stm32f10x_conf.h`, o arquivo de configuração da biblioteca que a gente viu no @sec-library. Ele está em `library/Project/STM32F10x_StdPeriph_Template`, e é o único que precisa de uma cópia sua, porque quem mexe nele é você.
 
 Agora o `main.c`. Ele continua sem fazer nada, só que agora não faz nada com uma biblioteca. O `#include` traz os nomes que a ST deu ao chip inteiro:
@@ -52,14 +52,14 @@ E no `DEFINES` entram as tais palavras mágicas, aquelas de copiar sem perguntar
 Duas palavras, e o que acontece sem elas. (Encurtamos as mensagens. As de verdade são mais compridas, e vêm aos montes.)
 :::
 
-A primeira palavra responde uma pergunta. A mesma biblioteca serve para a família F1 inteira, dos pequenininhos aos gigantes, e ela quer saber qual é o seu. `HD` é o *high density* que você viu nos arquivos de startup. A segunda palavra é a que traz o seu `stm32f10x_conf.h`, e com ele todos os arquivos `.h` que estão listados lá. Sem ela, vêm só os nomes dos registradores.
+A primeira palavra, `STM32F10X_HD`, responde uma pergunta. A mesma biblioteca serve para a família F1 inteira, dos pequenininhos aos gigantes, e ela quer saber qual é o seu. `HD` é o *high density* que você viu nos arquivos de startup. A segunda, `USE_STDPERIPH_DRIVER`, é a que traz o seu `stm32f10x_conf.h`, e com ele todos os arquivos `.h` que estão listados lá. Sem ela, vêm só os nomes dos registradores.
 
-Agora isso tudo precisa entrar na regra que compila o programa. Troque a antiga por esta:
+Agora isso tudo precisa entrar na regra do `main.elf`, a que compila o programa. Troque a antiga por esta:
 
 ```{.makefile include="../../examples/10-library-project/Makefile" start-line=29 end-line=31}
 ```
 
-A regra é a mesma de antes, só que agora os arquivos têm uma lista própria. Daqui em diante, você só mexe na lista. (E `$(wildcard *.h)` quer dizer "todo arquivo `.h` desta pasta", assim o make também percebe quando você muda um deles.)
+A regra é a mesma de antes, só que agora os arquivos têm uma lista própria, a `SOURCES`. Daqui em diante, você só mexe na lista. (E `$(wildcard *.h)` quer dizer "todo arquivo `.h` desta pasta", assim o make também percebe quando você muda um deles.)
 
 ## Chamando a SystemInit antes da main
 
@@ -118,7 +118,7 @@ Ele é escrito em *assembly*, a linguagem mais perto do que o processador faz de
 A mesma função duas vezes. Aponte para uma linha e ache a gêmea dela.
 :::
 
-A tabela com os dois números também está lá, só que bem mais comprida, e as funções que param tudo quando algo dá errado também. A cara é um pouco diferente, mas são os mesmos três serviços: colocar os números certos no começo, arrumar a memória e ir para a `main`. (A ST chama a `SystemInit` primeiro e arruma a memória depois. A gente faz ao contrário, e as duas ordens funcionam.)
+A tabela com os dois números também está lá, só que bem mais comprida, e as funções que param tudo quando algo dá errado, como a `HardFault_Handler`, também. A cara é um pouco diferente, mas são os mesmos três serviços: colocar os números certos no começo, arrumar a memória e ir para a `main`. (A ST chama a `SystemInit` primeiro e arruma a memória depois. A gente faz ao contrário, e as duas ordens funcionam.)
 
 Se um dia quiser ler mais desse arquivo, aqui vai um minidicionário:
 
@@ -142,7 +142,7 @@ Não precisa decorar nada disso. Dá para montar quase qualquer coisa com este c
 
 ## Dois vizinhos que dividem a RAM
 
-No alto do arquivo da ST tem dois tamanhos: 1 KB para a *pilha* (*stack*) e 512 bytes para o *heap*. A pilha você já conhece. Toda vez que você chama uma função, ela pega um pedacinho para as variáveis dela, e quando termina, devolve.
+No alto do arquivo da ST tem dois tamanhos: `Stack_Size`, 1 KB para a *pilha* (*stack*), e `Heap_Size`, 512 bytes para o *heap*. A pilha você já conhece. Toda vez que você chama uma função, ela pega um pedacinho para as variáveis dela, e quando termina, devolve.
 
 O heap é para outra coisa. Os dois dividem a mesma RAM, e cada um cuida dela de um jeito bem diferente:
 
@@ -168,13 +168,13 @@ O heap é para outra coisa. Os dois dividem a mesma RAM, e cada um cuida dela de
 A RAM vista de lado. Chame umas funções, peça um pouco de memória e veja os dois se aproximando.
 :::
 
-O perigo mora nesse silêncio da pilha. Quando ela cresce demais, não aparece mensagem de erro. Ela escreve, bem quietinha, por cima do que vier pela frente, e o programa passa a se comportar como se estivesse assombrado. Ou dá um *hard fault*, e você cai numa daquelas funções que param tudo. Então, se o programa funciona numa boa por um tempo e depois trava sem motivo, desconfie da pilha primeiro. Muitas vezes o culpado é um vetor (*array*) grande *dentro* de uma função.
+O perigo mora nesse silêncio da pilha. Quando ela cresce demais, não aparece mensagem de erro. Ela escreve, bem quietinha, por cima do que vier pela frente, e o programa passa a se comportar como se estivesse assombrado. Ou dá um *hard fault*, e você cai no `Default_Handler`, que para tudo. Então, se o programa funciona numa boa por um tempo e depois trava sem motivo, desconfie da pilha primeiro. Muitas vezes o culpado é um vetor (*array*) grande *dentro* de uma função.
 
 Num projeto que usa o arquivo da ST, a saída seria aumentar o `Stack_Size`. No nosso, não tem número para mudar. Como não temos heap, a pilha pode usar toda a RAM que as variáveis deixarem sobrando.
 
 ::: {.recap}
 - Uma cópia da biblioteca fica do lado dos projetos, e cada projeto leva só o próprio `stm32f10x_conf.h`.
-- Duas palavras com `-D` no Makefile dizem qual é o chip e ligam a biblioteca.
+- Duas palavras com `-D` no Makefile, `STM32F10X_HD` e `USE_STDPERIPH_DRIVER`, dizem qual é o chip e ligam a biblioteca.
 - A `SystemInit` leva o chip de 8 MHz para 72 MHz antes de a `main` começar.
 - A pilha nunca avisa. Se o programa trava sem motivo, pense nela primeiro.
 :::
@@ -220,6 +220,6 @@ Este capítulo segue o capítulo 10 do guia original (páginas 102 a 122 do PDF)
 
 - Ele monta o projeto no Keil, ao longo de cerca de dez janelas. A gente escreve os mesmos ajustes no Makefile.
 - Ele copia a biblioteca para dentro do projeto. A gente tem uma cópia só, para todos.
-- Ele diz para não se preocupar com o significado das duas palavras das configurações. A gente tira as duas e vê o que quebra.
+- Ele diz para não se preocupar com o significado de `STM32F10X_HD` e `USE_STDPERIPH_DRIVER`. A gente tira as duas e vê o que quebra.
 - Ele usa o arquivo de startup da ST e explica palavra por palavra. A gente fica com o nosso e coloca os dois lado a lado.
 - Ele configura de novo o debugger, e ainda uma bibliotequinha para o `printf`. Para nós, o debugger continua opcional, e a biblioteca ainda não faz falta.

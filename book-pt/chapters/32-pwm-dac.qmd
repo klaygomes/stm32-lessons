@@ -65,7 +65,7 @@ O PA8 é do canal 1 do TIM1, um dos dois timers grandões. Então copie o seu pr
 ```{.c include="../../examples/32-pwm-dac/pwm_dac.h"}
 ```
 
-E o `pwm_dac.c`, que inclui o `pwm_dac.h`. Quase tudo ali vai parecer bem familiar, porque é o nosso LED que respirava, do @sec-pwm, outra vez:
+E o `pwm_dac.c`, que inclui o `pwm_dac.h`. A `PWM_DAC_Init` dele vai parecer bem familiar, porque é quase só o nosso LED que respirava, do @sec-pwm, outra vez:
 
 :::: {.code-notes}
 ```{.c include="../../examples/32-pwm-dac/pwm_dac.c" snippet="init"}
@@ -79,7 +79,7 @@ E o `pwm_dac.c`, que inclui o `pwm_dac.h`. Quase tudo ali vai parecer bem famili
 
 E por que um timer precisaria de um bit a mais para isso? Os timers grandes foram feitos para motores, e com motor você quer uma chave geral que desligue tudo de uma vez. A gente testou o que acontece sem ela: o timer roda, tudo parece certo, e o PA8 fica em 0. Nem um pulsinho!
 
-Escolher uma tensão volta a ser uma linha só:
+Escolher uma tensão volta a ser uma linha só, na `PWM_DAC_Write`:
 
 ```{.c include="../../examples/32-pwm-dac/pwm_dac.c" snippet="write"}
 ```
@@ -90,7 +90,7 @@ Agora a gente quer medir o que sai, com o canal 1 do ADC, como no @sec-adc. Olhe
 
 Desligue a placa e tire o jumper do J8. Agora coloque a pecinha *deitada*: um lado no **pino `ADC` de baixo** do J8, e o outro no **pino do J9 que fica bem ao lado**. Se você virar a placa, vai achar `PDC` escrito ali. É a saída do nosso filtro.
 
-No `Makefile`, o `pwm_dac.c` entra no lugar do `dac.c`, e o `stm32f10x_tim.c` no lugar do `stm32f10x_dac.c`. No `main.c`, inclua o `pwm_dac.h` no lugar do `dac.h`. O resto é quase igual ao de antes:
+No `Makefile`, o `pwm_dac.c` entra no lugar do `dac.c`, e o `stm32f10x_tim.c` no lugar do `stm32f10x_dac.c`. No `main.c`, inclua o `pwm_dac.h` no lugar do `dac.h`. A `main` é quase igual à de antes:
 
 ```{.c include="../../examples/32-pwm-dac/main.c" snippet="main"}
 ```

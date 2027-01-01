@@ -26,7 +26,7 @@ No **modo sleep**, só o processador tira uma soneca. O resto continua trabalhan
 
 No **modo stop**, todos os clocks rápidos param, e com eles quase tudo no chip. Mas a RAM continua alimentada, então nada é esquecido. Quando alguém o acorda, o programa continua de onde estava. (Só o cristal e o PLL precisam ser ligados de novo, por isso, logo que volta, está rodando a 8 MHz.)
 
-E no **standby** quase tudo é desligado. Até a energia da RAM é cortada. Quando acorda, ele não lembra de nada e começa do começo, como depois de um reset. Só poucas coisas continuam alimentadas: o calendário, o watchdog independente e um pino de orelha em pé.
+E no **standby** quase tudo é desligado. Até a energia da RAM é cortada. Quando acorda, ele não lembra de nada e começa do começo, como depois de um reset. Só poucas coisas continuam alimentadas: o calendário, o watchdog independente e um pino, o PA0, de orelha em pé.
 
 ::: {.mascot .romanesco}
 O watchdog independente não dorme nunca. Se você ligou, ele continua contando no standby, e o reset dele vai acordar o chip.
@@ -54,7 +54,7 @@ Copie o projeto do @sec-printf e chame de `standby`. De novo, são dois arquivos
 ```{.c include="../../examples/27-standby/standby.h"}
 ```
 
-E no `standby.c`, depois do `#include "standby.h"`, vem a função que põe o chip para dormir. É bem curtinha:
+E no `standby.c`, depois do `#include "standby.h"`, vem a `Standby_Enter`, que põe o chip para dormir. É bem curtinha:
 
 :::: {.code-notes}
 ```{.c include="../../examples/27-standby/standby.c" snippet="enter"}
@@ -74,7 +74,7 @@ Quando o chip acorda, esqueceu tudo. Ele começa no `Reset_Handler`, como sempre
 Todas as variáveis se foram. Então como o programa vai saber que estava dormindo, e não que acabou de ser ligado?
 :::
 
-O PWR continua alimentado no standby, e guarda duas flags para nós. `PWR_FLAG_SB` diz "você estava em standby", e `PWR_FLAG_WU` diz "quem acordou você foi o pino". Esta função também vai no `standby.c`:
+O PWR continua alimentado no standby, e guarda duas flags para nós. `PWR_FLAG_SB` diz "você estava em standby", e `PWR_FLAG_WU` diz "quem acordou você foi o pino". Quem pergunta é a `Standby_WhatHappened`, que também vai no `standby.c`:
 
 ```{.c include="../../examples/27-standby/standby.c" snippet="what"}
 ```

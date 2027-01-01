@@ -61,14 +61,14 @@ O primeiro arquivo novo é o `calibration.h`:
 ```{.c include="../../examples/43-touch-screen/calibration.h"}
 ```
 
-Estes seis números dizem como ir das coordenadas do painel até as da tela. As duas funções seguintes vão no `calibration.c`, que inclui o `calibration.h`. Usar os números é fácil:
+Estes seis números dizem como ir das coordenadas do painel até as da tela. As duas funções seguintes, a `calibration_use` e a `calibration_make`, vão no `calibration.c`, que inclui o `calibration.h`. Com a `calibration_use`, usar os números é fácil:
 
 ```{.c include="../../examples/43-touch-screen/calibration.c" snippet="use"}
 ```
 
 Cada número da tela é feito de três partes: um pouco do `x` do painel, um pouco do `y` dele e um deslocamento. Se o painel não está nada virado, um desses pedaços é simplesmente 0.
 
-Para achar os seis números, é preciso resolver dois sistemas pequenos de equações. Se você gostava disso na escola, divirta-se. Se não, é só copiar, ninguém vai perguntar nada:
+Para achar os seis números, a `calibration_make` precisa resolver dois sistemas pequenos de equações. Se você gostava disso na escola, divirta-se. Se não, é só copiar, ninguém vai perguntar nada:
 
 ```{.c include="../../examples/43-touch-screen/calibration.c" snippet="make"}
 ```
@@ -89,12 +89,12 @@ O `touch.c` inclui `bits.h`, `delay.h` e `touch.h`, e dá nome a tudo:
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="names"}
 ```
 
-O `PRESSED` é um fio à parte. O chip puxa ele para baixo enquanto alguém está apertando, então não precisamos ficar perguntando o tempo todo. O `TALK_TO_IT` é o *chip select* dele. Os pinos são configurados como sempre: `SCK`, `MOSI` e o chip select como saídas, e os dois que a gente lê como entradas com pull-up.
+O `PRESSED` é um fio à parte. O chip puxa ele para baixo enquanto alguém está apertando, então não precisamos ficar perguntando o tempo todo: a `Touch_is_pressed` só olha esse fio. O `TALK_TO_IT` é o *chip select* dele. A `Touch_Init` configura os pinos como sempre: `SCK`, `MOSI` e o chip select como saídas, e os dois que a gente lê como entradas com pull-up.
 
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="init"}
 ```
 
-A troca é igualzinha à que a gente fez no @sec-spi-flash, só que o clock é a gente que gera:
+A `swap` faz a troca igualzinho ao @sec-spi-flash, só que o clock é a gente que gera, e a `ask` usa essa troca para fazer uma pergunta ao chip:
 
 :::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="ask"}
@@ -105,7 +105,7 @@ A troca é igualzinha à que a gente fez no @sec-spi-flash, só que o clock é a
 3. `>> 3` Os nossos 12 bits ficam no meio, então empurramos para fora os três da direita.
 ::::
 
-Mas dedo não é agulha. Ele treme, e na hora em que encosta ou solta, os números pulam para todo lado. Então a gente pergunta cinco vezes, põe as respostas em ordem e fica com a do *meio*. É melhor que a média: um número maluco sozinho não estraga nada, porque ele sempre vai parar na ponta.
+Mas dedo não é agulha. Ele treme, e na hora em que encosta ou solta, os números pulam para todo lado. Então a `middle_of_five` pergunta cinco vezes, põe as respostas em ordem e fica com a do *meio*, e a `Touch_Read` faz isso para o `x` e para o `y`. É melhor que a média: um número maluco sozinho não estraga nada, porque ele sempre vai parar na ponta.
 
 :::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="read"}
@@ -128,12 +128,12 @@ Agora o `main.c`. Ele inclui um bocado de arquivos: `stdint.h`, `calibration.h`,
 
 Seria uma chatice ter que tocar nas cruzes toda vez que a placa liga. Então a gente guarda os seis números na EEPROM, com um número marcador do lado, como a gente fez com o relógio. Escolhemos o endereço 64, depois do segredo e bem longe dos números que a fábrica escreveu ali.
 
-Esta função mostra uma cruz e espera um dedo:
+A `ask_for_cross` mostra uma cruz e espera um dedo:
 
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="cross"}
 ```
 
-E esta pede as três e guarda o resultado:
+E a `calibrate` pede as três e guarda o resultado:
 
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="calibrate"}
 ```
@@ -142,19 +142,19 @@ E esta pede as três e guarda o resultado:
 
 ## Pintar!
 
-No alto tem uma fileira com sete cores e um campo para pegar uma folha nova:
+No alto tem uma fileira com sete cores e um campo para pegar uma folha nova. A `new_paper` desenha tudo isso:
 
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="paper"}
 ```
 
 (O `clear` escrito nesse campo é "limpar".)
 
-Uma linha com um ponto de largura quase não se vê, então precisamos de um pincel. Ele só pinta nove linhas, uma do lado da outra:
+Uma linha com um ponto de largura quase não se vê, então precisamos de um pincel, a `brush`. Ela só pinta nove linhas, uma do lado da outra:
 
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="brush"}
 ```
 
-E enfim, a obra completa:
+E enfim a `main`, a obra completa:
 
 :::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="main"}

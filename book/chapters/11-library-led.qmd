@@ -25,7 +25,7 @@ Which port, which pin, which clock: it's all in these few lines. Do you have a d
 
 ## Writing `led.c`
 
-Now make a file called `led.c`. There's only one function in it, and it gets both LEDs ready:
+Now make a file called `led.c`. There's only one function in it, `LED_Init`, and it gets both LEDs ready:
 
 ```c
 #include "led.h"
@@ -91,7 +91,7 @@ And if two pins on one port want different modes?
 
 ## And main? Three lines
 
-First, tell make about the new file. In the `Makefile`, add it to the first line of the list:
+First, tell make about `led.c`. In the `Makefile`, add it to the first line of the list:
 
 ```{.makefile include="../../examples/11-library-led/Makefile" start-line=5 end-line=5}
 ```

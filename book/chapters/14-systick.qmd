@@ -57,7 +57,7 @@ Copy your project from @sec-bit-band and call it `systick`. You'll want to wait 
 ```{.c include="../../examples/14-systick/delay.h"}
 ```
 
-In `delay.c`, after `#include "delay.h"`, comes the function that does the work:
+In `delay.c`, after `#include "delay.h"`, comes `delay_us`, which does the work of waiting that many microseconds:
 
 :::: {.code-notes}
 ```{.c include="../../examples/14-systick/delay.c" snippet="us"}
@@ -74,7 +74,7 @@ The long names at the end come from ARM's file. `SysTick_CTRL_ENABLE_Msk` is sim
 
 The nice part is `SystemCoreClock / 1000000`. You've met that variable in @sec-clocks: it holds the speed of the chip, and `run_from_crystal` keeps it up to date. So if you change the clock that way one day, all your waits stay right. No more guessing!
 
-And for the longer waits:
+And for the longer waits, `delay_ms`, which counts in milliseconds:
 
 ```{.c include="../../examples/14-systick/delay.c" snippet="ms"}
 ```
@@ -83,12 +83,12 @@ A thousand microseconds are a millisecond, and we do that as often as you like. 
 
 ## Try it out
 
-Add the new file to the first line of the list in your `Makefile`:
+Add `delay.c` to the first line of the list in your `Makefile`:
 
 ```{.makefile include="../../examples/14-systick/Makefile" start-line=5 end-line=5}
 ```
 
-In `main.c`, throw out the old `delay` function (it has earned its rest), and ask for `delay.h` next to `led.h`. `LED_Init()` stays where it is. Below it, the old loop goes, and the two LEDs take turns:
+In `main.c`, throw out the old `delay` function (it has earned its rest), and include `delay.h` next to `led.h`. `LED_Init()` stays where it is. Below it, the old loop goes, and the two LEDs take turns:
 
 ```{.c include="../../examples/14-systick/main.c" snippet="loop" dedent=4}
 ```
@@ -99,7 +99,7 @@ In `main.c`, throw out the old `delay` function (it has earned its rest), and as
 Exactly? If you ask for 1 microsecond, do you think you'll get 1 microsecond? What else has to happen, besides the counting?
 :::
 
-We didn't want to just promise it, so we measured the waits, with the processor's own *cycle counter*:
+We didn't want to just promise it, so we measured the waits, with the processor's own *cycle counter*, `CYCCNT`:
 
 | We asked for | We got |
 |---|---|

@@ -65,7 +65,7 @@ No `exti.c`, inclua o `exti.h`, o `beep.h`, o `key.h` e o `led.h`. E agora preci
 3. `GPIO_PortSourceGPIOE, GPIO_PinSource2` A linha 2 escuta a porta E, a de número 4, e as duas chamadas de baixo fazem o mesmo com as linhas 3 e 4.
 ::::
 
-**Segundo, deixar a EXTI fazer o pedido.** Também tem struct para isso. Os três botões que vão para o terra querem a mesma coisa, então uma struct só atende os três:
+**Segundo, deixar a EXTI fazer o pedido.** Também tem struct para isso, a `EXTI_InitTypeDef`. Os três botões que vão para o terra querem a mesma coisa, então uma struct só atende os três:
 
 :::: {.code-notes}
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="edges" dedent=4}
@@ -83,12 +83,12 @@ No `exti.c`, inclua o `exti.h`, o `beep.h`, o `key.h` e o `led.h`. E agora preci
 
 (No lugar de `EXTI_Mode_Interrupt` você também pode escolher `EXTI_Mode_Event`. Aí o processador não recebe interrupção nenhuma. Em vez disso, a EXTI dá um tapinha no ombro de outra parte do chip, para começar uma medição, por exemplo, e o programa nem precisa ficar sabendo.)
 
-**Terceiro, o NVIC tem que aceitar o pedido.** Essa struct você conhece do @sec-interrupts. Precisamos dela quatro vezes, e só mudam a interrupção e a subprioridade, então essas duas viram os parâmetros de uma funçãozinha, acima da `Button_Interrupts_Init`. As quatro ganham preempção 2: qualquer um dos quatro níveis servia, desde que seja o mesmo.
+**Terceiro, o NVIC tem que aceitar o pedido.** Essa struct, a `NVIC_InitTypeDef`, você conhece do @sec-interrupts. Precisamos dela quatro vezes, e só mudam a interrupção e a subprioridade, então essas duas viram os parâmetros da `enable_interrupt`, uma funçãozinha acima da `Button_Interrupts_Init` que liga uma interrupção. As quatro ganham preempção 2: qualquer um dos quatro níveis servia, desde que seja o mesmo.
 
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="nvic"}
 ```
 
-E aí é uma chamada para cada interrupção:
+E aí é uma chamada da `enable_interrupt` para cada interrupção:
 
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="listen" dedent=4}
 ```
@@ -97,7 +97,7 @@ Todas têm a mesma prioridade de preempção, então nenhuma interrompe a outra.
 
 ## Quatro handlers curtinhos
 
-E agora os handlers, no fim do `exti.c`. Este é o do KEY_UP:
+E agora os handlers, no fim do `exti.c`. Este é o `EXTI0_IRQHandler`, o do KEY_UP:
 
 :::: {.code-notes}
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="handler"}
@@ -107,7 +107,7 @@ E agora os handlers, no fim do `exti.c`. Este é o do KEY_UP:
 2. `EXTI_ClearITPendingBit` A EXTI levanta uma flag no `EXTI_PR`, e isto limpa. Se esquecer, o handler roda de novo assim que termina, sem parar, e o programa principal nunca mais tem vez.
 ::::
 
-Os outros três são a mesma coisa:
+Os outros três, das linhas 2, 3 e 4, são a mesma coisa:
 
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="others"}
 ```
@@ -122,12 +122,12 @@ Então com interrupção o bounce não importa?
 
 ## E a main não faz nada
 
-Coloque os arquivos novos na lista do `Makefile`. Desta vez são mais três nossos, e mais um da ST:
+Coloque os arquivos novos na lista do `Makefile`. Desta vez são mais três nossos, `beep.c`, `key.c` e `exti.c`, e mais um da ST, o `stm32f10x_exti.c`:
 
 ```{.makefile include="../../examples/18-external-interrupts/Makefile" start-line=5 end-line=10}
 ```
 
-Agora o `main.c`. Jogue fora tudo o que sobrou da última vez, porque agora o handler mora no `exti.c`. Inclua `beep.h`, `delay.h`, `exti.h`, `key.h` e `led.h`, e depois é só isto:
+Agora o `main.c`. Jogue fora tudo o que sobrou da última vez, porque agora o handler mora no `exti.c`. Inclua `beep.h`, `delay.h`, `exti.h`, `key.h` e `led.h`, e depois vem só a `main`:
 
 ```{.c include="../../examples/18-external-interrupts/main.c" snippet="main"}
 ```
@@ -152,7 +152,7 @@ Só um botão está mudo? Olhe os números: a linha combina com o pino, e o hand
 ::: {.callout-tip collapse="true" icon="false"}
 ## Você esquece o clock da AFIO. Quais botões continuam funcionando?
 
-Só o KEY_UP. A AFIO está sem clock, então as quatro chamadas não têm efeito, e todas as linhas ficam na porta A. Para o PA0, por sorte, está certo. As outras três linhas agora escutam o PA2, o PA3 e o PA4, onde não tem nenhum dos nossos botões.
+Só o KEY_UP. A AFIO está sem clock, então as quatro chamadas de `GPIO_EXTILineConfig` não têm efeito, e todas as linhas ficam na porta A. Para o PA0, por sorte, está certo. As outras três linhas agora escutam o PA2, o PA3 e o PA4, onde não tem nenhum dos nossos botões.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

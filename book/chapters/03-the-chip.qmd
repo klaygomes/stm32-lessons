@@ -87,7 +87,7 @@ Now the lid comes off. It's hard to believe how much they've put into something 
 - **More memory:** a part called FSMC can connect extra memory, or a screen.
 - **Debugging:** a debugger needs only two wires, using something called SWD. There's also the older JTAG, which needs more.
 - **DMA:** 12 channels that can move data around while the processor does something else.
-- **Timers:** eight in all, four general-purpose ones, two basic, and two advanced. Then there's a small one inside the processor, and two *watchdogs* that restart a program when it gets stuck.
+- **Timers:** eight in all, four general-purpose ones, two basic, and two advanced. Then there's a small one inside the processor, SysTick, and two *watchdogs* that restart a program when it gets stuck.
 - **Talking to the outside:** five serial ports, three SPI, two I2C, one USB, one CAN, and one SDIO for memory cards.
 
 ::: {.mascot .cauliflower}
@@ -179,8 +179,8 @@ Keeping the chip alive, mostly. More than twenty of them bring in power, in many
 
 This chapter follows chapter 3 of the original guide (PDF pages 27 to 37), with a few differences:
 
-- It says you switch on every peripheral in one register, RCC_AHBENR. That one is only for the parts on the AHB bus. APB1 and APB2 have their own.
-- It counts 11 timers. We count the small one in the processor and the two watchdogs separately.
+- It says you switch on every peripheral in one register, RCC_AHBENR. That one is only for the parts on the AHB bus. APB1 and APB2 have their own, RCC_APB1ENR and RCC_APB2ENR.
+- It counts 11 timers. We count SysTick, the small one in the processor, and the two watchdogs separately.
 - It says most pins can handle 5 V, and names only the analog ones as exceptions. There are a few more, so we send you to the datasheet.
 - It lists older ARM processors and the names of ARM's architectures, and compares STM32 with ST's 8-bit chips. It also shows a drawing of all 144 pins. We left those out.
 - It says you can run the chip a bit faster than 72 MHz. ST doesn't promise that it will work, so we don't recommend it.

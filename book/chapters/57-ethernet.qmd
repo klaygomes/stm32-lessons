@@ -92,7 +92,7 @@ It also wants to know how to print something, and where to get a random number. 
 
 Between our chip and the socket sits a **DM9000**. It listens to the cable, and when there's a packet for us, it checks it and keeps it in its own memory, until we have time.
 
-It's connected to the FSMC, like the screen in @sec-lcd. There are 16 wires for the data, and one that says whether we're sending a *number* or a *value*. That's `A7` this time, so the two addresses are `0x100` apart.
+It's connected to the FSMC, like the screen in @sec-lcd. There are 16 wires for the data, and one that says whether we're sending a *number* or a *value*. That's `A7` this time, so the two addresses, `NUMBER` and `VALUE`, are `0x100` apart.
 
 This is all of `ethernet.h`:
 
@@ -117,7 +117,7 @@ This is all of `ethernet.h`:
 #define CHECKSUM     4
 ```
 
-To write a register, we first say which one, and then what:
+To write a register, `write` first says which one, and then what. `read` fetches one:
 
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="registers"}
 ```
@@ -130,7 +130,7 @@ The next part goes into `static void bus_init(void)`. It's the FSMC again, with 
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="bus"}
 ```
 
-And then we wake it up. We ask for its name, switch on the part with the cable, and tell it our MAC address:
+And then we wake it up. We ask for its name, switch on the part with the cable, and tell it our MAC address. That's `set_up`, called by `Ethernet_Init`. `Ethernet_has_cable` looks for the cable:
 
 :::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="setup"}
@@ -150,7 +150,7 @@ The reset of this chip is on `PD7`, and that's also the pin that switches RS485 
 
 ## Out and in
 
-Sending is easy. We put the packet into its memory, two bytes at a time, say how long it is, and off it goes:
+Sending is easy. We put the packet into its memory, two bytes at a time, say how long it is, and off it goes. That's `Ethernet_Send`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="send"}
@@ -162,7 +162,7 @@ Sending is easy. We put the packet into its memory, two bytes at a time, say how
 4. `write(SEND_CONTROL, SENDING)` Now it goes out.
 ::::
 
-For receiving, there are four bytes in front of each packet: a mark that says "here's one", whether it's fine, and how long it is.
+For receiving, there are four bytes in front of each packet: a mark that says "here's one", whether it's fine, and how long it is. `has_more` looks whether something is there, and `Ethernet_Receive` fetches it:
 
 ```{.c include="../../examples/57-ethernet/ethernet.c" snippet="receive"}
 ```
@@ -179,27 +179,27 @@ And why ask `EVENTS` first? Why not just look at the mark until there's somethin
 
 `network.c` connects lwIP with our chip. It needs `string.h`, `ethernet.h`, `network.h`, `timer.h`, and then `lwip/dhcp.h`, `lwip/etharp.h`, `lwip/init.h`, `lwip/netif.h`, and `lwip/timeouts.h`.
 
-lwIP needs a clock, because it has to notice when somebody doesn't answer. So our timer counts the milliseconds:
+lwIP needs a clock, because it has to notice when somebody doesn't answer. So our timer counts the milliseconds, in `TIM4_IRQHandler`, and `sys_now` hands them to lwIP:
 
 ```{.c include="../../examples/57-ethernet/network.c" snippet="clock"}
 ```
 
-When lwIP wants to send something, it calls this one. A packet can be in several pieces in memory (they're called *pbufs*), so we put them together first:
+When lwIP wants to send something, it calls `give_to_chip`. A packet can be in several pieces in memory (they're called *pbufs*), so we put them together first:
 
 ```{.c include="../../examples/57-ethernet/network.c" snippet="out"}
 ```
 
-And in the other direction, we fetch everything that's there, and hand it over:
+And in the other direction, `take_from_chip` fetches everything that's there, and hands it over:
 
 ```{.c include="../../examples/57-ethernet/network.c" snippet="receive"}
 ```
 
-Now we describe our network interface:
+Now `prepare_port` describes our network interface:
 
 ```{.c include="../../examples/57-ethernet/network.c" snippet="port"}
 ```
 
-Where does our MAC address come from? Normally, a maker buys them. But addresses that begin with `02` are free for everybody. It only has to be different from all the others in your house. So we make one out of the serial number that ST has put into every chip.
+Where does our MAC address come from? Normally, a maker buys them. But addresses that begin with `02` are free for everybody. It only has to be different from all the others in your house. So we make one out of the serial number that ST has put into every chip. `Network_Init` does that, and starts lwIP:
 
 :::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/network.c" snippet="init"}
@@ -214,7 +214,7 @@ Where does our MAC address come from? Normally, a maker buys them. But addresses
 
 And if there's no router? You can also plug the cable directly into your computer. Then lwIP asks three times, and after about 20 seconds, it just takes an address by itself, one that begins with `169.254`. Your computer does the same. So they should find each other, without you changing any settings.
 
-In `main`, we have to call this one all the time:
+In `main`, we have to call `Network_Work` all the time. `Network_Address` tells us our address:
 
 ```{.c include="../../examples/57-ethernet/network.c" snippet="work"}
 ```
@@ -230,15 +230,17 @@ This is `web.c`, with `stdio.h`, `string.h`, `led.h`, `temperature.h`, `web.h`, 
 ```{.c include="../../examples/57-ethernet/web.c" snippet="page"}
 ```
 
-There are two links on it, `/0` and `/1`. When you click on one, the browser asks for that page, and we switch the LED. Then we send the page again, with fresh numbers:
+There are two links on it, `/0` and `/1`. When you click on one, the browser asks for that page, and we switch the LED. Then we send the page again, with fresh numbers. `obey` switches, and `answer` sends:
 
 ```{.c include="../../examples/57-ethernet/web.c" snippet="answer"}
 ```
 
-lwIP calls us whenever something happens. Somebody has come. Somebody has said something. Nobody has said anything for five seconds:
+lwIP calls us whenever something happens. Somebody has come. Somebody has said something. Nobody has said anything for five seconds. That's `on_visit`, `on_text`, and `on_silence`:
 
 ```{.c include="../../examples/57-ethernet/web.c" snippet="visit"}
 ```
+
+And `Web_Start` opens the door:
 
 :::: {.code-notes}
 ```{.c include="../../examples/57-ethernet/web.c" snippet="start"}
@@ -256,7 +258,7 @@ After the answer, we close the connection. That's how it was in the early days o
 
 ## Chatting over TCP and UDP
 
-A page is nice, but sometimes, you want to talk. So here's a little chat, in `chat.c`, with `stdio.h`, `string.h`, `chat.h`, `lwip/tcp.h`, and `lwip/udp.h`. There's room for one partner at a time:
+A page is nice, but sometimes, you want to talk. So here's a little chat, in `chat.c`, with `stdio.h`, `string.h`, `chat.h`, `lwip/tcp.h`, and `lwip/udp.h`. There's room for one partner at a time. `take_peer` welcomes them, `show` and `on_text` print what arrives, and `on_error` notices a dead line:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="peer"}
 ```
@@ -272,27 +274,29 @@ About 25 seconds. We ask for the first time after 10 quiet seconds, and then eve
 ::::
 :::
 
-When somebody connects to port 8088, we say hello:
+When somebody connects to port 8088, `on_client` lets them in, and we say hello:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="server"}
 ```
 
-We can also connect to *them*. Then somebody has to be waiting on port 8087:
+We can also connect to *them*. Then somebody has to be waiting on port 8087. `Chat_Call` dials, and `on_answer` hears them pick up:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="client"}
 ```
+
+And `Chat_Say` says something:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="say"}
 ```
 
 `tcp_write` only puts the text into the send buffer, and `tcp_output` says "now, please". And with `MORE`, we tell it that the sentence isn't finished yet.
 
-UDP is much easier. There's no hello, and nothing to close. Whatever comes to port 8089, we show the first 99 letters of it, and send it back:
+UDP is much easier. There's no hello, and nothing to close. Whatever comes to port 8089, `on_datagram` shows the first 99 letters of it, and sends it back:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="datagram"}
 ```
 
-And we open both ports:
+And `Chat_Start` opens both ports:
 
 ```{.c include="../../examples/57-ethernet/chat.c" snippet="start"}
 ```

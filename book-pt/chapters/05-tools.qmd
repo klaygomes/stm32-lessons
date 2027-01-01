@@ -130,7 +130,7 @@ Aí está a sua função, na língua do nosso chip. A primeira linha diz "ponha 
 Mas cadê a multiplicação? Sumiu! O compilador fez a conta sozinho, aqui no seu computador, para o chip não precisar. Ele vai fazer favorzinhos desse tipo o tempo todo.
 
 ::: {.mascot .cauliflower}
-Não precisa decorar nenhuma dessas opções. Logo, logo, outra coisa vai digitar tudo isso por você.
+Não precisa decorar nenhuma dessas opções. Logo, logo, o make vai digitar tudo isso por você.
 :::
 
 ## Dois bons costumes

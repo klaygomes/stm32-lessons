@@ -85,14 +85,14 @@ E viu o `2 *`? Essa é boa. A memória de pacotes tem 16 bits de largura, mas o 
 
 ## O registrador mais esquisito do chip
 
-Cada endpoint tem um registrador com tudo sobre ele: de que tipo é, se chegou alguma coisa e se está pronta.
+Cada endpoint tem um registrador, o `ENDPOINT(n)`, com tudo sobre ele: de que tipo é, se chegou alguma coisa e se está pronta.
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="bits"}
 ```
 
 O problema é que dois escrevem nele ao mesmo tempo, nós e a parte USB. Então a ST teve uma ideia fora do comum. Em alguns bits, escrever 1 não quer dizer "vire 1". Quer dizer "**inverta**"! E 0 quer dizer "deixe como está".
 
-Então como colocar um bit desses no valor que você quer? Precisa saber o que está lá agora. Esta é a nossa resposta:
+Então como colocar um bit desses no valor que você quer? Precisa saber o que está lá agora. Esta é a nossa resposta, a `change`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="change"}
@@ -103,19 +103,19 @@ Então como colocar um bit desses no valor que você quer? Precisa saber o que e
 3. `now ^ wanted` Um 1 em todo lugar onde o que está lá é diferente do que a gente quer. Só esses são invertidos.
 ::::
 
-Com essa função, o pior já passou. Para enviar um pacote, a gente copia para a memória de pacotes, de dois em dois bytes, e depois diz `VALID`: "pode levar".
+Com essa função, o pior já passou. Para enviar um pacote, a gente copia para a memória de pacotes, de dois em dois bytes, e depois diz `VALID`: "pode levar". A `put` copia para a memória de pacotes, e a `get`, de lá para cá:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="copy"}
 ```
 
 ## Abrindo os endpoints
 
-Como descobrir de quais endpoints precisamos? Está tudo na lista que mandamos para o computador. Então percorremos a nossa própria lista e abrimos cada endpoint que aparece nela. Assim as duas coisas nunca ficam diferentes:
+Como descobrir de quais endpoints precisamos? Está tudo na lista que mandamos para o computador. Então percorremos a nossa própria lista e abrimos cada endpoint que aparece nela. Assim as duas coisas nunca ficam diferentes. A `open_all` percorre a lista, e a `open_endpoint` abre cada um:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="open"}
 ```
 
-Escreva isto acima:
+Escreva isto acima da `open_endpoint`:
 
 ```c
 #define ROOM_FOR_64  0x8400
@@ -133,7 +133,7 @@ Todo endpoint que envia começa em `WAIT`, porque não tem nada dentro. E todo e
 
 ## Respondendo aos pedidos
 
-Um pedido tem sempre 8 bytes, e é o nosso `usb_request` lá de cima. Mas uma resposta pode passar de 64. Aí precisamos cortar em pedaços e mandar o próximo cada vez que o anterior for levado:
+Um pedido tem sempre 8 bytes, e é o nosso `usb_request` lá de cima. Mas uma resposta pode passar de 64. Aí precisamos cortar em pedaços e mandar o próximo cada vez que o anterior for levado. A `start_answer` começa, a `send_next` manda um pedaço, e a `say_ok` responde com um pacote vazio:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="answer"}
 ```
@@ -149,21 +149,21 @@ Com 67: um pacote de 64 e um de 3. Esse é curto, então acabou. Com 128: 64, 64
 ::::
 :::
 
-Os primeiros pedidos são sempre "descreva-se", e cada resposta dessas se chama **descritor**:
+Os primeiros pedidos são sempre "descreva-se", e cada resposta dessas se chama **descritor**. A `describe` escolhe o certo, e a `describe_name` monta os nomes:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="describe"}
 ```
 
 Os nomes vão com dois bytes para cada letra. E o número 0 não é nome nenhum. Ele diz em quais idiomas temos os nomes, e `0x0409` é o inglês dos Estados Unidos.
 
-E aqui vai o resto do que todo aparelho USB precisa saber responder:
+E aqui vai o resto do que todo aparelho USB precisa saber responder, na `do_standard`, com a `is_stalled` e a `set_stall`:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="standard"}
 ```
 
 Quando a gente não sabe alguma coisa, devolve 0, e aí o computador recebe um **stall**. Não é um erro. É o jeito educado de dizer "não sei do que você está falando". Computador pergunta de tudo, só para ver o que acontece.
 
-Agora juntamos os pedidos com as respostas:
+Agora juntamos os pedidos com as respostas. A `on_request`, a `on_data` e a `on_sent` reagem ao que acontece no endpoint 0, e a `do_special` passa adiante as perguntas especiais:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="control"}
 ```
@@ -186,7 +186,7 @@ Repare no `new_address`. Por que não assumir o número novo na mesma hora? Escu
 
 ## Aconteceu alguma coisa!
 
-A parte USB dispara uma interrupção para tudo. Chegou um pacote, veio um reset, ficou tudo quieto? Lá vem ela:
+A parte USB dispara uma interrupção para tudo. Chegou um pacote, veio um reset, ficou tudo quieto? Lá vem a `USB_LP_CAN1_RX0_IRQHandler`, com a `on_transfer` e a `on_reset`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="interrupt"}
@@ -202,7 +202,7 @@ Por que tem um "CAN" no nome do handler? O CAN e o USB dividem a interrupção, 
 
 O `TICK` chega mil vezes por segundo, enquanto o computador está acordado. Se passam 3 milissegundos sem nada, ou ele dormiu, ou o cabo sumiu.
 
-O resto do programa ganha quatro funções. As duas que mudam alguma coisa desligam as interrupções por um instante, porque os dois lados escrevem nos mesmos registradores:
+O resto do programa ganha quatro funções: `USB_is_connected`, `USB_can_send`, `USB_Send` e `USB_Receive`. As duas que mudam alguma coisa desligam as interrupções por um instante, porque os dois lados escrevem nos mesmos registradores:
 
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="use"}
 ```
@@ -211,7 +211,7 @@ A parte USB põe um pacote na memória de pacotes, e a interrupção anota isso 
 
 ## Puxe o cabo, por favor
 
-Mais uma coisa antes de começar:
+Mais uma coisa antes de começar, na `USB_Start` e na `pull_the_plug`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/55-usb-serial/usb.c" snippet="start"}
@@ -241,7 +241,7 @@ E aí a comprida, o **descritor de configuração**:
 
 Ninguém consegue ler isso, e ninguém precisa. Cada linha começa com o próprio tamanho e depois o tipo. O 4 é uma parte do aparelho (uma *interface*), e o 5 é um endpoint. As linhas com `0x24` são só para portas seriais e vêm de um livro grosso, o [*Class Definitions for Communication Devices*](https://www.usb.org/document-library/class-definitions-communication-devices-12), escrito em inglês pelo pessoal que faz o USB. Todo mundo copia.
 
-Uma porta serial recebe umas perguntas especiais:
+Uma porta serial recebe umas perguntas especiais. A `ask` e a `tell` cuidam delas:
 
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="special"}
 ```
@@ -250,7 +250,7 @@ O computador avisa a velocidade que a gente deve usar. 115.200 ou 9.600? A gente
 
 Já o `SET_WIRES` é mais útil. Antigamente, havia um fio que dizia "o computador está pronto". Hoje, quer dizer que alguém abriu a janela. E o `forget` é chamado depois de cada reset, porque aí tem gente nova.
 
-E, finalmente, enviar e receber:
+E, finalmente, enviar e receber, com a `Serial_Send` e a `Serial_Receive`, mais a `Serial_Start` e a `Serial_is_open`:
 
 ```{.c include="../../examples/55-usb-serial/usb_serial.c" snippet="use"}
 ```
@@ -264,7 +264,7 @@ O `usb_serial.h` tem as quatro funções:
 
 ## Diga olá
 
-O `main.c` precisa de `delay.h`, `led.h`, `usb.h` e `usb_serial.h`. Um pacote não é uma linha. Quando você digita devagar, vem uma letra em cada um. E quando cola um texto, podem vir três linhas num só. Então a gente vai juntando as letras e responde cada vez que uma linha se completa:
+O `main.c` precisa de `delay.h`, `led.h`, `usb.h` e `usb_serial.h`. Um pacote não é uma linha. Quando você digita devagar, vem uma letra em cada um. E quando cola um texto, podem vir três linhas num só. Então a gente vai juntando as letras e responde cada vez que uma linha se completa. A `collect` junta, e a `answer` responde:
 
 ```{.c include="../../examples/55-usb-serial/main.c" snippet="line"}
 ```

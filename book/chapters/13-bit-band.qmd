@@ -56,7 +56,7 @@ Nobody wants to work out `0x42218194` by hand each time. Copy your project from 
 #endif
 ```
 
-In the middle comes the formula. Yes, it looks terrible. Take it one piece at a time, and follow `0x40010C0C`, the ODR of port B, on its way through:
+In the middle comes the formula, in two macros: `ALIAS` works out the bit-band address, and `BIT` reads or writes there. Yes, it looks terrible. Take it one piece at a time, and follow `0x40010C0C`, the ODR of port B, on its way through:
 
 :::: {.code-notes}
 ```{.c include="../../examples/13-bit-band/bits.h" snippet="alias"}
@@ -74,7 +74,7 @@ You don't have to be able to write this yourself. Type it in once, and from now 
 
 ## Names for all the pins
 
-Now it gets nice. We give every pin a short name, once for writing and once for reading:
+Now it gets nice. We give every pin a short name, `PAout(n)` to `PGout(n)` for writing, and `PAin(n)` to `PGin(n)` for reading:
 
 ```{.c include="../../examples/13-bit-band/bits.h" snippet="pins"}
 ```
@@ -157,13 +157,13 @@ It writes to IDR, and that one is only for listening. The chip doesn't complain,
 
 1. Make DS1 blink, with just one line and the delay in the loop.
 2. Make DS0 and DS1 take turns again, like in @sec-library-led. How short can you make it?
-3. A clock switch is only a bit, too. Can you switch on the clock of port E with `BIT(RCC->APB2ENR, 6) = 1;`, without the library? In `LED_Init`, take `| LED1_CLOCK` out of the library's line, put yours below it, and see if DS1 still works.
+3. A clock switch is only a bit, too. Can you switch on the clock of port E with `BIT(RCC->APB2ENR, 6) = 1;`, without the library? In `LED_Init`, take `| LED1_CLOCK` out of the `RCC_APB2PeriphClockCmd` line, put yours below it, and see if DS1 still works.
 
 ## What we changed from the original {.unnumbered}
 
 This chapter follows chapter 13 of the original guide (PDF pages 145 to 153), with a few differences:
 
-- It writes down the addresses of all 14 registers one by one. We let the compiler take them from ST's struct.
+- It writes down the addresses of all 14 registers, ODR and IDR of each port, one by one. We let the compiler take them from ST's struct.
 - The comments next to its addresses are wrong for ports F and G. (The program itself is right.)
 - It puts everything into a file called `system.h`, in a folder for things that all projects share. Ours is called `bits.h`, because that's what's in it.
 - We tried two of the bit-band addresses on the board, and also what happens with a 2 and a 3.

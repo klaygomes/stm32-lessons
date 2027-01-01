@@ -51,7 +51,7 @@ E no `dac.c`, que inclui o `dac.h`, a gente escreve a `DAC1_Init`. Ela começa p
 
 Tem coisa esquisita aí, não tem? A gente quer que uma tensão *saia*, e configura o pino como *entrada* analógica. É assim mesmo que se faz. Assim que você liga o DAC, ele toma conta do pino, não importa o que foi dito antes. O `AIN` só garante que todo o resto fique fora do caminho, sem gastar energia à toa.
 
-Depois vem a struct, com o `ENABLE` no final:
+Depois vem a struct, `DAC_InitTypeDef`, com o `ENABLE` no final:
 
 ```{.c include="../../examples/31-dac/dac.c" snippet="form" dedent=4}
 ```
@@ -92,7 +92,7 @@ E esse "quase" é quanto? A gente tem um ADC, então vamos descobrir! Neste chip
 
 ## Diga um número
 
-Depois disso tudo, usar o DAC é uma linha só:
+Depois disso tudo, usar o DAC é uma linha só, a `DAC1_Write`:
 
 ```{.c include="../../examples/31-dac/dac.c" snippet="write"}
 ```

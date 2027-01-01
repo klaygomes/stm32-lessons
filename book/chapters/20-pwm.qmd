@@ -80,17 +80,17 @@ First, the numbers. There's no `SystemInit` in this project, so the chip runs at
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="settings"}
 ```
 
-Next, the clocks. You may remember `AFIO` from @sec-external-interrupts, where it connected pins to interrupts. It also looks after remapping, so we need it again here. Forget this one and the remap simply won't happen.
+Next, `clocks_on` switches on the clocks. You may remember `AFIO` from @sec-external-interrupts, where it connected pins to interrupts. It also looks after remapping, so we need it again here. Forget this one and the remap simply won't happen.
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="clocks_on"}
 ```
 
-Now we connect the timer to the LED. The first line is the partial remap we just saw. The other two hand PB5 over to the timer. It's still a push-pull output, as in @sec-first-led, but from now on the timer drives it and we don't touch it ourselves.
+Now we connect the timer to the LED, in `connect_timer_to_led`. The first line is the partial remap we just saw. The other two hand PB5 over to the timer. It's still a push-pull output, as in @sec-first-led, but from now on the timer drives it and we don't touch it ourselves.
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="connect_timer_to_led"}
 ```
 
-Then comes the PWM itself. It looks like a lot, but don't worry, you've already met half of it.
+Then comes `start_pwm`, which sets up the PWM itself and starts it. It looks like a lot, but don't worry, you've already met half of it.
 
 :::: {.code-notes}
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="start_pwm"}
@@ -109,12 +109,12 @@ You might be wondering about the bits marked "buffer" and "between cycles". They
 If that part doesn't quite click yet, leave it for now. Everything else still makes sense without it.
 :::
 
-At this point the PWM is already running, but the brightness never changes. To make it breathe, we need to keep moving `CCR2` up and down, with a tiny wait after each step. SysTick isn't in this project, but our old counting loop is good enough for that:
+At this point the PWM is already running, but the brightness never changes. To make it breathe, we need to keep moving `CCR2` up and down, with a tiny wait after each step. SysTick isn't in this project, but our old counting loop, `delay`, is good enough for that:
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="delay"}
 ```
 
-Next, one small function turns a step into a number for `CCR2`, and `main` walks the steps up and down. (Never mind the `step * step` yet.)
+Next, one small function, `set_brightness`, turns a step into a number for `CCR2`, and `main` walks the steps up and down. (Never mind the `step * step` yet.)
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="set_brightness"}
 ```
@@ -147,18 +147,18 @@ make flash-usb
 Give it a second, and DS0 should start breathing, about three seconds per breath. Nice, isn't it?
 
 ::: {.mascot .broccoli}
-Still dark, or just stuck on? Go back to the part where we connected the timer to the LED, and check the remap and the pin setup first.
+Still dark, or just stuck on? Go back to `connect_timer_to_led`, and check the remap and the pin setup first.
 :::
 
 ## The same with the library
 
-Now that you've seen every bit, here's the shortcut. In a copy of your project from @sec-timers, almost everything looks familiar: the clocks, the struct for the pin (with `GPIO_Mode_AF_PP`, because the timer drives it), and the struct for the timer. There's one line for the remap:
+Now that you've seen every bit, here's the shortcut. In a copy of your project from @sec-timers, almost everything looks familiar: the clocks, the `GPIO_InitTypeDef` struct for the pin (with `GPIO_Mode_AF_PP`, because the timer drives it), and the `TIM_TimeBaseInitTypeDef` one for the timer. There's one line for the remap:
 
 ```c
 GPIO_PinRemapConfig(GPIO_PartialRemap_TIM3, ENABLE);
 ```
 
-And there's one new struct, for the channel. Can you find all the pieces again?
+And there's one new struct, `TIM_OCInitTypeDef`, for the channel. Can you find all the pieces again?
 
 :::: {.code-notes}
 ```{.c include="../../examples/20-pwm-library/pwm.c" snippet="channel" dedent=4}

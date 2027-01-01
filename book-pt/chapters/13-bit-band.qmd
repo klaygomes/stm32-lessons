@@ -56,7 +56,7 @@ Ninguém quer calcular `0x42218194` na mão toda vez. Copie o projeto do @sec-li
 #endif
 ```
 
-No meio vai a fórmula. Sim, ela é feia de doer. Vá um pedaço de cada vez e acompanhe o `0x40010C0C`, o ODR da porta B, passando por ela:
+No meio vai a fórmula, em duas macros: `ALIAS` calcula o endereço de bit-band, e `BIT` lê ou escreve nele. Sim, ela é feia de doer. Vá um pedaço de cada vez e acompanhe o `0x40010C0C`, o ODR da porta B, passando por ela:
 
 :::: {.code-notes}
 ```{.c include="../../examples/13-bit-band/bits.h" snippet="alias"}
@@ -74,7 +74,7 @@ Não precisa saber escrever isso de cabeça. Digite uma vez e, daqui em diante, 
 
 ## Um nome para cada pino
 
-Agora vem a parte boa. Cada pino ganha um nome curtinho, um para escrever e outro para ler:
+Agora vem a parte boa. Cada pino ganha um nome curtinho, de `PAout(n)` a `PGout(n)` para escrever e de `PAin(n)` a `PGin(n)` para ler:
 
 ```{.c include="../../examples/13-bit-band/bits.h" snippet="pins"}
 ```
@@ -157,13 +157,13 @@ O código escreve no IDR, que só serve para escutar. O chip não reclama, só i
 
 1. Faça o DS1 piscar, com uma linha só e o delay dentro do loop.
 2. Faça o DS0 e o DS1 se revezarem de novo, como no @sec-library-led. Quão curto você consegue deixar?
-3. O interruptor de um clock também é só um bit. Dá para ligar o clock da porta E com `BIT(RCC->APB2ENR, 6) = 1;`, sem a biblioteca? Na `LED_Init`, tire o `| LED1_CLOCK` da linha da biblioteca, coloque a sua logo abaixo e veja se o DS1 continua funcionando.
+3. O interruptor de um clock também é só um bit. Dá para ligar o clock da porta E com `BIT(RCC->APB2ENR, 6) = 1;`, sem a biblioteca? Na `LED_Init`, tire o `| LED1_CLOCK` da linha do `RCC_APB2PeriphClockCmd`, coloque a sua logo abaixo e veja se o DS1 continua funcionando.
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 
 Este capítulo segue o capítulo 13 do guia original (páginas 145 a 153 do PDF), com algumas diferenças:
 
-- Ele escreve os endereços de todos os 14 registradores, um por um. A gente deixa o compilador tirar da struct da ST.
+- Ele escreve os endereços de todos os 14 registradores, o ODR e o IDR de cada porta, um por um. A gente deixa o compilador tirar da struct da ST.
 - Os comentários ao lado dos endereços do original estão errados para as portas F e G. (O programa em si está certo.)
 - Ele coloca tudo num arquivo chamado `system.h`, numa pasta para o que todos os projetos dividem. O nosso se chama `bits.h`, porque é o que tem dentro.
 - Testamos dois endereços de bit-band na placa, e também o que acontece com um 2 e com um 3.

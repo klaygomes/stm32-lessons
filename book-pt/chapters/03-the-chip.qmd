@@ -87,7 +87,7 @@ Hora de abrir a tampa. É difícil acreditar no tanto de coisa que colocaram num
 - **Mais memória:** uma parte chamada FSMC liga memória extra, ou uma tela.
 - **Debug:** o debugger só precisa de dois fios, usando um negócio chamado SWD. Também existe o JTAG, mais antigo, que precisa de mais.
 - **DMA:** 12 canais que levam dados de um lado para outro enquanto o processador cuida da vida dele.
-- **Timers:** oito ao todo, sendo quatro de uso geral, dois básicos e dois avançados. Fora um pequenininho dentro do processador e dois *watchdogs*, os cães de guarda, que reiniciam o programa quando ele trava.
+- **Timers:** oito ao todo, sendo quatro de uso geral, dois básicos e dois avançados. Fora o SysTick, um pequenininho dentro do processador, e dois *watchdogs*, os cães de guarda, que reiniciam o programa quando ele trava.
 - **Conversar com o mundo:** cinco portas seriais, três SPI, dois I2C, uma USB, uma CAN e uma SDIO para cartões de memória.
 
 ::: {.mascot .cauliflower}
@@ -179,8 +179,8 @@ Quase todos estão mantendo o chip vivo. Mais de vinte levam energia para dentro
 
 Este capítulo segue o capítulo 3 do guia original (páginas 27 a 37 do PDF), com algumas diferenças:
 
-- Lá, todos os periféricos são ligados por um registrador só, o RCC_AHBENR. Esse só vale para o que está no barramento AHB. O APB1 e o APB2 têm os deles.
-- O original conta 11 timers. A gente conta à parte o pequeno do processador e os dois watchdogs.
+- Lá, todos os periféricos são ligados por um registrador só, o RCC_AHBENR. Esse só vale para o que está no barramento AHB. O APB1 e o APB2 têm os deles, o RCC_APB1ENR e o RCC_APB2ENR.
+- O original conta 11 timers. A gente conta à parte o SysTick, o pequeno do processador, e os dois watchdogs.
 - O guia diz que a maioria dos pinos aguenta 5 V e cita só os analógicos como exceção. Há mais alguns, por isso mandamos você para o datasheet.
 - Lá aparecem processadores ARM antigos, os nomes das arquiteturas da ARM, uma comparação do STM32 com os chips de 8 bits da ST e um desenho com os 144 pinos. Tudo isso ficou de fora.
 - O original diz que dá para rodar o chip um pouco acima de 72 MHz. A ST não garante que funcione, então a gente não recomenda.

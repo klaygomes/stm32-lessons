@@ -68,7 +68,7 @@ That somebody is this file. It cleans up, so that `main` can walk in and find th
 What happens between the reset and main, in a program with two variables: lives, which starts at 3, and score.
 :::
 
-The file starts by introducing a few names. They belong to addresses that somebody else will fill in, and we'll meet that somebody in a minute. Only the addresses matter, which is why you'll see an `&` in front of them later:
+The file starts by introducing a few names. They belong to addresses that the linker script, `linker.ld`, will fill in, and we'll meet it in a minute. Only the addresses matter, which is why you'll see an `&` in front of them later:
 
 :::: {.code-notes}
 ```{.c include="../../examples/07-empty-project/startup.c" snippet="names"}
@@ -92,12 +92,12 @@ And here's the function that does all the work, `Reset_Handler`. It's shorter th
 4. `main();` Only now is it your turn. And if `main` ever comes back, the endless loop below catches it.
 ::::
 
-But how does the chip know that it should start *here*? It's surprisingly simple. In @sec-minimal-system we saw that the chip starts in flash. There, it always reads two numbers: the first one says where the *stack* begins, the notepad a program uses while it works. The second one is the address where the code starts. So we just have to put the right two numbers at the very beginning:
+But how does the chip know that it should start *here*? It's surprisingly simple. In @sec-minimal-system we saw that the chip starts in flash. There, it always reads two numbers: the first one says where the *stack* begins, the notepad a program uses while it works. The second one is the address where the code starts. So we just have to put the right two numbers at the very beginning, in a list called `vectors`, below a little function called `Default_Handler`:
 
 ```{.c include="../../examples/07-empty-project/startup.c" snippet="vectors"}
 ```
 
-There they are, right at the top: `_stack_top` and `Reset_Handler`. The whole list is called the *vector table*. The other entries are for special occasions, mostly for when something goes badly wrong. For now, they all lead to a function that simply stops.
+There they are, right at the top: `_stack_top` and `Reset_Handler`. The whole list is called the *vector table*. The other entries are for special occasions, mostly for when something goes badly wrong. For now, they all lead to `Default_Handler`, which simply stops.
 
 And why `vectors[16]`? These are the 16 places ARM defined for the processor, the same in every Cortex-M3: the stack address and the *exceptions*, such as the reset, the faults, and SysTick, with five of them empty.
 
@@ -153,7 +153,7 @@ You've met `-mcpu` and `-mthumb`. The rest is us being fussy:
 
 - `-Og -g` keeps the program easy to follow with a debugger.
 - `-Wall -Wextra` means "complain about everything that looks suspicious". It's annoying, and it's usually right.
-- `-ffreestanding` says that there's no operating system around to help. The long one after it stops the compiler from being too clever: it would like to replace our two loops with ready-made functions, and we don't have those.
+- `-ffreestanding` says that there's no operating system around to help. `-fno-tree-loop-distribute-patterns` stops the compiler from being too clever: it would like to replace our two loops with the ready-made `memcpy` and `memset`, and we don't have those.
 - `-nostdlib` leaves out the usual libraries, and `-T linker.ld` hands over our linker script.
 
 Then comes a part that finds out which system you're on. Windows calls its ports `COM3` and deletes files in its own way, and this takes care of it:
@@ -178,7 +178,7 @@ And then the heart of it, the *rules*. They make two files: `main.elf`, the fini
 3. `arm-none-eabi-size` Prints how big the program is.
 ::::
 
-A rule is like a line in a recipe book. Before the colon there's what you want to make, after it what you need for that, and below it how it's done. So when you ask for `main.bin`, make sees that it needs `main.elf` first, and for that one it needs our four files. And if none of those has changed since the last time, it doesn't do anything at all. (When you add a `.c` file of your own one day, put its name into that rule, in both lines.)
+A rule is like a line in a recipe book. Before the colon there's what you want to make, after it what you need for that, and below it how it's done. So when you ask for `main.bin`, make sees that it needs `main.elf` first, and for that one it needs `main.c`, `startup.c`, `registers.h` and `linker.ld`. And if none of those has changed since the last time, it doesn't do anything at all. (When you add a `.c` file of your own one day, put its name into that rule, in both lines.)
 
 ::: {.pencil}
 You've built the project. Then you open the `Makefile`, change `-Og` to `-Os`, save it, and type `make`. What happens?
@@ -194,7 +194,7 @@ The last few are for sending the program to the board and for tidying up:
 ```{.makefile include="../../examples/07-empty-project/Makefile" start-line=21 end-line=30}
 ```
 
-That's the long command from @sec-your-board, and you'll never have to type it again. `make flash-usb` is enough. The last line of the file tells make that `flash-usb`, `flash` and `clean` are jobs to do, not files to look for.
+That's the long command from @sec-your-board, and you'll never have to type it again. `make flash-usb` is enough. The last line, `.PHONY`, tells make that `flash-usb`, `flash` and `clean` are jobs to do, not files to look for.
 
 ::: {.mascot .broccoli}
 Careful with the spaces in this file. The lines below a rule must start with a real *tab*, not with spaces. If make says "missing separator", that's what happened, and the number tells you the line. It's a sneaky one, because you can't see the difference.

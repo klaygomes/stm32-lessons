@@ -42,14 +42,16 @@ Copy your `adc` project and call it `temperature`. We make two new files. `tempe
 ```{.c include="../../examples/29-internal-temperature/temperature.h"}
 ```
 
-And `temperature.c` asks for `adc.h`, `delay.h` and `temperature.h`, and starts like this:
+And `temperature.c` includes `adc.h`, `delay.h` and `temperature.h`, and starts with `Temperature_Init`:
 
 ```{.c include="../../examples/29-internal-temperature/temperature.c" snippet="init"}
 ```
 
-You already know `ADC1_Init`. It also sets up the pin for the knob, which we don't need today, but it does no harm. The line after it is the new one. It wakes up both channels with a single bit, `TSVREFE`. (ST tells the whole story in [its manual]{manual="11.10"}.) Then we give them 10 microseconds, because that's how long the sensor may take to get going.
+You already know `ADC1_Init`. It also sets up the pin for the knob, which we don't need today, but it does no harm. The line after it, `ADC_TempSensorVrefintCmd`, is the new one. It wakes up both channels with a single bit, `TSVREFE`. (ST tells the whole story in [its manual]{manual="11.10"}.) Then we give them 10 microseconds, because that's how long the sensor may take to get going.
 
 ## Read it
+
+`Temperature_Read` asks channel 17 first, and then the sensor:
 
 :::: {.code-notes}
 ```{.c include="../../examples/29-internal-temperature/temperature.c" snippet="read"}
@@ -70,7 +72,7 @@ There are three ADCs. Can I ask the second or the third one?
 
 There's one thing that you have to be careful with. This sensor charges the ADC's capacitor only slowly, and ST wants a sampling time of about 17 microseconds. Our `ADC1_Measure` uses the longest setting. At 12 MHz, 239.5 cycles are 20 microseconds, so we're fine.
 
-In the `Makefile`, add `temperature.c` to the list. In `main.c`, ask for `temperature.h` instead of `adc.h`. The new `main` prints the temperature twice per second:
+In the `Makefile`, add `temperature.c` to the list. In `main.c`, include `temperature.h` instead of `adc.h`. The new `main` prints the temperature twice per second:
 
 ```{.c include="../../examples/29-internal-temperature/main.c" snippet="main"}
 ```

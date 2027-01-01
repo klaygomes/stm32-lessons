@@ -95,11 +95,11 @@ And step 3, what's that about? The flash and the processor don't quite agree:
 
 At the end you have SYSCLK, AHB, and APB2 at 72 MHz, and APB1 at 36. These are the numbers to keep in your head, because from now on, nearly everything starts there.
 
-If you'd like a different speed, there's a list near the top of the file, with lines like `SYSCLK_FREQ_36MHz`. You could swap the comments around. But all of your projects share this file, and they'd all change at once! So let's write our own function instead.
+If you'd like a different speed, there's a list near the top of `system_stm32f10x.c`, with lines like `SYSCLK_FREQ_36MHz`. You could swap the comments around. But all of your projects share this file, and they'd all change at once! So let's write our own function instead.
 
 ## Turn it down yourself
 
-Copy your project from @sec-library-led and call it `clocks`. In `main.c`, put this function above `main`:
+Copy your project from @sec-library-led and call it `clocks`. In `main.c`, put `run_from_crystal` above `main`. It moves the chip onto the PLL at the speed you ask for:
 
 :::: {.code-notes}
 ```{.c include="../../examples/12-clocks/main.c" snippet="clock"}
@@ -198,7 +198,7 @@ APB1 runs at 72 MHz, and it's only made for 36. It should be `RCC_HCLK_Div2`. It
 ## Your turn
 
 1. Let DS0 blink at 48 MHz. Which two numbers do you need? How long should each blink take? Work it out first, then check.
-2. Make a version of the function that doesn't need the crystal, with `RCC_PLLSource_HSI_Div2`. Which lines can go?
+2. Make a version of `run_from_crystal` that doesn't need the crystal, with `RCC_PLLSource_HSI_Div2`. Which lines can go?
 3. Blink five times at 72 MHz, then five times at 24, and start over. Can you see your chip shift gears?
 
 ## What we changed from the original {.unnumbered}
@@ -207,5 +207,5 @@ This chapter follows chapter 12 of the original guide (PDF pages 133 to 144), wi
 
 - It prints all of `SystemInit`. We tell its story in six steps, and explain why the flash has to wait.
 - Its homework asks you to run the chip faster than 72 MHz to see what happens. We'd rather not.
-- Our function also updates `SystemCoreClock`, so the rest of the library knows the new speed.
+- Our `run_from_crystal` also updates `SystemCoreClock`, so the rest of the library knows the new speed.
 - We measured the three speeds on the board.

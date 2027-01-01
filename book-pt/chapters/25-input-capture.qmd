@@ -55,7 +55,7 @@ Agora o timer. 72 milhões divididos por 72 dá um milhão por segundo, então c
 ```{.c include="../../examples/25-input-capture/capture.c" snippet="timer" dedent=4}
 ```
 
-E aí vem novidade, a struct de um canal de captura de entrada:
+E aí vem novidade, a struct de um canal de captura de entrada, `TIM_ICInitTypeDef`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/25-input-capture/capture.c" snippet="channel" dedent=4}
@@ -84,7 +84,7 @@ Por último, as interrupções. Desta vez há dois motivos para uma:
 
 ## Qual interrupção foi?
 
-Este é o handler. Parece comprido, mas só faz duas coisas: conta as voltas e guarda as capturas.
+Este é o handler, `TIM5_IRQHandler`. Parece comprido, mas só faz duas coisas: conta as voltas e guarda as capturas.
 
 :::: {.code-notes}
 ```{.c include="../../examples/25-input-capture/capture.c" snippet="handler"}
@@ -93,7 +93,7 @@ Este é o handler. Parece comprido, mas só faz duas coisas: conta as voltas e g
 1. `TIM5->SR` O registrador de status do timer. Uma leitura só mostra as duas flags no mesmo instante.
 2. `rounds * 65536 + ticks` Todas as voltas até agora, mais os ticks. (A `TIM_GetCapture1`, logo acima, também abaixou a flag `CC1`.)
 3. `if (is_high)` O pino desceu, então é hora de subtrair. Um resultado que o programa principal ainda não pegou fica lá.
-4. `TIM_ICPolarity_Falling` Agora é esperar a *outra* borda. (O *OC* no nome da função é de *output compare*, mas ela mexe no mesmo bit.)
+4. `TIM_ICPolarity_Falling` Agora é esperar a *outra* borda. (O *OC* em `TIM_OC1PolarityConfig` é de *output compare*, mas ela mexe no mesmo bit.)
 ::::
 
 E as três linhas com 32768? São para um momento muito raro: o contador recomeça quase no mesmo instante em que o pino muda. Aí as duas flags estão levantadas juntas.
@@ -137,7 +137,7 @@ Pode ser que de vez em quando apareçam uns números bem pequenos, tipo 40 ou 30
 E a precisão? Fizemos o chip imitar o botão no próprio pino 9.000 vezes, por cerca de 700 microssegundos cada, e comparamos. Nunca errou mais que uns poucos microssegundos.
 
 ::: {.mascot .broccoli}
-Não aparece número nenhum? Confira a última linha, a do `TIM_Cmd`, depois o nome do handler, e se está escrito `TIM5` em todo canto. E se os números não têm nada a ver com o tempo do aperto, é bem provável que você esteja medindo as pausas entre um aperto e outro. Aí o `Rising` e o `Falling` estão trocados.
+Não aparece número nenhum? Confira a última linha, a do `TIM_Cmd`, depois o nome do handler, `TIM5_IRQHandler`, e se está escrito `TIM5` em todo canto. E se os números não têm nada a ver com o tempo do aperto, é bem provável que você esteja medindo as pausas entre um aperto e outro. Aí o `Rising` e o `Falling` estão trocados.
 :::
 
 ## E serve para mais o quê?

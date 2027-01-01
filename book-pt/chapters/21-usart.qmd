@@ -81,7 +81,7 @@ O nosso chip tem cinco: USART1 a USART3, mais UART4 e UART5. A USART1 é a que e
 
 ## Preparando tudo
 
-Copie o projeto do @sec-interrupts e chame de `serial`. Os arquivos novos são `usart.h` e `usart.c`. O `.h` a gente preenche no final, quando souber o que vai nele. No `usart.c`, comece com `#include "usart.h"` e uma função vazia:
+Copie o projeto do @sec-interrupts e chame de `serial`. Os arquivos novos são `usart.h` e `usart.c`. O `.h` a gente preenche no final, quando souber o que vai nele. No `usart.c`, comece com `#include "usart.h"` e uma `USART1_Init` vazia, que vai configurar a porta serial:
 
 ```c
 void USART1_Init(uint32_t baud_rate)
@@ -95,7 +95,7 @@ void USART1_Init(uint32_t baud_rate)
 ```{.c include="../../examples/21-usart/usart.c" snippet="pins" dedent=4}
 ```
 
-**Depois, a struct.** Olha o nosso 8N1 aí de novo:
+**Depois, a struct,** a `USART_InitTypeDef`. Olha o nosso 8N1 aí de novo:
 
 :::: {.code-notes}
 ```{.c include="../../examples/21-usart/usart.c" snippet="form" dedent=4}
@@ -111,7 +111,7 @@ void USART1_Init(uint32_t baud_rate)
 8. `USART_Init` Grava tudo nos registradores da USART1.
 ::::
 
-A biblioteca pega o baud rate, calcula como dividir os 72 MHz e escreve o resultado num registrador para nós. Para 115.200 dá exatamente 625, sem sobrar nada, e esse número vai para o `USART1_BRR`.
+A biblioteca pega o baud rate, calcula como dividir os 72 MHz e escreve o resultado no `USART1_BRR` para nós. Para 115.200 dá exatamente 625, sem sobrar nada.
 
 **E a interrupção.** Queremos uma cada vez que chega uma letra. O nome disso é `RXNE`, *read data register not empty* (registrador de leitura não está vazio). Ou seja: chegou carta! Depois ligamos o conjunto todo:
 
@@ -127,18 +127,18 @@ A biblioteca pega o baud rate, calcula como dividir os 72 MHz e escreve o result
 
 ## Mandando
 
-Para mandar uma letra, você escreve ela no registrador de dados, o `USART1_DR`, e a USART cuida de todo o sobe e desce. Mas isso leva um tempinho, cerca de 87 microssegundos. Se você chegar com a próxima cedo demais, empurra a antiga para fora. Então a gente espera o registrador liberar, e a flag disso se chama `TXE`, *transmit register empty* (registrador de transmissão vazio):
+Para mandar uma letra, você escreve ela no registrador de dados, o `USART1_DR`, e a USART cuida de todo o sobe e desce. Mas isso leva um tempinho, cerca de 87 microssegundos. Se você chegar com a próxima cedo demais, empurra a antiga para fora. Então a gente espera o registrador liberar, e a flag disso se chama `TXE`, *transmit register empty* (registrador de transmissão vazio). A `send_char` espera por ela e manda uma letra, e a `send_text` manda um texto inteiro:
 
 ```{.c include="../../examples/21-usart/usart.c" snippet="send"}
 ```
 
-A segunda função faz o serviço com um texto inteiro. Faz tempo que você não precisa desse tipo de C, então vamos com calma: um `char` guarda uma letra, e um texto é só uma fileira delas na memória, com um zero no final. `text` é o endereço da primeira. `*text` é a letra que mora ali, e `text++` passa para o endereço seguinte. Quando dá de cara com o zero, para. (O `const` é uma promessa: a gente só olha, não muda nada.)
+Faz tempo que você não precisa do tipo de C que aparece na `send_text`, então vamos com calma: um `char` guarda uma letra, e um texto é só uma fileira delas na memória, com um zero no final. `text` é o endereço da primeira. `*text` é a letra que mora ali, e `text++` passa para o endereço seguinte. Quando dá de cara com o zero, para. (O `const` é uma promessa: a gente só olha, não muda nada.)
 
 (Se quiser saber quando o último bit saiu mesmo pelo fio, existe outra flag, a `TC`, *transmission complete*, transmissão completa. Você precisa dela se for desligar alguma coisa logo depois de mandar.)
 
 ## Escutando
 
-Receber é mais difícil, porque nunca se sabe quando alguém vai falar. É serviço para uma interrupção. O handler vai juntando as letras, uma atrás da outra, e quando você aperta Enter ele levanta uma flag e avisa: chegou uma linha inteira.
+Receber é mais difícil, porque nunca se sabe quando alguém vai falar. É serviço para uma interrupção. O `USART1_IRQHandler` vai juntando as letras, uma atrás da outra, e quando você aperta Enter ele levanta uma flag, a `line_is_ready`, e avisa: chegou uma linha inteira.
 
 :::: {.code-notes}
 ```{.c include="../../examples/21-usart/usart.c" snippet="receive"}
@@ -159,12 +159,12 @@ Agora já sabemos o que vai no arquivo `.h`, então aqui está o `usart.h`:
 
 ## A sua placa diz olá
 
-Coloque o `usart.c` na lista do `Makefile`, e também o arquivo da ST, `$(DRIVER)/src/stm32f10x_usart.c`, numa linha só dele. Depois jogue fora tudo o que está no `main.c`, inclua `delay.h`, `led.h` e `usart.h` e escreva isto:
+Coloque o `usart.c` na lista do `Makefile`, e também o arquivo da ST, `$(DRIVER)/src/stm32f10x_usart.c`, numa linha só dele. Depois jogue fora tudo o que está no `main.c`, inclua `delay.h`, `led.h` e `usart.h` e escreva a nova `main`:
 
 ```{.c include="../../examples/21-usart/main.c" snippet="main"}
 ```
 
-O loop olha a flag cem vezes por segundo. Se chegou uma linha, devolve com "You said" (você disse) na frente. E o DS0 pisca, para a gente ver que o programa está vivo.
+O loop olha a `line_is_ready` cem vezes por segundo. Se chegou uma linha, devolve com "You said" (você disse) na frente. E o DS0 pisca, para a gente ver que o programa está vivo.
 
 Digite `make flash-usb`. Agora você precisa de um programa que saiba conversar com uma porta serial. A porta é a mesma que você usa para gravar:
 

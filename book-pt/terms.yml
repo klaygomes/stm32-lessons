@@ -1143,3 +1143,12 @@ FA_CREATE_ALWAYS:
 GBUF:
   kind: chip
   tip: "A saída do chip de música para o anel de fora do conector de fone. Fica em mais ou menos 1,2 V e nunca pode encostar no terra."
+SOURCES:
+  kind: idea
+  tip: "A nossa lista, no Makefile, dos arquivos .c que entram no programa."
+PHONY:
+  kind: idea
+  tip: "Uma linha do Makefile que diz quais nomes são tarefas, e não arquivos."
+CYCCNT:
+  kind: chip
+  tip: "O contador de ciclos do processador: soma um a cada ciclo de clock."

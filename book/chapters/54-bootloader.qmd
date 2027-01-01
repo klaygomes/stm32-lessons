@@ -94,7 +94,7 @@ The loader has to get by with 4 KB of RAM. The next 48 KB are the buffer for the
 ```{.c include="../../examples/54-bootloader/buffer.h"}
 ```
 
-And in `buffer.c`, with `buffer.h`, `delay.h`, and `usart.h`, the interrupt catches every byte:
+And in `buffer.c`, with `buffer.h`, `delay.h`, and `usart.h`, the interrupt, `USART1_IRQHandler`, catches every byte:
 
 :::: {.code-notes}
 ```{.c include="../../examples/54-bootloader/buffer.c" snippet="catch"}
@@ -107,7 +107,7 @@ And in `buffer.c`, with `buffer.h`, `delay.h`, and `usart.h`, the interrupt catc
 5. `came < BUFFER_SIZE` What doesn't fit isn't stored, but it's still counted, so we can say that it was too big.
 ::::
 
-How do we know that the file is complete? There's no "The End" in a program. We do it like the original: when nothing has come for a while, it's probably finished. We wait for 200 milliseconds.
+How do we know that the file is complete? There's no "The End" in a program. We do it like the original: when nothing has come for a while, it's probably finished. We wait for 200 milliseconds. `Buffer_has_file` checks that, `Buffer_Size` says how big the file is, and `Buffer_Clear` empties the buffer:
 
 ```{.c include="../../examples/54-bootloader/buffer.c" snippet="size"}
 ```
@@ -118,7 +118,7 @@ After that, `is_closed` is set. If something else comes later, it's a new file, 
 
 Somebody may send us a photo of their cat. If we start that, the chip does whatever the cat looks like in machine language. So we look carefully before we jump.
 
-Every program begins with two numbers: where its stack is, and where its first function is. You know that from your very own `startup.c`! If the first one doesn't point into the RAM, or the second one not into the program itself, it's no program for this place. This is in `launcher.c`, with `launcher.h` and `stm32f10x.h`:
+Every program begins with two numbers: where its stack is, and where its first function is. You know that from your very own `startup.c`! If the first one doesn't point into the RAM, or the second one not into the program itself, it's no program for this place. `Launcher_is_program` looks at both, in `launcher.c`, with `launcher.h` and `stm32f10x.h`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="check"}
@@ -130,7 +130,7 @@ Every program begins with two numbers: where its stack is, and where its first f
 4. `% 2 == 1` Odd, because the lowest bit says "this is Thumb code", and our chip knows no other kind.
 ::::
 
-Writing it into the flash is easy now. You know from @sec-internal-flash how to do it, only there's a small trick in it:
+Writing it into the flash is easy now. You know from @sec-internal-flash how to do it, only there's a small trick in it. `copy` writes, and `Launcher_Copy` decides in which order:
 
 :::: {.code-notes}
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="copy"}
@@ -145,7 +145,7 @@ The loader itself is never touched. So whatever goes wrong while writing, you ca
 
 ## The jump
 
-And now the big moment. How do you start another program? You do what the chip does after a reset. Take the first number as the stack, and jump to the second one.
+And now the big moment. How do you start another program? You do what the chip does after a reset. Take the first number as the stack, and jump to the second one. That's `Launcher_Start`:
 
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="start"}
 ```
@@ -171,27 +171,27 @@ Can we come back?
 
 ## The loader
 
-`main.c` needs `buffer.h`, `delay.h`, `key.h`, `launcher.h`, `led.h`, and `usart.h`. We leave out `printf`, because a loader should be small. So we print numbers ourselves:
+`main.c` needs `buffer.h`, `delay.h`, `key.h`, `launcher.h`, `led.h`, and `usart.h`. We leave out `printf`, because a loader should be small. So we print numbers ourselves. First come two names, `NEW_HOME` and `HOME_SIZE`:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="places"}
 ```
 
-The new program's place in the flash goes from `0x08010000` to the end: `0x70000` is 448 KB, our 512 minus the loader's 64.
+The new program's place in the flash goes from `0x08010000` to the end: `0x70000` is 448 KB, our 512 minus the loader's 64. `send_number` prints a number, and `start` jumps into a program, if there is one:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="help"}
 ```
 
-Before we write something into the flash, we check that it was made for the flash. The upper half of its first function's address has to be `0x0801`:
+Before we write something into the flash, we check that it was made for the flash. The upper half of its first function's address has to be `0x0801`. `first_function_in_buffer` reads that address, and `move_in` does the moving:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="move"}
 ```
 
-When a file has arrived, we say how big it is, and switch on DS1. In "The mailbox is empty." and "That's too much for my mailbox!", the mailbox is our buffer:
+When a file has arrived, we say how big it is, and switch on DS1. In "The mailbox is empty." and "That's too much for my mailbox!", the mailbox is our buffer. This is `report_file`:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="news"}
 ```
 
-And the rest are only the four buttons:
+And the rest, in `main`, are only the four buttons:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="main"}
 ```

@@ -94,7 +94,7 @@ O `buffer.h` mostra o que dá para fazer com ele:
 ```{.c include="../../examples/54-bootloader/buffer.h"}
 ```
 
-E no `buffer.c`, com `buffer.h`, `delay.h` e `usart.h`, a interrupção agarra cada byte:
+E no `buffer.c`, com `buffer.h`, `delay.h` e `usart.h`, a interrupção, `USART1_IRQHandler`, agarra cada byte:
 
 :::: {.code-notes}
 ```{.c include="../../examples/54-bootloader/buffer.c" snippet="catch"}
@@ -107,7 +107,7 @@ E no `buffer.c`, com `buffer.h`, `delay.h` e `usart.h`, a interrupção agarra c
 5. `came < BUFFER_SIZE` O que não cabe não é guardado, mas continua sendo contado, para dar para avisar que era grande demais.
 ::::
 
-Como saber que o arquivo chegou inteiro? Um programa não tem um "Fim" no final. A gente faz como o original: quando passa um tempinho sem chegar nada, provavelmente acabou. Esperamos 200 milissegundos.
+Como saber que o arquivo chegou inteiro? Um programa não tem um "Fim" no final. A gente faz como o original: quando passa um tempinho sem chegar nada, provavelmente acabou. Esperamos 200 milissegundos. A `Buffer_has_file` confere isso, a `Buffer_Size` diz o tamanho do arquivo, e a `Buffer_Clear` esvazia o buffer:
 
 ```{.c include="../../examples/54-bootloader/buffer.c" snippet="size"}
 ```
@@ -118,7 +118,7 @@ Depois disso, o `is_closed` fica em 1. Se chegar mais alguma coisa, é um arquiv
 
 Vai que alguém manda uma foto do gato. Se a gente rodar aquilo, o chip faz seja lá o que o gato queira dizer em linguagem de máquina. Então é bom olhar bem antes de pular.
 
-Todo programa começa com dois números: onde fica a pilha e onde fica a primeira função. Você conhece isso do seu próprio `startup.c`! Se o primeiro não aponta para a RAM, ou o segundo não aponta para dentro do próprio programa, aquilo não é um programa para esse lugar. Isso fica no `launcher.c`, com `launcher.h` e `stm32f10x.h`:
+Todo programa começa com dois números: onde fica a pilha e onde fica a primeira função. Você conhece isso do seu próprio `startup.c`! Se o primeiro não aponta para a RAM, ou o segundo não aponta para dentro do próprio programa, aquilo não é um programa para esse lugar. Quem olha os dois é a `Launcher_is_program`, no `launcher.c`, com `launcher.h` e `stm32f10x.h`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="check"}
@@ -130,7 +130,7 @@ Todo programa começa com dois números: onde fica a pilha e onde fica a primeir
 4. `% 2 == 1` Ímpar, porque o bit mais baixo diz "isto é código Thumb", e o nosso chip não conhece outro tipo.
 ::::
 
-Gravar na flash agora é fácil. Você já aprendeu a fazer isso no @sec-internal-flash, só que tem um truquezinho no meio:
+Gravar na flash agora é fácil. Você já aprendeu a fazer isso no @sec-internal-flash, só que tem um truquezinho no meio. A `copy` grava, e a `Launcher_Copy` decide em que ordem:
 
 :::: {.code-notes}
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="copy"}
@@ -145,7 +145,7 @@ No bootloader, ninguém encosta. Então, se qualquer coisa der errado na gravaç
 
 ## O pulo
 
-E agora o grande momento. Como é que se roda outro programa? Você faz o que o chip faz depois de um reset. Pega o primeiro número como pilha e pula para o segundo.
+E agora o grande momento. Como é que se roda outro programa? Você faz o que o chip faz depois de um reset. Pega o primeiro número como pilha e pula para o segundo. É a `Launcher_Start`:
 
 ```{.c include="../../examples/54-bootloader/launcher.c" snippet="start"}
 ```
@@ -171,27 +171,27 @@ O `launcher.h` tem as três funções:
 
 ## O bootloader
 
-O `main.c` precisa de `buffer.h`, `delay.h`, `key.h`, `launcher.h`, `led.h` e `usart.h`. O `printf` fica de fora, porque um bootloader tem que ser pequeno. Então a gente mesmo imprime os números:
+O `main.c` precisa de `buffer.h`, `delay.h`, `key.h`, `launcher.h`, `led.h` e `usart.h`. O `printf` fica de fora, porque um bootloader tem que ser pequeno. Então a gente mesmo imprime os números. Antes, dois nomes, `NEW_HOME` e `HOME_SIZE`:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="places"}
 ```
 
-O lugar do programa novo na flash vai de `0x08010000` até o fim: `0x70000` são 448 KB, os nossos 512 menos os 64 do bootloader.
+O lugar do programa novo na flash vai de `0x08010000` até o fim: `0x70000` são 448 KB, os nossos 512 menos os 64 do bootloader. A `send_number` imprime um número, e a `start` pula para um programa, se houver um:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="help"}
 ```
 
-Antes de gravar na flash, a gente confere se o programa foi feito para a flash. A metade de cima do endereço da primeira função precisa ser `0x0801`:
+Antes de gravar na flash, a gente confere se o programa foi feito para a flash. A metade de cima do endereço da primeira função precisa ser `0x0801`. A `first_function_in_buffer` lê esse endereço, e a `move_in` faz a mudança:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="move"}
 ```
 
-Quando chega um arquivo, a gente diz o tamanho dele e acende o DS1. Em "The mailbox is empty." (ela está vazia) e "That's too much for my mailbox!" (não cabe nela), a "mailbox" é o nosso buffer:
+Quando chega um arquivo, a gente diz o tamanho dele e acende o DS1. Em "The mailbox is empty." (ela está vazia) e "That's too much for my mailbox!" (não cabe nela), a "mailbox" é o nosso buffer. Esta é a `report_file`:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="news"}
 ```
 
-E o resto são só os quatro botões:
+E o resto, na `main`, são só os quatro botões:
 
 ```{.c include="../../examples/54-bootloader/main.c" snippet="main"}
 ```

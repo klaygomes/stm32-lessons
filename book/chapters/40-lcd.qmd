@@ -88,9 +88,9 @@ Then copy your project from @sec-printf and call it `lcd`. We'll have quite a fe
 ```{.c include="../../examples/40-lcd/lcd.h"}
 ```
 
-Is yours smaller, for example 240 by 320? Then change the two numbers. The poster further down is drawn for a tall screen, so you'll have to move its parts closer together, too.
+Is yours smaller, for example 240 by 320? Then change `LCD_WIDTH` and `LCD_HEIGHT`. The poster further down is drawn for a tall screen, so you'll have to move its parts closer together, too.
 
-`lcd.c` asks for `bits.h`, `delay.h`, and `lcd.h`. The two addresses from above come next, and `#define LIGHT PBout(0)`, for the light behind the screen. (Some screens don't care about that pin, and are always bright.) And then a helper that sends a command with its data:
+`lcd.c` includes `bits.h`, `delay.h`, and `lcd.h`. The two addresses from above, `COMMAND` and `DATA`, come next, and `#define LIGHT PBout(0)`, for the light behind the screen. (Some screens don't care about that pin, and are always bright.) And then `send`, a helper that sends a command with its data, and the macro `SEND`, which calls it:
 
 :::: {.code-notes}
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="send"}
@@ -126,19 +126,19 @@ And `bus_init` tells the FSMC what kind of memory it's supposed to be:
 The screen is slow when we read, and quick when we write. So there are two sets of times, and that's what `ExtendedMode` is for. The numbers are steps of the 72 MHz clock. When you write, WR stays down for five of them, that's 69 billionths of a second. If your picture has strange dots in it, make these numbers bigger, and give the screen more time.
 
 ::: {.mascot .romanesco}
-Did you notice the order? The two pointers get their values *before* `FSMC_NORSRAMStructInit`. That function writes through them. We had it the other way round at first, and our chip crashed on the spot.
+Did you notice the order? The two pointers, `FSMC_ReadWriteTimingStruct` and `FSMC_WriteTimingStruct`, get their values *before* `FSMC_NORSRAMStructInit`. That function writes through them. We had it the other way round at first, and our chip crashed on the spot.
 :::
 
 ## Who are you?
 
-There are many different controllers, and each one has its own little habits. The name is often printed on the back of the screen, like `ILI9481` or `HX8357`. But you can also ask:
+There are many different controllers, and each one has its own little habits. The name is often printed on the back of the screen, like `ILI9481` or `HX8357`. But you can also ask, and that's what `LCD_ReadName` does, with the help of `read_name`:
 
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="name"}
 ```
 
 The ILI9481 answers to command `0xBF`, and many others to `0xD3`. They send some other bytes first, and then their name.
 
-Now we wake the screen up. It's a bit like a morning with a teenager: call, wait, call again, wait.
+Now `LCD_Init` wakes the screen up. It's a bit like a morning with a teenager: call, wait, call again, wait.
 
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="init"}
 ```
@@ -149,7 +149,7 @@ And what's in `settings`? A long list of numbers from the company that made the 
 
 ## A window, and then color after color
 
-How do you paint? You choose a window on the screen, a rectangle. And then you send one color after the other. The controller puts them next to each other, and at the end of the line, it goes on with the next one by itself.
+How do you paint? You choose a window on the screen, a rectangle, with `LCD_Window`. And then you send one color after the other, with `LCD_Color`. The controller puts them next to each other, and at the end of the line, it goes on with the next one by itself.
 
 :::: {.code-notes}
 ```{.c include="../../examples/40-lcd/lcd.c" snippet="window"}
@@ -165,7 +165,7 @@ That's all we need from the screen. *Everything* else is built on top of these t
 
 ## Boxes, lines and circles
 
-The next file is `draw.c`, and it doesn't even know which screen it's painting on. It asks for `stdlib.h`, `draw.h`, `font.h`, and `lcd.h`. In `draw.h`, we need `stdint.h`, then the colors from above, and then there's a list of what it can do:
+The next file is `draw.c`, and it doesn't even know which screen it's painting on. It includes `stdlib.h`, `draw.h`, `font.h`, and `lcd.h`. In `draw.h`, we need `stdint.h`, then the colors from above, and then there's a list of what it can do:
 
 ```c
 void draw_box(int x, int y, int width, int height, uint16_t color);
@@ -176,19 +176,19 @@ void draw_text(int x, int y, const char *text, int size, uint16_t color, uint16_
 void draw_picture(int x, int y, int width, int height, const uint16_t *picture);
 ```
 
-A box is one window, filled with one color. Most of the function makes sure that we don't paint outside of the screen. And a dot is just a very small box:
+A box is one window, filled with one color. Most of `draw_box` makes sure that we don't paint outside of the screen. And a dot, `draw_dot`, is just a very small box:
 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="box"}
 ```
 
 (`x` goes from left to right, and `y` from top to *bottom*. The corner at the top left is 0, 0.)
 
-For a line, we take as many steps as it's long, and put a dot at each of them:
+For a line, `draw_line` takes as many steps as it's long, and puts a dot at each of them:
 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="line"}
 ```
 
-And a circle? We only work out one eighth of it. The other seven are mirror images!
+And a circle? `draw_circle` only works out one eighth of it. The other seven are mirror images!
 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="circle"}
 ```
@@ -205,7 +205,7 @@ We've done that in `font.c`, with 5 by 7 dots for each. That's five columns, and
 This is our C. Click on the dots, and make your own letter! Whatever you like: a heart, a smiley, an ü.
 :::
 
-There are 95 letters and signs, from the space to the `~`, in the same order as in ASCII. So to find a letter, we only take away the number of the space. Then we go through the dots, and paint a little box for each. If the boxes are bigger, the text is bigger, too:
+There are 95 letters and signs, from the space to the `~`, in the same order as in ASCII. So to find a letter, `draw_letter` only takes away the number of the space. Then it goes through the dots, and paints a little box for each, and `draw_text` calls it letter by letter. If the boxes are bigger, the text is bigger, too:
 
 :::: {.code-notes}
 ```{.c include="../../examples/40-lcd/draw.c" snippet="text"}
@@ -216,11 +216,11 @@ There are 95 letters and signs, from the space to the `~`, in the same order as 
 3. `(dots >> row) & 1` Is this dot on? Then its box gets `color`, and if not, `behind`.
 ::::
 
-`font.h` asks for `stdint.h`, and then it only says `extern const uint8_t font[95][5];`. Please don't type `font.c` yourself. [Take ours](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/font.c).
+`font.h` includes `stdint.h`, and then it only says `extern const uint8_t font[95][5];`. Please don't type `font.c` yourself. [Take ours](https://github.com/klaygomes/stm32-lessons/tree/main/examples/40-lcd/font.c).
 
 ## And now a real picture
 
-A picture is even simpler than a letter. It's a long list of colors, one for each pixel. We open a window, and pour them in:
+A picture is even simpler than a letter. It's a long list of colors, one for each pixel. `draw_picture` opens a window, and pours them in:
 
 ```{.c include="../../examples/40-lcd/draw.c" snippet="picture"}
 ```
@@ -237,13 +237,15 @@ Keep an eye on the memory. Every pixel takes two bytes. A picture for the whole 
 
 ## The big moment
 
+`poster`, in `main.c`, uses nearly everything that we've built:
+
 ```{.c include="../../examples/40-lcd/main.c" snippet="poster"}
 ```
 
 ```{.c include="../../examples/40-lcd/main.c" snippet="main"}
 ```
 
-In `main.c`, ask for `draw.h`, `lcd.h`, and `picture.h`. In the `Makefile`, add `lcd.c`, `draw.c`, `font.c`, `picture.c`, and `stm32f10x_fsmc.c` from the library. Then `make flash-usb`, and look at your board. This is what should come:
+In `main.c`, include `draw.h`, `lcd.h`, and `picture.h`. In the `Makefile`, add `lcd.c`, `draw.c`, `font.c`, `picture.c`, and `stm32f10x_fsmc.c` from the library. Then `make flash-usb`, and look at your board. This is what should come:
 
 ::: {#fig-lcd-poster}
 ![](../art/lcd-poster.png){fig-alt="The painted poster: Hello, LCD! in yellow on purple, text in three sizes, circles, two crossing lines, and a sleepy cauliflower that says: I'm on television!" width="240"}

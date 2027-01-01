@@ -45,7 +45,7 @@ Copy your project from @sec-watchdog and call it `window-watchdog`. The old watc
 ```{.c include="../../examples/24-window-watchdog/window.h"}
 ```
 
-`window.c` starts with the two numbers, so nobody has to search for them:
+`window.c` starts with the two numbers, `FULL` and `WINDOW_OPENS`, so nobody has to search for them:
 
 ```c
 #include "window.h"
@@ -55,7 +55,7 @@ Copy your project from @sec-watchdog and call it `window-watchdog`. The old watc
 #define WINDOW_OPENS 0x5F
 ```
 
-And here's the function that starts it all:
+And here's `Window_Start`, which starts it all:
 
 :::: {.code-notes}
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="start"}
@@ -69,12 +69,12 @@ And here's the function that starts it all:
 6. `PreemptionPriority = 0` The highest there is. With only a millisecond, it can't wait for another handler.
 ::::
 
-The rest switches the interrupt on in the NVIC, as in @sec-interrupts. Feeding it means putting the counter back to the top:
+The rest switches the interrupt on in the NVIC, as in @sec-interrupts. Feeding it, in `Window_Feed`, means putting the counter back to the top:
 
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="feed"}
 ```
 
-And our last words:
+And our last words, in `WWDG_IRQHandler`:
 
 ```{.c include="../../examples/24-window-watchdog/window.c" snippet="last_words"}
 ```
@@ -83,7 +83,7 @@ Notice that the handler doesn't feed the watchdog. It says "Help!", and then it 
 
 ## A program with a rhythm
 
-In the `Makefile`, change `watchdog.c` to `window.c`, and `stm32f10x_iwdg.c` to `stm32f10x_wwdg.c`. In `main.c`, ask for `window.h` instead of `watchdog.h`. And this is the new `main`:
+In the `Makefile`, change `watchdog.c` to `window.c`, and `stm32f10x_iwdg.c` to `stm32f10x_wwdg.c`. In `main.c`, include `window.h` instead of `watchdog.h`. And this is the new `main`:
 
 ```{.c include="../../examples/24-window-watchdog/main.c" snippet="main"}
 ```

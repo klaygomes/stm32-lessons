@@ -67,7 +67,7 @@ There are five steps, and you've done most of them before, with other names in t
 ```{.c include="../../examples/19-timers/timer.h"}
 ```
 
-So you'll be able to write `TIM4_Init(7200, 5000)`, just like in the picture. In `timer.c`, ask for `timer.h` and `led.h`, and then fill this function:
+So you'll be able to write `TIM4_Init(7200, 5000)`, just like in the picture. In `timer.c`, include `timer.h` and `led.h`, and then fill in `TIM4_Init`, which sets up TIM4 and starts it:
 
 ```c
 void TIM4_Init(uint32_t divide_by, uint32_t ticks)
@@ -81,7 +81,7 @@ void TIM4_Init(uint32_t divide_by, uint32_t ticks)
 ```{.c include="../../examples/19-timers/timer.c" snippet="clock" dedent=4}
 ```
 
-**Two, the struct.** Here are our two numbers, and this is the only place where we have to think of the minus one:
+**Two, the struct,** `TIM_TimeBaseInitTypeDef`. Here are our two numbers, and this is the only place where we have to think of the minus one:
 
 :::: {.code-notes}
 ```{.c include="../../examples/19-timers/timer.c" snippet="form" dedent=4}
@@ -108,12 +108,12 @@ void TIM4_Init(uint32_t divide_by, uint32_t ticks)
 4. `SubPriority = 3` With preemption 2, our pick in group 2. There's only one interrupt here, so any level from 0 to 3 would work.
 ::::
 
-**Four, go!** Until now, the timer has been standing still. This sets the enable bit in `TIM4_CR1`:
+**Four, go!** Until now, the timer has been standing still. `TIM_Cmd` sets the enable bit in `TIM4_CR1`:
 
 ```{.c include="../../examples/19-timers/timer.c" snippet="start" dedent=4}
 ```
 
-**Five, the handler.** This one goes below, outside of `TIM4_Init`:
+**Five, the handler.** `TIM4_IRQHandler` goes below, outside of `TIM4_Init`:
 
 ```{.c include="../../examples/19-timers/timer.c" snippet="handler"}
 ```
@@ -122,12 +122,12 @@ Why does it ask first what happened? A timer has only one interrupt for many thi
 
 ## Two lights, two speeds
 
-Two files go on the list in your `Makefile`, `timer.c` in the first line, and ST's file for timers at the end:
+Two files go on the list in your `Makefile`, `timer.c` in the first line, and ST's file for timers, `stm32f10x_tim.c`, at the end:
 
 ```{.makefile include="../../examples/19-timers/Makefile" start-line=10 end-line=10}
 ```
 
-Then throw out everything in `main.c`, ask for `delay.h`, `led.h`, and `timer.h`, and write this:
+Then throw out everything in `main.c`, include `delay.h`, `led.h`, and `timer.h`, and write the new `main`:
 
 ```{.c include="../../examples/19-timers/main.c" snippet="main"}
 ```

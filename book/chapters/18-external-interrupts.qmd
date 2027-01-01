@@ -52,7 +52,7 @@ The new part gets two files, `exti.h` and `exti.c`. The header is a short one:
 ```{.c include="../../examples/18-external-interrupts/exti.h"}
 ```
 
-In `exti.c`, ask for `exti.h`, `beep.h`, `key.h`, and `led.h`. And now we need the three steps from last time, plus one at the beginning: we have to connect the pins to their lines. All of this goes into `Button_Interrupts_Init`.
+In `exti.c`, include `exti.h`, `beep.h`, `key.h`, and `led.h`. And now we need the three steps from last time, plus one at the beginning: we have to connect the pins to their lines. All of this goes into `Button_Interrupts_Init`.
 
 **First, the lines.** Which port feeds which line is chosen in a part of the chip called AFIO, a kind of switchboard. Like the ports, AFIO has no clock after a reset, so we have to give it one first. (It's an easy one to forget. EXTI itself doesn't need a clock, but AFIO does.) After a reset, every line is connected to port A.
 
@@ -65,7 +65,7 @@ In `exti.c`, ask for `exti.h`, `beep.h`, `key.h`, and `led.h`. And now we need t
 3. `GPIO_PortSourceGPIOE, GPIO_PinSource2` Line 2 listens to port E, number 4, and the two calls below do the same for lines 3 and 4.
 ::::
 
-**Second, EXTI may send the request.** There's a struct for this, too. Our three buttons to ground want the same thing, so one struct serves all three:
+**Second, EXTI may send the request.** There's a struct for this, too, `EXTI_InitTypeDef`. Our three buttons to ground want the same thing, so one struct serves all three:
 
 :::: {.code-notes}
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="edges" dedent=4}
@@ -83,12 +83,12 @@ In `exti.c`, ask for `exti.h`, `beep.h`, `key.h`, and `led.h`. And now we need t
 
 (Instead of `EXTI_Mode_Interrupt` you can also choose `EXTI_Mode_Event`. Then the processor gets no interrupt at all. EXTI taps another part of the chip on the shoulder instead, for example to start a measurement, and your program doesn't even have to know.)
 
-**Third, the NVIC has to accept it.** You know this struct from @sec-interrupts. We need it four times, and only the interrupt and the sub-priority change, so those two are the parameters of a small function above `Button_Interrupts_Init`. All four get preemption 2: any of the four levels would do, as long as it's the same one.
+**Third, the NVIC has to accept it.** You know this struct, `NVIC_InitTypeDef`, from @sec-interrupts. We need it four times, and only the interrupt and the sub-priority change, so those two are the parameters of `enable_interrupt`, a small function above `Button_Interrupts_Init` that switches one interrupt on. All four get preemption 2: any of the four levels would do, as long as it's the same one.
 
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="nvic"}
 ```
 
-And then it's one call for each interrupt:
+And then it's one `enable_interrupt` call for each interrupt:
 
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="listen" dedent=4}
 ```
@@ -97,7 +97,7 @@ They all have the same preemption priority, so none of them interrupts another. 
 
 ## Four short handlers
 
-And now the handlers, at the end of `exti.c`. Here's the one for KEY_UP:
+And now the handlers, at the end of `exti.c`. Here's `EXTI0_IRQHandler`, the one for KEY_UP:
 
 :::: {.code-notes}
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="handler"}
@@ -107,7 +107,7 @@ And now the handlers, at the end of `exti.c`. Here's the one for KEY_UP:
 2. `EXTI_ClearITPendingBit` EXTI sets a flag in `EXTI_PR`, and this clears it. Forget it, and the handler runs again as soon as it ends, over and over, and your main program never gets another turn.
 ::::
 
-The other three look just the same:
+The other three, for lines 2, 3 and 4, look just the same:
 
 ```{.c include="../../examples/18-external-interrupts/exti.c" snippet="others"}
 ```
@@ -122,12 +122,12 @@ So bouncing doesn't matter with interrupts?
 
 ## And main does nothing
 
-Put the new files on the list in your `Makefile`. There are three more of our own this time, and one more from ST:
+Put the new files on the list in your `Makefile`. There are three more of our own this time, `beep.c`, `key.c` and `exti.c`, and one more from ST, `stm32f10x_exti.c`:
 
 ```{.makefile include="../../examples/18-external-interrupts/Makefile" start-line=5 end-line=10}
 ```
 
-Now `main.c`. Throw out everything that's in there from last time, because its handler lives in `exti.c` now. Ask for `beep.h`, `delay.h`, `exti.h`, `key.h`, and `led.h`, and then it's just this:
+Now `main.c`. Throw out everything that's in there from last time, because its handler lives in `exti.c` now. Include `beep.h`, `delay.h`, `exti.h`, `key.h`, and `led.h`, and then comes just `main`:
 
 ```{.c include="../../examples/18-external-interrupts/main.c" snippet="main"}
 ```
@@ -152,7 +152,7 @@ Is just one button silent? Look at the numbers: does the line fit the pin, and d
 ::: {.callout-tip collapse="true" icon="false"}
 ## You forget the clock for AFIO. Which buttons still work?
 
-Only KEY_UP. AFIO has no clock, so your four calls get lost, and every line stays on port A. That happens to be right for PA0. The other three lines now listen to PA2, PA3, and PA4, where none of your buttons is.
+Only KEY_UP. AFIO has no clock, so your four `GPIO_EXTILineConfig` calls get lost, and every line stays on port A. That happens to be right for PA0. The other three lines now listen to PA2, PA3, and PA4, where none of your buttons is.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}

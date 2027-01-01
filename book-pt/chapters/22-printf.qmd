@@ -44,7 +44,7 @@ Depois crie um arquivo novo, o `printf.c`. Ele começa com `#include <sys/stat.h
 
 Ainda falta um tantinho. A biblioteca acha que está rodando num computador de verdade, com arquivos, teclado e outros programas em volta. Então ela tem mais umas perguntas, e não deixa compilar enquanto ninguém responder.
 
-A única interessante é sobre memória. O `printf` precisa de um espaço para montar as frases, e pede esse espaço com o `malloc`. No @sec-library-project a gente disse que os nossos projetos não têm heap. Bom, agora têm:
+A única interessante é sobre memória. O `printf` precisa de um espaço para montar as frases, e pede esse espaço com o `malloc`. No @sec-library-project a gente disse que os nossos projetos não têm heap. Bom, agora têm, e quem entrega esse espaço, pedaço por pedaço, é a `_sbrk`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/22-printf/printf.c" snippet="memory"}
@@ -56,12 +56,12 @@ A única interessante é sobre memória. O `printf` precisa de um espaço para m
 4. `(void *)-1` O jeito que a biblioteca entende um "foi mal, acabou".
 ::::
 
-As outras perguntas ficam até engraçadas numa placa como a nossa. "Isto é uma tela?" É, por que não. "Dá para ler alguma coisa dela?" Não. "Qual é o número deste programa?" Ah... um?
+As outras perguntas ficam até engraçadas numa placa como a nossa. "Isto é uma tela?" É a `_isatty` perguntando, e é sim, por que não. "Dá para ler alguma coisa dela?" (`_read`) Não. "Qual é o número deste programa?" (`_getpid`) Ah... um?
 
 ```{.c include="../../examples/22-printf/printf.c" snippet="questions"}
 ```
 
-A primeira vale a pena guardar. Como a gente responde que sim para a `_isatty` ("isto é uma tela?"), a biblioteca manda cada linha assim que ela fica pronta. Se a resposta fosse não, ela ia juntar mil letras antes de mandar qualquer coisa, e você ali, sem entender por que a placa não dá um pio.
+A primeira vale a pena guardar. Como a gente responde que sim para "isto é uma tela?", a biblioteca manda cada linha assim que ela fica pronta. Se a resposta fosse não, ela ia juntar mil letras antes de mandar qualquer coisa, e você ali, sem entender por que a placa não dá um pio.
 
 ::: {.mascot .cauliflower}
 Nessas linhas você não precisa mexer nunca mais. Copie o `printf.c` para qualquer projeto que queira conversar, e pode esquecer que ele existe.

@@ -79,24 +79,24 @@ Another chip has the address `0x3C`. Which first byte do you send to write to it
 
 Our microcontroller has two I2C blocks inside that can do all of this by themselves. But they're known to be a bit moody (ST lists their quirks in the chip's *errata sheet*), and the author of the original guide doesn't use them. We don't either. We'd rather wiggle the two pins ourselves, because it's a great way to really understand it. And it works on any pin, of any chip.
 
-Copy your project from @sec-printf and call it `i2c-eeprom`. In `i2c.h`, we give our two lines a name:
+Copy your project from @sec-printf and call it `i2c-eeprom`. In `i2c.h`, we name our two lines `SCL` and `SDA`:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.h"}
 ```
 
-In the circuit drawing, SCL is on PB6 and SDA on PB7. `i2c.c` asks for `delay.h` and `i2c.h`, and starts with the pins:
+In the circuit drawing, SCL is on PB6 and SDA on PB7. `i2c.c` includes `delay.h` and `i2c.h`, and starts with the pins, in `I2C_Pins_Init`:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="pins"}
 ```
 
 `Out_OD`, that's open-drain. Did you notice that we let go of both lines *before* we switch them to output? Otherwise there'd be a short, silly pulse, and somebody might take it seriously.
 
-Then the attention signal and the end, just like in the list:
+Then `I2C_Begin` for the attention signal and `I2C_End` for the end, just like in the list:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="begin"}
 ```
 
-And now a trick that makes everything short. Sending a bit and receiving a bit is nearly the same thing! So one function does both:
+And now a trick that makes everything short. Sending a bit and receiving a bit is nearly the same thing! So one function, `one_bit`, does both:
 
 :::: {.code-notes}
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bit"}
@@ -108,7 +108,7 @@ And now a trick that makes everything short. Sending a bit and receiving a bit i
 4. `SCL = 0` The clock goes low, and SDA may change again.
 ::::
 
-With that, a byte is quickly done, in both directions, from bit 7 down to bit 0:
+With that, `I2C_WriteByte` and `I2C_ReadByte` quickly do a byte, in both directions, from bit 7 down to bit 0:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bytes"}
 ```
@@ -122,17 +122,17 @@ Now that we speak the language, what do we say? This is `eeprom.h`:
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.h"}
 ```
 
-`eeprom.c` asks for `eeprom.h` and `i2c.h`, and has three numbers at the top:
+`eeprom.c` includes `eeprom.h` and `i2c.h`, and has three numbers at the top, `TO_WRITE`, `TO_READ` and `PAGE_SIZE`:
 
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="names"}
 ```
 
-The first question is always: is there anybody? We call the address and see if we get an answer.
+The first question is always: is there anybody? `EEPROM_is_there` calls the address and sees if we get an answer.
 
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="there"}
 ```
 
-To write, we say hello, then *where* in the memory, and then the bytes. The chip moves on to the next place by itself:
+To write, in `EEPROM_Write`, we say hello, then *where* in the memory, and then the bytes. The chip moves on to the next place by itself:
 
 :::: {.code-notes}
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="write"}
@@ -149,7 +149,7 @@ Two things in there may surprise you.
 
 **It has to wait.** Writing takes the chip some time, and while it's busy, it doesn't answer at all. That's actually handy. We simply keep asking "are you there?", until it says yes. Ours needed 1.4 milliseconds. (The original guide always waits 10, to be on the safe side.)
 
-Reading is a bit like a phone call where you change your mind. First we say that we want to write, but we only send the place. Then we begin *again*, without an end, and this time we say that we want to read:
+Reading, in `EEPROM_Read`, is a bit like a phone call where you change your mind. First we say that we want to write, but we only send the place. Then we begin *again*, without an end, and this time we say that we want to read:
 
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="read"}
 ```
@@ -158,7 +158,7 @@ We answer every byte with `ACK`, "more, please!", and the last one with `NACK`.
 
 ## Tell it a secret
 
-In `main.c`, ask for `eeprom.h` and `i2c.h`, and also for `string.h`. When the board starts, it looks whether there's already a secret. A brand-new place in the memory is always `0xFF`, so that's how we know that nothing's there.
+In `main.c`, include `eeprom.h` and `i2c.h`, and also for `string.h`. When the board starts, it looks whether there's already a secret. A brand-new place in the memory is always `0xFF`, so that's how we know that nothing's there.
 
 ```{.c include="../../examples/35-i2c-eeprom/main.c" snippet="main"}
 ```

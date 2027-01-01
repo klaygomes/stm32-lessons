@@ -67,7 +67,7 @@ São cinco passos, e a maioria você já fez, com outros nomes no meio. Copie o 
 ```{.c include="../../examples/19-timers/timer.h"}
 ```
 
-Assim você vai poder escrever `TIM4_Init(7200, 5000)`, igualzinho na figura. No `timer.c`, inclua o `timer.h` e o `led.h` e depois preencha esta função:
+Assim você vai poder escrever `TIM4_Init(7200, 5000)`, igualzinho na figura. No `timer.c`, inclua o `timer.h` e o `led.h` e depois preencha a `TIM4_Init`, que configura o TIM4 e põe ele para contar:
 
 ```c
 void TIM4_Init(uint32_t divide_by, uint32_t ticks)
@@ -81,7 +81,7 @@ void TIM4_Init(uint32_t divide_by, uint32_t ticks)
 ```{.c include="../../examples/19-timers/timer.c" snippet="clock" dedent=4}
 ```
 
-**Dois, a struct.** Aqui vão os nossos dois números, e este é o único lugar onde a gente precisa lembrar do menos um:
+**Dois, a struct,** a `TIM_TimeBaseInitTypeDef`. Aqui vão os nossos dois números, e este é o único lugar onde a gente precisa lembrar do menos um:
 
 :::: {.code-notes}
 ```{.c include="../../examples/19-timers/timer.c" snippet="form" dedent=4}
@@ -108,12 +108,12 @@ void TIM4_Init(uint32_t divide_by, uint32_t ticks)
 4. `SubPriority = 3` Junto com a preempção 2, é a nossa escolha no grupo 2. Aqui só existe uma interrupção, então qualquer nível de 0 a 3 servia.
 ::::
 
-**Quatro, valendo!** Até agora o timer estava parado. Isto liga o bit de habilitação no `TIM4_CR1`:
+**Quatro, valendo!** Até agora o timer estava parado. A `TIM_Cmd` liga o bit de habilitação no `TIM4_CR1`:
 
 ```{.c include="../../examples/19-timers/timer.c" snippet="start" dedent=4}
 ```
 
-**Cinco, o handler.** Este aqui vai lá embaixo, fora da `TIM4_Init`:
+**Cinco, o handler.** O `TIM4_IRQHandler` vai lá embaixo, fora da `TIM4_Init`:
 
 ```{.c include="../../examples/19-timers/timer.c" snippet="handler"}
 ```
@@ -122,12 +122,12 @@ Por que ele pergunta primeiro o que aconteceu? Um timer tem uma interrupção s�
 
 ## Dois LEDs, dois ritmos
 
-Dois arquivos vão para a lista do `Makefile`: o `timer.c` na primeira linha e, no final, o arquivo dos timers da ST:
+Dois arquivos vão para a lista do `Makefile`: o `timer.c` na primeira linha e, no final, o arquivo dos timers da ST, o `stm32f10x_tim.c`:
 
 ```{.makefile include="../../examples/19-timers/Makefile" start-line=10 end-line=10}
 ```
 
-Depois jogue fora tudo o que está no `main.c`, inclua `delay.h`, `led.h` e `timer.h` e escreva isto:
+Depois jogue fora tudo o que está no `main.c`, inclua `delay.h`, `led.h` e `timer.h` e escreva a nova `main`:
 
 ```{.c include="../../examples/19-timers/main.c" snippet="main"}
 ```

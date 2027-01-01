@@ -92,7 +92,7 @@ You know this part by now. Copy your project from @sec-systick, call it `buzzer`
 ```{.c include="../../examples/15-buzzer/beep.h"}
 ```
 
-And this is `beep.c`:
+And this is `beep.c`, with `BEEP_Init`, which gets PB8 ready:
 
 ```{.c include="../../examples/15-buzzer/beep.c"}
 ```
@@ -108,7 +108,7 @@ Add `beep.c` to the first line of the list in your `Makefile`:
 ```{.makefile include="../../examples/15-buzzer/Makefile" start-line=5 end-line=5}
 ```
 
-And in `main.c`, ask for `beep.h` as well, call `BEEP_Init()` below `LED_Init()`, and use this loop:
+And in `main.c`, include `beep.h` as well, call `BEEP_Init()` below `LED_Init()`, and use this loop:
 
 ```{.c include="../../examples/15-buzzer/main.c" snippet="loop" dedent=4}
 ```

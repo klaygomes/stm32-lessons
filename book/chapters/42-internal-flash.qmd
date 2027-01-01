@@ -6,7 +6,7 @@ description: "Your chip has half a megabyte for programs, and yours only needs a
 
 You switch on the radio in your kitchen, and it plays the same station as yesterday, just as loud. Nobody makes a big thing out of that. But you know by now that somebody must have written it down, somewhere.
 
-We've got two chips on our board that could do it. But many boards have neither of them. And do you know what? They don't need to. There's memory inside the microcontroller itself that never forgets, and we've been using it since the very first program: the place where the *program* is.
+We've got two chips on our board that could do it, the EEPROM and the flash chip. But many boards have neither of them. And do you know what? They don't need to. There's memory inside the microcontroller itself that never forgets, and we've been using it since the very first program: the place where the *program* is.
 
 It's 512 KB of flash, and our programs have needed about 5 to 50 of them. The rest is empty.
 
@@ -85,7 +85,7 @@ Copy your project from @sec-buttons and call it `internal-flash`. You don't need
 ```{.c include="../../examples/42-internal-flash/settings.h"}
 ```
 
-`settings.c` asks for `settings.h`, and then we say where our page is:
+`settings.c` includes `settings.h`, and then we say where our page is:
 
 :::: {.code-notes}
 ```{.c include="../../examples/42-internal-flash/settings.c" snippet="place"}
@@ -97,12 +97,12 @@ Copy your project from @sec-buttons and call it `internal-flash`. You don't need
 4. `volatile const uint16_t` We can't write there with `=`, but the flash functions change it, so the compiler has to read it again every time.
 ::::
 
-To read, we look for the first empty place. The number that we want is the one before. And if there isn't any, we take whatever `main` has suggested:
+To read, `Settings_Read` looks for the first empty place, with the help of `first_free_place`. The number that we want is the one before. And if there isn't any, we take whatever `main` has suggested:
 
 ```{.c include="../../examples/42-internal-flash/settings.c" snippet="read"}
 ```
 
-And here's the writing:
+And here's the writing, `Settings_Write`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/42-internal-flash/settings.c" snippet="write"}
@@ -130,7 +130,7 @@ The pause starts at 500 milliseconds. Each press halves it (250, 125, 62, 31), a
 
 (`KEY_Scan` already takes 10 milliseconds, so we just count how often we've been there.)
 
-In `main.c`, ask for `delay.h`, `key.h`, `led.h`, and `settings.h`. In the `Makefile`, take out `beep.c`, and add `settings.c` and `$(DRIVER)/src/stm32f10x_flash.c`. Then `make flash-usb`, and press KEY_UP until you like the speed.
+In `main.c`, include `delay.h`, `key.h`, `led.h`, and `settings.h`. In the `Makefile`, take out `beep.c`, and add `settings.c` and `$(DRIVER)/src/stm32f10x_flash.c`. Then `make flash-usb`, and press KEY_UP until you like the speed.
 
 And now pull the plug. Wait a bit. Plug it in again. It's still blinking at *your* speed!
 

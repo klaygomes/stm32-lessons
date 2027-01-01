@@ -66,12 +66,12 @@ Copy your project from @sec-printf and call it `adc`. The new files are `adc.h` 
 ```{.c include="../../examples/28-adc/adc.h"}
 ```
 
-`adc.c` asks for `adc.h` and `delay.h`, and starts with `ADC1_Init`. First the clocks. The ADC lives on APB2 with its 72 MHz, but do you remember how careful it is? It doesn't want more than 14. Dividing by 6 gives us 12. And the pin becomes a real *analog* one, `AIN`, so that nothing else gets in the way:
+`adc.c` includes `adc.h` and `delay.h`, and starts with `ADC1_Init`. First the clocks. The ADC lives on APB2 with its 72 MHz, but do you remember how careful it is? It doesn't want more than 14. Dividing by 6 gives us 12. And the pin becomes a real *analog* one, `AIN`, so that nothing else gets in the way:
 
 ```{.c include="../../examples/28-adc/adc.c" snippet="clock" dedent=4}
 ```
 
-Then the struct. It looks like a lot, but nearly everything says "keep it simple":
+Then the struct, `ADC_InitTypeDef`. It looks like a lot, but nearly everything says "keep it simple":
 
 ```{.c include="../../examples/28-adc/adc.c" snippet="form" dedent=4}
 ```
@@ -96,6 +96,8 @@ No two ADCs are exactly alike, and each is a little bit off in its own way. That
 
 ## Take a measurement
 
+`ADC1_Measure` takes a channel and gives you its number:
+
 :::: {.code-notes}
 ```{.c include="../../examples/28-adc/adc.c" snippet="measure"}
 ```
@@ -113,7 +115,7 @@ There's also a second list, for channels that are allowed to push in, like an in
 
 ## Turn the knob
 
-Put `adc.c` and `$(DRIVER)/src/stm32f10x_adc.c` on the list in your `Makefile`. In `main.c`, ask for `adc.h`, and the new `main` is short:
+Put `adc.c` and `$(DRIVER)/src/stm32f10x_adc.c` on the list in your `Makefile`. In `main.c`, include `adc.h`, and the new `main` is short:
 
 ```{.c include="../../examples/28-adc/main.c" snippet="main"}
 ```

@@ -42,14 +42,16 @@ Copie o seu projeto `adc` e chame de `temperature`. Vamos criar dois arquivos no
 ```{.c include="../../examples/29-internal-temperature/temperature.h"}
 ```
 
-E o `temperature.c` inclui o `adc.h`, o `delay.h` e o `temperature.h`, e começa assim:
+E o `temperature.c` inclui o `adc.h`, o `delay.h` e o `temperature.h`, e começa pela `Temperature_Init`:
 
 ```{.c include="../../examples/29-internal-temperature/temperature.c" snippet="init"}
 ```
 
-A `ADC1_Init` você já conhece. Ela também arruma o pino do botão giratório, que hoje não vamos usar, mas não faz mal nenhum. A novidade é a linha que vem depois. Ela acorda os dois canais com um bit só, o `TSVREFE`. (A ST conta a história inteira no [manual dela]{manual="11.10"}.) Depois a gente dá 10 microssegundos para eles, porque é o tempo que o sensor pode levar para acordar de vez.
+A `ADC1_Init` você já conhece. Ela também arruma o pino do botão giratório, que hoje não vamos usar, mas não faz mal nenhum. A novidade é a linha que vem depois, `ADC_TempSensorVrefintCmd`. Ela acorda os dois canais com um bit só, o `TSVREFE`. (A ST conta a história inteira no [manual dela]{manual="11.10"}.) Depois a gente dá 10 microssegundos para eles, porque é o tempo que o sensor pode levar para acordar de vez.
 
 ## Hora de ler
+
+A `Temperature_Read` pergunta primeiro ao canal 17, e depois ao sensor:
 
 :::: {.code-notes}
 ```{.c include="../../examples/29-internal-temperature/temperature.c" snippet="read"}

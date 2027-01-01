@@ -73,7 +73,7 @@ git clone --depth 1 --branch R0.16 https://github.com/abbrev/fatfs.git fatfs-r01
 #define FF_NORTC_YEAR     2026
 ```
 
-A primeira deixa a gente preparar um disco novo, e a segunda dá algo parecido com o `printf`, só que para arquivos. `LFN` vem de *long file names*, nomes de arquivo compridos. Depois avisamos que são dois discos e damos a eles nomes fáceis de lembrar, `card` (cartão) e `flash`. As duas últimas dizem que não temos relógio, então todo arquivo vai ser de 2026.
+O `FF_USE_MKFS` deixa a gente preparar um disco novo, e o `FF_USE_STRFUNC` dá algo parecido com o `printf`, só que para arquivos. O `LFN` de `FF_USE_LFN` vem de *long file names*, nomes de arquivo compridos. Com o `FF_VOLUMES` e o `FF_VOLUME_STRS`, avisamos que são dois discos e damos a eles nomes fáceis de lembrar, `card` (cartão) e `flash`. As duas últimas, `FF_FS_NORTC` e `FF_NORTC_YEAR`, dizem que não temos relógio, então todo arquivo vai ser de 2026.
 
 (Cartões de 64 GB para cima costumam vir com um sistema mais novo, o exFAT. Para eles, você também colocaria o `FF_FS_EXFAT` em 1. Isso a gente não testou.)
 
@@ -102,7 +102,7 @@ Escrever no cartão é igualmente fácil. Já o chip de flash dá trabalho! O Fa
 Você está com 512 bytes novos na mão, e o lugar deles é no meio de um setor do chip de flash. Como colocar lá sem perder os outros 3.584?
 :::
 
-Copiamos o setor do chip para a RAM, trocamos a nossa parte e escrevemos tudo de volta:
+A `write_flash` copia o setor do chip para a RAM, troca a nossa parte e escreve tudo de volta:
 
 :::: {.code-notes}
 ```{.c include="../../examples/48-file-system/disk.c" snippet="flash"}
@@ -114,7 +114,7 @@ Copiamos o setor do chip para a RAM, trocamos a nossa parte e escrevemos tudo de
 4. `memcmp(place, data, SMALL) == 0` Nada mudou? Então nem apagamos, porque o chip se gasta.
 ::::
 
-(Por isso, não deixe um programa escrever nele o tempo todo. Para isso, use um cartão.)
+(Por isso, não deixe um programa escrever nele o tempo todo. Para isso, use um cartão.) Já o *escreva* é a `disk_write`:
 
 ```{.c include="../../examples/48-file-system/disk.c" snippet="write"}
 ```
@@ -133,27 +133,27 @@ No `main.c`, inclua o `fatfs/ff.h` e o `key.h`. Temos um diário no chip de flas
 ```{.c include="../../examples/48-file-system/main.c" snippet="names"}
 ```
 
-Para escrever alguma coisa, você abre o arquivo, escreve e fecha. Como um livro de verdade. O `FA_OPEN_APPEND` quer dizer "abra no final, e se não existir, faça um novo":
+Para escrever alguma coisa, a `write_diary` abre o arquivo, escreve e fecha. Como um livro de verdade. O `FA_OPEN_APPEND` quer dizer "abra no final, e se não existir, faça um novo":
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="append"}
 ```
 
-Para ler, passamos por ele linha por linha:
+Para ler, a `show_diary` passa por ele linha por linha:
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="show"}
 ```
 
-Quer saber quais arquivos existem? Dá para abrir uma pasta também e pedir um item depois do outro:
+Quer saber quais arquivos existem? A `list_files` abre uma pasta e pede um item depois do outro:
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="list"}
 ```
 
-E para copiar um arquivo? Lê um pedaço aqui, escreve ali e vai assim até acabar. A função nem sabe que são dois chips completamente diferentes! Ela só enxerga dois nomes:
+E para copiar um arquivo? A `copy_file` lê um pedaço aqui, escreve ali e vai assim até acabar. A função nem sabe que são dois chips completamente diferentes! Ela só enxerga dois nomes:
 
 ```{.c include="../../examples/48-file-system/main.c" snippet="copy"}
 ```
 
-Agora tudo junto:
+Agora tudo junto, na `main`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/48-file-system/main.c" snippet="main"}

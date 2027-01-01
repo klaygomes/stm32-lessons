@@ -16,7 +16,7 @@ Não tem muita coisa no domínio de backup: o RTC e 42 pequenos *registradores d
 
 O domínio de backup também tem um cristal só dele, de **32.768** ciclos por segundo. Que número estranho! Mas divida por dois, e de novo, e de novo, quinze vezes, e você cai em 1 cravado. É por isso que o mesmo cristal está em quase todo relógio de pulso.
 
-Daria para usar o clock lento que já vem dentro do chip, ou um pedaço do cristal rápido. Só que o primeiro não é muito exato, e os dois param quando o cabo sai.
+Daria para usar o clock lento que já vem dentro do chip, o LSI, ou um pedaço do cristal rápido. Só que o primeiro não é muito exato, e os dois param quando o cabo sai.
 
 ## Ele só sabe contar
 
@@ -53,21 +53,21 @@ Copie o seu projeto do @sec-printf e chame de `rtc`. Primeiro vem a matemática,
 ```{.c include="../../examples/34-rtc/calendar.h"}
 ```
 
-O `calendar.c` inclui o `calendar.h` e precisa saber que um dia tem 86.400 segundos (`#define SECONDS_PER_DAY 86400`). Depois vem aquela velha regra dos meses, a que a gente conta nos nós dos dedos:
+O `calendar.c` inclui o `calendar.h` e precisa saber que um dia tem 86.400 segundos (`#define SECONDS_PER_DAY 86400`). Depois, na `days_in_year` e na `days_in_month`, vem aquela velha regra dos meses, a que a gente conta nos nós dos dedos:
 
 ```{.c include="../../examples/34-rtc/calendar.c" snippet="leap"}
 ```
 
 A cada quatro anos, fevereiro tem 29 dias. Mas não a cada cem anos. A não ser a cada quatrocentos. É sério! É por isso que 2000 foi bissexto e 2100 não vai ser.
 
-De segundos para data é como na figura. Quantos dias inteiros? O que sobra é a hora do dia. Depois a gente tira anos inteiros, enquanto der, e então meses inteiros:
+A `from_seconds` vai de segundos para data, como na figura. Quantos dias inteiros? O que sobra é a hora do dia. Depois a gente tira anos inteiros, enquanto der, e então meses inteiros:
 
 ```{.c include="../../examples/34-rtc/calendar.c" snippet="from"}
 ```
 
 E o dia da semana? O primeiro de janeiro de 1970 foi uma quinta-feira, que é o número 4 quando domingo é 0. Daí em diante, são sempre os mesmos sete.
 
-O caminho contrário é mais fácil ainda. É só somar tudo:
+O caminho contrário, o da `to_seconds`, é mais fácil ainda. É só somar tudo:
 
 ```{.c include="../../examples/34-rtc/calendar.c" snippet="to"}
 ```
@@ -76,7 +76,7 @@ Data é cheia de armadilha, então não confiamos no nosso taco. Comparamos os n
 
 ## Ligue o relógio
 
-Agora o relógio em si. O `rtc.h` traz três respostas possíveis na hora da partida, uma flag para "passou um segundo" e um jeito de acertar a hora:
+Agora o relógio em si. O `rtc.h` traz três respostas possíveis na hora da partida com a `RTC_Start`, uma flag para "passou um segundo", a `second_has_passed`, e a `RTC_SetTime` para acertar a hora:
 
 ```{.c include="../../examples/34-rtc/rtc.h"}
 ```
@@ -87,7 +87,7 @@ Quando o seu programa começa, o relógio pode já estar andando, há semanas! Z
 Como o seu programa descobriria se é a primeira partida de todas ou a centésima? Lembre do que sobrevive dentro do chip.
 :::
 
-No `rtc.c`, inclua o `delay.h` e o `rtc.h`. Logo abaixo, a gente precisa de duas coisas: a flag e um número que marca que o relógio já foi configurado.
+No `rtc.c`, inclua o `delay.h` e o `rtc.h`. Logo abaixo, a gente precisa de duas coisas: a flag e um número, o `MARKER`, que marca que o relógio já foi configurado.
 
 ```c
 #define MARKER 0xA0A0
@@ -95,14 +95,14 @@ No `rtc.c`, inclua o `delay.h` e o `rtc.h`. Logo abaixo, a gente precisa de duas
 volatile int second_has_passed;
 ```
 
-Na primeira vez, a gente grava esse número, o `MARKER`, num registrador de backup. Quando o programa começa de novo e encontra o número lá, não mexe em nada.
+Na primeira vez, a gente grava esse número num registrador de backup. Quando o programa começa de novo e encontra o número lá, não mexe em nada.
 
-O cristal é lerdo para começar a oscilar. Pode levar um segundo ou mais, então a gente dá até cinco:
+O cristal é lerdo para começar a oscilar. Pode levar um segundo ou mais, então a `crystal_starts` dá até cinco:
 
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="crystal"}
 ```
 
-E esta é a partida inteira:
+E esta é a partida inteira, a `RTC_Start`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="start"}
@@ -120,7 +120,7 @@ E esta é a partida inteira:
 
 E por que tanta linha com `WaitFor`? O RTC anda num clock próprio, lento. Se o processador, que é rápido, grita alguma coisa para o outro lado, precisa esperar chegar lá. O `WaitForLastTask` quer dizer "entendeu o que eu falei?". E o `WaitForSynchro` espera até dar para confiar no que a gente lê, depois de cada reset.
 
-Acertar a hora é curtinho, e o handler da interrupção também. Como no @sec-interrupts, ele confere o que aconteceu, limpa esse bit e só levanta a nossa flag:
+Acertar a hora, na `RTC_SetTime`, é curtinho, e o `RTC_IRQHandler` também. Como no @sec-interrupts, ele confere o que aconteceu, limpa esse bit e só levanta a nossa flag:
 
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="set"}
 ```
@@ -130,17 +130,17 @@ Acertar a hora é curtinho, e o handler da interrupção também. Como no @sec-i
 
 ## Conte para ele que horas são
 
-Como é que se acerta um relógio que não tem botão para isso? A gente tem uma janela serial onde dá para digitar. No `main.c`, inclua o `calendar.h` e o `rtc.h`, e aí vêm dois ajudantes. Um deles mostra a hora:
+Como é que se acerta um relógio que não tem botão para isso? A gente tem uma janela serial onde dá para digitar. No `main.c`, inclua o `calendar.h` e o `rtc.h`, e aí vêm dois ajudantes. A `show_time` mostra a hora:
 
 ```{.c include="../../examples/34-rtc/main.c" snippet="show"}
 ```
 
-E o outro lê o que você digitou. A `sscanf` é o contrário do `printf`: ela percorre um texto, pesca os números e conta quantos achou.
+E a `read_time` lê o que você digitou. A `sscanf` é o contrário do `printf`: ela percorre um texto, pesca os números e conta quantos achou.
 
 ```{.c include="../../examples/34-rtc/main.c" snippet="read"}
 ```
 
-O resto espera uma de duas coisas, um segundo ou uma linha digitada:
+A `main` espera uma de duas coisas, um segundo ou uma linha digitada:
 
 ```{.c include="../../examples/34-rtc/main.c" snippet="main"}
 ```
@@ -222,7 +222,7 @@ Isso não é invenção. Está no programa original, e só acontece uma vez a ca
 
 ## Agora é com você {#your-turn}
 
-1. Monte um despertador: na hora certa, o buzzer apita. (O RTC tem até um registrador para isso, com `RTC_SetAlarm`. Ele também consegue acordar o chip do standby.)
+1. Monte um despertador: na hora certa, o buzzer apita. (O RTC tem até um registrador de alarme para isso, que a `RTC_SetAlarm` preenche. Ele também consegue acordar o chip do standby.)
 2. Anote num segundo registrador de backup quantas vezes a placa já foi ligada, e imprima.
 3. Se alguém digitar 31 de fevereiro, o que acontece? Teste, e depois dê um jeito nisso.
 

@@ -18,7 +18,7 @@ Parece mágica? Então olhe isto. Em cima, a linha que você já conhece. Embaix
 Um serviço, três maneiras de enxergar. Escolha outro serviço lá em cima.
 :::
 
-Viu? Mágica nenhuma, são registradores com nomes mais bonitos. Às vezes a biblioteca vai por um caminho um pouco diferente do seu. Para colocar um pino em nível baixo, ela usa o BRR, um registrador que só faz isso: escreveu um 1, o pino vai para 0. E para uma saída, primeiro você preenche uma struct com os ajustes (aqui ela se chama `pin`) e depois passa para a função. (E um nome como `GPIO_Pin_5` não é o número 5. É um número com um único 1 no bit 5.)
+Viu? Mágica nenhuma, são registradores com nomes mais bonitos. Às vezes a biblioteca vai por um caminho um pouco diferente do seu. Para colocar um pino em nível baixo, ela usa o BRR, um registrador que só faz isso: escreveu um 1, o pino vai para 0. E para uma saída, primeiro você preenche uma struct `GPIO_InitTypeDef` com os ajustes (aqui ela se chama `pin`) e depois passa para a `GPIO_Init`. (E um nome como `GPIO_Pin_5` não é o número 5. É um número com um único 1 no bit 5.)
 
 Foi por isso que você fez do jeito difícil primeiro: de agora em diante, quando uma dessas funções aprontar alguma, dá para abrir e entender o que está lá dentro.
 
@@ -89,13 +89,13 @@ Os arquivos que importam, e quem inclui quem. Aponte para um deles para saber pa
 
 Os nomes são todos parecidos, mas tem um sistema por trás. Tudo o que começa com `stm32f10x_` é desta família de chips, e o final diz de qual parte ele trata: `gpio` é dos pinos, `tim` dos timers, `rcc` dos clocks. E cada parte vem em dupla. O arquivo `.h` é como um cardápio: ele lista as funções que você pode chamar. O `.c` é a cozinha, onde elas são escritas de verdade.
 
-Mais dois vão cruzar o seu caminho. O `stm32f10x_it.c` é o lugar das funções que reagem a coisas que acontecem de repente. Ele mora na mesma pasta do `stm32f10x_conf.h`. Dá para usar, mas não é obrigatório. E você sabe que nada roda sem um arquivo de startup, então a ST também escreveu alguns. Estão numa pasta chamada `startup`, um para cada tamanho de chip. O nosso seria o que termina em `_hd`, de *high density*, que é o jeito deles de dizer "um monte de flash". Mas a gente já tem um arquivo de startup, e conhece cada linha dele.
+Mais dois vão cruzar o seu caminho. O `stm32f10x_it.c` é o lugar das funções que reagem a coisas que acontecem de repente. Ele mora na mesma pasta do `stm32f10x_conf.h`. Dá para usar, mas não é obrigatório. E você sabe que nada roda sem um arquivo de startup, então a ST também escreveu alguns. Estão numa pasta chamada `startup`, um para cada tamanho de chip. O nosso seria o `startup_stm32f10x_hd.s`, em que `hd` é *high density*, que é o jeito deles de dizer "um monte de flash". Mas a gente já tem o `startup.c`, e conhece cada linha dele.
 
 ## Como procurar as coisas
 
 Ninguém sabe quatrocentas funções de cor. Nem quem usa todo santo dia. Todo mundo procura, e você também vai procurar.
 
-No Windows, dá para abrir o arquivo de ajuda, aquele que termina em `.chm`. Vá em *Modules*, depois em *STM32F10x_StdPeriph_Driver*, escolha uma parte do chip, *GPIO* por exemplo, e lá está a lista de funções.
+No Windows, dá para abrir o arquivo de ajuda, o `stm32f10x_stdperiph_lib_um.chm`. Vá em *Modules*, depois em *STM32F10x_StdPeriph_Driver*, escolha uma parte do chip, *GPIO* por exemplo, e lá está a lista de funções.
 
 Só que tem um jeito que funciona em qualquer lugar e que, sinceramente, é o melhor: ler o arquivo `.c`. O arquivo de ajuda foi feito a partir dos comentários dos arquivos `.c`, então está tudo lá também. Abra o `stm32f10x_gpio.c` no seu editor, procure por `GPIO_ResetBits`, e você vai achar isto, em inglês mesmo:
 

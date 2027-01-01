@@ -47,7 +47,7 @@ Copy your project from @sec-printf and call it `sd-card`. In `card.c`, include `
 ```{.c include="../../examples/47-sd-card/card.c" snippet="names"}
 ```
 
-Below that, a few more things that we'll need: which flags mean trouble, how long we're willing to wait, and what we've learned about the card.
+Below that, a few more things that we'll need: which flags mean trouble (`ERRORS`), how long we're willing to wait (`PATIENCE`), and what we've learned about the card, starting with its `kind`.
 
 ```c
 #define ALL_FLAGS       0x00C007FF
@@ -66,12 +66,12 @@ The six pins get handed over to the SDIO, in a function called `pins_init`. Ther
 ```{.c include="../../examples/47-sd-card/card.c" snippet="pins" dedent=4}
 ```
 
-The clock can be slow or fast. Every card starts slowly, at 400 kHz at most. Later, it can take up to 25 MHz. The SDIO divides our 72 MHz by the number plus 2, so 178 gives exactly 400 kHz:
+The clock can be slow or fast. Every card starts slowly, at 400 kHz at most. Later, it can take up to 25 MHz. Our `set_speed` takes care of that. The SDIO divides our 72 MHz by the number plus 2, so 178 gives exactly 400 kHz:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="speed"}
 ```
 
-And here's how we send a command. We fill in a struct, send it, and wait until there's a response, or until it's clear that there won't be one:
+And here's how we send a command, with `say` (and `say_special`, more on that in a moment). We fill in a struct, send it, and wait until there's a response, or until it's clear that there won't be one:
 
 :::: {.code-notes}
 ```{.c include="../../examples/47-sd-card/card.c" snippet="say"}
@@ -83,7 +83,7 @@ And here's how we send a command. We fill in a struct, send it, and wait until t
 4. `SDIO_FLAG_CTIMEOUT` No response came in time. Then `say` returns 0.
 ::::
 
-When the language was invented, there weren't enough numbers for everything. So some commands are *special*. You first send number 55, "the next one is special", and only then the real one.
+When the language was invented, there weren't enough numbers for everything. So some commands are *special*. You first send number 55, "the next one is special", and only then the real one. That's what `say_special` does.
 
 ::: {.questions}
 `CCRCFAIL` means that the checksum was wrong. And we treat that like a good answer?!
@@ -95,7 +95,7 @@ So we never check any of them?
 
 ## Initialising the card
 
-Now comes the initialisation from the figure. First, we wake the card up, and find out what kind it is:
+Now comes the initialisation from the figure. First, `wake_up` wakes the card up, and finds out what kind it is:
 
 :::: {.code-notes}
 ```{.c include="../../examples/47-sd-card/card.c" snippet="wake"}
@@ -108,28 +108,28 @@ Now comes the initialisation from the figure. First, we wake the card up, and fi
 5. `answer & 1u << 30` "And I'm a big one."
 ::::
 
-And the rest of the initialisation. The card picks its own address, which arrives in the top 16 bits, and we keep it in `my_number`:
+And the rest of the initialisation, in `Card_Init`. The card picks its own address, which arrives in the top 16 bits, and we keep it in `my_number`. `Card_SectorCount` just hands out the size:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="init"}
 ```
 
-At the end, we switch to four wires (that's the `2`) and the faster clock.
+At the end of `Card_Init`, we switch to four wires (that's the `2`) and the faster clock.
 
-There's one ugly part, and that's the size. Every card has a small table with 128 bits about itself, and the size is somewhere in the middle of it, cut into pieces. In big cards, it's in a different place than in small ones. You don't have to understand this, it comes straight from the [rulebook of the SD cards](https://www.sdcard.org/downloads/pls/), the *Physical Layer Specification*:
+There's one ugly part, `count_sectors`, which works out the size. Every card has a small table with 128 bits about itself, and the size is somewhere in the middle of it, cut into pieces. In big cards, it's in a different place than in small ones. You don't have to understand this, it comes straight from the [rulebook of the SD cards](https://www.sdcard.org/downloads/pls/), the *Physical Layer Specification*:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="size"}
 ```
 
 ## Read and write
 
-The most important part is short. We say that we expect 512 bytes, and which way they'll go:
+The most important part is short. In `expect_sector`, we say that we expect 512 bytes, and which way they'll go:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="data"}
 ```
 
 A big card counts in sectors, a small one in bytes. That's what `place_of` is for.
 
-The bytes arrive in a *FIFO*, a buffer with 32 places for four bytes each. We pick them up as quickly as we can:
+The bytes arrive in a *FIFO*, a buffer with 32 places for four bytes each. `Card_Read` picks them up as quickly as it can:
 
 :::: {.code-notes}
 ```{.c include="../../examples/47-sd-card/card.c" snippet="read"}
@@ -142,7 +142,7 @@ The bytes arrive in a *FIFO*, a buffer with 32 places for four bytes each. We pi
 
 As quickly as we can? How quick is that? We measured our loop on the board, counting the processor's own clock cycles. With no card, so without any waiting for data, it needs 118 cycles for four bytes. At full speed, the card could send them in 24! Then the FIFO would overflow, and that's exactly what the flag `RXOVERR` is for. So we've chosen `FAST` in a way that the card leaves us 160 cycles. That's still almost 2 MB per second, and there's some air for an interrupt in between. (If you want more, you need the DMA from @sec-dma.)
 
-Writing is the same thing the other way round. But at the end, we ask "how are you?", again and again, until the card says that it's ready (`READY` is its state "ready for data"). It's still busy with putting our data away, and that can take a while:
+Writing, with `Card_Write`, is the same thing the other way round. But at the end, we ask "how are you?", again and again, until the card says that it's ready (`READY` is its state "ready for data"). It's still busy with putting our data away, and that can take a while:
 
 ```{.c include="../../examples/47-sd-card/card.c" snippet="write"}
 ```

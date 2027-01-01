@@ -65,7 +65,7 @@ PA8 belongs to channel 1 of TIM1, one of the two big timers. So copy your `dac` 
 ```{.c include="../../examples/32-pwm-dac/pwm_dac.h"}
 ```
 
-And `pwm_dac.c`, which asks for `pwm_dac.h`. Most of it will look very familiar, because it's our breathing LED from @sec-pwm again:
+And `pwm_dac.c`, which includes `pwm_dac.h`. Its `PWM_DAC_Init` will look very familiar, because it's mostly our breathing LED from @sec-pwm again:
 
 :::: {.code-notes}
 ```{.c include="../../examples/32-pwm-dac/pwm_dac.c" snippet="init"}
@@ -79,7 +79,7 @@ And `pwm_dac.c`, which asks for `pwm_dac.h`. Most of it will look very familiar,
 
 Why would a timer need an extra bit for that? The big timers were made for motors, and with a motor, you want one main switch that turns off everything at once. We tried what happens without it: the timer runs, everything looks right, and PA8 stays at 0. Not a single pulse!
 
-Choosing a voltage is one line again:
+Choosing a voltage is one line again, in `PWM_DAC_Write`:
 
 ```{.c include="../../examples/32-pwm-dac/pwm_dac.c" snippet="write"}
 ```
@@ -90,7 +90,7 @@ Now we want to measure what comes out, with channel 1 of the ADC, like in @sec-a
 
 Switch the board off and take the cap from J8. Now put it *sideways*: one side on the **lower `ADC` pin** of J8, and the other side on the **pin of J9 right next to it**. If you turn the board over, you'll find `PDC` written there. That's our filter's exit.
 
-In the `Makefile`, `pwm_dac.c` takes the place of `dac.c`, and `stm32f10x_tim.c` the place of `stm32f10x_dac.c`. In `main.c`, ask for `pwm_dac.h` instead of `dac.h`. The rest is nearly the same as before:
+In the `Makefile`, `pwm_dac.c` takes the place of `dac.c`, and `stm32f10x_tim.c` the place of `stm32f10x_dac.c`. In `main.c`, include `pwm_dac.h` instead of `dac.h`. `main` is nearly the same as before:
 
 ```{.c include="../../examples/32-pwm-dac/main.c" snippet="main"}
 ```

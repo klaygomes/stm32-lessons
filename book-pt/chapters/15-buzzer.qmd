@@ -92,7 +92,7 @@ Essa parte você já tira de letra. Copie o projeto do @sec-systick, chame de `b
 ```{.c include="../../examples/15-buzzer/beep.h"}
 ```
 
-E este é o `beep.c`:
+E este é o `beep.c`, com a `BEEP_Init`, que deixa o PB8 pronto:
 
 ```{.c include="../../examples/15-buzzer/beep.c"}
 ```

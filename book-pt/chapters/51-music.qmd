@@ -89,7 +89,7 @@ A `SPI_StructInit` preenche a struct com os valores padrão, e a gente só muda 
 
 O SPI1 mora no APB2. Então o `SLOW` dá cerca de 1,1 milhão de bits por segundo, e o `FAST`, 9 milhões.
 
-Um comando tem sempre quatro bytes. O primeiro diz "escrever" ou "ler". Depois vem o número do registrador, e por fim o valor, com a metade de cima na frente:
+Um comando tem sempre quatro bytes. O primeiro diz "escrever" ou "ler". Depois vem o número do registrador, e por fim o valor, com a metade de cima na frente. A `write` manda um comando desses e a `read` pergunta, as duas depois da `wait_until_ready`, que espera a `Sound_wants_data` dizer que sim:
 
 :::: {.code-notes}
 ```{.c include="../../examples/51-music/sound.c" snippet="registers"}
@@ -105,7 +105,7 @@ Enquanto o DREQ está em nível baixo, o chip ainda está ocupado com o comando 
 
 ## Bom dia!
 
-Agora dá para acordar o chip:
+Agora a `Sound_Init` pode acordar o chip, com um recomeço feito pela `Sound_Restart`:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="init"}
 ```
@@ -118,10 +118,12 @@ No final, a gente pergunta o STATUS. Quatro bits dele dizem a versão do chip, e
 
 ## Mais alto! Não, mais baixo!
 
+Quem cuida do volume é a `Sound_SetVolume`:
+
 ```{.c include="../../examples/51-music/sound.c" snippet="volume"}
 ```
 
-Ué, está de cabeça para baixo, né? O chip não quer saber que *volume* você quer. Ele quer saber quanto é para *tirar*. Com 0, é o máximo que dá, e cada degrau deixa o som meio decibel mais baixo. (O decibel, ou dB, funciona multiplicando, não somando: cada 6 dB a menos cortam pela metade a tensão que vai para o fone, e cerca de 10 dB a menos soam como metade do volume.) Ele guarda um número para cada orelha, os dois no mesmo registrador.
+Ué, está de cabeça para baixo, né? O chip não quer saber que *volume* você quer. Ele quer saber quanto é para *tirar*. Com 0, é o máximo que dá, e cada degrau deixa o som meio decibel mais baixo. (O decibel, ou dB, funciona multiplicando, não somando: cada 6 dB a menos cortam pela metade a tensão que vai para o fone, e cerca de 10 dB a menos soam como metade do volume.) Ele guarda um número para cada orelha, os dois no mesmo registrador, o `VOLUME`.
 
 ::: {.pencil}
 A gente chama `Sound_SetVolume(60)`. Que número vai para cada orelha, e quantos decibéis são?
@@ -134,7 +136,7 @@ A gente chama `Sound_SetVolume(60)`. Que número vai para cada orelha, e quantos
 
 ## Sai algum som daí?
 
-Os engenheiros da Finlândia deixaram um som de teste embutido. É um bipe comprido, e não precisa de arquivo nenhum. Para a primeira tentativa é uma maravilha, porque se você ouvir o bipe, os fios estão todos certos:
+Os engenheiros da Finlândia deixaram um som de teste embutido. É um bipe comprido, e não precisa de arquivo nenhum. Para a primeira tentativa é uma maravilha, porque se você ouvir o bipe, os fios estão todos certos. Quem liga o bipe é a `Sound_Beep`:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="beep"}
 ```
@@ -185,7 +187,7 @@ Agora a gente precisa fingir que isso é um arquivo. Um arquivo **WAV** é tão 
 
 Ela diz: um canal só, 16.000 números por segundo, 8 bits cada um. Como a gente ainda não sabe o tamanho da música, diz que ela é quase sem fim. O chip nem liga.
 
-E aí a gente desenha o som. É um triângulo, que sobe e desce, e vai ficando um pouco mais fraco até chegar a próxima nota. Assim ele lembra uma caixinha de música:
+E aí a gente desenha o som. É um triângulo, que sobe e desce, e vai ficando um pouco mais fraco até chegar a próxima nota. Assim ele lembra uma caixinha de música. A `play_tune` desenha, e a `send` junta os bytes:
 
 :::: {.code-notes}
 ```{.c include="../../examples/51-music/tune.c" snippet="play"}
@@ -202,7 +204,7 @@ E aí a gente desenha o som. É um triângulo, que sobe e desce, e vai ficando u
 
 ## O fim de uma música
 
-Quando o arquivo acaba, ainda pode haver até 2.048 bytes no buffer. Se a gente começar a próxima na mesma hora, corta o finalzinho da anterior. Então o chip ganha bytes de enchimento, que não fazem som nenhum, até todo o resto ser tocado:
+Quando o arquivo acaba, ainda pode haver até 2.048 bytes no buffer. Se a gente começar a próxima na mesma hora, corta o finalzinho da anterior. Então o chip ganha bytes de enchimento, que não fazem som nenhum, até todo o resto ser tocado. Quem faz isso é a `Sound_Finish`, com a `send_filler`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/51-music/sound.c" snippet="finish"}
@@ -214,11 +216,11 @@ Quando o arquivo acaba, ainda pode haver até 2.048 bytes no buffer. Se a gente 
 4. `(read(MODE) & CANCEL)` O chip apaga o bit quando termina. Até lá mandamos mais enchimento, no máximo 64 vezes.
 ::::
 
-A mesma função serve para quando você pede a "próxima" no meio de uma música. Então a antiga ainda toca um tiquinho, e só depois entra a nova.
+A `Sound_Finish` serve também para quando você pede a "próxima" no meio de uma música. Então a antiga ainda toca um tiquinho, e só depois entra a nova.
 
 ## O que você está tocando?
 
-Depois dos primeiros bytes, o chip já sabe o que tem na mão. Ele anota, e a gente pode perguntar:
+Depois dos primeiros bytes, o chip já sabe o que tem na mão. Ele anota, e a gente pode perguntar, com a `Sound_Kind`. Já a `Sound_Seconds` pergunta em que ponto está:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="kind"}
 ```
@@ -234,24 +236,24 @@ static const char *folder = "card:/music";
 static int volume = 60;
 ```
 
-As músicas são encontradas do mesmo jeito que as fotos do nosso porta-retratos:
+As músicas são encontradas do mesmo jeito que as fotos do nosso porta-retratos, com a `is_song` e a `find_song`:
 
 ```{.c include="../../examples/51-music/main.c" snippet="find"}
 ```
 
 (Os arquivos escondidos do Mac ficam de fora aqui também. Esses você não vai querer *ouvir*.)
 
-O volume sobe e desce de 5 em 5:
+A `change_volume` sobe e desce o volume de 5 em 5:
 
 ```{.c include="../../examples/51-music/main.c" snippet="volume"}
 ```
 
-Agora os botões. Até hoje a gente sempre usou a `KEY_Scan`, só que ela leva 10 milissegundos toda vez. E você acabou de ver que, com uma música de CD, um buffer cheio não dura nem 12! Então desta vez a gente só dá uma olhada bem rápida, e só espera um instantinho quando alguma coisa mudou:
+Agora os botões. Até hoje a gente sempre usou a `KEY_Scan`, só que ela leva 10 milissegundos toda vez. E você acabou de ver que, com uma música de CD, um buffer cheio não dura nem 12! Então desta vez a gente só dá uma olhada bem rápida, e só espera um instantinho quando alguma coisa mudou. É a `new_key`:
 
 ```{.c include="../../examples/51-music/main.c" snippet="key"}
 ```
 
-E este é o coração de tudo:
+E este é o coração de tudo, a `play`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/51-music/main.c" snippet="play"}
@@ -263,7 +265,7 @@ E este é o coração de tudo:
 4. `Sound_Seconds()` Só depois de cada 4.096 bytes a gente pergunta em que ponto está.
 ::::
 
-A `play` devolve 1 ou -1, e é para lá que a gente anda na lista. Juntando tudo, fica assim:
+A `play` devolve 1 ou -1, e é para lá que a gente anda na lista. Juntando tudo na `main`, fica assim:
 
 ```{.c include="../../examples/51-music/main.c" snippet="main"}
 ```
@@ -336,7 +338,7 @@ Ninguém olha o DREQ! A gente é muito mais rápido que a música, então num in
 1. Troque a música do `tune.c`. Qual foi a primeira que você aprendeu num instrumento?
 2. Faça o bipe subir do grave para o agudo, mudando o quarto número dele. A subida não é por igual, porque o número tem duas partes. Quais são? Procure o teste de seno (*sine test*) na seção 10.12.1 do [datasheet do chip](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf).
 3. O chip sabe conferir a própria memória. Ligue o `TESTS`, mande `0x4D, 0xEA, 0x6D, 0x54` e quatro zeros para ele, espere 300 milissegundos e leia o registrador 8. Se estiver tudo em ordem, vem `0x83FF`. No nosso veio.
-4. Copie um arquivo MIDI pequenininho para o cartão e acrescente `.mid` na lista. Pode ser que ele seja cortado muito antes da última nota. Consegue ver por quê? (Quantos bytes ele tem?)
+4. Copie um arquivo MIDI pequenininho para o cartão e acrescente `.mid` na lista da `is_song`. Pode ser que ele seja cortado muito antes da última nota. Consegue ver por quê? (Quantos bytes ele tem?)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

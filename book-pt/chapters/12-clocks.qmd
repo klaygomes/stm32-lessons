@@ -95,11 +95,11 @@ E o passo 3, o que é aquilo? É que a flash e o processador não se entendem mu
 
 No fim, você fica com SYSCLK, AHB e APB2 a 72 MHz, e APB1 a 36. Guarde esses números, porque daqui em diante quase tudo começa neles.
 
-Quer outra velocidade? Perto do começo do arquivo tem uma lista, com linhas como `SYSCLK_FREQ_36MHz`. Daria para trocar os comentários de lugar. Só que todos os seus projetos dividem esse arquivo, e mudariam todos juntos! Então vamos escrever uma função nossa.
+Quer outra velocidade? Perto do começo do `system_stm32f10x.c` tem uma lista, com linhas como `SYSCLK_FREQ_36MHz`. Daria para trocar os comentários de lugar. Só que todos os seus projetos dividem esse arquivo, e mudariam todos juntos! Então vamos escrever uma função nossa.
 
 ## Diminua o ritmo por conta própria
 
-Copie o projeto do @sec-library-led e chame de `clocks`. No `main.c`, coloque esta função acima da `main`:
+Copie o projeto do @sec-library-led e chame de `clocks`. No `main.c`, coloque a `run_from_crystal` acima da `main`. Ela passa o chip para o PLL, na velocidade que você pedir:
 
 :::: {.code-notes}
 ```{.c include="../../examples/12-clocks/main.c" snippet="clock"}
@@ -198,7 +198,7 @@ O APB1 está a 72 MHz, e ele só foi feito para 36. Tinha que ser `RCC_HCLK_Div2
 ## Agora é com você {#your-turn}
 
 1. Faça o DS0 piscar a 48 MHz. De quais dois números você precisa? Quanto deve durar cada piscada? Calcule primeiro, depois confira.
-2. Faça uma versão da função que não precise do cristal, com `RCC_PLLSource_HSI_Div2`. Quais linhas podem sair?
+2. Faça uma versão da `run_from_crystal` que não precise do cristal, com `RCC_PLLSource_HSI_Div2`. Quais linhas podem sair?
 3. Pisque cinco vezes a 72 MHz, depois cinco a 24, e comece de novo. Dá para ver o chip trocando de marcha?
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
@@ -207,5 +207,5 @@ Este capítulo segue o capítulo 12 do guia original (páginas 133 a 144 do PDF)
 
 - Ele imprime a `SystemInit` inteira. A gente conta a história dela em seis passos e explica por que a flash precisa esperar.
 - A lição de casa do original pede para rodar o chip acima de 72 MHz e ver o que acontece. A gente prefere que não.
-- A nossa função também atualiza o `SystemCoreClock`, para o resto da biblioteca saber a velocidade nova.
+- A nossa `run_from_crystal` também atualiza o `SystemCoreClock`, para o resto da biblioteca saber a velocidade nova.
 - Medimos as três velocidades na placa.

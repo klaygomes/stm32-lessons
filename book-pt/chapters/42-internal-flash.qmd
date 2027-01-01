@@ -6,7 +6,7 @@ description: "O seu chip tem meio megabyte para programas, e o seu programa só 
 
 Você liga o rádio da cozinha, e ele toca a mesma estação de ontem, no mesmo volume. Ninguém faz festa por causa disso. Mas a essa altura você sabe que alguém precisou anotar isso em algum lugar.
 
-Na nossa placa tem dois chips que dariam conta do serviço. Só que muitas placas não têm nenhum dos dois. E quer saber? Nem precisam. Dentro do próprio microcontrolador existe uma memória que nunca esquece, e a gente usa ela desde o primeiro programa: o lugar onde o *programa* mora.
+Na nossa placa tem dois chips que dariam conta do serviço, a EEPROM e o chip de flash. Só que muitas placas não têm nenhum dos dois. E quer saber? Nem precisam. Dentro do próprio microcontrolador existe uma memória que nunca esquece, e a gente usa ela desde o primeiro programa: o lugar onde o *programa* mora.
 
 São 512 KB de flash, e os nossos programas têm precisado de 5 a 50 KB, mais ou menos. O resto está vazio.
 
@@ -97,12 +97,12 @@ O `settings.c` inclui o `settings.h`, e depois a gente diz onde fica a nossa pá
 4. `volatile const uint16_t` Não dá para escrever ali com `=`, mas as funções de flash mudam o conteúdo, então o compilador precisa ler de novo toda vez.
 ::::
 
-Para ler, a gente procura o primeiro lugar vazio. O número que interessa é o anterior a ele. E se não existe nenhum, vale o que a `main` sugeriu:
+Para ler, a `Settings_Read` procura o primeiro lugar vazio, com a ajuda da `first_free_place`. O número que interessa é o anterior a ele. E se não existe nenhum, vale o que a `main` sugeriu:
 
 ```{.c include="../../examples/42-internal-flash/settings.c" snippet="read"}
 ```
 
-E aqui está a gravação:
+E aqui está a gravação, a `Settings_Write`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/42-internal-flash/settings.c" snippet="write"}

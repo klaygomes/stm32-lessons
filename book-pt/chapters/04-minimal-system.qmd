@@ -41,7 +41,7 @@ USB2, USB1 ou o conector redondo para uma fonte de 5 V: escolha a entrada que qu
 O conector redondo quer exatamente 5 V, com o positivo do lado de dentro do plugue. Muita fonte com o mesmo plugue entrega 9 ou 12 V, e isso vai direto para as portas USB também, mesmo com a chave desligada. Pode destruir a placa, e talvez o computador ligado nela. Na dúvida, fique na USB.
 :::
 
-Reparou numa coisa na @fig-power? O chip USB-serial recebe energia *antes* da chave. Guarde essa informação.
+Reparou numa coisa na @fig-power? O chip USB-serial, o CH340, recebe energia *antes* da chave. Guarde essa informação.
 
 ## Um coração batendo: o clock
 
@@ -131,7 +131,7 @@ Na nossa placa, os dois jumpers vêm de fábrica no GND. Então o BOOT0 está em
 
 Espere aí. Se os jumpers estão no GND, como é que a gente entrou no bootloader? Ninguém tocou neles!
 
-O truque é este. O chip USB-serial tem duas linhas sobrando, RTS e DTR, e os projetistas ligaram uma ao BOOT0 e a outra à linha de reset, cada uma através de uma chavinha eletrônica. Assim o computador faz o que você teria que fazer na mão: puxa o BOOT0 para cima, aperta o reset, grava o programa, solta tudo e aperta o reset de novo.
+O truque é este. O CH340 tem duas linhas sobrando, RTS e DTR, e os projetistas ligaram uma ao BOOT0 e a outra à linha de reset, cada uma através de uma chavinha eletrônica. Assim o computador faz o que você teria que fazer na mão: puxa o BOOT0 para cima, aperta o reset, grava o programa, solta tudo e aperta o reset de novo.
 
 E era para isso que servia o pedaço estranho do nosso comando. Lembra dele? Não era gato nenhum:
 

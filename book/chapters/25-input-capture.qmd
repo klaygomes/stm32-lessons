@@ -55,7 +55,7 @@ Then the timer. 72 million divided by 72 is one million per second, so each tick
 ```{.c include="../../examples/25-input-capture/capture.c" snippet="timer" dedent=4}
 ```
 
-And then something new, the struct for an input capture channel:
+And then something new, the struct for an input capture channel, `TIM_ICInitTypeDef`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/25-input-capture/capture.c" snippet="channel" dedent=4}
@@ -84,7 +84,7 @@ Last, the interrupts. There are two reasons for one this time:
 
 ## Which interrupt was it?
 
-Here's the handler. It looks long, but it does only two things: it counts the rounds, and it saves the captures.
+Here's the handler, `TIM5_IRQHandler`. It looks long, but it does only two things: it counts the rounds, and it saves the captures.
 
 :::: {.code-notes}
 ```{.c include="../../examples/25-input-capture/capture.c" snippet="handler"}
@@ -93,7 +93,7 @@ Here's the handler. It looks long, but it does only two things: it counts the ro
 1. `TIM5->SR` The timer's status register. One read shows both flags at the same instant.
 2. `rounds * 65536 + ticks` All the rounds so far, plus the ticks. (`TIM_GetCapture1`, just above, also cleared the `CC1` flag.)
 3. `if (is_high)` The pin has come down, so we subtract. A result that the main program hasn't picked up yet stays.
-4. `TIM_ICPolarity_Falling` Now wait for the *other* edge. (The *OC* in the function's name means output compare, but it flips the same bit.)
+4. `TIM_ICPolarity_Falling` Now wait for the *other* edge. (The *OC* in `TIM_OC1PolarityConfig` means output compare, but it flips the same bit.)
 ::::
 
 And the three lines with 32768? They're for a very rare moment: the counter starts over at almost the same instant in which the pin changes. Then both flags are up together.
@@ -137,7 +137,7 @@ You might also see a few very small numbers now and then, like 40 or 300 microse
 How precise is it? We let the chip press its own pin 9,000 times, for about 700 microseconds each, and compared. It was never off by more than a few.
 
 ::: {.mascot .broccoli}
-No numbers at all? Check the last line, `TIM_Cmd`, then the name of the handler, and that it says `TIM5` everywhere. And if the numbers have nothing to do with how long you press, you're probably measuring the pauses between your presses. Then `Rising` and `Falling` are mixed up.
+No numbers at all? Check the last line, `TIM_Cmd`, then the handler's name, `TIM5_IRQHandler`, and that it says `TIM5` everywhere. And if the numbers have nothing to do with how long you press, you're probably measuring the pauses between your presses. Then `Rising` and `Falling` are mixed up.
 :::
 
 ## What else is it good for?

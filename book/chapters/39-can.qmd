@@ -66,19 +66,19 @@ There's a longer kind of ID, with 29 bits (the *extended ID*) instead of 11, and
 
 ## 500,000 bits, cut into slices
 
-All of that sounds like a lot of work for our program. It isn't! There's a part in our chip that does nearly everything: it waits until it's quiet, arbitrates, listens, checks, and tries again. We only have to fill in a few structs.
+All of that sounds like a lot of work for our program. It isn't! There's a part in our chip, `CAN1`, that does nearly everything: it waits until it's quiet, arbitrates, listens, checks, and tries again. We only have to fill in a few structs.
 
 Copy your project from @sec-printf, call it `can`, and bring `key.c` and `key.h` from @sec-buttons. This is `can.h`:
 
 ```{.c include="../../examples/39-can/can.h"}
 ```
 
-`can.c` asks for `string.h`, `can.h` and `delay.h`, and `CAN_Start` begins with the pins. CAN has got **PA11** for listening and **PA12** for talking. Those two only say 0 and 1, so between them and the long wires sits a transceiver, like in @sec-rs485, this time the **TJA1040**. It does the pushing and letting go on CANH and CANL for us, and passes what it sees back to PA11. Now the pins:
+`can.c` includes `string.h`, `can.h` and `delay.h`, and `CAN_Start` begins with the pins. CAN has got **PA11** for listening and **PA12** for talking. Those two only say 0 and 1, so between them and the long wires sits a transceiver, like in @sec-rs485, this time the **TJA1040**. It does the pushing and letting go on CANH and CANL for us, and passes what it sees back to PA11. Now the pins:
 
 ```{.c include="../../examples/39-can/can.c" snippet="pins" dedent=4}
 ```
 
-And then the struct with the settings:
+And then the struct with the settings, `CAN_InitTypeDef`:
 
 ```{.c include="../../examples/39-can/can.c" snippet="form" dedent=4}
 ```
@@ -95,12 +95,12 @@ There's no "baud rate" on this one, you have to work it out yourself. CAN cuts e
 
 On a busy network, there are thousands of messages per second, and most of them aren't for you. So there's a doorman, the *filter*. It looks at the ID, and only lets in what you want.
 
-You give it two things: an ID, and a *mask* that says which bits it should look at. With a mask of 0, it looks at nothing, and lets every message in. That's what we do here:
+You give it two things: an ID, and a *mask* that says which bits it should look at. With a mask of 0, it looks at nothing, and lets every message in. That's what we do here, in a `CAN_FilterInitTypeDef`:
 
 ```{.c include="../../examples/39-can/can.c" snippet="filter" dedent=4}
 ```
 
-If you only wanted the alarms, you'd write this. (The ID sits a bit further to the left in that field, that's why it's moved by 5.)
+If you only wanted the alarms, you'd write this. (The ID sits a bit further to the left in `CAN_FilterIdHigh`, that's why it's moved by 5.)
 
 ```c
 filter.CAN_FilterIdHigh     = 0x010 << 5;
@@ -122,6 +122,8 @@ A message that gets in waits in one of two buffers, called *FIFO*; `CAN_FilterFI
 
 ## Say something
 
+`CAN_Say` sends one message, and tells us whether somebody has heard it:
+
 :::: {.code-notes}
 ```{.c include="../../examples/39-can/can.c" snippet="say"}
 ```
@@ -135,7 +137,7 @@ A message that gets in waits in one of two buffers, called *FIFO*; `CAN_FilterFI
 7. `CAN_CancelTransmit` Nobody after 10 milliseconds? Then we stop the chip from trying again.
 ::::
 
-Listening is easy, too. Is there a message in FIFO 0? Then we take it out:
+Listening is easy, too. Is there a message in FIFO 0? Then `CAN_Hear` takes it out:
 
 ```{.c include="../../examples/39-can/can.c" snippet="hear"}
 ```
@@ -144,12 +146,12 @@ Listening is easy, too. Is there a message in FIFO 0? Then we take it out:
 
 There's a very nice way to try all of this with only *one* board. It's called **loopback**, and it means that the chip hears everything that it says itself, and doesn't need an answer from anybody. So our program starts by talking to itself, and with KEY_UP, it begins to listen to the rest of the world.
 
-In `main.c`, ask for `can.h` and `key.h`, and put the two names from above below them. Then there's a little helper that sends something:
+In `main.c`, include `can.h` and `key.h`, and put the two names from above below them. Then there's a little helper, `send`, that sends something:
 
 ```{.c include="../../examples/39-can/main.c" snippet="send"}
 ```
 
-And the rest:
+And finally `main`:
 
 ```{.c include="../../examples/39-can/main.c" snippet="main"}
 ```
@@ -237,7 +239,7 @@ So the numbers aren't just names. Before you give them away, think about who may
 
 1. Send the voltage of the blue knob as a message with two bytes. How do you put a number like 3000 into bytes, and get it back?
 2. Let in the alarms and the speed, and nothing else. (Remember, you've got more than one filter.)
-3. Let the chip fire an interrupt when a message comes in, instead of asking all the time. (You switch it on with `CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE)`, and its name is `USB_LP_CAN1_RX0_IRQn`. What a name! And in the handler, take the message out with `CAN_Receive`, or the interrupt never stops firing.)
+3. Let the chip fire an interrupt when a message comes in, instead of asking all the time. (You switch it on with `CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE)`, and its name is `USB_LP_CAN1_RX0_IRQn`. What a name! And in `USB_LP_CAN1_RX0_IRQHandler`, take the message out with `CAN_Receive`, or the interrupt never stops firing.)
 
 ## What we changed from the original {.unnumbered}
 

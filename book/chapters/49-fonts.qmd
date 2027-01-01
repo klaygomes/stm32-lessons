@@ -41,9 +41,9 @@ You're left with `0010`, `000010` and `101100`. Together that's `0x20AC`, or 836
 ::::
 :::
 
-Copy your project from @sec-spi-flash and call it `fonts`. You don't need `key.c` and `key.h` this time. The first new file is `utf8.h`. It asks for `stdint.h`, and has only one line in it: `uint32_t next_letter(const char **text);`.
+Copy your project from @sec-spi-flash and call it `fonts`. You don't need `key.c` and `key.h` this time. The first new file is `utf8.h`. It includes `stdint.h`, and has only one line in it: `uint32_t next_letter(const char **text);`.
 
-And this is `utf8.c`, which asks for `utf8.h`:
+And this is `utf8.c`, which includes `utf8.h` and defines `next_letter`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/49-fonts/utf8.c" snippet="next"}
@@ -55,7 +55,7 @@ And this is `utf8.c`, which asks for `utf8.h`:
 4. `letter << 6` Makes room for six more bits, and `& 0x3F` picks them out of the next byte.
 ::::
 
-Why are there *two* stars in `const char **text`? Because the function has to do two things. It gives us the number, and it moves the caller's pointer on to the next letter. To move a pointer, it needs that pointer's address.
+Why are there *two* stars in `const char **text`? Because `next_letter` has to do two things. It gives us the number, and it moves the caller's pointer on to the next letter. To move a pointer, it needs that pointer's address.
 
 ## A dictionary in the middle
 
@@ -71,19 +71,19 @@ Can't we calculate the GBK number from the Unicode one?
 :   No. The two lists put the characters in different orders. You have to look each one up.
 :::
 
-At the beginning, there's a little table of contents. It says where everything is, and how big it is. This goes into `bigfont.c`, which asks for `bigfont.h` and `storage.h`:
+At the beginning, there's a little table of contents. It says where everything is, and how big it is. This goes into `bigfont.c`, which includes `bigfont.h` and `storage.h`, and `BigFont_is_there` reads it:
 
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="index"}
 ```
 
 `packed` tells the compiler not to leave any gaps. In the chip, the numbers come directly after the first byte, and we have to read them in exactly the same way. `INDEX` is `0xC00000`, which is 12 × 1024 × 1024: the 12th megabyte. And `0x55` is the mark that says the fonts are there.
 
-The conversion table has 21,793 entries, sorted by their Unicode number. How do you find a word in a thick dictionary? You don't start on page 1. You open it in the middle, look at what's there, and then you know which half to throw away. That's the guessing game from the ADC again! After 15 looks at most, you've got it. Each entry is 4 bytes, the Unicode number and the GBK number. The block in the chip holds this table and then the reverse one, from GBK to Unicode, which is why the number of entries is the size divided by 8:
+The conversion table has 21,793 entries, sorted by their Unicode number. How do you find a word in a thick dictionary? You don't start on page 1. You open it in the middle, look at what's there, and then you know which half to throw away. That's the guessing game from the ADC again! After 15 looks at most, you've got it. Each entry is 4 bytes, the Unicode number and the GBK number. The block in the chip holds this table and then the reverse one, from GBK to Unicode, which is why the number of entries is the size divided by 8. `look_up` does the halving:
 
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="dictionary"}
 ```
 
-With the GBK number, we can work out where the character is. The GBK list is like a street with 126 houses and 190 people in each: a table with 126 rows and 190 columns. The first byte of the number picks the row, the second one the column, and every character needs 32 bytes:
+With the GBK number, we can work out where the character is. The GBK list is like a street with 126 houses and 190 people in each: a table with 126 rows and 190 columns. The first byte of the number picks the row, the second one the column, and every character needs 32 bytes. `BigFont_Find` fetches them:
 
 :::: {.code-notes}
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="find"}
@@ -104,7 +104,7 @@ With the GBK number, we can work out where the character is. The GBK list is lik
 
 One character is 16 dots wide and 16 dots high. The bytes go from top to bottom, two for each column, and then to the right.
 
-If you've got a screen, you already know what to do with that. But we'd like everybody to see something, so we paint into the serial window. There are signs for that, *▀*, *▄* and *█*. With those, we can show two dots in every place, one above the other:
+If you've got a screen, you already know what to do with that. But we'd like everybody to see something, so we paint into the serial window. There are signs for that, *▀*, *▄* and *█*. With those, we can show two dots in every place, one above the other. `print_banner` paints, and `is_dot` asks whether a dot is set:
 
 :::: {.code-notes}
 ```{.c include="../../examples/49-fonts/main.c" snippet="banner"}
@@ -115,12 +115,12 @@ If you've got a screen, you already know what to do with that. But we'd like eve
 3. `blocks[upper + 2 * lower]` A number from 0 to 3: nothing, upper, lower, or both.
 ::::
 
-And here's the program. If a letter isn't in the font, we show a black box:
+And here's `main`. If a letter isn't in the font, we show a black box:
 
 ```{.c include="../../examples/49-fonts/main.c" snippet="main"}
 ```
 
-In `main.c`, ask for `string.h`, `bigfont.h`, `storage.h`, and `utf8.h`. In the `Makefile`, take out `key.c`, and add `bigfont.c` and `utf8.c`. `make flash-usb`, open the serial window, make it at least 80 letters wide, and type *你好*. That's Chinese for "hello", and it's pronounced *nee how*:
+In `main.c`, include `string.h`, `bigfont.h`, `storage.h`, and `utf8.h`. In the `Makefile`, take out `key.c`, and add `bigfont.c` and `utf8.c`. `make flash-usb`, open the serial window, make it at least 80 letters wide, and type *你好*. That's Chinese for "hello", and it's pronounced *nee how*:
 
 ```text
     █  █▄          █   ▄▄▄▄▄▄▄

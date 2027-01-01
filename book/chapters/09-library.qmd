@@ -18,7 +18,7 @@ Does that sound like magic? Then have a look at this. On top there's the line yo
 One job, three ways to look at it. Pick another job at the top.
 :::
 
-See? No magic, just registers with nicer names. Sometimes the library takes a slightly different road than you did. To make a pin low, it uses BRR, a register that can do only that: write a 1, and the pin goes low. And for an output, you first fill in a struct with the settings (here it's called `pin`) and then pass it to the function. (And a name like `GPIO_Pin_5` isn't just the number 5. It's a number with a single 1 in bit 5.)
+See? No magic, just registers with nicer names. Sometimes the library takes a slightly different road than you did. To make a pin low, it uses BRR, a register that can do only that: write a 1, and the pin goes low. And for an output, you first fill in a `GPIO_InitTypeDef` struct with the settings (here it's called `pin`) and then pass it to `GPIO_Init`. (And a name like `GPIO_Pin_5` isn't just the number 5. It's a number with a single 1 in bit 5.)
 
 That's why you did it the hard way first: from now on, whenever one of these functions acts strange, you can open it up and you'll understand what you see.
 
@@ -89,13 +89,13 @@ The files that matter, and who includes whom. Point at one to see what it is for
 
 The names look alike, but there's a system behind them. Everything that starts with `stm32f10x_` belongs to this family of chips, and the end tells you which part it's about: `gpio` for the pins, `tim` for the timers, `rcc` for the clocks. And each part comes as a pair. The `.h` file is like a menu: it lists the functions you can call. The `.c` file is the kitchen, where they're actually written.
 
-Two more will cross your path. `stm32f10x_it.c` is a place for functions that react to sudden events. It's in the same folder as `stm32f10x_conf.h`. You can use it, but you don't have to. And you know that nothing runs without a startup file, so ST has written some of those, too. They're in a folder called `startup`, one for each size of chip. Ours would be the one that ends in `_hd`, for *high density*, which is their way of saying "lots of flash". But we have a startup file already, and we know every line of it.
+Two more will cross your path. `stm32f10x_it.c` is a place for functions that react to sudden events. It's in the same folder as `stm32f10x_conf.h`. You can use it, but you don't have to. And you know that nothing runs without a startup file, so ST has written some of those, too. They're in a folder called `startup`, one for each size of chip. Ours would be `startup_stm32f10x_hd.s`, where `hd` means *high density*, which is their way of saying "lots of flash". But we have `startup.c` already, and we know every line of it.
 
 ## How to look things up
 
 Nobody knows four hundred functions by heart. The people who use them every day don't either. They look them up, and so will you.
 
-On Windows, you can open the help file, the one that ends in `.chm`. Go to *Modules*, then *STM32F10x_StdPeriph_Driver*, pick a part of the chip, for example *GPIO*, and there you'll find the list of its functions.
+On Windows, you can open the help file, `stm32f10x_stdperiph_lib_um.chm`. Go to *Modules*, then *STM32F10x_StdPeriph_Driver*, pick a part of the chip, for example *GPIO*, and there you'll find the list of its functions.
 
 But there's a way that works everywhere, and to be honest, it's the better one: read the `.c` file. The help file was made from the comments in the `.c` files, so everything is there, too. Open `stm32f10x_gpio.c` in your editor, search for `GPIO_ResetBits`, and you'll find this:
 

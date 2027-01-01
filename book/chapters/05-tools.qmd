@@ -130,7 +130,7 @@ That's your function, in the language of our chip. The first line says "put 42 i
 But where's the multiplication? There isn't one! The compiler worked it out by itself, here on your computer, so the chip doesn't have to. It will do little favors like this all the time.
 
 ::: {.mascot .cauliflower}
-You don't have to remember any of those options. Soon enough, something else will type them for you.
+You don't have to remember any of those options. Soon enough, make will type them for you.
 :::
 
 ## Two good habits

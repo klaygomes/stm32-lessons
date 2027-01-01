@@ -39,7 +39,7 @@ Copy your project from @sec-external-sram, call it `memory-management`, and brin
 ```{.c include="../../examples/46-memory-management/pool.h"}
 ```
 
-In `pool.c`, include `stddef.h` and `pool.h`. Before the first allocation, the list has to be all zeros:
+In `pool.c`, include `stddef.h` and `pool.h`. Before the first allocation, the list has to be all zeros, and `pool_clear` sees to that:
 
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="clear"}
 ```
@@ -55,7 +55,7 @@ Your list reads `. # . . # . . .`, and you need three blocks in a row. Go from t
 ::::
 :::
 
-That's exactly what the program does:
+That's exactly what `pool_take` does:
 
 :::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="take"}
@@ -68,7 +68,7 @@ That's exactly what the program does:
 
 If it doesn't work out, the answer is `NULL`, and that means "nothing". Whoever asks for memory has to check for that!
 
-Freeing goes the other way round:
+Freeing, with `pool_give_back`, goes the other way round:
 
 :::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="give"}
@@ -78,7 +78,7 @@ Freeing goes the other way round:
 2. `count = p->list[first]` That's why we wrote the size into the list: the pointer alone doesn't say it.
 ::::
 
-And it's nice to know how full we are:
+And it's nice to know how full we are. That's `pool_used`:
 
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="used"}
 ```
@@ -87,7 +87,7 @@ Is that all? Yes! We were a bit suspicious ourselves. So we ran two million allo
 
 ## Two pools
 
-We've got two kinds of memory, so we make two pools. The one in internal RAM is quick, with small blocks. The one in external SRAM is big:
+We've got two kinds of memory, so we make two pools, `internal` and `external`. The one in internal RAM is quick, with small blocks. The one in external SRAM is big:
 
 :::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/main.c" snippet="pools"}
@@ -100,7 +100,7 @@ We've got two kinds of memory, so we make two pools. The one in internal RAM is 
 
 Both of them use the same functions. You only say which one you mean.
 
-To see what's happening, we print the list of each one, with a `#` for every used block:
+To see what's happening, `show` prints the list of each one, with a `#` for every used block:
 
 ```{.c include="../../examples/46-memory-management/main.c" snippet="show"}
 ```

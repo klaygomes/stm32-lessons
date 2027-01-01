@@ -61,14 +61,14 @@ The first new file is `calibration.h`:
 ```{.c include="../../examples/43-touch-screen/calibration.h"}
 ```
 
-These six numbers say how to get from the panel's coordinates to the screen's. The next two functions go into `calibration.c`, which includes `calibration.h`. Using the numbers is easy:
+These six numbers say how to get from the panel's coordinates to the screen's. The next two functions, `calibration_use` and `calibration_make`, go into `calibration.c`, which includes `calibration.h`. With `calibration_use`, using the numbers is easy:
 
 ```{.c include="../../examples/43-touch-screen/calibration.c" snippet="use"}
 ```
 
 Every number on the screen is made of three parts: a bit of the panel's `x`, a bit of its `y`, and a shift. If the panel isn't turned at all, one of the bits is simply 0.
 
-To find the six numbers, you have to solve two little systems of equations. If you liked that at school, here you go. If not, just copy it, nobody will ask:
+To find the six numbers, `calibration_make` has to solve two little systems of equations. If you liked that at school, here you go. If not, just copy it, nobody will ask:
 
 ```{.c include="../../examples/43-touch-screen/calibration.c" snippet="make"}
 ```
@@ -89,12 +89,12 @@ The touch chip speaks SPI. But its wires don't go to one of the SPIs in our micr
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="names"}
 ```
 
-`PRESSED` is a wire of its own. The chip pulls it down as long as somebody's pressing, so we don't have to ask all the time. `TALK_TO_IT` is its chip select. The pins are set up as usual: `SCK`, `MOSI` and the chip select as outputs, the two we read as inputs with a pull-up.
+`PRESSED` is a wire of its own. The chip pulls it down as long as somebody's pressing, so we don't have to ask all the time: `Touch_is_pressed` just looks at that wire. `TALK_TO_IT` is its chip select. `Touch_Init` sets up the pins as usual: `SCK`, `MOSI` and the chip select as outputs, the two we read as inputs with a pull-up.
 
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="init"}
 ```
 
-The swap is just like in @sec-spi-flash, only that we make the clock ourselves:
+`swap` is just like the one in @sec-spi-flash, only that we make the clock ourselves, and `ask` uses it to put one question to the chip:
 
 :::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="ask"}
@@ -105,7 +105,7 @@ The swap is just like in @sec-spi-flash, only that we make the clock ourselves:
 3. `>> 3` Our 12 bits sit in the middle, so we push the three on the right out.
 ::::
 
-But a finger isn't a needle. It trembles, and in the moment when you touch or let go, the numbers jump around wildly. So we ask five times, put the answers in order, and take the one in the *middle*. That's better than an average: a single crazy number can't spoil it, because it's always at the edge.
+But a finger isn't a needle. It trembles, and in the moment when you touch or let go, the numbers jump around wildly. So `middle_of_five` asks five times, puts the answers in order, and takes the one in the *middle*, and `Touch_Read` does that for `x` and for `y`. That's better than an average: a single crazy number can't spoil it, because it's always at the edge.
 
 :::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/touch.c" snippet="read"}
@@ -128,29 +128,29 @@ Now for `main.c`. It includes quite a few files: `stdint.h`, `calibration.h`, `d
 
 You'd be annoyed if you had to touch the crosses every time you switch it on. So we keep the six numbers in the EEPROM, with a marker number next to them, like we did with the clock. We've chosen address 64, behind the secret, and far away from the numbers that the factory has written there.
 
-This function shows one cross, and waits for a finger:
+`ask_for_cross` shows one cross, and waits for a finger:
 
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="cross"}
 ```
 
-And this one asks for all three, and saves the result:
+And `calibrate` asks for all three, and saves the result:
 
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="calibrate"}
 ```
 
 ## Paint!
 
-At the top, there's a row with seven colors, and a field for new paper:
+At the top, there's a row with seven colors, and a field for new paper. `new_paper` draws all of that:
 
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="paper"}
 ```
 
-A line that's one dot thin is hard to see, so we need a brush. It simply paints nine lines, next to each other:
+A line that's one dot thin is hard to see, so we need a brush. Our `brush` simply paints nine lines, next to each other:
 
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="brush"}
 ```
 
-And finally, the whole thing:
+And finally `main`, the whole thing:
 
 :::: {.code-notes}
 ```{.c include="../../examples/43-touch-screen/main.c" snippet="main"}

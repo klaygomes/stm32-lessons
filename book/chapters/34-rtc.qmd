@@ -16,7 +16,7 @@ There isn't much in the backup domain: the RTC, and 42 small *backup registers*.
 
 The backup domain also has its own crystal, **32,768** cycles per second. What a strange number! But divide it by two, and again, and again, fifteen times, and you land on exactly 1. That's why you find the same crystal in nearly every wristwatch.
 
-You could also use the slow clock that's built into the chip, or a part of the fast crystal. But the first one isn't exact, and both of them stop when the cable is out.
+You could also use the slow clock that's built into the chip, LSI, or a part of the fast crystal. But the first one isn't exact, and both of them stop when the cable is out.
 
 ## It only knows how to count
 
@@ -53,21 +53,21 @@ Copy your project from @sec-printf and call it `rtc`. First comes the arithmetic
 ```{.c include="../../examples/34-rtc/calendar.h"}
 ```
 
-`calendar.c` asks for `calendar.h` and needs to know that a day has 86,400 seconds (`#define SECONDS_PER_DAY 86400`). Then there's the old rhyme about the months:
+`calendar.c` includes `calendar.h` and needs to know that a day has 86,400 seconds (`#define SECONDS_PER_DAY 86400`). Then `days_in_year` and `days_in_month` hold the old rhyme about the months:
 
 ```{.c include="../../examples/34-rtc/calendar.c" snippet="leap"}
 ```
 
 Every four years, February has 29 days. But not every hundred years. Except every four hundred years. No joke! That's why 2000 was a leap year, and 2100 won't be one.
 
-From seconds to a date, it works like in the figure. How many whole days? What's left is the time of day. Then we take away whole years, as long as we can, and then whole months:
+`from_seconds` goes from seconds to a date, like in the figure. How many whole days? What's left is the time of day. Then we take away whole years, as long as we can, and then whole months:
 
 ```{.c include="../../examples/34-rtc/calendar.c" snippet="from"}
 ```
 
 And the weekday? The first of January 1970 was a Thursday, that's number 4 when Sunday is 0. From there on, it's always the same seven.
 
-The other direction is even easier. We just add everything up:
+The other direction, `to_seconds`, is even easier. We just add everything up:
 
 ```{.c include="../../examples/34-rtc/calendar.c" snippet="to"}
 ```
@@ -76,7 +76,7 @@ Dates are full of traps, so we didn't trust ourselves. We compared our results w
 
 ## Start the clock
 
-Now to the clock itself. `rtc.h` gives us three possible answers when we start it, a flag for "a second has passed", and a way to set the time:
+Now to the clock itself. `rtc.h` gives us three possible answers when we start it with `RTC_Start`, a flag called `second_has_passed`, and `RTC_SetTime` to set the time:
 
 ```{.c include="../../examples/34-rtc/rtc.h"}
 ```
@@ -87,7 +87,7 @@ When your program starts, the clock might be running already, for weeks! You rea
 How could your program find out whether it's the very first start, or the hundredth? Remember what on the chip survives.
 :::
 
-In `rtc.c`, ask for `delay.h` and `rtc.h`. Below, we need two things: the flag, and a number that marks that the clock is set up.
+In `rtc.c`, include `delay.h` and `rtc.h`. Below, we need two things: the flag, and a number, `MARKER`, that marks that the clock is set up.
 
 ```c
 #define MARKER 0xA0A0
@@ -95,14 +95,14 @@ In `rtc.c`, ask for `delay.h` and `rtc.h`. Below, we need two things: the flag, 
 volatile int second_has_passed;
 ```
 
-The first time, we write that number, `MARKER`, into a backup register. When we start again and find it there, we keep our hands off.
+The first time, we write that number into a backup register. When we start again and find it there, we keep our hands off.
 
-The crystal is a slow starter. It may need a second or more to get going, so we give it up to five:
+The crystal is a slow starter. It may need a second or more to get going, so `crystal_starts` gives it up to five:
 
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="crystal"}
 ```
 
-And here's the whole start:
+And here's the whole start, `RTC_Start`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="start"}
@@ -120,7 +120,7 @@ And here's the whole start:
 
 And why are there so many `WaitFor` lines? The RTC runs on its own slow clock. If the fast processor calls something over, it has to wait until it has arrived there. `WaitForLastTask` means "did you get that?". And `WaitForSynchro` waits until we can trust what we read, after each reset.
 
-Setting the time is short, and so is the interrupt handler. Like in @sec-interrupts, it checks what happened, clears that bit, and only sets our flag:
+Setting the time, in `RTC_SetTime`, is short, and so is `RTC_IRQHandler`. Like in @sec-interrupts, it checks what happened, clears that bit, and only sets our flag:
 
 ```{.c include="../../examples/34-rtc/rtc.c" snippet="set"}
 ```
@@ -130,17 +130,17 @@ Setting the time is short, and so is the interrupt handler. Like in @sec-interru
 
 ## Tell it the time
 
-How do you set a clock that has no buttons for it? We've got a serial window where you can type. In `main.c`, ask for `calendar.h` and `rtc.h`, and then we need two little helpers. One of them shows the time:
+How do you set a clock that has no buttons for it? We've got a serial window where you can type. In `main.c`, include `calendar.h` and `rtc.h`, and then we need two little helpers. `show_time` shows the time:
 
 ```{.c include="../../examples/34-rtc/main.c" snippet="show"}
 ```
 
-And the other one reads what you've typed. `sscanf` is the opposite of `printf`: it goes through a text, picks out the numbers, and tells you how many it has found.
+And `read_time` reads what you've typed. `sscanf` is the opposite of `printf`: it goes through a text, picks out the numbers, and tells you how many it has found.
 
 ```{.c include="../../examples/34-rtc/main.c" snippet="read"}
 ```
 
-The rest waits for one of two things, a second or a line from you:
+`main` waits for one of two things, a second or a line from you:
 
 ```{.c include="../../examples/34-rtc/main.c" snippet="main"}
 ```
@@ -222,7 +222,7 @@ This isn't invented. It's in the original program, and it only happens once ever
 
 ## Your turn
 
-1. Build an alarm clock: when the time is right, let the buzzer beep. (The RTC even has a register for that, with `RTC_SetAlarm`. It can wake the chip from standby, too.)
+1. Build an alarm clock: when the time is right, let the buzzer beep. (The RTC even has an alarm register for that, which `RTC_SetAlarm` fills. It can wake the chip from standby, too.)
 2. Write into a second backup register how often the board has been started, and print it.
 3. If somebody types the 31st of February, what happens? Try it, and then do something about it.
 

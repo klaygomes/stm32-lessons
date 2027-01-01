@@ -77,7 +77,7 @@ The chip has a funny habit. When you deliver music, you can go quite fast. But w
 ```{.c include="../../examples/51-music/sound.c" snippet="spi"}
 ```
 
-`SPI_StructInit` fills the struct with default settings, and we only change the three that we want to be different. Write this above it:
+`SPI_StructInit` fills the struct with default settings, and we only change the three that we want to be different. Write this above `set_speed`:
 
 ```c
 #define SLOW          SPI_BaudRatePrescaler_64
@@ -89,7 +89,7 @@ The chip has a funny habit. When you deliver music, you can go quite fast. But w
 
 SPI1 lives on APB2. So `SLOW` is about 1.1 million bits per second, and `FAST` is 9 million.
 
-A command is always four bytes long. The first one says "write" or "read". Then comes the number of the register, and then the value, with its upper half first:
+A command is always four bytes long. The first one says "write" or "read". Then comes the number of the register, and then the value, with its upper half first. `write` sends such a command and `read` asks, both after `wait_until_ready`, which waits until `Sound_wants_data` says yes:
 
 :::: {.code-notes}
 ```{.c include="../../examples/51-music/sound.c" snippet="registers"}
@@ -105,7 +105,7 @@ While DREQ is low, the chip is still busy with the last command, so every comman
 
 ## Good morning!
 
-Now we can wake it up:
+Now `Sound_Init` can wake it up, with a fresh start from `Sound_Restart`:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="init"}
 ```
@@ -118,10 +118,12 @@ At the end, we ask for the STATUS. There are four bits in it with the version of
 
 ## Louder! No, softer!
 
+The volume is set by `Sound_SetVolume`:
+
 ```{.c include="../../examples/51-music/sound.c" snippet="volume"}
 ```
 
-That's upside down, isn't it? The chip doesn't want to know how *loud* you'd like it. It wants to know how much it should take *away*. 0 is as loud as it gets, and each step makes it half a decibel softer. (Decibels count loudness by multiplying, not adding: every 6 dB less halves the voltage going to your headphones, and about 10 dB less sounds half as loud.) It has one number for each ear, and they share a register.
+That's upside down, isn't it? The chip doesn't want to know how *loud* you'd like it. It wants to know how much it should take *away*. 0 is as loud as it gets, and each step makes it half a decibel softer. (Decibels count loudness by multiplying, not adding: every 6 dB less halves the voltage going to your headphones, and about 10 dB less sounds half as loud.) It has one number for each ear, and they share a register, `VOLUME`.
 
 ::: {.pencil}
 We call `Sound_SetVolume(60)`. Which number goes to one ear, and how many decibels is that?
@@ -134,7 +136,7 @@ We call `Sound_SetVolume(60)`. Which number goes to one ear, and how many decibe
 
 ## Does it make a sound at all?
 
-The engineers in Finland have built in a test tone. It's one long beep, and you don't need a file for it. That's great for the first try, because if you hear it, all the wires are fine:
+The engineers in Finland have built in a test tone. It's one long beep, and you don't need a file for it. That's great for the first try, because if you hear it, all the wires are fine. `Sound_Beep` switches it on:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="beep"}
 ```
@@ -185,7 +187,7 @@ Now we have to pretend that this is a file. A **WAV** file is as honest as a BMP
 
 It says: one channel, 16,000 numbers per second, 8 bits for each. We don't know yet how long the song is going to be, so we say that it's almost endless. The chip doesn't mind.
 
-And then we draw the sound. It's a triangle, up and down, and it gets a bit quieter until the next note comes. That makes it sound a little like a music box:
+And then we draw the sound. It's a triangle, up and down, and it gets a bit quieter until the next note comes. That makes it sound a little like a music box. `play_tune` draws it, and `send` collects the bytes:
 
 :::: {.code-notes}
 ```{.c include="../../examples/51-music/tune.c" snippet="play"}
@@ -202,7 +204,7 @@ That's all there is to it!
 
 ## The end of a song
 
-When a file is finished, there are still up to 2048 bytes in the buffer. If we start the next song right away, we cut off the end of the last one. So the chip gets filler bytes, which make no sound, until everything else has been played:
+When a file is finished, there are still up to 2048 bytes in the buffer. If we start the next song right away, we cut off the end of the last one. So the chip gets filler bytes, which make no sound, until everything else has been played. `Sound_Finish` does that, with `send_filler`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/51-music/sound.c" snippet="finish"}
@@ -214,11 +216,11 @@ When a file is finished, there are still up to 2048 bytes in the buffer. If we s
 4. `(read(MODE) & CANCEL)` The chip clears the bit when it's done. Until then we send more filler, 64 times at most.
 ::::
 
-We use the same function when you press "next" in the middle of a song. So the old song goes on for a tiny moment, and then the new one begins.
+We call `Sound_Finish` too when you press "next" in the middle of a song. So the old song goes on for a tiny moment, and then the new one begins.
 
 ## What are you playing?
 
-After the first few bytes, the chip knows what it's got. It writes that down, and we can ask:
+After the first few bytes, the chip knows what it's got. It writes that down, and we can ask, with `Sound_Kind`. `Sound_Seconds` asks how far it is:
 
 ```{.c include="../../examples/51-music/sound.c" snippet="kind"}
 ```
@@ -234,24 +236,24 @@ static const char *folder = "card:/music";
 static int volume = 60;
 ```
 
-We find the songs in the same way as the photos in our frame:
+We find the songs in the same way as the photos in our frame, with `is_song` and `find_song`:
 
 ```{.c include="../../examples/51-music/main.c" snippet="find"}
 ```
 
 (The hidden files from a Mac are skipped here, too. You don't want to *hear* those.)
 
-The volume goes up and down in steps of 5:
+`change_volume` takes the volume up and down in steps of 5:
 
 ```{.c include="../../examples/51-music/main.c" snippet="volume"}
 ```
 
-Now the buttons. We've always asked `KEY_Scan`, but it takes 10 milliseconds each time. And you've just seen that with a song from a CD, a full buffer lasts not even 12! So this time, we only look very quickly, and we only wait a moment when something has changed:
+Now the buttons. We've always asked `KEY_Scan`, but it takes 10 milliseconds each time. And you've just seen that with a song from a CD, a full buffer lasts not even 12! So this time, we only look very quickly, and we only wait a moment when something has changed. That's `new_key`:
 
 ```{.c include="../../examples/51-music/main.c" snippet="key"}
 ```
 
-And here's the heart of it:
+And here's the heart of it, `play`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/51-music/main.c" snippet="play"}
@@ -263,7 +265,7 @@ And here's the heart of it:
 4. `Sound_Seconds()` We ask how far we are only after each 4096 bytes.
 ::::
 
-`play` gives back a 1 or a -1, and that's where we go next in the list. Everything together looks like this:
+`play` gives back a 1 or a -1, and that's where we go next in the list. Everything comes together in `main`:
 
 ```{.c include="../../examples/51-music/main.c" snippet="main"}
 ```
@@ -336,7 +338,7 @@ Nobody looks at DREQ! We're much faster than the music, so after a moment, the b
 1. Change the song in `tune.c`. Which one was the first that you learned on an instrument?
 2. Let the beep climb from low to high, by changing its fourth number. It doesn't go up evenly, because the number has two parts. Which two? Look up the sine test in chapter 10.12.1 of [the chip's datasheet](https://cdn.sparkfun.com/datasheets/Dev/Arduino/Shields/VS1053B.pdf).
 3. The chip can check its own memory. Switch on `TESTS`, and send it `0x4D, 0xEA, 0x6D, 0x54` and four zeros. Wait for 300 milliseconds, and read register 8. If all is well, it's `0x83FF`. Ours was.
-4. Copy a tiny MIDI file onto your card, and add `.mid` to the list. It may well be cut off long before its last note. Can you see why? (How many bytes does it have?)
+4. Copy a tiny MIDI file onto your card, and add `.mid` to the list in `is_song`. It may well be cut off long before its last note. Can you see why? (How many bytes does it have?)
 
 ## What we changed from the original {.unnumbered}
 

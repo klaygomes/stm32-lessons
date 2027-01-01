@@ -17,7 +17,7 @@ Continuamos sem tela e sem cartão. Então colocamos uma foto no disquinho do ch
 
 ## BMP, o honesto
 
-O tipo de arquivo de imagem mais simples se chama **BMP**. Ele não esconde nada. Na frente, vem um **cabeçalho**, uma tabelinha: a largura, a altura, quantos bits por ponto. Depois vêm os pontos, um atrás do outro, três bytes cada. Azul, verde, vermelho.
+O tipo de arquivo de imagem mais simples se chama **BMP**. Ele não esconde nada. Na frente, vem um **cabeçalho**, uma tabelinha: a largura, a altura, quantos bits por ponto. Depois vêm os pontos, um atrás do outro, três bytes cada. Azul, verde, vermelho. Em C, o cabeçalho é uma `struct`, a `bmp_header`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="header"}
@@ -104,19 +104,19 @@ Os arquivos novos são o `picture.h` e o `picture.c`. O primeiro promete só dua
 ```{.c include="../../examples/50-pictures/picture.h"}
 ```
 
-No `picture.c`, você precisa de `stdint.h`, `stdlib.h`, `string.h`, `strings.h`, `fatfs/ff.h`, `tjpgd/tjpgd.h`, `draw.h`, `lcd.h` e `picture.h`. Para descobrir o tipo do arquivo, olhamos o final do nome:
+No `picture.c`, você precisa de `stdint.h`, `stdlib.h`, `string.h`, `strings.h`, `fatfs/ff.h`, `tjpgd/tjpgd.h`, `draw.h`, `lcd.h` e `picture.h`. Para descobrir o tipo do arquivo, a `Picture_is_one` olha o final do nome, com a ajuda da `ends_with`:
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="kind"}
 ```
 
 A `strcasecmp` não liga para maiúsculas e minúsculas. Câmera adora escrever `.JPG`. E por que olhamos a primeira letra? O Mac gosta de deixar um arquivinho escondido do lado de cada foto, com um nome tipo `._beach.jpg`. Ali não tem praia nenhuma.
 
-A maioria das fotos é maior que a nossa tela. Então pegamos um ponto sim, um não, ou um a cada três, até caber. A `divide_up` arredonda para cima: uma foto com 650 pontos de largura precisa de um passo de 3, e não de 2, para caber nos nossos 320.
+A maioria das fotos é maior que a nossa tela. Então pegamos um ponto sim, um não, ou um a cada três, até caber. A `step_for` calcula esse passo, e a `divide_up` arredonda para cima: uma foto com 650 pontos de largura precisa de um passo de 3, e não de 2, para caber nos nossos 320.
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="fit"}
 ```
 
-E assim se mostra um BMP. Lemos o cabeçalho, conferimos se é de um tipo que a gente entende e vamos linha por linha. (Escreva `#define WIDEST 2048` acima. É a imagem mais larga que aceitamos.)
+E a `show_bmp` mostra um BMP assim. Lemos o cabeçalho, conferimos se é de um tipo que a gente entende e vamos linha por linha. (Escreva `#define WIDEST 2048` acima da `show_bmp`. É a imagem mais larga que aceitamos.)
 
 :::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="bmp"}
@@ -135,7 +135,7 @@ O TJpgDec não sabe nada de arquivos, e nada de telas.
 Então como é que ele descompacta uma foto do cartão na sua tela? O que ele teria que pedir a você? Lembre como foi o combinado com o FatFs.
 :::
 
-É a mesma ideia daquela vez. A gente entrega duas funções. Com uma, ele *pede bytes*. Com a outra, ele *devolve um ladrilho* já pronto:
+É a mesma ideia daquela vez. A gente entrega duas funções. Com a `give_bytes`, ele *pede bytes*. Com a `take_tile`, ele *devolve um ladrilho* já pronto. A `show_jpeg` apresenta as duas:
 
 :::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="jpeg"}
@@ -151,19 +151,19 @@ E por que reduzir já dentro do TJpgDec? Na redução de 8 vezes, isso economiza
 
 É por isso que a `take_tile` faz tanta divisão. Ela calcula quais pontos do ladrilho sobraram e para onde vão. Às vezes não sobra nenhum.
 
-Agora os dois tipos passam por uma função só:
+Agora os dois tipos passam por uma função só, a `Picture_Show`:
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="show"}
 ```
 
 ## Começa o espetáculo
 
-Todas as fotos ficam numa pasta chamada `pictures` (imagens). No cartão, se houver um, e se não, no chip de flash. Esta função conta as fotos e, no caminho, guarda o nome da que a gente quer. O `main.c` precisa de `stdio.h`, `fatfs/ff.h`, `key.h`, `lcd.h`, `led.h`, `picture.h` e `usart.h`:
+Todas as fotos ficam numa pasta chamada `pictures` (imagens). No cartão, se houver um, e se não, no chip de flash. A `find_picture` conta as fotos e, no caminho, guarda o nome da que a gente quer. O `main.c` precisa de `stdio.h`, `fatfs/ff.h`, `key.h`, `lcd.h`, `led.h`, `picture.h` e `usart.h`:
 
 ```{.c include="../../examples/50-pictures/main.c" snippet="find"}
 ```
 
-E agora o porta-retratos. Mais ou menos a cada cinco segundos, aparece uma foto nova. O KEY_UP avança, o KEY1 volta, e o KEY0 pausa, para quando você quiser olhar uma por mais tempo. O DS1 fica aceso enquanto está parado:
+E agora o porta-retratos em si, na `main`. Mais ou menos a cada cinco segundos, aparece uma foto nova. O KEY_UP avança, o KEY1 volta, e o KEY0 pausa, para quando você quiser olhar uma por mais tempo. O DS1 fica aceso enquanto está parado:
 
 ```{.c include="../../examples/50-pictures/main.c" snippet="main"}
 ```

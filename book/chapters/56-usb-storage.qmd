@@ -54,7 +54,7 @@ This is `disks.h`:
 ```{.c include="../../examples/56-usb-storage/disks.h"}
 ```
 
-`disks.c` asks for `string.h`, `card.h`, `disks.h`, and `storage.h`. And if there's no card, there's only one disk:
+`disks.c` includes `string.h`, `card.h`, `disks.h`, and `storage.h`. And if there's no card, there's only one disk. First, a few names:
 
 ```c
 #define FLASH_DISK     0
@@ -63,15 +63,19 @@ This is `disks.h`:
 #define NO_SECTOR         0xFFFFFFFF
 ```
 
+`Disks_Init`, `Disks_Count`, and `Disk_Size` look after the two disks:
+
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="init"}
 ```
 
-Remember from @sec-file-system that the flash chip only erases 4096 bytes at once, a flash sector, which holds eight of the disk's sectors? So again we keep one whole flash sector in a buffer in RAM, and this time we read from it, too:
+Remember from @sec-file-system that the flash chip only erases 4096 bytes at once, a flash sector, which holds eight of the disk's sectors? So again we keep one whole flash sector in a buffer in RAM, and this time we read from it, too. `place_in_buffer` finds the place, and `Disks_Finish` writes the buffer back:
 
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="buffer"}
 ```
 
 `sector / PER_FLASH_SECTOR` says which flash sector it is, and `%` which of the eight places in the buffer.
+
+And these are `Disk_Read` and `Disk_Write`:
 
 ```{.c include="../../examples/56-usb-storage/disks.c" snippet="use"}
 ```
@@ -80,7 +84,7 @@ Is that important? In our test, copying a file changed 31 sectors. Writing them 
 
 ## "I'm a disk, I swear"
 
-`usb.c` needs one more function. When we have nothing to give, we stall the endpoint, and the computer has to open it again:
+`usb.c` needs one more function, `USB_Refuse`. When we have nothing to give, we stall the endpoint, and the computer has to open it again:
 
 ```c
 void USB_Refuse(int number)
@@ -100,14 +104,14 @@ Our new descriptors are in `usb_drive.c`, with `string.h`, `disks.h`, `stm32f10x
 
 `8, 6, 0x50` is the magic word. 8 is a disk, 6 are the old commands, and `0x50` means that everything goes through the two endpoints.
 
-There are only two special questions. How many disks do you have? (It wants to know the *last* one, so for two disks, the answer is 1.) And: "Something went wrong, please start over."
+There are only two special questions. How many disks do you have? (It wants to know the *last* one, so for two disks, the answer is 1.) And: "Something went wrong, please start over." `ask` answers the first, `tell` takes the second, and `forget` runs after a reset:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="special"}
 ```
 
 ## Send and fetch
 
-The order and the report, with all their fields in the right place:
+The order and the report, the structs `order` and `report`, with all their fields in the right place:
 
 :::: {.code-notes}
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="order"}
@@ -119,10 +123,12 @@ The order and the report, with all their fields in the right place:
 4. `uint32_t number` The computer numbers its orders, and we send the number back.
 ::::
 
-And now two functions. One sends as many bytes as you like, packet by packet. The other one fetches them:
+And now two functions. One is `send`, which sends as many bytes as you like, packet by packet, with `wait_for_endpoint` and `give`.
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="send"}
 ```
+
+The other one is `fetch`:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="fetch"}
 ```
@@ -133,7 +139,7 @@ And in `left`, we count how many bytes the computer is still expecting. That's t
 
 ## What went wrong?
 
-When a command fails, the computer only gets a "no". Then it asks: "And what was the problem?" So we have to remember it:
+When a command fails, the computer only gets a "no". Then it asks: "And what was the problem?" So `complain` remembers it:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="complain"}
 ```
@@ -142,12 +148,12 @@ The first two digits are the kind of trouble, and the last two are the details. 
 
 ## Read and write
 
-The numbers in the commands have the highest byte first, so we turn them around:
+The numbers in the commands have the highest byte first, so `big_number` and `put_big` turn them around:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="big"}
 ```
 
-Now the real work. Is the sector on the disk at all? Then off it goes:
+Now the real work. Is the sector on the disk at all? `is_inside` checks, and then `read_sectors` or `write_sectors` gets going:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="sectors"}
 ```
@@ -155,6 +161,8 @@ Now the real work. Is the sector on the disk at all? Then off it goes:
 Do you see how nice it is that the computer has to wait for us? While we erase a flash sector, nobody fetches the next packet, and the endpoint simply stays full. We don't have to do anything for that.
 
 ## Who are you, and how big?
+
+`say_who`, `say_size`, and `say_problem` answer:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="describe"}
 ```
@@ -170,7 +178,7 @@ Our flash disk has 12 times 1024 times 2 sectors, and the first one is number 0.
 ::::
 :::
 
-And here, everything comes together:
+And here, everything comes together, in `obey`, with `start_or_stop` for one of the commands:
 
 :::: {.code-notes}
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="obey"}
@@ -185,7 +193,7 @@ And here, everything comes together:
 
 There are more than a hundred commands in SCSI's rulebooks. We know a dozen, and that's enough. For the others, we say "no idea", and the computer finds another way.
 
-`0x1B`, `0x1E` and `0x35` are interesting. The computer sends them when it wants to be sure that everything is saved. So that's the moment to write our buffer back! And with `0x1B`, it can say "Eject". Then we have to play dead until the cable is plugged in again. Otherwise, the disk would come right back.
+`0x1B`, `0x1E` and `0x35` are interesting. The computer sends them when it wants to be sure that everything is saved. So that's the moment for `Disks_Finish`! And with `0x1B`, it can say "Eject". Then we have to play dead until the cable is plugged in again. Otherwise, the disk would come right back.
 
 ## Work, work, work
 
@@ -201,7 +209,7 @@ There are more than a hundred commands in SCSI's rulebooks. We know a dozen, and
 4. `report done` The 13 bytes at the end: did it work, and how much is missing?
 ::::
 
-And the start:
+And the start, `Drive_Start`:
 
 ```{.c include="../../examples/56-usb-storage/usb_drive.c" snippet="start"}
 ```

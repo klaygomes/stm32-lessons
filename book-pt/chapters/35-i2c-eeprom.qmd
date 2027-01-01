@@ -79,24 +79,24 @@ Outro chip tem o endereço `0x3C`. Que primeiro byte você manda para escrever n
 
 O nosso microcontrolador tem dois blocos de I2C lá dentro que sabem fazer tudo isso sem ajuda. Só que eles têm fama de temperamentais (a ST lista as manias deles na *errata* do chip), e o autor do guia original não usa. A gente também não. Preferimos mexer os dois pinos na unha, porque é um ótimo jeito de entender de verdade. E funciona em qualquer pino, de qualquer chip.
 
-Copie o seu projeto do @sec-printf e chame de `i2c-eeprom`. No `i2c.h`, a gente dá nome para as duas linhas:
+Copie o seu projeto do @sec-printf e chame de `i2c-eeprom`. No `i2c.h`, a gente dá às duas linhas os nomes `SCL` e `SDA`:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.h"}
 ```
 
-No desenho do circuito, o SCL está no PB6 e o SDA no PB7. O `i2c.c` inclui o `delay.h` e o `i2c.h`, e começa pelos pinos:
+No desenho do circuito, o SCL está no PB6 e o SDA no PB7. O `i2c.c` inclui o `delay.h` e o `i2c.h`, e começa pelos pinos, na `I2C_Pins_Init`:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="pins"}
 ```
 
 `Out_OD` é o open-drain. Reparou que a gente solta as duas linhas *antes* de configurar os pinos como saída? Senão sairia um pulsinho bobo, e alguém podia levar a sério.
 
-Depois, o sinal de atenção e o fim, do jeitinho da lista:
+Depois, a `I2C_Begin` para o sinal de atenção e a `I2C_End` para o fim, do jeitinho da lista:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="begin"}
 ```
 
-E agora um truque que encurta tudo. Mandar um bit e receber um bit é quase a mesma coisa! Então uma função só faz as duas:
+E agora um truque que encurta tudo. Mandar um bit e receber um bit é quase a mesma coisa! Então uma função só, a `one_bit`, faz as duas:
 
 :::: {.code-notes}
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bit"}
@@ -108,7 +108,7 @@ E agora um truque que encurta tudo. Mandar um bit e receber um bit é quase a me
 4. `SCL = 0` O clock desce, e o SDA pode mudar de novo.
 ::::
 
-Com isso, um byte sai rapidinho, nos dois sentidos, do bit 7 até o bit 0:
+Com isso, a `I2C_WriteByte` e a `I2C_ReadByte` resolvem um byte rapidinho, nos dois sentidos, do bit 7 até o bit 0:
 
 ```{.c include="../../examples/35-i2c-eeprom/i2c.c" snippet="bytes"}
 ```
@@ -122,17 +122,17 @@ Agora que a gente fala a língua, o que dizer? Este é o `eeprom.h`:
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.h"}
 ```
 
-O `eeprom.c` inclui o `eeprom.h` e o `i2c.h`, e tem três números no topo:
+O `eeprom.c` inclui o `eeprom.h` e o `i2c.h`, e tem três números no topo, `TO_WRITE`, `TO_READ` e `PAGE_SIZE`:
 
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="names"}
 ```
 
-A primeira pergunta é sempre: tem alguém aí? A gente chama o endereço e vê se vem resposta.
+A primeira pergunta é sempre: tem alguém aí? A `EEPROM_is_there` chama o endereço e vê se vem resposta.
 
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="there"}
 ```
 
-Para escrever, a gente cumprimenta, depois diz *onde* na memória, e então manda os bytes. O chip passa sozinho para o lugar seguinte:
+Para escrever, na `EEPROM_Write`, a gente cumprimenta, depois diz *onde* na memória, e então manda os bytes. O chip passa sozinho para o lugar seguinte:
 
 :::: {.code-notes}
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="write"}
@@ -149,7 +149,7 @@ Duas coisas ali podem surpreender.
 
 **Ele precisa de um tempo.** Gravar demora um pouco, e enquanto está ocupado, o chip não responde nada. Isso até ajuda. A gente fica perguntando "você está aí?" até ele dizer que sim. O nosso precisou de 1,4 milissegundo. (O guia original sempre espera 10, para garantir.)
 
-Ler é meio como um telefonema em que você muda de ideia. Primeiro a gente diz que quer escrever, mas manda só o lugar. Depois começa *de novo*, sem um fim no meio, e desta vez diz que quer ler:
+Ler, na `EEPROM_Read`, é meio como um telefonema em que você muda de ideia. Primeiro a gente diz que quer escrever, mas manda só o lugar. Depois começa *de novo*, sem um fim no meio, e desta vez diz que quer ler:
 
 ```{.c include="../../examples/35-i2c-eeprom/eeprom.c" snippet="read"}
 ```

@@ -55,12 +55,12 @@ The sensor is on the same two wires as the memory, and its address is `0x68`. So
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="names"}
 ```
 
-Writing into a register and reading from it works just like with the memory chip. You send the sensor's address, then the register number, and then the bytes:
+`write` puts a value into a register, and `read` reads from it, just like with the memory chip. You send the sensor's address, then the register number, and then the bytes:
 
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="talk"}
 ```
 
-After it gets power, the sensor sleeps. So we reset it, wait, and wake it up:
+After it gets power, the sensor sleeps. So `Motion_Init` resets it, waits, and wakes it up:
 
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="init"}
 ```
@@ -75,7 +75,7 @@ And what are the other numbers?
 
 At the end, we read the register `WHO_ARE_YOU` (the datasheet says `WHO_AM_I`). It should be `0x68`, the same as the address.
 
-Now we can fetch the results. They're in 14 registers, one behind the other, so we take them all at once:
+Now `Motion_Read` can fetch the results. They're in 14 registers, one behind the other, so it takes them all at once, and `number` glues each pair of bytes together:
 
 :::: {.code-notes}
 ```{.c include="../../examples/44-mpu6050/motion.c" snippet="read"}
@@ -117,7 +117,7 @@ So which one do we trust? Let's ask them.
 **Accelerometer:** And give me the next hour.
 :::
 
-So we mix them! We believe the gyroscope for 98 percent, because it's good at quick things. And with the other 2 percent, the accelerometer gently draws us back to the truth, again and again. That's all there is to it:
+So we mix them! We believe the gyroscope for 98 percent, because it's good at quick things. And with the other 2 percent, the accelerometer gently draws us back to the truth, again and again. That's all there is to it, in `mix`, which `Angles_Update` uses for pitch and roll:
 
 :::: {.code-notes}
 ```{.c include="../../examples/44-mpu6050/angles.c" snippet="update"}
@@ -144,7 +144,7 @@ Put this into `angles.c`. It needs `math.h` and `angles.h`, and two numbers: `#d
 
 To add up the rotation, we need to know how much time has passed. For that, we use TIM4 as a stopwatch, just like for the remote control. We've put it into two little files, [`stopwatch.c`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.c) and [`stopwatch.h`](https://github.com/klaygomes/stm32-lessons/tree/main/examples/44-mpu6050/stopwatch.h). There's nothing new in them, so just take ours. `Stopwatch_Lap` tells you how many seconds have passed since the last time you asked.
 
-And what about these 2.3 degrees that aren't there? That mistake stays nearly the same. So at the beginning, we ask you to leave the board alone for a second, measure how much it "turns" while it's lying still, and take that away from now on:
+And what about these 2.3 degrees that aren't there? That mistake stays nearly the same. So at the beginning, we ask you to leave the board alone for a second. `gyro_at_rest` measures how much it "turns" while it's lying still, and we take that away from now on:
 
 ```{.c include="../../examples/44-mpu6050/main.c" snippet="rest"}
 ```
@@ -183,7 +183,7 @@ We've measured the sensor on a board that was lying still, and tried the angles 
 :::
 
 ::: {.mascot .broccoli}
-"The motion sensor doesn't answer"? Then check `i2c.c` first, with the memory chip that you know. If `0x68` was in your list of addresses, the sensor is fine. If the name is a different one, your board may have a close relative. Take out the check, and try it anyway.
+"The motion sensor doesn't answer"? Then check `i2c.c` first, with the memory chip that you know. If `0x68` was in your list of addresses, the sensor is fine. If `WHO_ARE_YOU` says something else, your board may have a close relative. Take that check out of `Motion_Init`, and try it anyway.
 :::
 
 ::: {.mascot .cauliflower}

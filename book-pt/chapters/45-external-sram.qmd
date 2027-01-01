@@ -25,12 +25,12 @@ Faça uma cópia do seu projeto do @sec-printf e chame de `external-sram`. Os ar
 ```{.c include="../../examples/45-external-sram/extra.h"}
 ```
 
-Daqui a pouco a gente vai voltar àquela linha esquisita no meio. No `extra.c`, inclua o `extra.h` e o `stm32f10x.h`. Primeiro os 40 pinos viram saídas em função alternativa para o FSMC, como no @sec-lcd, numa função chamada `pins_init`:
+Daqui a pouco a gente vai voltar àquela linha esquisita no meio, a do `IN_EXTRA_MEMORY`. No `extra.c`, inclua o `extra.h` e o `stm32f10x.h`. Primeiro os 40 pinos viram saídas em função alternativa para o FSMC, como no @sec-lcd, numa função chamada `pins_init`:
 
 ```{.c include="../../examples/45-external-sram/extra.c" snippet="pins" dedent=4}
 ```
 
-E depois contamos ao FSMC o que tem lá fora:
+E depois a `Extra_Init` conta ao FSMC o que tem lá fora:
 
 :::: {.code-notes}
 ```{.c include="../../examples/45-external-sram/extra.c" snippet="init"}
@@ -98,12 +98,12 @@ Uma variável de dentro de uma função também pode morar lá?
 
 O que se faz com um megabyte? Vamos fazer uma coisa que tem mais de 2.000 anos. Um grego chamado Eratóstenes teve uma ideia linda para achar números primos. Escreva todos os números. Pegue o primeiro, o 2, e risque todos os múltiplos dele. Depois pegue o próximo que sobrou sem risco, o 3, e risque todos os múltiplos *dele*. E assim vai. O que resta no final não se divide por nada. São os primos.
 
-Vamos usar um byte para cada número:
+Vamos usar um byte para cada número, num vetor chamado `is_crossed_out`:
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="array"}
 ```
 
-É um vetor só, com um milhão de lugares. Tente isso só com a RAM interna e o linker vai rir da sua cara.
+É um vetor só, com um milhão de lugares. Tente isso só com a RAM interna e o linker vai rir da sua cara. Quem risca os múltiplos é a `count_primes`:
 
 ```{.c include="../../examples/45-external-sram/main.c" snippet="sieve"}
 ```
@@ -119,7 +119,7 @@ Nem de longe. Você escreve, lê no mesmo lugar e bate. Na rodada que cai de nov
 ::::
 :::
 
-Por isso primeiro preenchemos *tudo*, com um número diferente em cada lugar, e só depois voltamos para olhar:
+Por isso a `test_memory` primeiro preenche *tudo*, com um número diferente em cada lugar, e só depois volta para olhar:
 
 :::: {.code-notes}
 ```{.c include="../../examples/45-external-sram/main.c" snippet="test"}

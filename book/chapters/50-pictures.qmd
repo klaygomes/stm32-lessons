@@ -17,7 +17,7 @@ We still have no screen and no card. So we put a photo on the little disk in the
 
 ## BMP, the honest one
 
-The simplest kind of picture file is called **BMP**. It hides nothing. At the front, there's a **header**, a small table: how wide, how high, how many bits for each dot. Then come the dots, one after the other, three bytes for each. Blue, green, red.
+The simplest kind of picture file is called **BMP**. It hides nothing. At the front, there's a **header**, a small table: how wide, how high, how many bits for each dot. Then come the dots, one after the other, three bytes for each. Blue, green, red. In C, the header is a `struct`, `bmp_header`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="header"}
@@ -104,19 +104,19 @@ The new files are `picture.h` and `picture.c`. The first one promises only two t
 ```{.c include="../../examples/50-pictures/picture.h"}
 ```
 
-For `picture.c`, you need `stdint.h`, `stdlib.h`, `string.h`, `strings.h`, `fatfs/ff.h`, `tjpgd/tjpgd.h`, `draw.h`, `lcd.h`, and `picture.h`. To find out what kind of file it is, we look at the end of its name:
+For `picture.c`, you need `stdint.h`, `stdlib.h`, `string.h`, `strings.h`, `fatfs/ff.h`, `tjpgd/tjpgd.h`, `draw.h`, `lcd.h`, and `picture.h`. To find out what kind of file it is, `Picture_is_one` looks at the end of its name, with help from `ends_with`:
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="kind"}
 ```
 
 `strcasecmp` doesn't care about big and small letters. Cameras love to write `.JPG`. And why do we look at the first letter? A Mac likes to leave a tiny hidden file next to each photo, with a name like `._beach.jpg`. There's no beach in there.
 
-Most pictures are bigger than our screen. So we only take every second dot, or every third, until it fits. `divide_up` rounds up: a picture 650 dots wide needs a step of 3 to fit our 320, not 2.
+Most pictures are bigger than our screen. So we only take every second dot, or every third, until it fits. `step_for` works out that step, and `divide_up` rounds up: a picture 650 dots wide needs a step of 3 to fit our 320, not 2.
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="fit"}
 ```
 
-And here's how we show a BMP. We read the header, check that it's a kind that we understand, and then go through it line by line. (Write `#define WIDEST 2048` above it. That's the widest picture that we accept.)
+And here's `show_bmp`, which shows a BMP. We read the header, check that it's a kind that we understand, and then go through it line by line. (Write `#define WIDEST 2048` above `show_bmp`. That's the widest picture that we accept.)
 
 :::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="bmp"}
@@ -135,7 +135,7 @@ TJpgDec knows nothing about files, and nothing about screens.
 So how can it unpack a photo from your card onto your screen? What would it have to ask you for? Think of how you got on with FatFs.
 :::
 
-It's the same idea as back then. We give it two functions. With one of them, it *asks us for bytes*. With the other one, it *hands us a tile* that's ready:
+It's the same idea as back then. We give it two functions. With `give_bytes`, it *asks us for bytes*. With `take_tile`, it *hands us a tile* that's ready. `show_jpeg` introduces them:
 
 :::: {.code-notes}
 ```{.c include="../../examples/50-pictures/picture.c" snippet="jpeg"}
@@ -151,19 +151,19 @@ Why halve inside TJpgDec at all? At 8 times smaller, it saves a lot of time, bec
 
 That's why `take_tile` divides so much. It works out which dots of the tile are left, and where they go. Sometimes it's none at all.
 
-Now both kinds go through one function:
+Now both kinds go through one function, `Picture_Show`:
 
 ```{.c include="../../examples/50-pictures/picture.c" snippet="show"}
 ```
 
 ## The show begins
 
-All the pictures are in a folder called `pictures`. On the card if there is one, and otherwise on the flash chip. This function counts them, and on the way, it remembers the name of the one that we want. `main.c` needs `stdio.h`, `fatfs/ff.h`, `key.h`, `lcd.h`, `led.h`, `picture.h`, and `usart.h`:
+All the pictures are in a folder called `pictures`. On the card if there is one, and otherwise on the flash chip. `find_picture` counts them, and on the way, it remembers the name of the one that we want. `main.c` needs `stdio.h`, `fatfs/ff.h`, `key.h`, `lcd.h`, `led.h`, `picture.h`, and `usart.h`:
 
 ```{.c include="../../examples/50-pictures/main.c" snippet="find"}
 ```
 
-And then the frame. Every five seconds or so, there's a new picture. KEY_UP goes on, KEY1 goes back, and KEY0 stops, when you want to look at one a bit longer. DS1 lights up while it's paused:
+And then the frame itself, in `main`. Every five seconds or so, there's a new picture. KEY_UP goes on, KEY1 goes back, and KEY0 stops, when you want to look at one a bit longer. DS1 lights up while it's paused:
 
 ```{.c include="../../examples/50-pictures/main.c" snippet="main"}
 ```

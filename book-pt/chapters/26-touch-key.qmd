@@ -50,7 +50,7 @@ Você tem um capacitor que não dá para ver, e quer saber quanto tempo ele leva
 
 Por um capacitor descarregado! O pino vira saída e vai para nível baixo, e a área de toque descarrega. Aí você solta. O pino vira entrada flutuante, ou seja, só escuta, e agora o resistor carrega a área, sozinho. E o timer captura o momento em que o pino passa do nível baixo para o alto.
 
-O pino troca de modo o tempo todo, então isso ganha uma funçãozinha. O `touch.c` começa assim:
+O pino troca de modo o tempo todo, e o `touch.c` começa assim:
 
 ```c
 #include "touch.h"
@@ -59,10 +59,12 @@ O pino troca de modo o tempo todo, então isso ganha uma funçãozinha. O `touch
 uint32_t touch_untouched;
 ```
 
+Trocar de modo ganha uma funçãozinha, a `set_pin`:
+
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="pin"}
 ```
 
-E aqui está a medição em si. Dá para ler como uma receita:
+E aqui está a medição em si, a `Touch_Measure`. Dá para ler como uma receita:
 
 :::: {.code-notes}
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="measure"}
@@ -104,7 +106,7 @@ E se eu estiver com o dedo na área de toque quando ela liga?
 
 ## Isso é um dedo?
 
-Agora ficou fácil. Mede e compara:
+Agora ficou fácil. A `Touch_Scan` mede e compara:
 
 ```{.c include="../../examples/26-touch-key/touch.c" snippet="scan"}
 ```
@@ -134,7 +136,7 @@ E com o dedo pairando logo *acima* da área? Nada. Testamos também, e tem que e
 
 ## Testando
 
-No `Makefile`, troque `capture.c` por `touch.c`. E no `main.c`, inclua o `touch.h` no lugar do `capture.h`, e escreva isto:
+No `Makefile`, troque `capture.c` por `touch.c`. E no `main.c`, inclua o `touch.h` no lugar do `capture.h`, e escreva a nova `main`:
 
 ```{.c include="../../examples/26-touch-key/main.c" snippet="main"}
 ```

@@ -66,7 +66,7 @@ Existe um ID mais comprido, o *extended ID*, de 29 bits em vez de 11, e existem 
 
 ## 500.000 bits, cortados em fatias
 
-Tudo isso parece dar um trabalhão para o nosso programa. Não dá! Tem uma parte do chip que faz quase tudo: espera o silêncio, faz a arbitragem, escuta, confere e tenta de novo. A gente só precisa preencher algumas structs.
+Tudo isso parece dar um trabalhão para o nosso programa. Não dá! Tem uma parte do chip, o `CAN1`, que faz quase tudo: espera o silêncio, faz a arbitragem, escuta, confere e tenta de novo. A gente só precisa preencher algumas structs.
 
 Copie o projeto do @sec-printf, chame de `can` e traga o `key.c` e o `key.h` do @sec-buttons. Este é o `can.h`:
 
@@ -78,7 +78,7 @@ O `can.c` inclui `string.h`, `can.h` e `delay.h`, e a `CAN_Start` começa pelos 
 ```{.c include="../../examples/39-can/can.c" snippet="pins" dedent=4}
 ```
 
-E agora a struct com os ajustes:
+E agora a struct com os ajustes, a `CAN_InitTypeDef`:
 
 ```{.c include="../../examples/39-can/can.c" snippet="form" dedent=4}
 ```
@@ -95,12 +95,12 @@ O `SJW` diz o quanto o chip pode adiantar ou atrasar esse instante para não per
 
 Numa rede movimentada, passam milhares de mensagens por segundo, e a maioria não é para você. Por isso existe um porteiro, o *filtro*. Ele olha o ID e só deixa entrar o que você quer.
 
-Você entrega duas coisas ao filtro: um ID e uma *máscara*, que diz para quais bits ele deve olhar. Com máscara 0, ele não olha nada e deixa passar qualquer mensagem. É o que a gente faz aqui:
+Você entrega duas coisas ao filtro: um ID e uma *máscara*, que diz para quais bits ele deve olhar. Com máscara 0, ele não olha nada e deixa passar qualquer mensagem. É o que a gente faz aqui, numa `CAN_FilterInitTypeDef`:
 
 ```{.c include="../../examples/39-can/can.c" snippet="filter" dedent=4}
 ```
 
-Se você só quisesse os alarmes, escreveria isto. (O ID fica um pouco mais para a esquerda nesse campo, por isso ele é deslocado em 5.)
+Se você só quisesse os alarmes, escreveria isto. (O ID fica um pouco mais para a esquerda no `CAN_FilterIdHigh`, por isso ele é deslocado em 5.)
 
 ```c
 filter.CAN_FilterIdHigh     = 0x010 << 5;
@@ -122,6 +122,8 @@ A mensagem que entra fica esperando num de dois buffers, chamados *FIFO*, e o `C
 
 ## Diga alguma coisa
 
+A `CAN_Say` envia uma mensagem e conta se alguém ouviu:
+
 :::: {.code-notes}
 ```{.c include="../../examples/39-can/can.c" snippet="say"}
 ```
@@ -135,7 +137,7 @@ A mensagem que entra fica esperando num de dois buffers, chamados *FIFO*, e o `C
 7. `CAN_CancelTransmit` Ninguém em 10 milissegundos? Então a gente manda o chip parar de tentar.
 ::::
 
-Escutar também é fácil. Tem mensagem na FIFO 0? Então a gente tira de lá:
+Escutar também é fácil. Tem mensagem na FIFO 0? Então a `CAN_Hear` tira de lá:
 
 ```{.c include="../../examples/39-can/can.c" snippet="hear"}
 ```
@@ -144,12 +146,12 @@ Escutar também é fácil. Tem mensagem na FIFO 0? Então a gente tira de lá:
 
 Tem um jeito muito bom de experimentar tudo isso com *uma* placa só. O nome é *loopback*: o chip ouve tudo o que ele mesmo diz e não precisa de resposta de ninguém. Então o nosso programa começa falando sozinho e, com o KEY_UP, passa a escutar o resto do mundo.
 
-No `main.c`, inclua `can.h` e `key.h` e coloque os dois nomes lá de cima logo abaixo. Depois vem uma ajudante pequena, que manda alguma coisa:
+No `main.c`, inclua `can.h` e `key.h` e coloque os dois nomes lá de cima logo abaixo. Depois vem uma ajudante pequena, a `send`, que manda alguma coisa:
 
 ```{.c include="../../examples/39-can/main.c" snippet="send"}
 ```
 
-E o resto:
+E por fim a `main`:
 
 ```{.c include="../../examples/39-can/main.c" snippet="main"}
 ```
@@ -239,7 +241,7 @@ Então os números não são só nomes. Antes de distribuir os números, pense e
 
 1. Mande a tensão do botão giratório azul numa mensagem de dois bytes. Como colocar um número como 3000 em bytes, e depois recuperar?
 2. Deixe entrar os alarmes e a velocidade, e mais nada. (Lembre que você tem mais de um filtro.)
-3. Faça o chip disparar uma interrupção quando chegar mensagem, em vez de ficar perguntando o tempo todo. (Ela se liga com `CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE)`, e o nome dela é `USB_LP_CAN1_RX0_IRQn`. Que nome! E, no handler, retire a mensagem com `CAN_Receive`, senão a interrupção não para nunca de disparar.)
+3. Faça o chip disparar uma interrupção quando chegar mensagem, em vez de ficar perguntando o tempo todo. (Ela se liga com `CAN_ITConfig(CAN1, CAN_IT_FMP0, ENABLE)`, e o nome dela é `USB_LP_CAN1_RX0_IRQn`. Que nome! E, no `USB_LP_CAN1_RX0_IRQHandler`, retire a mensagem com `CAN_Receive`, senão a interrupção não para nunca de disparar.)
 
 ## O que mudamos do original {#what-we-changed-from-the-original .unnumbered}
 

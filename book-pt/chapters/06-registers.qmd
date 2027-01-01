@@ -93,7 +93,7 @@ Que trava-língua! Vamos ler devagar. Para o compilador, `0x40010C10` é só um 
 
 E o `volatile`? Ele avisa o compilador que aquilo não é memória comum, e que cada leitura e cada escrita contam.
 
-Uma pequena confissão: sozinha, essa linha ainda não mexe o pino. A porta B continua sem clock, e o pino 5 nem sabe que era para ser uma saída. As duas coisas se resolvem escrevendo em mais alguns registradores, exatamente do mesmo jeito.
+Uma pequena confissão: sozinha, essa linha ainda não mexe o pino. A porta B continua sem clock, e o pino 5 nem sabe que era para ser uma saída. As duas coisas se resolvem escrevendo em mais dois registradores, o RCC_APB2ENR para o clock e o GPIOB_CRL para o pino, exatamente do mesmo jeito.
 
 Para ler é a mesma coisa. Com o clock da porta ligado, isto conta o que os pinos dela estão fazendo. O endereço é o começo da porta B mais `0x08`, o offset do IDR:
 
@@ -111,7 +111,7 @@ Então um registrador é só uma variável com um endereço esquisito?
 
 ## Dando nome aos bois
 
-Ninguém quer escrever aquilo toda vez, então a gente deixa o pré-processador fazer isso. O endereço vai sendo montado por etapas, igualzinho à @fig-address:
+Ninguém quer escrever aquilo toda vez, então a gente deixa o pré-processador fazer isso, com uma macro que chamamos de `REGISTER`. O endereço vai sendo montado por etapas, igualzinho à @fig-address:
 
 :::: {.code-notes}
 ```c
@@ -145,7 +145,7 @@ Bem melhor! Faz exatamente a mesma coisa, só que agora dá para ler. E, para p�
 
 São sete portas com sete registradores cada. Vai ser preciso escrever 49 linhas daquelas?
 
-Ainda bem que não. Em C, os membros de uma struct ficam um do lado do outro na memória, na ordem em que a gente escreve. E os registradores de uma porta também ficam um do lado do outro. Então dá para descrever uma porta uma vez só:
+Ainda bem que não. Em C, os membros de uma struct ficam um do lado do outro na memória, na ordem em que a gente escreve. E os registradores de uma porta também ficam um do lado do outro. Então dá para descrever uma porta uma vez só, numa struct chamada `GPIO_TypeDef`:
 
 ```c
 typedef struct {
@@ -159,7 +159,7 @@ typedef struct {
 } GPIO_TypeDef;
 ```
 
-Cada membro tem quatro bytes, então os offsets saem certos sozinhos. Aí a gente deita essa struct em cima do começo de cada porta. A porta A começa em `0x40010800`, e a porta B, `0x400` depois:
+Cada membro tem quatro bytes, então os offsets saem certos sozinhos. Aí a gente deita essa struct em cima do começo de cada porta e chama de `GPIOA` e `GPIOB`. A porta A começa em `0x40010800`, e a porta B, `0x400` depois:
 
 ```c
 #define GPIOA ((GPIO_TypeDef *)0x40010800u)

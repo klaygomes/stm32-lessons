@@ -64,7 +64,7 @@ Copie o seu projeto `adc` e chame de `light-sensor`. Desta vez o `adc.c` e o `ad
 ```{.c include="../../examples/30-light-sensor/light.h"}
 ```
 
-E agora o `light.c`, que inclui o `delay.h` e o `light.h`. Compare com calma com a `ADC1_Init` do @sec-adc. O que mudou?
+E agora o `light.c`, que inclui o `delay.h` e o `light.h`. Compare com calma a `Light_Init` dele com a `ADC1_Init` do @sec-adc. O que mudou?
 
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="init"}
 ```
@@ -74,6 +74,8 @@ Quase nada, né? Um 1 virou 3, e o pino agora é da porta F. O clock dividido po
 No final, já deixamos dito que queremos o canal 6. Nunca vamos pedir outro, então uma vez basta.
 
 ## Lâmpada é um bicho nervoso
+
+A `Light_Measure` pergunta várias vezes e tira a média:
 
 :::: {.code-notes}
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="measure"}
@@ -89,7 +91,7 @@ Então a gente espalha as 20 medições, uma a cada milissegundo. Isso cobre cer
 
 ## Desvirando o número
 
-Ninguém quer ler "a luz está em 2703". Já uma escala de 0 (um breu) a 100 (claridade de sobra), isso sim dá para entender. Então a gente transforma em porcentagem:
+Ninguém quer ler "a luz está em 2703". Já uma escala de 0 (um breu) a 100 (claridade de sobra), isso sim dá para entender. Então a `Light_Level` transforma em porcentagem:
 
 :::: {.code-notes}
 ```{.c include="../../examples/30-light-sensor/light.c" snippet="level"}

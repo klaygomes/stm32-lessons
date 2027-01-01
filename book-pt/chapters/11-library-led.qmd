@@ -25,7 +25,7 @@ Qual porta, qual pino, qual clock: está tudo nessas poucas linhas. A sua placa 
 
 ## Escrevendo o `led.c`
 
-Agora crie um arquivo chamado `led.c`. Ele tem uma função só, que deixa os dois LEDs prontos:
+Agora crie um arquivo chamado `led.c`. Ele tem uma função só, a `LED_Init`, que deixa os dois LEDs prontos:
 
 ```c
 #include "led.h"
@@ -91,7 +91,7 @@ E se dois pinos da mesma porta quiserem modos diferentes?
 
 ## E a main? Três linhas
 
-Primeiro, conte para o make que tem arquivo novo. No `Makefile`, acrescente o `led.c` à primeira linha da lista:
+Primeiro, conte para o make que tem o `led.c`. No `Makefile`, acrescente o arquivo à primeira linha da lista:
 
 ```{.makefile include="../../examples/11-library-led/Makefile" start-line=5 end-line=5}
 ```

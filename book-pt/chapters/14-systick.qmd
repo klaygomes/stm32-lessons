@@ -57,7 +57,7 @@ Copie o projeto do @sec-bit-band e chame de `systick`. De agora em diante você 
 ```{.c include="../../examples/14-systick/delay.h"}
 ```
 
-No `delay.c`, depois do `#include "delay.h"`, vem a função que pega no pesado:
+No `delay.c`, depois do `#include "delay.h"`, vem a `delay_us`, que pega no pesado e espera esse tanto de microssegundos:
 
 :::: {.code-notes}
 ```{.c include="../../examples/14-systick/delay.c" snippet="us"}
@@ -74,7 +74,7 @@ Os nomes compridos do final vêm do arquivo da ARM. `SysTick_CTRL_ENABLE_Msk` é
 
 O pulo do gato é o `SystemCoreClock / 1000000`. Essa variável você conheceu no @sec-clocks: ela guarda a velocidade do chip, e a `run_from_crystal` mantém o valor em dia. Então, se um dia você mudar o clock desse jeito, todos os delays continuam certos. Chega de chute!
 
-E para os delays mais longos:
+E para os delays mais longos, a `delay_ms`, que conta em milissegundos:
 
 ```{.c include="../../examples/14-systick/delay.c" snippet="ms"}
 ```
@@ -83,7 +83,7 @@ Mil microssegundos dão um milissegundo, e isso a gente repete quantas vezes qui
 
 ## Hora de testar
 
-Acrescente o arquivo novo à primeira linha da lista no `Makefile`:
+Acrescente o `delay.c` à primeira linha da lista no `Makefile`:
 
 ```{.makefile include="../../examples/14-systick/Makefile" start-line=5 end-line=5}
 ```
@@ -99,7 +99,7 @@ No `main.c`, jogue fora a velha função `delay` (ela merece um descanso) e incl
 Exatamente? Se você pedir 1 microssegundo, acha que vai ganhar 1 microssegundo? O que mais precisa acontecer, além da contagem?
 :::
 
-A gente não quis só prometer, então medimos os delays, com o *contador de ciclos* (*cycle counter*) do próprio processador:
+A gente não quis só prometer, então medimos os delays, com o *contador de ciclos* (*cycle counter*) do próprio processador, o `CYCCNT`:
 
 | Pedimos | Veio |
 |---|---|

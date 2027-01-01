@@ -80,17 +80,17 @@ Primeiro, os números. Este projeto não tem `SystemInit`, então o chip roda no
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="settings"}
 ```
 
-Agora, os clocks. Talvez você se lembre do `AFIO` do @sec-external-interrupts, onde ele ligava pinos a interrupções. Ele também cuida do remapeamento, então precisamos dele de novo. Sem esse, nada de remapeamento.
+Agora, a `clocks_on` liga os clocks. Talvez você se lembre do `AFIO` do @sec-external-interrupts, onde ele ligava pinos a interrupções. Ele também cuida do remapeamento, então precisamos dele de novo. Sem esse, nada de remapeamento.
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="clocks_on"}
 ```
 
-Hora de ligar o timer ao LED. A primeira linha é o remapeamento parcial que acabamos de ver. As outras duas entregam o PB5 para o timer. Ele continua sendo uma saída push-pull, como no @sec-first-led, mas de agora em diante quem comanda é o timer, e a gente não encosta mais.
+Hora de ligar o timer ao LED, na `connect_timer_to_led`. A primeira linha é o remapeamento parcial que acabamos de ver. As outras duas entregam o PB5 para o timer. Ele continua sendo uma saída push-pull, como no @sec-first-led, mas de agora em diante quem comanda é o timer, e a gente não encosta mais.
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="connect_timer_to_led"}
 ```
 
-Aí vem o PWM em si. Parece muita coisa, mas calma, metade você já conhece.
+Aí vem a `start_pwm`, que configura o PWM em si e dá a partida. Parece muita coisa, mas calma, metade você já conhece.
 
 :::: {.code-notes}
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="start_pwm"}
@@ -109,12 +109,12 @@ E aqueles bits marcados com "buffer" e "between cycles" (entre ciclos)? Eles faz
 Essa parte ainda não entrou? Deixe para depois. Todo o resto continua fazendo sentido sem ela.
 :::
 
-A essa altura o PWM já está rodando, mas o brilho não muda nunca. Para respirar, o `CCR2` precisa subir e descer, com uma esperinha depois de cada passo. Este projeto não tem SysTick, mas o nosso velho loop de contagem serve muito bem:
+A essa altura o PWM já está rodando, mas o brilho não muda nunca. Para respirar, o `CCR2` precisa subir e descer, com uma esperinha depois de cada passo. Este projeto não tem SysTick, mas o nosso velho loop de contagem, o `delay`, serve muito bem:
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="delay"}
 ```
 
-Em seguida, uma funçãozinha transforma um degrau num número para o `CCR2`, e a `main` sobe e desce os degraus. (Não ligue para o `step * step` por enquanto.)
+Em seguida, uma funçãozinha, a `set_brightness`, transforma um degrau num número para o `CCR2`, e a `main` sobe e desce os degraus. (Não ligue para o `step * step` por enquanto.)
 
 ```{.c include="../../examples/20-pwm-registers/main.c" snippet="set_brightness"}
 ```
@@ -147,18 +147,18 @@ make flash-usb
 Dê um segundinho, e o DS0 começa a respirar, cerca de três segundos por respiração. Bonito, né?
 
 ::: {.mascot .broccoli}
-Continua apagado, ou aceso e parado? Volte à parte em que ligamos o timer ao LED e confira primeiro o remapeamento e a configuração do pino.
+Continua apagado, ou aceso e parado? Volte à `connect_timer_to_led` e confira primeiro o remapeamento e a configuração do pino.
 :::
 
 ## O mesmo com a biblioteca
 
-Agora que você viu cada bit, aqui vai o atalho. Numa cópia do projeto do @sec-timers, quase tudo é cara conhecida: os clocks, a struct do pino (com `GPIO_Mode_AF_PP`, porque quem comanda é o timer) e a struct do timer. Tem uma linha para o remapeamento:
+Agora que você viu cada bit, aqui vai o atalho. Numa cópia do projeto do @sec-timers, quase tudo é cara conhecida: os clocks, a struct `GPIO_InitTypeDef` do pino (com `GPIO_Mode_AF_PP`, porque quem comanda é o timer) e a `TIM_TimeBaseInitTypeDef` do timer. Tem uma linha para o remapeamento:
 
 ```c
 GPIO_PinRemapConfig(GPIO_PartialRemap_TIM3, ENABLE);
 ```
 
-E tem uma struct nova, para o canal. Consegue achar todas as peças de novo?
+E tem uma struct nova, a `TIM_OCInitTypeDef`, para o canal. Consegue achar todas as peças de novo?
 
 :::: {.code-notes}
 ```{.c include="../../examples/20-pwm-library/pwm.c" snippet="channel" dedent=4}

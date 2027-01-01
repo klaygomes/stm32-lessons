@@ -77,12 +77,12 @@ Copy your project from @sec-printf and call it `rs485`. This is `rs485.h`:
 ```{.c include="../../examples/38-rs485/rs485.h"}
 ```
 
-`rs485.c` asks for `bits.h` and `rs485.h`, and gives PD7 a name:
+`rs485.c` includes `bits.h` and `rs485.h`, and gives PD7 a name, `TALK`:
 
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="talk"}
 ```
 
-Below it, make the two variables, just like you did for `line` in @sec-usart. Then comes `RS485_Init`, and it starts with the pins:
+Below it, make the two variables, `message` and `message_is_ready`, just like you did for `line` in @sec-usart. Then comes `RS485_Init`, and it starts with the pins:
 
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="pins" dedent=4}
 ```
@@ -91,7 +91,7 @@ USART2 lives on APB1, not on APB2 like its big brother. PA2 sends, set up like P
 
 The rest of `RS485_Init` is a copy of `USART1_Init`. Wherever it says `USART1`, write `USART2`, and `USART2_IRQn` for the interrupt. (If you'd like to compare, the whole file is [with our examples](https://github.com/klaygomes/stm32-lessons/tree/main/examples/38-rs485).)
 
-Now for the most important part. Switch to sending, send your sentence, switch back:
+Now for the most important part. `RS485_Send` switches to sending, sends your sentence, and switches back:
 
 :::: {.code-notes}
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="send"}
@@ -121,7 +121,7 @@ Two flags, and they sound like they do the same job. Let's hear what they have t
 
 (`TC` is short for *transmission complete*, by the way.)
 
-Listening is the same as in @sec-usart, only with the 2:
+Listening is the same as in @sec-usart, only with the 2, in `USART2_IRQHandler`:
 
 ```{.c include="../../examples/38-rs485/rs485.c" snippet="listen"}
 ```
@@ -133,7 +133,7 @@ Our program does half duplex for real. What you type on your computer goes out o
 ```{.c include="../../examples/38-rs485/main.c" snippet="main"}
 ```
 
-In `main.c`, ask for `rs485.h`, and in the `Makefile`, add `rs485.c`.
+In `main.c`, include `rs485.h`, and in the `Makefile`, add `rs485.c`.
 
 If you've got two boards, load the same program onto both, and type. If you've got the adapter, open a second serial window for it, with **9600** instead of 115200. That's slow, but slow is good for long wires. And don't mix up the two ports: one is your board, and the other one is the adapter.
 

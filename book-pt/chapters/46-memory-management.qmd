@@ -39,7 +39,7 @@ Faça uma cópia do seu projeto do @sec-external-sram, chame de `memory-manageme
 ```{.c include="../../examples/46-memory-management/pool.h"}
 ```
 
-No `pool.c`, inclua o `stddef.h` e o `pool.h`. Antes da primeira alocação, a lista tem que estar toda em zero:
+No `pool.c`, inclua o `stddef.h` e o `pool.h`. Antes da primeira alocação, a lista tem que estar toda em zero, e quem cuida disso é a `pool_clear`:
 
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="clear"}
 ```
@@ -55,7 +55,7 @@ A sua lista está assim, `. # . . # . . .`, e você precisa de três blocos em f
 ::::
 :::
 
-É exatamente isso que o programa faz:
+É exatamente isso que a `pool_take` faz:
 
 :::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="take"}
@@ -68,7 +68,7 @@ A sua lista está assim, `. # . . # . . .`, e você precisa de três blocos em f
 
 Quando não dá certo, a resposta é `NULL`, que quer dizer "nada". Quem pede memória tem que conferir isso!
 
-Liberar faz o caminho contrário:
+Liberar, com a `pool_give_back`, faz o caminho contrário:
 
 :::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="give"}
@@ -78,7 +78,7 @@ Liberar faz o caminho contrário:
 2. `count = p->list[first]` É por isso que a gente anota o tamanho na lista: o ponteiro sozinho não diz.
 ::::
 
-E é bom saber quanto do pool está ocupado:
+E é bom saber quanto do pool está ocupado. Para isso tem a `pool_used`:
 
 ```{.c include="../../examples/46-memory-management/pool.c" snippet="used"}
 ```
@@ -87,7 +87,7 @@ Acabou? Acabou! A gente também ficou meio desconfiado. Então fizemos dois milh
 
 ## Dois pools
 
-Temos dois tipos de memória, então fazemos dois pools. O da RAM interna é rápido, com blocos pequenos. O da SRAM externa é grande:
+Temos dois tipos de memória, então fazemos dois pools, o `internal` e o `external`. O da RAM interna é rápido, com blocos pequenos. O da SRAM externa é grande:
 
 :::: {.code-notes}
 ```{.c include="../../examples/46-memory-management/main.c" snippet="pools"}
@@ -100,7 +100,7 @@ Temos dois tipos de memória, então fazemos dois pools. O da RAM interna é rá
 
 Os dois usam as mesmas funções. É só dizer de qual você está falando.
 
-Para ver o que está acontecendo, mostramos a lista de cada um, com um `#` para cada bloco ocupado:
+Para ver o que está acontecendo, a `show` mostra a lista de cada um, com um `#` para cada bloco ocupado:
 
 ```{.c include="../../examples/46-memory-management/main.c" snippet="show"}
 ```

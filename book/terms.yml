@@ -1143,3 +1143,12 @@ FA_CREATE_ALWAYS:
 GBUF:
   kind: chip
   tip: "The music chip's output for the outer ring of the headphone socket. It sits at about 1.2 V and must never touch ground."
+SOURCES:
+  kind: idea
+  tip: "Our list in the Makefile of the .c files that go into the program."
+PHONY:
+  kind: idea
+  tip: "A line in a Makefile that says which names are jobs to do, not files."
+CYCCNT:
+  kind: chip
+  tip: "The processor's cycle counter: it goes up by one with every clock cycle."

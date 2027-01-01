@@ -43,7 +43,7 @@ Sobram `0010`, `000010` e `101100`. Juntos, dão `0x20AC`, ou 8364. É o símbol
 
 Faça uma cópia do seu projeto do @sec-spi-flash e chame de `fonts`. Desta vez você não precisa do `key.c` nem do `key.h`. O primeiro arquivo novo é o `utf8.h`. Ele inclui o `stdint.h` e tem uma linha só: `uint32_t next_letter(const char **text);`.
 
-E este é o `utf8.c`, que inclui o `utf8.h`:
+E este é o `utf8.c`, que inclui o `utf8.h` e define a `next_letter`:
 
 :::: {.code-notes}
 ```{.c include="../../examples/49-fonts/utf8.c" snippet="next"}
@@ -55,7 +55,7 @@ E este é o `utf8.c`, que inclui o `utf8.h`:
 4. `letter << 6` Abre espaço para mais seis bits, e o `& 0x3F` tira esses bits do próximo byte.
 ::::
 
-E por que *duas* estrelas em `const char **text`? Porque a função tem duas tarefas. Ela entrega o número e avança o ponteiro de quem chamou até a próxima letra. Para mudar um ponteiro, precisa do endereço dele.
+E por que *duas* estrelas em `const char **text`? Porque a `next_letter` tem duas tarefas. Ela entrega o número e avança o ponteiro de quem chamou até a próxima letra. Para mudar um ponteiro, precisa do endereço dele.
 
 ## Um dicionário no meio do caminho
 
@@ -71,19 +71,19 @@ Não dá para calcular o número GBK a partir do Unicode?
 :   Não. As duas listas põem os caracteres em ordens diferentes. Tem que procurar um por um.
 :::
 
-No começo tem um sumariozinho. Ele diz onde está cada coisa e de que tamanho é. Isto vai no `bigfont.c`, que inclui o `bigfont.h` e o `storage.h`:
+No começo tem um sumariozinho. Ele diz onde está cada coisa e de que tamanho é. Isto vai no `bigfont.c`, que inclui o `bigfont.h` e o `storage.h`, e quem lê é a `BigFont_is_there`:
 
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="index"}
 ```
 
 O `packed` pede ao compilador para não deixar nenhum vão. No chip, os números vêm coladinhos no primeiro byte, e a gente precisa ler exatamente do mesmo jeito. `INDEX` é `0xC00000`, ou seja, 12 × 1024 × 1024: o 12º megabyte. E `0x55` é a marca que diz que as fontes estão lá.
 
-A tabela de conversão tem 21.793 entradas, em ordem pelo número Unicode. Como você acha uma palavra num dicionário grosso? Não começa na página 1. Abre no meio, olha o que tem ali e já sabe qual metade jogar fora. É o jogo de adivinhação do ADC outra vez! Em no máximo 15 olhadas, você acha. Cada entrada tem 4 bytes, o número Unicode e o número GBK. O bloco no chip guarda essa tabela e depois a inversa, de GBK para Unicode, por isso o número de entradas é o tamanho dividido por 8:
+A tabela de conversão tem 21.793 entradas, em ordem pelo número Unicode. Como você acha uma palavra num dicionário grosso? Não começa na página 1. Abre no meio, olha o que tem ali e já sabe qual metade jogar fora. É o jogo de adivinhação do ADC outra vez! Em no máximo 15 olhadas, você acha. Cada entrada tem 4 bytes, o número Unicode e o número GBK. O bloco no chip guarda essa tabela e depois a inversa, de GBK para Unicode, por isso o número de entradas é o tamanho dividido por 8. A `look_up` faz a divisão ao meio:
 
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="dictionary"}
 ```
 
-Com o número GBK, dá para calcular onde o caractere está. A lista GBK é como uma rua com 126 casas e 190 moradores em cada uma: uma tabela com 126 linhas e 190 colunas. O primeiro byte do número escolhe a linha, o segundo, a coluna, e cada caractere ocupa 32 bytes:
+Com o número GBK, dá para calcular onde o caractere está. A lista GBK é como uma rua com 126 casas e 190 moradores em cada uma: uma tabela com 126 linhas e 190 colunas. O primeiro byte do número escolhe a linha, o segundo, a coluna, e cada caractere ocupa 32 bytes. A `BigFont_Find` vai buscar:
 
 :::: {.code-notes}
 ```{.c include="../../examples/49-fonts/bigfont.c" snippet="find"}
@@ -104,7 +104,7 @@ O `bigfont.h` é curtinho:
 
 Um caractere tem 16 pontos de largura e 16 de altura. Os bytes vão de cima para baixo, dois em cada coluna, e depois para a direita.
 
-Se você tem uma tela, já sabe o que fazer com isso. Mas a gente quer que todo mundo veja alguma coisa, então vamos pintar na janela serial. Existem sinais para isso, *▀*, *▄* e *█*. Com eles, dá para mostrar dois pontos em cada lugar, um em cima do outro:
+Se você tem uma tela, já sabe o que fazer com isso. Mas a gente quer que todo mundo veja alguma coisa, então vamos pintar na janela serial. Existem sinais para isso, *▀*, *▄* e *█*. Com eles, dá para mostrar dois pontos em cada lugar, um em cima do outro. A `print_banner` pinta, e a `is_dot` pergunta se um ponto está aceso:
 
 :::: {.code-notes}
 ```{.c include="../../examples/49-fonts/main.c" snippet="banner"}
@@ -115,7 +115,7 @@ Se você tem uma tela, já sabe o que fazer com isso. Mas a gente quer que todo 
 3. `blocks[upper + 2 * lower]` Um número de 0 a 3: nada, o de cima, o de baixo ou os dois.
 ::::
 
-E este é o programa. Se a letra não está na fonte, mostramos um quadrado preto:
+E esta é a `main`. Se a letra não está na fonte, mostramos um quadrado preto:
 
 ```{.c include="../../examples/49-fonts/main.c" snippet="main"}
 ```

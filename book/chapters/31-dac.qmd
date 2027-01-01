@@ -44,14 +44,14 @@ Then there's a new `dac.h`:
 ```{.c include="../../examples/31-dac/dac.h"}
 ```
 
-And in `dac.c`, which asks for `dac.h`, we write `DAC1_Init`. It begins with the clocks and the pin:
+And in `dac.c`, which includes `dac.h`, we write `DAC1_Init`. It begins with the clocks and the pin:
 
 ```{.c include="../../examples/31-dac/dac.c" snippet="pin" dedent=4}
 ```
 
 Something's odd here, isn't it? We want a voltage to come *out*, and we make the pin an analog *input*. That's really how it's done. As soon as you switch on the DAC, it takes over the pin, whatever you've said before. `AIN` just makes sure that everything else stays out of the way and doesn't waste any power.
 
-And then the struct, with the `ENABLE` at the end:
+And then the struct, `DAC_InitTypeDef`, with the `ENABLE` at the end:
 
 ```{.c include="../../examples/31-dac/dac.c" snippet="form" dedent=4}
 ```
@@ -92,7 +92,7 @@ It's true! With the output buffer on, the voltage gets stuck at both ends: it re
 
 ## Say a number
 
-After all that, using it is a single line:
+After all that, using it is a single line, `DAC1_Write`:
 
 ```{.c include="../../examples/31-dac/dac.c" snippet="write"}
 ```
@@ -101,7 +101,7 @@ After all that, using it is a single line:
 
 How long until the voltage is there? ST says 3 millionths of a second, or 4 at most. So you could say up to 250,000 numbers per second. A song on a music disc needs 44,100.
 
-Now for `main.c`. Ask for `adc.h`, `dac.h` and `key.h`, too:
+Now for `main.c`. Include `adc.h`, `dac.h` and `key.h`, too:
 
 ```{.c include="../../examples/31-dac/main.c" snippet="main"}
 ```
