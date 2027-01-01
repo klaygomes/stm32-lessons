@@ -52,6 +52,10 @@ Escreva a frase como um técnico brasileiro a diria, sem seguir a estrutura do i
 
 Um pensamento, uma frase: junte com vírgula, "e", "mas", "porque", "então" o que a gente fala de uma vez. O contraste leva "mas". Use a ordem da fala, sem inverter para dar efeito. Fica curta só a frase que é a piada, a virada ou o aviso.
 
+## Da metáfora para o nome real
+
+Regra geral: a metáfora apresenta o conceito novo. Depois de explicado, use sempre o nome real, também nos capítulos seguintes: interrupção, e não campainha; bit-banding, e não portinha; struct, e não ficha; arquivo, e não gaveta. Os apelidos da tabela abaixo valem só para a primeira explicação.
+
 ## O que não muda
 
 - Código, nomes de arquivos, de pinos, de registradores, comandos, o que o programa imprime. Os programas são os mesmos nas duas edições, e foram testados assim. Quando o texto cita algo em inglês que aparece na tela, explique o sentido na primeira vez.
@@ -81,7 +85,7 @@ Use o que se fala em bancadas e cursos no Brasil. Se uma busca em português pel
 | pin | pino | |
 | register | registrador | registro, registo |
 | timer | timer | cronômetro (só na comparação) |
-| interrupt, the bell | interrupção, a campainha | |
+| interrupt, the bell | interrupção (a campainha só na apresentação) | |
 | clock | clock | relógio (só para data e hora, ou na comparação) |
 | duty cycle | duty cycle (ciclo de trabalho, na primeira vez) | |
 | high, low (pin) | nível alto, nível baixo; "em 1", "em 0" | |
@@ -128,9 +132,9 @@ Use o que se fala em bancadas e cursos no Brasil. Se uma busca em português pel
 | stack, heap | pilha, heap | |
 | offset | offset (deslocamento, na primeira vez) | |
 | crystal | cristal | |
-| form (init struct) | ficha | |
+| form (init struct) | struct (ficha só na apresentação) | |
 | drawer, menu, kitchen | gaveta, cardápio (`.h`), cozinha (`.c`) | |
-| bit-band door | portinha | |
+| bit-band door | bit-banding (portinha só na apresentação) | |
 | EXTI wire | fio (*Line* no código) | |
 | bounce, debounce | bounce, debounce | quique, repique |
 | alternate function | função alternativa | |

@@ -89,29 +89,29 @@ São sempre os mesmos três passos, seja qual for a interrupção que você quer
 
 (Hoje quem faz o pedido é o nosso próprio programa, então dá para pular o primeiro.)
 
-Para o passo 2 tem uma ficha para preencher, igualzinha à dos pinos:
+Para o passo 2 tem uma struct para preencher, como a dos pinos:
 
 :::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/main.c" snippet="init"}
 ```
 
-1. `static void bell_init(void)` Uma função nossa, só para preparar a interrupção. (*Bell* é campainha. No código, a gente ficou com o apelido.) O `static` é o do @sec-buttons: só o `main.c` usa esta função.
-2. `NVIC_InitTypeDef bell` Uma ficha em branco. Por enquanto é só uma variável na RAM, e o NVIC nem sabe que ela existe.
-3. `NVIC_IRQChannel = EXTI0_IRQn` Qual interrupção? `EXTI0_IRQn` é só um nome para o número 6, porque esta é a número 6 na lista da ST. (IRQ é a sigla de *interrupt request*, o pedido de interrupção.) Os nomes estão todos no `stm32f10x.h`, é só procurar `IRQn`.
-4. `PreemptionPriority = 2` Qual é a importância dela? No grupo 2 você escolhe de 0 a 3. Hoje só temos uma interrupção, então qualquer um serviria. Com o 2, ainda sobra espaço para alguma coisa mais urgente passar na frente.
-5. `SubPriority = 0` O lugar dela na fila, também de 0 a 3. Como não tem mais ninguém esperando, pode ser 0.
-6. `NVIC_IRQChannelCmd = ENABLE` Liga a interrupção. Com `DISABLE`, a mesma ficha desligaria.
-7. `NVIC_Init(&bell)` Só aqui acontece alguma coisa no chip. A função lê a ficha e passa duas coisas para o NVIC: a prioridade da interrupção 6 e um 1 no bit 6 de um registrador chamado `ISER`. Nele, cada bit é uma interrupção, e o 1 quer dizer "esta está ligada". (Num registrador só cabem 32 bits, então as interrupções de 32 em diante ficam num segundo `ISER`.)
+1. `static void bell_init(void)` Prepara a interrupção. (*Bell* é campainha.)
+2. `NVIC_InitTypeDef bell` A struct com a configuração, por enquanto só na RAM.
+3. `NVIC_IRQChannel = EXTI0_IRQn` Qual interrupção: a número 6 na lista da ST. Os nomes estão no `stm32f10x.h`. (IRQ vem de *interrupt request*.)
+4. `PreemptionPriority = 2` A preempção, de 0 a 3 no grupo 2. O número vai direto porque é você que escolhe.
+5. `SubPriority = 0` O lugar na fila, também de 0 a 3.
+6. `NVIC_IRQChannelCmd = ENABLE` Liga a interrupção. `DISABLE` desliga.
+7. `NVIC_Init(&bell)` Só aqui o chip muda: o NVIC recebe a prioridade e um 1 no bit 6 do registrador `ISER`, que liga a interrupção 6.
 ::::
 
-O passo 3 é uma função em que não entra nada e não sai nada:
+O passo 3 é o handler:
 
 :::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/main.c" snippet="handler"}
 ```
 
-1. `void EXTI0_IRQHandler(void)` O primeiro `void` diz que não sai nada, e o segundo, que não entra nada. E nem teria como: o chip chama essa função no meio de outra coisa, então não tem ninguém para entregar um valor nem ninguém esperando resposta.
-2. `LED1 = !LED1` `LED1` é a portinha do pino PE5, lá do @sec-bit-band. A linha lê o que está escrito na saída agora, inverte e escreve de volta: o 1 vira 0, e o DS1 acende. Na próxima vez o 0 vira 1, e ele apaga.
+1. `void EXTI0_IRQHandler(void)` Não recebe parâmetros nem retorna valor, porque quem chama é o processador: ele não tem o que passar nem espera resposta.
+2. `LED1 = !LED1` Inverte o bit de saída do PE5 por bit-banding (@sec-bit-band): o DS1 acende numa vez e apaga na outra.
 ::::
 
 Você não chama essa função em lugar nenhum. Quem chama é o chip! Só que isso também quer dizer que o nome tem que estar certinho, letra por letra. Se você escrever `EXTI0_IRQHandlr`, o compilador não reclama. Ele só acha que você tem uma função de nome engraçado que ninguém usa.
@@ -126,14 +126,14 @@ Copie o projeto do @sec-systick e chame de `interrupts`. Depois abra o `startup.
 
 Para isso, o nosso compilador tem um truque que usa duas palavras. `weak` (fraco) é a palavra educada: "se mais alguém tiver uma função com este nome, fique com a dele". E `alias` (apelido) diz o que vale enquanto ninguém escrever essa função: este nome é só outro nome para o `Default_Handler`.
 
-As duas palavras entram na *declaração* da função. Declaração é a linha que só apresenta a função ao compilador: o nome, o que entra e o que sai, sem a parte entre chaves, que é o trabalho de verdade. A gente precisa de 69 declarações dessas: 60 para as interrupções da ST e 9 para o processador. (Dos 16 lugares dele, cinco estão vazios, um é o endereço da pilha e outro é o `Reset_Handler`, que já existe.) De uma para outra só muda o nome. Então, em vez de escrever todas por extenso, vamos fazer uma macro que escreve a declaração para a gente:
+As duas palavras entram na *declaração* da função. A gente precisa de 69 declarações dessas: 60 para as interrupções da ST e 9 para o processador. (Dos 16 lugares dele, cinco estão vazios, um é o endereço da pilha e outro é o `Reset_Handler`, que já existe.) De uma para outra só muda o nome. Então, em vez de escrever todas por extenso, vamos fazer uma macro que escreve a declaração para a gente:
 
 :::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/startup.c" snippet="weak"}
 ```
 
-1. `#define HANDLER(name)` O `#define` cria uma *macro*, que é um pedaço de texto com nome. Ela não é uma função e nunca roda no chip. Antes de compilar de verdade, cada `HANDLER(...)` do arquivo é trocado pelo texto da linha de baixo, e o que estava entre os parênteses entra no lugar de `name`. Você já usou uma assim, a `REGISTER(address)` do @sec-registers. (A `\` no final só quer dizer "continua na próxima linha".)
-2. `void name(void)` E o texto é este: a declaração de uma função em que não entra nada e não sai nada. O `__attribute__` é o jeito que o nosso compilador oferece para pendurar pedidos especiais numa declaração, e dentro dele estão as nossas duas palavras.
+1. `#define HANDLER(name)` Cria uma *macro*. Antes de compilar, cada `HANDLER(...)` é trocado pelo texto da linha de baixo, com o que estava nos parênteses no lugar de `name`.
+2. `void name(void)` O texto que entra: a declaração da função. O `__attribute__` acrescenta as nossas duas palavras.
 ::::
 
 É um troço feio, mas pelo menos você só precisa escrever uma vez. E ele vai ajudar a fazer com que cada handler ocupe apenas uma linha, mantendo todos em ordem. Você escreve `HANDLER(EXTI0_IRQHandler);` e, depois da troca, o compilador lê isto:
@@ -165,24 +165,24 @@ static const void *const vectors[16 + 60] = {
 };
 ```
 
-1. `HANDLER(EXTI0_IRQHandler)` A macro trabalhando: esta linha vira a declaração que a gente acabou de ver.
-2. `section(".vectors")` Essa você conhece do @sec-project-files: ela coloca a tabela bem no comecinho da flash, que é onde o chip vai procurar. E `used` avisa que ela é usada, mesmo que nenhum código nosso fale dela, para ninguém jogar fora.
-3. `vectors[16 + 60]` Os 16 da ARM, que já estavam aqui, mais os 60 da ST. Dava para escrever 76, mas assim a linha mostra de onde vem cada parte. Cada lugar guarda um endereço, que ocupa 4 bytes. O `const` diz que eles nunca mudam, por isso a tabela pode morar na flash.
-4. `EXTI0_IRQHandler,` O nome de uma função sem os parênteses é o endereço dela. O 6 do comentário é o mesmo número que está por trás do `EXTI0_IRQn`.
+1. `HANDLER(EXTI0_IRQHandler)` A macro cria a declaração.
+2. `section(".vectors")` Coloca a tabela no começo da flash, como no @sec-project-files. O `used` não deixa ninguém jogar fora.
+3. `vectors[16 + 60]` Os 16 lugares da ARM mais os 60 da ST. Cada um guarda um endereço, de 4 bytes.
+4. `EXTI0_IRQHandler,` O endereço do handler. O 6 é o número do `EXTI0_IRQn`.
 ::::
 
 Então, onde o chip olha quando chega a interrupção 6? Ele pula os 16 lugares do processador, conta mais 6 e chega ao lugar 22 (contando do zero, como nos vetores do C). Como cada lugar tem 4 bytes, isso dá o byte 88, ou `0x58`. Aí ele lê o endereço que está em `0x08000058`, na flash, e pula para lá. O chip não procura nada e não conhece nome nenhum, ele só conta.
 
 É por isso que a ordem importa tanto. Se faltar um nome no meio, todas as interrupções depois dele vão parar no handler errado. São 69 nomes, e ninguém aprende nada digitando isso. Então, só desta vez, [pegue o nosso arquivo pronto](../downloads/startup.c) e coloque no projeto. Mas dê uma olhada por dentro. Você vai reconhecer cada parte.
 
-Mais um arquivo precisa entrar na lista do `Makefile`. A `NVIC_Init` e a `NVIC_PriorityGroupConfig`, que a gente usa hoje, moram numa gaveta que a ST chamou de `misc.c`, de *miscellaneous* (diversos), porque não cabiam em nenhum outro lugar. Se você esquecer esta linha, o linker reclama que não achou a `NVIC_Init`:
+Mais um arquivo precisa entrar na lista do `Makefile`. A `NVIC_Init` e a `NVIC_PriorityGroupConfig`, que a gente usa hoje, ficam num arquivo que a ST chamou de `misc.c`, de *miscellaneous* (diversos), porque não cabiam em nenhum outro lugar. Se você esquecer esta linha, o linker reclama que não achou a `NVIC_Init`:
 
 ```{.makefile include="../../examples/17-interrupts/Makefile" start-line=7 end-line=7}
 ```
 
 ## Sua vez de disparar uma interrupção
 
-Está tudo pronto: a ficha preenchida, o handler escrito e a tabela completa. Falta alguém fazer o pedido. Em geral é uma parte do chip que faz isso, mas também existe uma função que dispara a interrupção pelo programa, e isso é perfeito para a primeira tentativa. O plano: o loop dispara a EXTI0 uma vez por segundo, e o handler dela muda o DS1. (A EXTI0 é dos pinos de número 0, mas no momento ninguém está usando.)
+Está tudo pronto: a struct preenchida, o handler escrito e a tabela completa. Falta alguém fazer o pedido. Em geral é uma parte do chip que faz isso, mas também existe uma função que dispara a interrupção pelo programa, e isso é perfeito para a primeira tentativa. O plano: o loop dispara a EXTI0 uma vez por segundo, e o handler dela muda o DS1. (A EXTI0 é dos pinos de número 0, mas no momento ninguém está usando.)
 
 O `main.c` começa com `delay.h` e `led.h`, como sempre. Depois vêm o handler e a `bell_init` ali de cima, e então isto:
 
@@ -190,11 +190,11 @@ O `main.c` começa com `delay.h` e `led.h`, como sempre. Depois vêm o handler e
 ```{.c include="../../examples/17-interrupts/main.c" snippet="main"}
 ```
 
-1. `NVIC_PriorityGroupConfig` Reparte os quatro bits para o chip inteiro, dois para cada lado. Tem que vir primeiro, porque a `NVIC_Init` consulta essa divisão para colocar o nosso 2 e o nosso 0 nos bits certos.
-2. `LED_Init` A função do @sec-library-led. Ela faz do PE5 uma saída e deixa o DS1 apagado. Isso vem antes de ligar a interrupção, para o LED já estar pronto quando o handler precisar dele.
-3. `bell_init` A nossa ficha do passo 2. Daqui em diante, o NVIC aceita a EXTI0.
-4. `delay_ms(1000)` Espera um segundo, como sempre.
-5. `NVIC_SetPendingIRQ` Dispara a interrupção 6. Ela escreve um 1 no bit 6 de outro registrador, o `ISPR`, e isso quer dizer "esta foi pedida e ainda ninguém atendeu". O nome disso é *pending* (pendente). A função não faz mais nada. Ela não chama o nosso handler e nem sabe que ele existe.
+1. `NVIC_PriorityGroupConfig` Divide os quatro bits, dois para cada lado. Vem primeiro porque a `NVIC_Init` usa essa divisão.
+2. `LED_Init` Prepara o LED, como no @sec-library-led, antes que o handler precise dele.
+3. `bell_init` Configura a EXTI0 no NVIC.
+4. `delay_ms(1000)` Espera um segundo.
+5. `NVIC_SetPendingIRQ` Dispara a interrupção 6: escreve um 1 no bit 6 do registrador `ISPR`, e ela fica *pending* (pendente), esperando ser atendida. O handler quem chama é o chip.
 ::::
 
 Rode `make flash-usb`, e o DS1 muda uma vez por segundo. Mas o loop não fala de LED em lugar nenhum! Então vamos seguir uma única interrupção, do pedido até o LED:
@@ -265,5 +265,5 @@ Este capítulo segue o capítulo 17 do guia original (páginas 175 a 183 do PDF)
 - Lá é só teoria. A gente acrescentou um programinha, para você ver uma interrupção acontecer.
 - O guia traz a lista dos registradores do NVIC. Só demos o nome do `ISER` e do `ISPR`. Dos outros, como o que guarda a prioridade, a biblioteca cuida.
 - Ele cita uma função da biblioteca mais nova da ST, a `HAL_NVIC_SetPriorityGrouping`. Na nossa, o nome é `NVIC_PriorityGroupConfig`.
-- Ele diz que não acontece nada se você errar o nome de uma interrupção. Isso vale para o nome do handler. Se errar o nome na ficha, o compilador avisa.
+- Ele diz que não acontece nada se você errar o nome de uma interrupção. Isso vale para o nome do handler. Se errar o nome na struct, o compilador avisa.
 - O nosso `startup.c` agora tem lugar para as 60 interrupções deste chip.
