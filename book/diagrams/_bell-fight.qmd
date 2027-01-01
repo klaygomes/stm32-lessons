@@ -3,7 +3,7 @@
   <form class="controls form-fields" onsubmit="return false">
     <label><span>EXTI0: preemption</span><select data-choice="first-preempt"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
     <label><span>EXTI0: sub</span><select data-choice="first-sub"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
-    <label><span>EXTI1 rings</span><select data-choice="when"><option value="later">while EXTI0 is working</option><option value="together">at the same moment</option></select></label>
+    <label><span>EXTI1 arrives</span><select data-choice="when"><option value="later">while EXTI0 is working</option><option value="together">at the same moment</option></select></label>
     <label><span>EXTI1: preemption</span><select data-choice="second-preempt"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
     <label><span>EXTI1: sub</span><select data-choice="second-sub"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
   </form>

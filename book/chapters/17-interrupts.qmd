@@ -8,19 +8,19 @@ Think of the program we wrote for the buttons in @sec-buttons. It ran to the pin
 
 You don't do that at home. You sit on the sofa and watch a film. When somebody comes, the bell rings. You pause the film, open the door, take the parcel, and then you go on watching exactly where you stopped.
 
-The chip can do that, too. It's called an *interrupt*. Nearly every part of the STM32 has a bell of its own: the pins, the timers, the serial ports, and many more. So this is a big one, and it gets a chapter of its own. There's some theory today, but we'll ring a real bell at the end.
+The chip can do that, too. It's called an *interrupt*. Your main program is the film, and the bell is the *interrupt request*. Nearly every part of the STM32 can send one: the pins, the timers, the serial ports, and many more. So this is a big one, and it gets a chapter of its own. There's some theory today, but at the end you'll trigger a real interrupt and switch an LED with it.
 
-## What happens when it rings?
+## What happens when an interrupt arrives?
 
-Your program is running, in the middle of something, anything. Then the bell rings. The processor finishes the instruction it's working on, writes down where it was, and jumps to a function that you've prepared for this bell. That function is called an *interrupt handler*. When it's done, the processor goes back to the exact place where it left off. And your program? It never noticed that anything happened.
+Your program is running, in the middle of something, anything. Then an interrupt request arrives. The processor finishes the instruction it's working on, writes down where it was, and jumps to a function that you've prepared for this interrupt. That function is called an *interrupt handler*, or just a handler. When it's done, the processor goes back to the exact place where it left off. And your program? It never noticed that anything happened.
 
-Remember the vector table from @sec-project-files, that list of addresses at the very beginning of the flash? That's the list of who opens which door. We only filled in the first few places back then. There's a place for each bell in the chip, and the processor simply looks up the address and jumps there.
+Remember the vector table from @sec-project-files, that list of addresses at the very beginning of the flash? That's the list of handlers. We only filled in the first few places back then. There's a place for each interrupt in the chip, and the processor simply looks up the address and jumps there.
 
-The one who takes care of all this is called the **NVIC**, the *nested vectored interrupt controller*. It sits inside the processor, right next to SysTick, so it comes from ARM. It could handle 240 different bells. ST didn't need that many, and wired up 60 of them on our chip. There are 16 more places in the table for the processor itself, for resets and accidents. (The full list is [in the manual]{manual="10.1.2"}, if you'd like to see who has a bell.)
+The one who takes care of all this is called the **NVIC**, the *nested vectored interrupt controller*. It sits inside the processor, right next to SysTick, so it comes from ARM. It could handle 240 different interrupts. ST didn't need that many, and wired up 60 of them on our chip. There are 16 more places in the table for the processor itself, for resets and accidents. (The full list is [in the manual]{manual="10.1.2"}, if you'd like to see who can interrupt.)
 
-## Two bells at once
+## Two interrupts at once
 
-Now it gets interesting. You're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the confusing part: the **smaller** number is the more important one. Zero is the boss. (Only a reset and the two worst accidents, *NMI* and *HardFault*, stand above it, and you can't change that.)
+Now it gets interesting. Imagine you're at the front door with the parcel, and the phone rings. What do you do? It depends on who's calling! So every interrupt gets a *priority*, and here comes the confusing part: the **smaller** number is the more important one. Zero is the boss. (Only a reset and the two worst accidents, *NMI* and *HardFault*, stand above it, and you can't change that.)
 
 And there are two kinds of priority, the **preemption priority** and the **sub-priority** (some people call it the *response* priority). They don't quite agree on who's more important:
 
@@ -42,12 +42,12 @@ And there are two kinds of priority, the **preemption priority** and the **sub-p
 
 That walking in on each other is what the *nested* in NVIC means.
 
-Try it. Can you get EXTI1 to interrupt EXTI0? And can you make it wait? Below the drawing, you can see which lines of the program your numbers go into.
+Try it. EXTI0 and EXTI1 are the names of two interrupts that belong to the pins. Can you get EXTI1 to interrupt EXTI0? And can you make it wait? Below the drawing, you can see which lines of the program your numbers go into.
 
 ::: {#fig-bell-fight}
 {{< include ../diagrams/_bell-fight.qmd >}}
 
-Who gets to work, and who has to wait. The red lines are the moments when the bells ring.
+Who gets to work, and who has to wait. The red lines are the moments when the requests arrive.
 :::
 
 Now give both the same preemption again, and change only the sub-priority. As long as EXTI0 is working, nothing helps, and EXTI1 waits politely. It only matters when both are waiting at the same time.
@@ -67,7 +67,7 @@ There's one more little thing. The chip has four bits for the priority of each i
 You choose one group for the whole chip, once, at the beginning of `main`. We'll always take group 2, right in the middle: four levels of each. And then please don't touch it again. If you change it later, all the numbers suddenly mean something else.
 
 ::: {.pencil}
-You're in group 2. Three bells ring at the very same moment. The serial port has preemption 1 and sub 3, a timer has 1 and 0, and a button has 0 and 3. Who goes first, second, and third?
+You're in group 2. Three interrupt requests arrive at the very same moment. The serial port has preemption 1 and sub 3, a timer has 1 and 0, and a button has 0 and 3. Who goes first, second, and third?
 
 :::: {.callout-tip collapse="true" icon="false"}
 ## Check your answer
@@ -81,41 +81,74 @@ Is your head spinning? That's normal. With one or two interrupts you'll hardly n
 
 ## What do you have to do?
 
-It's always the same three steps, whichever bell you want to hear:
+It's always the same three steps, whichever interrupt you want to use:
 
-1. Tell the part of the chip that it *may* ring. A timer has a switch for that, a pin has one, and so on. They all have their own.
-2. Tell the NVIC that you want to hear it, and how important it is.
-3. Write the function that opens the door.
+1. Tell the part of the chip that it *may* ask for an interrupt. A timer has a switch for that, a pin has one, and so on. They all have their own.
+2. Tell the NVIC to accept this interrupt, and which priority it has.
+3. Write the handler.
 
-(Today we'll ring by hand, so we can skip the first one.)
+(Today our own program sends the request, so we can skip the first one.)
 
 For step 2 there's a form to fill in, just like the one for the pins:
 
+:::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/main.c" snippet="init"}
 ```
 
-`NVIC_IRQChannel` says which bell. All the names are in `stm32f10x.h`, look for `IRQn`. (IRQ is short for *interrupt request*, and that's really just a bell.) Then come the two priorities, then `ENABLE`, and off it goes. (With `DISABLE` you'd stop listening.)
+1. `static void bell_init(void)` A function of our own that gets the interrupt ready. (In the code, we've kept the bell as a nickname.) `static` is the one from @sec-buttons: only `main.c` uses this function.
+2. `NVIC_InitTypeDef bell` An empty form. So far it's only a variable in RAM, and the NVIC knows nothing about it.
+3. `NVIC_IRQChannel = EXTI0_IRQn` Which interrupt? `EXTI0_IRQn` is just a name for the number 6, because this is number 6 on ST's list. (IRQ is short for *interrupt request*.) All the names are in `stm32f10x.h`, look for `IRQn`.
+4. `PreemptionPriority = 2` How important is it? In group 2 you can choose from 0 to 3. We have only one interrupt today, so any of them would do. With a 2, there's still room above it for something more urgent.
+5. `SubPriority = 0` Its place in the line, also from 0 to 3. Nobody else is waiting, so 0 is fine.
+6. `NVIC_IRQChannelCmd = ENABLE` Switches the interrupt on. With `DISABLE`, the same form would switch it off.
+7. `NVIC_Init(&bell)` Only now does anything happen in the chip. The function reads the form and hands two things to the NVIC: the priority of interrupt 6, and a 1 in bit 6 of a register called `ISER`. Each bit in there is one interrupt, and a 1 means "this one is on". (A register only has room for 32 bits, so the interrupts from 32 on are in a second `ISER`.)
+::::
 
 Step 3 is a function without anything going in or coming out:
 
+:::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/main.c" snippet="handler"}
 ```
+
+1. `void EXTI0_IRQHandler(void)` The first `void` says that nothing comes out, the second one that nothing goes in. How could it? The chip calls this function in the middle of something else, so there's nobody to hand over a value, and nobody waiting for an answer.
+2. `LED1 = !LED1` `LED1` is the little door to pin PE5, from @sec-bit-band. The line reads what the pin is set to right now, turns it around, and writes it back: 1 becomes 0, and DS1 lights up. Next time 0 becomes 1, and it goes dark.
+::::
 
 You don't call this function anywhere. The chip does! But that also means that the name has to be exactly right, letter by letter. If you write `EXTI0_IRQHandlr`, the compiler won't complain. It just thinks that you have a function with a funny name that nobody uses.
 
 ## Making room in the table
 
-So who tells the chip about our function? We do, in `startup.c`. Our table has 16 places, and now we need all 60 of the others, too.
+So who tells the chip about our function? We do, in `startup.c`. Remember that the table was `vectors[16]` in @sec-project-files? Those 16 places belong to the processor. ARM decided what goes there, and they're the same in every chip with a Cortex-M3: the address of the stack, the reset, the accidents, SysTick, and a few more, with five empty places in between.
 
-Copy your project from @sec-systick and call it `interrupts`. Then open its `startup.c`. The plan is this: every bell gets a function with a fixed name. If you write that function, yours is used. If you don't, the bell leads to our old `Default_Handler`, the one that simply stops.
+Right behind them come the interrupts that the maker of the chip has wired up. On ours, ST wired up 60: pins, timers, serial ports, and so on. We haven't used any of them until today, so 16 places were enough. Now the table needs ARM's 16 plus ST's 60.
 
-Our compiler has a trick for that, and it takes two words. `weak` is the polite one: "if anybody else has a function with this name, take theirs". And `alias` says what happens until then: this name is just another name for `Default_Handler`.
+Copy your project from @sec-systick and call it `interrupts`. Then open its `startup.c`. The plan is this: every interrupt gets a handler with a fixed name. If you write that function, yours is used. If you don't, the interrupt leads to our old `Default_Handler`, the one that simply stops.
 
+Our compiler has a trick for that, and it takes two words. `weak` is the polite one: "if anybody else has a function with this name, take theirs". And `alias` says what counts as long as nobody has written that function: this name is just another name for `Default_Handler`.
+
+Both words belong to a function's *declaration*. That's the line that only introduces a function to the compiler: its name, what goes in, and what comes out, but not the part in curly braces with the actual work. We need 69 of these declarations: 60 for ST's interrupts, and 9 for the processor. (Of its 16 places, five are empty, one is the address of the stack, and one is `Reset_Handler`, which we already have.) Only the name is different each time. So instead of writing them all out, we make a macro that writes the declaration for us:
+
+:::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/startup.c" snippet="weak"}
 ```
 
-It's an ugly thing, but you only need it once. From here on it's just typing. One line for each name, and then the table, with all the names in the right order:
+1. `#define HANDLER(name)` `#define` makes a *macro*: a piece of text with a name. It isn't a function, and it never runs on the chip. Before the real compiling starts, every `HANDLER(...)` in the file is replaced by the text on the next line, and whatever was in the parentheses goes where it says `name`. You've used one like this before, `REGISTER(address)` in @sec-registers. (The `\` at the end only means "this goes on below".)
+2. `void name(void)` And this is the text: the declaration of a function with nothing going in and nothing coming out. `__attribute__` is how our compiler lets you attach special wishes to a declaration, and inside it are our two words.
+::::
 
+It's an ugly thing, but at least you only have to write it once. And thanks to it, each handler takes just one line, with all of them neatly in order. You write `HANDLER(EXTI0_IRQHandler);`, and after the replacing, the compiler reads this:
+
+```c
+void EXTI0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+```
+
+That's a complete declaration. It says: there's a function called `EXTI0_IRQHandler`, and until somebody writes a real one, it's the same as `Default_Handler`.
+
+Now look at two interrupts. For EXTI0 we wrote a function in `main.c`. So there are two with the same name, a weak one and a normal one, and the linker takes the normal one: ours. For EXTI1 we wrote nothing. There's only the weak one, so that interrupt leads to `Default_Handler`.
+
+In the file, the list of declarations comes first, one line for each handler. Below it is the table, with the same names in the order that the chip expects:
+
+:::: {.code-notes}
 ```c
 HANDLER(EXTI0_IRQHandler);
 HANDLER(EXTI1_IRQHandler);
@@ -132,35 +165,60 @@ static const void *const vectors[16 + 60] = {
 };
 ```
 
-The order matters a lot. If one name is missing in the middle, every bell after it opens the wrong door. That's 69 names, and nobody learns anything from typing them. So for once, please [take our finished file](../downloads/startup.c) and put it into your project. Have a look inside, though. You'll recognize every part of it.
+1. `HANDLER(EXTI0_IRQHandler)` The macro at work: this line turns into the declaration we've just seen.
+2. `section(".vectors")` You know this one from @sec-project-files: it puts the table at the very beginning of the flash, where the chip looks for it. And `used` says that it's needed, even if none of our code ever mentions it, so nobody throws it away.
+3. `vectors[16 + 60]` ARM's 16, which were here before, plus ST's 60. You could write 76, but this way the line shows where each part comes from. Each place holds one address, and that takes 4 bytes. `const` says that they never change, so the table can live in flash.
+4. `EXTI0_IRQHandler,` A function's name without parentheses is its address. The 6 in the comment is the number behind `EXTI0_IRQn`.
+::::
 
-One more file has to go on the list in your `Makefile`. The functions for the NVIC live in a drawer that ST called `misc.c`, for *miscellaneous*, because they didn't fit anywhere else:
+So where does the chip look when interrupt 6 arrives? It skips the 16 places of the processor and then counts on to 6, and that's place 22 (counting from zero, like arrays in C). At 4 bytes each, this is byte 88, or `0x58`. So it reads the address at `0x08000058` in the flash, and jumps there. It doesn't search, and it doesn't know any names. It only counts.
+
+That's why the order matters so much. If one name is missing in the middle, every interrupt after it ends up in the wrong handler. That's 69 names, and nobody learns anything from typing them. So for once, please [take our finished file](../downloads/startup.c) and put it into your project. Have a look inside, though. You'll recognize every part of it.
+
+One more file has to go on the list in your `Makefile`. `NVIC_Init` and `NVIC_PriorityGroupConfig`, which we use today, live in a drawer that ST called `misc.c`, for *miscellaneous*, because they didn't fit anywhere else. If you forget this line, the linker complains that it can't find `NVIC_Init`:
 
 ```{.makefile include="../../examples/17-interrupts/Makefile" start-line=7 end-line=7}
 ```
 
-## Ring your own bell
+## Trigger one yourself
 
-And now we'd like to hear something! Usually the bell is rung by a part of the chip. But there's a function that lets you press the button yourself, and that's perfect for a first try. We take the bell called EXTI0. (It belongs to the pins with the number 0, but nobody is using it right now.)
+Everything is ready: the form is filled in, the handler is written, and the table is complete. Now somebody has to send the request. Usually that's a part of the chip, but there's also a function that triggers an interrupt from your program, and that's perfect for a first try. Here's the plan: the loop triggers EXTI0 once per second, and its handler changes DS1. (EXTI0 belongs to the pins with the number 0, but nobody is using it right now.)
 
 `main.c` starts with `delay.h` and `led.h`, as usual. Then come the handler and `bell_init` from above, and then this:
 
+:::: {.code-notes}
 ```{.c include="../../examples/17-interrupts/main.c" snippet="main"}
 ```
 
-Look at the loop. It waits for a second, and then it says "ring". It doesn't know anything about an LED. And still, when you run `make flash-usb`, DS1 changes once per second, because each time the chip drops everything, runs to `EXTI0_IRQHandler`, and comes back.
+1. `NVIC_PriorityGroupConfig` Shares out the four bits for the whole chip, two and two. It has to come first, because `NVIC_Init` looks up how they're shared before it puts our 2 and our 0 in their places.
+2. `LED_Init` The function from @sec-library-led. It makes PE5 an output and starts with DS1 off. We do that before we switch the interrupt on, so the LED is ready when the handler wants it.
+3. `bell_init` Our form from step 2. From here on, the NVIC accepts EXTI0.
+4. `delay_ms(1000)` Waits for a second, as always.
+5. `NVIC_SetPendingIRQ` Triggers interrupt 6. It writes a 1 into bit 6 of another register, `ISPR`, and that means "this one has been requested, and nobody has taken care of it yet". The word for that is *pending*. The function does nothing else. It doesn't call our handler, and it doesn't even know that there is one.
+::::
 
-That's the whole secret. Whoever rings the bell, it always works like this.
+Run `make flash-usb`, and DS1 changes once per second. But the loop doesn't say a word about an LED! So let's follow one single interrupt, from the request to the LED:
+
+1. `NVIC_SetPendingIRQ` marks interrupt 6 as pending.
+2. The NVIC checks two things. Is interrupt 6 switched on? Yes, `bell_init` took care of that. Is it more important than what's running right now? Yes again, because every interrupt is more important than `main`.
+3. The processor puts the numbers it's working with on the stack, and the address in `main` where it has to go on later.
+4. It reads the address at place 22 of the table and jumps there. The interrupt is no longer pending, because the handler is taking care of it now.
+5. `EXTI0_IRQHandler` turns DS1 around and ends.
+6. The processor takes everything back from the stack. `main` goes on exactly where it was, and the next second of waiting begins.
+
+You wrote only two of these steps, the first and the fifth. The chip does the rest by itself.
+
+That's the whole secret. Whoever sends the request, a pin, a timer, or your own program: from there on, it always works like this.
 
 ::: {.mascot .broccoli}
-DS1 doesn't move at all? Then your program is probably stuck in `Default_Handler`: the bell rang, and nobody came to open. Have a hard look at what you wrote for step 3.
+DS1 doesn't move at all? Check that the `startup.c` in your project is really the new one, with the full table. With the old one, the chip looks for place 22 in a table that ends at 15.
 :::
 
 ::: {.recap}
 - An interrupt pauses your program, runs a handler, and comes back to the very same spot.
 - The smaller number wins. Only preemption can interrupt, sub-priority just sorts the queue.
 - Pick the priority group once, at the start of `main`, and leave it alone.
-- Three steps: let the part ring, tell the NVIC, and write the handler.
+- Three steps: let the part send its request, tell the NVIC, and write the handler.
 :::
 
 ## Before you go on, take a guess
@@ -168,7 +226,7 @@ DS1 doesn't move at all? Then your program is probably stuck in `Default_Handler
 ::: {.callout-tip collapse="true" icon="false"}
 ## Somebody picks `NVIC_PriorityGroup_0` for the whole chip. Can one of your handlers still interrupt another?
 
-No. In group 0 there are no bits left for preemption, so none of your bells is more important there than any other. All four bits only sort the line. Whoever is working gets to finish.
+No. In group 0 there are no bits left for preemption, so none of your interrupts is more important there than any other. All four bits only sort the line. Whoever is working gets to finish.
 :::
 
 ::: {.callout-tip collapse="true" icon="false"}
@@ -191,21 +249,21 @@ void EXTIO_IRQHandler(void)
 ::: {.callout-tip collapse="true" icon="false"}
 ## Show me
 
-Look very closely at the name. It says EXTI**O**, with the letter O, and not EXTI**0**, with a zero. So the real handler is still missing, the bell leads to `Default_Handler`, and that one never comes back. It's such a mean little mistake. When a program freezes as soon as an interrupt arrives, look at the name first.
+Look very closely at the name. It says EXTI**O**, with the letter O, and not EXTI**0**, with a zero. So the real handler is still missing, the interrupt leads to `Default_Handler`, and that one never comes back. It's such a mean little mistake. When a program freezes as soon as an interrupt arrives, look at the name first.
 :::
 
 ## Your turn
 
-1. Open `stm32f10x.h` and find the list with `EXTI0_IRQn`. Then find the same bell in your `startup.c`. Do the numbers match?
-2. Ring twice in the loop, two times `NVIC_SetPendingIRQ` directly after each other. What do you expect DS1 to do? Try it. It looks as if nobody had rung at all! But we counted on our board, and the function ran both times. So why does DS1 stay the way it was? And how could you make both rings visible?
+1. Open `stm32f10x.h` and find the list with `EXTI0_IRQn`. Then find the same interrupt in your `startup.c`. Do the numbers match?
+2. Trigger the interrupt twice in the loop, two times `NVIC_SetPendingIRQ` directly after each other. What do you expect DS1 to do? Try it. It looks as if nothing had happened at all! But we counted on our board, and the function ran both times. So why does DS1 stay the way it was? And how could you make both times visible?
 3. Have a look into `misc.c`. It's short, and you'll find `NVIC_PriorityGroupConfig` and `NVIC_Init` in there.
 
 ## What we changed from the original {.unnumbered}
 
 This chapter follows chapter 17 of the original guide (PDF pages 175 to 183), with a few differences:
 
-- It's all theory there. We added a small program, so you can hear a bell ring.
-- It prints the list of the NVIC's registers. We left it out, because the library takes care of them.
+- It's all theory there. We added a small program, so you can see an interrupt happen.
+- It prints the list of the NVIC's registers. We only name `ISER` and `ISPR`. The library takes care of the others, such as the one that holds the priority.
 - It names a function from ST's newer library, `HAL_NVIC_SetPriorityGrouping`. In ours it's called `NVIC_PriorityGroupConfig`.
-- It says that nothing happens if you misspell the name of a bell. That's true for the name of the handler. If you misspell the name in the form, the compiler tells you.
+- It says that nothing happens if you misspell the name of an interrupt. That's true for the name of the handler. If you misspell the name in the form, the compiler tells you.
 - Our `startup.c` now has a place for all 60 interrupts of this chip.

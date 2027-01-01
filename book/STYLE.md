@@ -71,6 +71,25 @@ Never drop an idea and walk away. "A few extra parts next to the button" leaves 
 - Open every link before it goes in. Prefer pages that will still be there in five years: makers' documentation, Wikipedia, well-known sites, and estacouveflor.com.
 - If it isn't worth a name and a link, leave it out.
 
+## From the picture to the real name
+
+Go from broad to narrow, like a news story: a scene from everyday life, then the idea and its real name, then the details.
+
+- A comparison opens the door, and then it has done its job. Once the real name is there, use it: "the interrupt arrives", not "the bell rings", all through the chapter, including titles, figures, and captions.
+- A new idea may bring its own short scene. Go back to the real name right after it.
+- Never let a comparison promise something else. "Now we'd like to hear something" in a chapter about interrupts made a reader wait for the buzzer.
+- Before the program of a chapter, say in one sentence what it will do and what the reader will see.
+
+## New code gets a real explanation
+
+The owner of this course found a chapter that showed six pieces of new code and hardly said what the lines do. Code that appears for the first time gets all of this:
+
+- What each new line does, and what changes in the chip or in memory because of it. `{.code-notes}` is made for this. A line the reader has met before only needs its `@sec-`.
+- Why that value, and why in that order. A number like `16 + 60` needs its origin right there, even when an earlier chapter or section has mentioned it: remind the reader in one sentence, and link.
+- What kind of thing it is, when the language feature itself is new: a macro, a declaration, a pointer. Say what the compiler turns it into, and show the result.
+- At least one real case, followed from beginning to end with real numbers or addresses.
+- "It's ugly, but you only need it once" can come after the explanation, never in its place.
+
 ## Technical names
 
 Write them normally. `terms.yml` gives every mention its color and its tip.

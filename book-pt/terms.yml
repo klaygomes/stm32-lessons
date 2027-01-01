@@ -531,6 +531,12 @@ PE2:
 NVIC:
   kind: chip
   tip: "A parte do processador que decide qual interrupção é atendida, e quando."
+ISER:
+  kind: chip
+  tip: "Registradores que ligam as interrupções (interrupt set-enable registers). Cada bit é uma delas: o 1 quer dizer que o NVIC está escutando."
+ISPR:
+  kind: chip
+  tip: "Registradores das interrupções pendentes (interrupt set-pending registers). Cada bit é uma delas: o 1 quer dizer que ela tocou e está esperando a vez."
 EXTI0:
   kind: chip
   tip: "A interrupção de todos os pinos que têm o número 0."

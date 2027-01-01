@@ -190,9 +190,9 @@
   subject: "The STM32 interrupt system and the NVIC"
   goals:
     - goal: "Explain what an interrupt is and what the NVIC does"
-      where: "What happens when it rings?"
+      where: "What happens when an interrupt arrives?"
     - goal: "Predict which interrupt wins from its preemption and response priority"
-      where: "Two bells at once"
+      where: "Two interrupts at once"
     - goal: "Choose a priority group that splits the four priority bits"
       where: "Sharing out four bits"
     - goal: "Enable an interrupt and write its handler under the name from the startup file"

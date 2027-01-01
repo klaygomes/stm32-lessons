@@ -44,7 +44,7 @@
  "_beep-circuit|low (0 V)": "nível baixo (0 V)",
  "_bell-fight|EXTI0: preemption": "EXTI0: preempção",
  "_bell-fight|EXTI0: sub": "EXTI0: sub",
- "_bell-fight|EXTI1 rings": "A EXTI1 toca",
+ "_bell-fight|EXTI1 arrives": "A EXTI1 chega",
  "_bell-fight|EXTI1: preemption": "EXTI1: preempção",
  "_bell-fight|EXTI1: sub": "EXTI1: sub",
  "_bell-fight|For EXTI0": "Para a EXTI0",
